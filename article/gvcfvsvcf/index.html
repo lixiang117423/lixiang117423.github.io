@@ -1,298 +1,222 @@
 
-
 <!DOCTYPE html>
-<html lang="zh-CN" data-default-color-scheme=auto>
-
-
-
+<html lang="zh-CN" data-root="/">
 <head>
   <meta charset="UTF-8">
-
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
-  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>关于VCF和gVCF · 小蓝哥的知识荒原</title>
+  <meta name="description" content="gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略 在基因组学研究中，多样本变异检测是一个关键步骤。本文深入分析gVCF联合分型和直接VCF合并两种方法的差异、优势和适用场景，帮助研究者选择最适合的分析策略。 📖 目录 概述 技术原理 详细对比 实际应用场景 代…">
   
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  
-  <meta name="theme-color" content="#2f4154">
-  <meta name="author" content="李详【Xiang LI】">
-  <meta name="keywords" content="">
-  <meta name="google-site-verification" content="W0bd7QAXqv4_2p37UlvKzRbXgPQWZun5DbrUuQtdSI4">
-  
-    <meta name="description" content="gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略  在基因组学研究中，多样本变异检测是一个关键步骤。本文深入分析gVCF联合分型和直接VCF合并两种方法的差异、优势和适用场景，帮助研究者选择最适合的分析策略。  ¶📖 目录  概述 技术原理 详细对比 实际应用场景 代码示例 性能评估 最佳实践建议 总结   ¶🎯 概述 在多样本基因组变异检测中，研究者通常面临两种主要的数据整">
-<meta property="og:type" content="article">
-<meta property="og:title" content="关于VCF和gVCF">
-<meta property="og:url" content="https://lixiang117423.github.io/article/gvcfVSvcf/index.html">
-<meta property="og:site_name" content="小蓝哥的知识荒原">
-<meta property="og:description" content="gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略  在基因组学研究中，多样本变异检测是一个关键步骤。本文深入分析gVCF联合分型和直接VCF合并两种方法的差异、优势和适用场景，帮助研究者选择最适合的分析策略。  ¶📖 目录  概述 技术原理 详细对比 实际应用场景 代码示例 性能评估 最佳实践建议 总结   ¶🎯 概述 在多样本基因组变异检测中，研究者通常面临两种主要的数据整">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2025-08-14T05:22:06.000Z">
-<meta property="article:modified_time" content="2025-11-14T08:27:55.527Z">
-<meta property="article:author" content="小蓝哥">
-<meta property="article:tag" content="生物信息学">
-<meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/favicon.png">
   
   
+  <link rel="apple-touch-icon" href="/img/favicon.png">
   
-  <title>关于VCF和gVCF - 小蓝哥的知识荒原</title>
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
-
-
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
-
-
-
-<!-- 主题依赖的图标库，不要自行修改 -->
-<!-- Do not modify the link that theme dependent icons -->
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
-
-
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
-
-
-<link  rel="stylesheet" href="/css/main.css" />
-
-
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
   
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  <link rel="alternate" type="application/atom+xml" title="小蓝哥的知识荒原" href="/atom.xml">
   
-
-
-
-
-  <script id="fluid-configs">
-    var Fluid = window.Fluid || {};
-    Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"lixiang117423.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":true,"offset_factor":3},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
-
-    if (CONFIG.web_analytics.follow_dnt) {
-      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
-    }
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('hig-theme-preference');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
   </script>
-  <script  src="/js/utils.js" ></script>
-  <script  src="/js/color-schema.js" ></script>
-  
-
-
-  
+  <link rel="stylesheet" href="/css/apple-hig.css">
+  <link rel="stylesheet" href="/css/code-xcode.css">
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
-<link rel="alternate" href="/atom.xml" title="小蓝哥的知识荒原" type="application/atom+xml">
 </head>
-
-
 <body>
+  <a class="hig-skip-link" href="#hig-main-content">跳至正文内容</a>
+
+  
+  <div class="hig-read-progress" aria-hidden="true">
+    <div id="hig-read-progress-bar" class="hig-read-progress-bar"></div>
+  </div>
   
 
-  <header>
-    
-
-<div class="header-inner" style="height: 70vh;">
-  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <strong>小蓝哥的知识荒原</strong>
+  
+<div class="hig-navbar-wrap">
+  <header class="hig-navbar" role="banner">
+    <a class="hig-brand" href="/">
+      
+      <img class="hig-brand-avatar" src="/img/head.png" alt="" width="24" height="24">
+      
+      <span>小蓝哥的知识荒原</span>
     </a>
 
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
-
-    <!-- Collapsible content -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ml-auto text-center">
+    <nav aria-label="主导航">
+      <ul class="hig-nav-links">
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/" target="_self">
-                <i class="iconfont icon-home-fill"></i>
-                <span>首页</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/">
+            首页
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/archives/" target="_self">
-                <i class="iconfont icon-archive-fill"></i>
-                <span>归档</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/archives/">
+            归档
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/" target="_self">
-                <i class="iconfont icon-category-fill"></i>
-                <span>分类</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/categories/">
+            分类
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/tags/" target="_self">
-                <i class="iconfont icon-tags-fill"></i>
-                <span>标签</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/tags/">
+            标签
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/about/" target="_self">
-                <i class="iconfont icon-user-fill"></i>
-                <span>关于</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/about/">
+            关于
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/links/" target="_self">
-                <i class="iconfont icon-link-fill"></i>
-                <span>友链</span>
-              </a>
-            </li>
-          
-        
-        
-          <li class="nav-item" id="search-btn">
-            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
-              <i class="iconfont icon-search"></i>
-            </a>
-          </li>
-          
-        
-        
-          <li class="nav-item" id="color-toggle-btn">
-            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
-              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
-            </a>
-          </li>
+        <li>
+          <a class="hig-nav-link" href="/links/">
+            友链
+          </a>
+        </li>
         
       </ul>
+    </nav>
+
+    <div class="hig-nav-actions">
+      <button type="button" class="hig-search-trigger" data-open-spotlight aria-label="打开站内搜索">
+        <svg class="hig-icon hig-icon-search" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+        <span class="hig-search-label">搜索</span>
+        <kbd class="hig-kbd">⌘K</kbd>
+      </button>
+
+      <button id="hig-nav-theme-btn" type="button" class="hig-icon-btn" aria-label="切换外观模式" title="切换外观模式">
+        <svg class="hig-icon hig-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path></svg>
+      </button>
+
+      <button id="hig-mobile-menu-btn" type="button" class="hig-icon-btn hig-mobile-menu-btn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="hig-mobile-sheet">
+        <span class="hig-menu-icon-open"><svg class="hig-icon hig-icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span>
+        <span class="hig-menu-icon-close"><svg class="hig-icon hig-icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+      </button>
     </div>
-  </div>
+  </header>
+</div>
+
+<div id="hig-mobile-sheet-backdrop" class="hig-mobile-sheet-backdrop" aria-hidden="true"></div>
+<nav id="hig-mobile-sheet" class="hig-mobile-sheet" aria-label="移动端导航" aria-hidden="true">
+  <ul class="hig-mobile-nav-list">
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/">
+        <span>首页</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/archives/">
+        <span>归档</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/categories/">
+        <span>分类</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/tags/">
+        <span>标签</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/about/">
+        <span>关于</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/links/">
+        <span>友链</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+  </ul>
 </nav>
 
-  
 
-<div id="banner" class="banner" parallax=true
-     style="background: url('https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN') no-repeat center center; background-size: cover;">
-  <div class="full-bg-img">
-    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
-      <div class="banner-text text-center fade-in-up">
-        <div class="h2">
-          
-            <span id="subtitle" data-typed-text="关于VCF和gVCF"></span>
-          
-        </div>
+  <main id="hig-main-content" class="hig-main is-reader">
+    
+<div class="hig-reader-layout">
+  <article class="hig-article-card">
+    <nav class="hig-breadcrumb" aria-label="面包屑导航">
+      
+      <a href="/">首页</a>
+      <span aria-hidden="true">›</span>
+      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      
+    </nav>
 
-        
-          
-  <div class="mt-3">
-    
-    
-      <span class="post-meta">
-        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2025-08-14 13:22" pubdate>
-          2025年8月14日 下午
-        </time>
+    <h1 class="hig-article-title">关于VCF和gVCF</h1>
+
+    <div class="hig-article-meta tabular-nums">
+      
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-calendar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <time datetime="2025-08-14T05:22:06.000Z">发布于 2025-08-14</time>
       </span>
-    
-  </div>
-
-  <div class="mt-1">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-chart"></i>
-        
-          2.9k 字
-        
+      
+      
+      <span class="hig-meta-item">更新于 2025-11-14</span>
+      
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        1.7k 字
       </span>
-    
-
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-clock-fill"></i>
-        
-        
-        
-          24 分钟
-        
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+        约 5 分钟
       </span>
+    </div>
+
+    
+    <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+    </div>
     
 
     
-    
-  </div>
-
-
-        
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B-vs-VCF%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6%EF%BC%9A%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%E7%9A%84%E4%B8%A4%E7%A7%8D%E7%AD%96%E7%95%A5"><span class="toc-text">gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%96-%E7%9B%AE%E5%BD%95"><span class="toc-text">📖 目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%A6%82%E8%BF%B0"><span class="toc-text">🎯 概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AC-%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86"><span class="toc-text">🔬 技术原理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E5%B7%A5%E4%BD%9C%E6%9C%BA%E5%88%B6"><span class="toc-text">gVCF联合分型工作机制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#VCF%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6%E5%B7%A5%E4%BD%9C%E6%9C%BA%E5%88%B6"><span class="toc-text">VCF文件合并工作机制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8A-%E8%AF%A6%E7%BB%86%E5%AF%B9%E6%AF%94"><span class="toc-text">📊 详细对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%B7%AE%E5%BC%82%E5%AF%B9%E6%AF%94%E8%A1%A8"><span class="toc-text">核心差异对比表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%E6%95%88%E6%9E%9C%E5%AF%B9%E6%AF%94"><span class="toc-text">变异检测效果对比</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%A3%80%E6%B5%8B%E7%81%B5%E6%95%8F%E5%BA%A6"><span class="toc-text">🎯 检测灵敏度</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%8A-%E8%B4%A8%E9%87%8F%E5%88%86%E6%95%B0%E6%94%B9%E5%96%84"><span class="toc-text">📊 质量分数改善</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%A8-%E5%AE%9E%E9%99%85%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">🎨 实际应用场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%A7%AC-%E6%8E%A8%E8%8D%90%E4%BD%BF%E7%94%A8gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E7%9A%84%E5%9C%BA%E6%99%AF"><span class="toc-text">🧬 推荐使用gVCF联合分型的场景</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%AC-%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E7%A0%94%E7%A9%B6"><span class="toc-text">🔬 群体遗传学研究</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%A7%AA-%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B3%E8%81%94%E5%88%86%E6%9E%90%EF%BC%88GWAS%EF%BC%89"><span class="toc-text">🧪 全基因组关联分析（GWAS）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8F%A5-%E4%B8%B4%E5%BA%8A%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AD%A6"><span class="toc-text">🏥 临床基因组学</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%81-%E6%8E%A8%E8%8D%90%E4%BD%BF%E7%94%A8VCF%E5%90%88%E5%B9%B6%E7%9A%84%E5%9C%BA%E6%99%AF"><span class="toc-text">📁 推荐使用VCF合并的场景</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E2%9A%A1-%E5%BF%AB%E9%80%9F%E6%95%B0%E6%8D%AE%E6%95%B4%E5%90%88"><span class="toc-text">⚡ 快速数据整合</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%92%BB-%E8%B5%84%E6%BA%90%E5%8F%97%E9%99%90%E7%8E%AF%E5%A2%83"><span class="toc-text">💻 资源受限环境</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%92%BB-%E4%BB%A3%E7%A0%81%E7%A4%BA%E4%BE%8B"><span class="toc-text">💻 代码示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="toc-text">gVCF联合分型完整流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A41%EF%BC%9A%E7%94%9F%E6%88%90gVCF%E6%96%87%E4%BB%B6"><span class="toc-text">步骤1：生成gVCF文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A42%EF%BC%9A%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B"><span class="toc-text">步骤2：联合分型</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#VCF%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6%E6%B5%81%E7%A8%8B"><span class="toc-text">VCF文件合并流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E5%90%88%E5%B9%B6%E6%96%B9%E6%B3%95"><span class="toc-text">标准合并方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E7%BA%A7%E5%A4%84%E7%90%86%E8%84%9A%E6%9C%AC"><span class="toc-text">高级处理脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%9A%A1-%E6%80%A7%E8%83%BD%E8%AF%84%E4%BC%B0"><span class="toc-text">⚡ 性能评估</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E8%B5%84%E6%BA%90%E9%9C%80%E6%B1%82%E5%AF%B9%E6%AF%94"><span class="toc-text">计算资源需求对比</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E4%BD%BF%E7%94%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">内存使用模式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E5%AF%B9%E6%AF%94"><span class="toc-text">处理时间对比</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-text">结果质量评估</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%E6%8C%87%E6%A0%87"><span class="toc-text">变异检测指标</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E5%BB%BA%E8%AE%AE"><span class="toc-text">🎯 最佳实践建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E5%86%B3%E7%AD%96%E6%A0%91"><span class="toc-text">选择决策树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%AE%9E%E6%96%BD%E5%BB%BA%E8%AE%AE"><span class="toc-text">📋 实施建议</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%A7%AC-%E9%80%89%E6%8B%A9gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E5%BD%93%EF%BC%9A"><span class="toc-text">🧬 选择gVCF联合分型当：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%81-%E9%80%89%E6%8B%A9VCF%E5%90%88%E5%B9%B6%E5%BD%93%EF%BC%9A"><span class="toc-text">📁 选择VCF合并当：</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%A7-%E4%BC%98%E5%8C%96%E7%AD%96%E7%95%A5"><span class="toc-text">🔧 优化策略</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E4%BC%98%E5%8C%96"><span class="toc-text">gVCF联合分型优化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#VCF%E5%90%88%E5%B9%B6%E4%BC%98%E5%8C%96"><span class="toc-text">VCF合并优化</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%88-%E5%AE%9E%E9%99%85%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90"><span class="toc-text">📈 实际案例分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B1-%E5%A4%A7%E8%B1%86%E8%82%B2%E7%A7%8D%E9%A1%B9%E7%9B%AE"><span class="toc-text">案例1: 大豆育种项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B2-%E4%BA%BA%E7%B1%BB%E7%96%BE%E7%97%85%E7%A0%94%E7%A9%B6"><span class="toc-text">案例2: 人类疾病研究</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E6%9C%AA%E6%9D%A5%E5%8F%91%E5%B1%95%E8%B6%8B%E5%8A%BF"><span class="toc-text">🔮 未来发展趋势</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%96%B9%E5%90%91"><span class="toc-text">技术发展方向</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%9A%80-%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96"><span class="toc-text">🚀 算法优化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%8A-%E8%B4%A8%E9%87%8F%E6%8F%90%E5%8D%87"><span class="toc-text">📊 质量提升</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%A7-%E5%B7%A5%E5%85%B7%E7%94%9F%E6%80%81"><span class="toc-text">🔧 工具生态</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E6%80%BB%E7%BB%93"><span class="toc-text">📚 总结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E5%9B%9E%E9%A1%BE"><span class="toc-text">核心要点回顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%9C%80%E7%BB%88%E5%BB%BA%E8%AE%AE"><span class="toc-text">🎯 最终建议</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8C%9F-%E5%85%B3%E9%94%AE%E6%B4%9E%E5%AF%9F"><span class="toc-text">🌟 关键洞察</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%96-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">📖 参考资料</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E6%96%87%E6%A1%A3"><span class="toc-text">相关工具文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E6%9C%AF%E6%96%87%E7%8C%AE"><span class="toc-text">学术文献</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E8%B5%84%E6%BA%90"><span class="toc-text">在线资源</span></a></li></ol></li></ol></li></ol></nav>
       </div>
-
-      
-    </div>
-  </div>
-</div>
-
-</div>
-
-  </header>
-
-  <main>
+    </details>
     
-      
 
-<div class="container-fluid nopadding-x">
-  <div class="row nomargin-x">
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-
-    </div>
-
-    <div class="col-lg-8 nopadding-x-md">
-      <div class="container nopadding-x-md" id="board-ctn">
-        <div id="board">
-          <article class="post-content mx-auto">
-            <h1 id="seo-header">关于VCF和gVCF</h1>
-            
-            
-              <div class="markdown-body">
-                
-                <h1>gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略</h1>
+    <div class="hig-prose">
+      <h1 id="gVCF联合分型-vs-VCF文件合并：深度解析变异检测的两种策略">gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略</h1>
 <blockquote>
 <p>在基因组学研究中，多样本变异检测是一个关键步骤。本文深入分析gVCF联合分型和直接VCF合并两种方法的差异、优势和适用场景，帮助研究者选择最适合的分析策略。</p>
 </blockquote>
@@ -318,14 +242,13 @@
 <hr>
 <h2 id="🔬-技术原理"><a class="header-anchor" href="#🔬-技术原理">¶</a>🔬 技术原理</h2>
 <h3 id="gVCF联合分型工作机制"><a class="header-anchor" href="#gVCF联合分型工作机制">¶</a>gVCF联合分型工作机制</h3>
-<pre><code class=" mermaid">graph TD
+<div class="hig-mermaid" data-mermaid-source="graph%20TD%0A%20%20%20%20A%5BBAM%E6%96%87%E4%BB%B6%5D%20--%3E%20B%5B%E7%94%9F%E6%88%90gVCF%5D%0A%20%20%20%20B%20--%3E%20C%5B%E5%8C%85%E5%90%AB%E6%89%80%E6%9C%89%E4%BD%8D%E7%82%B9%E4%BF%A1%E6%81%AF%5D%0A%20%20%20%20C%20--%3E%20D%5B%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E7%AE%97%E6%B3%95%5D%0A%20%20%20%20D%20--%3E%20E%5B%E9%87%8D%E6%96%B0%E8%AE%A1%E7%AE%97%E5%9F%BA%E5%9B%A0%E5%9E%8B%E6%A6%82%E7%8E%87%5D%0A%20%20%20%20E%20--%3E%20F%5B%E5%88%A9%E7%94%A8%E7%BE%A4%E4%BD%93%E4%BF%A1%E6%81%AF%5D%0A%20%20%20%20F%20--%3E%20G%5B%E6%9C%80%E7%BB%88Joint%20VCF%5D"><pre class="mermaid">graph TD
     A[BAM文件] --&gt; B[生成gVCF]
     B --&gt; C[包含所有位点信息]
     C --&gt; D[联合分型算法]
     D --&gt; E[重新计算基因型概率]
     E --&gt; F[利用群体信息]
-    F --&gt; G[最终Joint VCF]
-</code></pre>
+    F --&gt; G[最终Joint VCF]</pre></div>
 <p><strong>核心特点：</strong></p>
 <ul>
 <li>📊 <strong>全位点信息</strong>：gVCF包含参考位点和变异位点的完整信息</li>
@@ -334,13 +257,12 @@
 <li>🎯 <strong>统一标准</strong>：所有样本使用相同的变异检测阈值</li>
 </ul>
 <h3 id="VCF文件合并工作机制"><a class="header-anchor" href="#VCF文件合并工作机制">¶</a>VCF文件合并工作机制</h3>
-<pre><code class=" mermaid">graph TD
+<div class="hig-mermaid" data-mermaid-source="graph%20TD%0A%20%20%20%20A%5BBAM%E6%96%87%E4%BB%B6%5D%20--%3E%20B%5B%E7%8B%AC%E7%AB%8B%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%5D%0A%20%20%20%20B%20--%3E%20C%5B%E5%90%84%E6%A0%B7%E6%9C%ACVCF%E6%96%87%E4%BB%B6%5D%0A%20%20%20%20C%20--%3E%20D%5B%E7%89%A9%E7%90%86%E5%90%88%E5%B9%B6%5D%0A%20%20%20%20D%20--%3E%20E%5B%E4%BF%9D%E6%8C%81%E5%8E%9F%E6%9C%89%E5%9F%BA%E5%9B%A0%E5%9E%8B%5D%0A%20%20%20%20E%20--%3E%20F%5B%E5%90%88%E5%B9%B6%E5%90%8EVCF%5D"><pre class="mermaid">graph TD
     A[BAM文件] --&gt; B[独立变异检测]
     B --&gt; C[各样本VCF文件]
     C --&gt; D[物理合并]
     D --&gt; E[保持原有基因型]
-    E --&gt; F[合并后VCF]
-</code></pre>
+    E --&gt; F[合并后VCF]</pre></div>
 <p><strong>核心特点：</strong></p>
 <ul>
 <li>🔗 <strong>物理整合</strong>：仅将不同VCF文件的记录合并到同一文件</li>
@@ -351,7 +273,7 @@
 <hr>
 <h2 id="📊-详细对比"><a class="header-anchor" href="#📊-详细对比">¶</a>📊 详细对比</h2>
 <h3 id="核心差异对比表"><a class="header-anchor" href="#核心差异对比表">¶</a>核心差异对比表</h3>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>特性</th>
@@ -406,12 +328,20 @@
 <td>📊 数据整合、初步分析</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="变异检测效果对比"><a class="header-anchor" href="#变异检测效果对比">¶</a>变异检测效果对比</h3>
 <h4 id="🎯-检测灵敏度"><a class="header-anchor" href="#🎯-检测灵敏度">¶</a>🎯 检测灵敏度</h4>
-<figure class="highlight gcode"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs gcode">单样本分析结果：<br>样本A: chr<span class="hljs-number">1</span>:<span class="hljs-number">1000</span>  <span class="hljs-number">0</span>/<span class="hljs-number">0</span>  <span class="hljs-comment">(被判断为参考型)</span><br>样本B: chr<span class="hljs-number">1</span>:<span class="hljs-number">1000</span>  <span class="hljs-number">0</span>/<span class="hljs-number">1</span>  <span class="hljs-comment">(检测到杂合变异)</span>  <br>样本C: chr<span class="hljs-number">1</span>:<span class="hljs-number">1000</span>  <span class="hljs-number">0</span>/<span class="hljs-number">0</span>  <span class="hljs-comment">(被判断为参考型)</span><br><br>联合分型后：<br>样本A: chr<span class="hljs-number">1</span>:<span class="hljs-number">1000</span>  <span class="hljs-number">0</span>/<span class="hljs-number">1</span>  <span class="hljs-comment">(重新识别为杂合，低频变异)</span><br>样本B: chr<span class="hljs-number">1</span>:<span class="hljs-number">1000</span>  <span class="hljs-number">0</span>/<span class="hljs-number">1</span>  <span class="hljs-comment">(确认杂合变异)</span><br>样本C: chr<span class="hljs-number">1</span>:<span class="hljs-number">1000</span>  <span class="hljs-number">0</span>/<span class="hljs-number">1</span>  <span class="hljs-comment">(重新识别为杂合，低频变异)</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">单样本分析结果：
+样本A: chr1:1000  0/0  (被判断为参考型)
+样本B: chr1:1000  0/1  (检测到杂合变异)  
+样本C: chr1:1000  0/0  (被判断为参考型)
+
+联合分型后：
+样本A: chr1:1000  0/1  (重新识别为杂合，低频变异)
+样本B: chr1:1000  0/1  (确认杂合变异)
+样本C: chr1:1000  0/1  (重新识别为杂合，低频变异)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="📊-质量分数改善"><a class="header-anchor" href="#📊-质量分数改善">¶</a>📊 质量分数改善</h4>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>样本</th>
@@ -440,40 +370,195 @@
 <td>⬆️ +217%</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr>
 <h2 id="🎨-实际应用场景"><a class="header-anchor" href="#🎨-实际应用场景">¶</a>🎨 实际应用场景</h2>
 <h3 id="🧬-推荐使用gVCF联合分型的场景"><a class="header-anchor" href="#🧬-推荐使用gVCF联合分型的场景">¶</a>🧬 推荐使用gVCF联合分型的场景</h3>
 <h4 id="🔬-群体遗传学研究"><a class="header-anchor" href="#🔬-群体遗传学研究">¶</a>🔬 群体遗传学研究</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 适用于：</span><br>✅ 家系分析（Trio/Family studies）<br>✅ 群体结构分析（Population structure）<br>✅ 自然选择检测（Selection analysis）<br>✅ 群体历史推断（Demographic inference）<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 适用于：</span>
+✅ 家系分析（Trio/Family studies）
+✅ 群体结构分析（Population structure）
+✅ 自然选择检测（Selection analysis）
+✅ 群体历史推断（Demographic inference）<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="🧪-全基因组关联分析（GWAS）"><a class="header-anchor" href="#🧪-全基因组关联分析（GWAS）">¶</a>🧪 全基因组关联分析（GWAS）</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 优势：</span><br>📈 提高低频变异检测能力<br>🎯 减少假阳性和假阴性<br>📊 改善统计功效<br>🔍 发现隐藏的关联信号<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 优势：</span>
+📈 提高低频变异检测能力
+🎯 减少假阳性和假阴性
+📊 改善统计功效
+🔍 发现隐藏的关联信号<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="🏥-临床基因组学"><a class="header-anchor" href="#🏥-临床基因组学">¶</a>🏥 临床基因组学</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 应用领域：</span><br>🩺 遗传病诊断<br>👨‍👩‍👧‍👦 家族性疾病研究<br>🧬 药物基因组学<br>🔬 罕见病研究<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 应用领域：</span>
+🩺 遗传病诊断
+👨‍👩‍👧‍👦 家族性疾病研究
+🧬 药物基因组学
+🔬 罕见病研究<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="📁-推荐使用VCF合并的场景"><a class="header-anchor" href="#📁-推荐使用VCF合并的场景">¶</a>📁 推荐使用VCF合并的场景</h3>
 <h4 id="⚡-快速数据整合"><a class="header-anchor" href="#⚡-快速数据整合">¶</a>⚡ 快速数据整合</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 适用于：</span><br>🚀 流程开发和测试<br>📊 初步数据探索<br>🔄 数据格式转换<br>📋 简单统计分析<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 适用于：</span>
+🚀 流程开发和测试
+📊 初步数据探索
+🔄 数据格式转换
+📋 简单统计分析<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="💻-资源受限环境"><a class="header-anchor" href="#💻-资源受限环境">¶</a>💻 资源受限环境</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 限制条件：</span><br>⚡ 计算资源有限<br>💾 内存容量不足<br>⏱️ 时间要求紧急<br>🔧 简单工具需求<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 限制条件：</span>
+⚡ 计算资源有限
+💾 内存容量不足
+⏱️ 时间要求紧急
+🔧 简单工具需求<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
 <h2 id="💻-代码示例"><a class="header-anchor" href="#💻-代码示例">¶</a>💻 代码示例</h2>
 <h3 id="gVCF联合分型完整流程"><a class="header-anchor" href="#gVCF联合分型完整流程">¶</a>gVCF联合分型完整流程</h3>
 <h4 id="步骤1：生成gVCF文件"><a class="header-anchor" href="#步骤1：生成gVCF文件">¶</a>步骤1：生成gVCF文件</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 使用GATK HaplotypeCaller</span><br><span class="hljs-keyword">for</span> sample <span class="hljs-keyword">in</span> sample1 sample2 sample3; <span class="hljs-keyword">do</span><br>    gatk HaplotypeCaller \<br>        -R reference.fasta \<br>        -I <span class="hljs-variable">${sample}</span>.bam \<br>        -O <span class="hljs-variable">${sample}</span>.g.vcf.gz \<br>        -ERC GVCF<br><span class="hljs-keyword">done</span><br><br><span class="hljs-comment"># 或使用GTX</span><br><span class="hljs-keyword">for</span> sample <span class="hljs-keyword">in</span> sample1 sample2 sample3; <span class="hljs-keyword">do</span><br>    gtx vc \<br>        -r reference.fasta \<br>        -i <span class="hljs-variable">${sample}</span>.bam \<br>        -o <span class="hljs-variable">${sample}</span>.g.vcf.gz \<br>        -g<br><span class="hljs-keyword">done</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 使用GATK HaplotypeCaller</span>
+<span class="token keyword">for</span> <span class="token for-or-select variable">sample</span> <span class="token keyword">in</span> sample1 sample2 sample3<span class="token punctuation">;</span> <span class="token keyword">do</span>
+    gatk HaplotypeCaller <span class="token punctuation">\</span>
+        <span class="token parameter variable">-R</span> reference.fasta <span class="token punctuation">\</span>
+        <span class="token parameter variable">-I</span> <span class="token variable">${sample}</span>.bam <span class="token punctuation">\</span>
+        <span class="token parameter variable">-O</span> <span class="token variable">${sample}</span>.g.vcf.gz <span class="token punctuation">\</span>
+        <span class="token parameter variable">-ERC</span> GVCF
+<span class="token keyword">done</span>
+
+<span class="token comment"># 或使用GTX</span>
+<span class="token keyword">for</span> <span class="token for-or-select variable">sample</span> <span class="token keyword">in</span> sample1 sample2 sample3<span class="token punctuation">;</span> <span class="token keyword">do</span>
+    gtx vc <span class="token punctuation">\</span>
+        <span class="token parameter variable">-r</span> reference.fasta <span class="token punctuation">\</span>
+        <span class="token parameter variable">-i</span> <span class="token variable">${sample}</span>.bam <span class="token punctuation">\</span>
+        <span class="token parameter variable">-o</span> <span class="token variable">${sample}</span>.g.vcf.gz <span class="token punctuation">\</span>
+        <span class="token parameter variable">-g</span>
+<span class="token keyword">done</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="步骤2：联合分型"><a class="header-anchor" href="#步骤2：联合分型">¶</a>步骤2：联合分型</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 创建样本映射文件</span><br><span class="hljs-built_in">echo</span> -e <span class="hljs-string">"sample1\tsample1.g.vcf.gz"</span> &gt; sample_map.txt<br><span class="hljs-built_in">echo</span> -e <span class="hljs-string">"sample2\tsample2.g.vcf.gz"</span> &gt;&gt; sample_map.txt<br><span class="hljs-built_in">echo</span> -e <span class="hljs-string">"sample3\tsample3.g.vcf.gz"</span> &gt;&gt; sample_map.txt<br><br><span class="hljs-comment"># GATK联合分型</span><br>gatk CombineGVCFs \<br>    -R reference.fasta \<br>    --variant sample1.g.vcf.gz \<br>    --variant sample2.g.vcf.gz \<br>    --variant sample3.g.vcf.gz \<br>    -O combined.g.vcf.gz<br><br>gatk GenotypeGVCFs \<br>    -R reference.fasta \<br>    -V combined.g.vcf.gz \<br>    -O joint_called.vcf.gz<br><br><span class="hljs-comment"># 或使用GTX一步法</span><br>gtx joint \<br>    -r reference.fasta \<br>    --sample-name-map sample_map.txt \<br>    -o joint_called.vcf.gz<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 创建样本映射文件</span>
+<span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"sample1<span class="token entity" title="\t">\t</span>sample1.g.vcf.gz"</span> <span class="token operator">&gt;</span> sample_map.txt
+<span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"sample2<span class="token entity" title="\t">\t</span>sample2.g.vcf.gz"</span> <span class="token operator">&gt;&gt;</span> sample_map.txt
+<span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"sample3<span class="token entity" title="\t">\t</span>sample3.g.vcf.gz"</span> <span class="token operator">&gt;&gt;</span> sample_map.txt
+
+<span class="token comment"># GATK联合分型</span>
+gatk CombineGVCFs <span class="token punctuation">\</span>
+    <span class="token parameter variable">-R</span> reference.fasta <span class="token punctuation">\</span>
+    <span class="token parameter variable">--variant</span> sample1.g.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">--variant</span> sample2.g.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">--variant</span> sample3.g.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-O</span> combined.g.vcf.gz
+
+gatk GenotypeGVCFs <span class="token punctuation">\</span>
+    <span class="token parameter variable">-R</span> reference.fasta <span class="token punctuation">\</span>
+    <span class="token parameter variable">-V</span> combined.g.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-O</span> joint_called.vcf.gz
+
+<span class="token comment"># 或使用GTX一步法</span>
+gtx joint <span class="token punctuation">\</span>
+    <span class="token parameter variable">-r</span> reference.fasta <span class="token punctuation">\</span>
+    --sample-name-map sample_map.txt <span class="token punctuation">\</span>
+    <span class="token parameter variable">-o</span> joint_called.vcf.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="VCF文件合并流程"><a class="header-anchor" href="#VCF文件合并流程">¶</a>VCF文件合并流程</h3>
 <h4 id="标准合并方法"><a class="header-anchor" href="#标准合并方法">¶</a>标准合并方法</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 生成独立VCF</span><br><span class="hljs-keyword">for</span> sample <span class="hljs-keyword">in</span> sample1 sample2 sample3; <span class="hljs-keyword">do</span><br>    gatk HaplotypeCaller \<br>        -R reference.fasta \<br>        -I <span class="hljs-variable">${sample}</span>.bam \<br>        -O <span class="hljs-variable">${sample}</span>.vcf.gz<br><span class="hljs-keyword">done</span><br><br><span class="hljs-comment"># 使用bcftools合并</span><br>bcftools merge \<br>    sample1.vcf.gz \<br>    sample2.vcf.gz \<br>    sample3.vcf.gz \<br>    -O z -o merged.vcf.gz<br><br><span class="hljs-comment"># 或使用GATK</span><br>gatk MergeVcfs \<br>    -I sample1.vcf.gz \<br>    -I sample2.vcf.gz \<br>    -I sample3.vcf.gz \<br>    -O merged.vcf.gz<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 生成独立VCF</span>
+<span class="token keyword">for</span> <span class="token for-or-select variable">sample</span> <span class="token keyword">in</span> sample1 sample2 sample3<span class="token punctuation">;</span> <span class="token keyword">do</span>
+    gatk HaplotypeCaller <span class="token punctuation">\</span>
+        <span class="token parameter variable">-R</span> reference.fasta <span class="token punctuation">\</span>
+        <span class="token parameter variable">-I</span> <span class="token variable">${sample}</span>.bam <span class="token punctuation">\</span>
+        <span class="token parameter variable">-O</span> <span class="token variable">${sample}</span>.vcf.gz
+<span class="token keyword">done</span>
+
+<span class="token comment"># 使用bcftools合并</span>
+bcftools merge <span class="token punctuation">\</span>
+    sample1.vcf.gz <span class="token punctuation">\</span>
+    sample2.vcf.gz <span class="token punctuation">\</span>
+    sample3.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-O</span> z <span class="token parameter variable">-o</span> merged.vcf.gz
+
+<span class="token comment"># 或使用GATK</span>
+gatk MergeVcfs <span class="token punctuation">\</span>
+    <span class="token parameter variable">-I</span> sample1.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-I</span> sample2.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-I</span> sample3.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-O</span> merged.vcf.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="高级处理脚本"><a class="header-anchor" href="#高级处理脚本">¶</a>高级处理脚本</h3>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-meta">#!/bin/bash</span><br><span class="hljs-comment"># 完整的gVCF联合分型流水线</span><br><br><span class="hljs-built_in">set</span> -euo pipefail<br><br><span class="hljs-comment"># 配置参数</span><br>REFERENCE=<span class="hljs-string">"reference.fasta"</span><br>BAM_DIR=<span class="hljs-string">"bam"</span><br>GVCF_DIR=<span class="hljs-string">"gvcf"</span><br>OUTPUT_DIR=<span class="hljs-string">"joint_calling"</span><br>THREADS=8<br><br><span class="hljs-comment"># 创建目录</span><br><span class="hljs-built_in">mkdir</span> -p <span class="hljs-variable">${GVCF_DIR}</span> <span class="hljs-variable">${OUTPUT_DIR}</span><br><br><span class="hljs-comment"># 步骤1: 批量生成gVCF</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">"🧬 开始生成gVCF文件..."</span><br><span class="hljs-keyword">for</span> bam <span class="hljs-keyword">in</span> <span class="hljs-variable">${BAM_DIR}</span>/*.bam; <span class="hljs-keyword">do</span><br>    sample=$(<span class="hljs-built_in">basename</span> <span class="hljs-variable">${bam}</span> .bam)<br>    <span class="hljs-built_in">echo</span> <span class="hljs-string">"  处理样本: <span class="hljs-variable">${sample}</span>"</span><br>    <br>    gtx vc \<br>        -r <span class="hljs-variable">${REFERENCE}</span> \<br>        -i <span class="hljs-variable">${bam}</span> \<br>        -o <span class="hljs-variable">${GVCF_DIR}</span>/<span class="hljs-variable">${sample}</span>.g.vcf.gz \<br>        -t <span class="hljs-variable">${THREADS}</span> \<br>        -g<br><span class="hljs-keyword">done</span><br><br><span class="hljs-comment"># 步骤2: 创建样本映射</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">"📋 创建样本映射文件..."</span><br>find <span class="hljs-variable">${GVCF_DIR}</span> -name <span class="hljs-string">"*.g.vcf.gz"</span> | <span class="hljs-keyword">while</span> <span class="hljs-built_in">read</span> file; <span class="hljs-keyword">do</span><br>    sample=$(<span class="hljs-built_in">basename</span> <span class="hljs-variable">${file}</span> .g.vcf.gz)<br>    <span class="hljs-built_in">echo</span> -e <span class="hljs-string">"<span class="hljs-variable">${sample}</span>\t<span class="hljs-variable">${file}</span>"</span><br><span class="hljs-keyword">done</span> &gt; <span class="hljs-variable">${OUTPUT_DIR}</span>/sample_map.txt<br><br><span class="hljs-comment"># 步骤3: 联合分型</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">"🔗 开始联合分型..."</span><br>gtx joint \<br>    -r <span class="hljs-variable">${REFERENCE}</span> \<br>    --sample-name-map <span class="hljs-variable">${OUTPUT_DIR}</span>/sample_map.txt \<br>    -o <span class="hljs-variable">${OUTPUT_DIR}</span>/joint_called.vcf.gz \<br>    -t <span class="hljs-variable">${THREADS}</span><br><br><span class="hljs-comment"># 步骤4: 质量过滤</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">"🔍 进行质量过滤..."</span><br>gatk SelectVariants \<br>    -V <span class="hljs-variable">${OUTPUT_DIR}</span>/joint_called.vcf.gz \<br>    -select-type SNP \<br>    -O <span class="hljs-variable">${OUTPUT_DIR}</span>/joint_called.snp.vcf.gz<br><br>vcftools \<br>    --gzvcf <span class="hljs-variable">${OUTPUT_DIR}</span>/joint_called.snp.vcf.gz \<br>    --maf 0.05 \<br>    --max-missing 0.9 \<br>    --hwe 0.001 \<br>    --min-meanDP 5 \<br>    --max-meanDP 50 \<br>    --recode --recode-INFO-all \<br>    --out <span class="hljs-variable">${OUTPUT_DIR}</span>/final_filtered<br><br>bgzip <span class="hljs-variable">${OUTPUT_DIR}</span>/final_filtered.recode.vcf<br>tabix -p vcf <span class="hljs-variable">${OUTPUT_DIR}</span>/final_filtered.recode.vcf.gz<br><br><span class="hljs-built_in">echo</span> <span class="hljs-string">"✅ 联合分型流程完成！"</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">"📄 最终结果: <span class="hljs-variable">${OUTPUT_DIR}</span>/final_filtered.recode.vcf.gz"</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
+<span class="token comment"># 完整的gVCF联合分型流水线</span>
+
+<span class="token builtin class-name">set</span> <span class="token parameter variable">-euo</span> pipefail
+
+<span class="token comment"># 配置参数</span>
+<span class="token assign-left variable">REFERENCE</span><span class="token operator">=</span><span class="token string">"reference.fasta"</span>
+<span class="token assign-left variable">BAM_DIR</span><span class="token operator">=</span><span class="token string">"bam"</span>
+<span class="token assign-left variable">GVCF_DIR</span><span class="token operator">=</span><span class="token string">"gvcf"</span>
+<span class="token assign-left variable">OUTPUT_DIR</span><span class="token operator">=</span><span class="token string">"joint_calling"</span>
+<span class="token assign-left variable">THREADS</span><span class="token operator">=</span><span class="token number">8</span>
+
+<span class="token comment"># 创建目录</span>
+<span class="token function">mkdir</span> <span class="token parameter variable">-p</span> <span class="token variable">${GVCF_DIR}</span> <span class="token variable">${OUTPUT_DIR}</span>
+
+<span class="token comment"># 步骤1: 批量生成gVCF</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"🧬 开始生成gVCF文件..."</span>
+<span class="token keyword">for</span> <span class="token for-or-select variable">bam</span> <span class="token keyword">in</span> <span class="token variable">${BAM_DIR}</span>/*.bam<span class="token punctuation">;</span> <span class="token keyword">do</span>
+    <span class="token assign-left variable">sample</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> $<span class="token punctuation">{</span>bam<span class="token punctuation">}</span> .bam<span class="token variable">)</span></span>
+    <span class="token builtin class-name">echo</span> <span class="token string">"  处理样本: <span class="token variable">${sample}</span>"</span>
+    
+    gtx vc <span class="token punctuation">\</span>
+        <span class="token parameter variable">-r</span> <span class="token variable">${REFERENCE}</span> <span class="token punctuation">\</span>
+        <span class="token parameter variable">-i</span> <span class="token variable">${bam}</span> <span class="token punctuation">\</span>
+        <span class="token parameter variable">-o</span> <span class="token variable">${GVCF_DIR}</span>/<span class="token variable">${sample}</span>.g.vcf.gz <span class="token punctuation">\</span>
+        <span class="token parameter variable">-t</span> <span class="token variable">${THREADS}</span> <span class="token punctuation">\</span>
+        <span class="token parameter variable">-g</span>
+<span class="token keyword">done</span>
+
+<span class="token comment"># 步骤2: 创建样本映射</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"📋 创建样本映射文件..."</span>
+<span class="token function">find</span> <span class="token variable">${GVCF_DIR}</span> <span class="token parameter variable">-name</span> <span class="token string">"*.g.vcf.gz"</span> <span class="token operator">|</span> <span class="token keyword">while</span> <span class="token builtin class-name">read</span> <span class="token function">file</span><span class="token punctuation">;</span> <span class="token keyword">do</span>
+    <span class="token assign-left variable">sample</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> $<span class="token punctuation">{</span>file<span class="token punctuation">}</span> .g.vcf.gz<span class="token variable">)</span></span>
+    <span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${sample}</span><span class="token entity" title="\t">\t</span><span class="token variable">${file}</span>"</span>
+<span class="token keyword">done</span> <span class="token operator">&gt;</span> <span class="token variable">${OUTPUT_DIR}</span>/sample_map.txt
+
+<span class="token comment"># 步骤3: 联合分型</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"🔗 开始联合分型..."</span>
+gtx joint <span class="token punctuation">\</span>
+    <span class="token parameter variable">-r</span> <span class="token variable">${REFERENCE}</span> <span class="token punctuation">\</span>
+    --sample-name-map <span class="token variable">${OUTPUT_DIR}</span>/sample_map.txt <span class="token punctuation">\</span>
+    <span class="token parameter variable">-o</span> <span class="token variable">${OUTPUT_DIR}</span>/joint_called.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">-t</span> <span class="token variable">${THREADS}</span>
+
+<span class="token comment"># 步骤4: 质量过滤</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"🔍 进行质量过滤..."</span>
+gatk SelectVariants <span class="token punctuation">\</span>
+    <span class="token parameter variable">-V</span> <span class="token variable">${OUTPUT_DIR}</span>/joint_called.vcf.gz <span class="token punctuation">\</span>
+    -select-type SNP <span class="token punctuation">\</span>
+    <span class="token parameter variable">-O</span> <span class="token variable">${OUTPUT_DIR}</span>/joint_called.snp.vcf.gz
+
+vcftools <span class="token punctuation">\</span>
+    <span class="token parameter variable">--gzvcf</span> <span class="token variable">${OUTPUT_DIR}</span>/joint_called.snp.vcf.gz <span class="token punctuation">\</span>
+    <span class="token parameter variable">--maf</span> <span class="token number">0.05</span> <span class="token punctuation">\</span>
+    --max-missing <span class="token number">0.9</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--hwe</span> <span class="token number">0.001</span> <span class="token punctuation">\</span>
+    --min-meanDP <span class="token number">5</span> <span class="token punctuation">\</span>
+    --max-meanDP <span class="token number">50</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--recode</span> --recode-INFO-all <span class="token punctuation">\</span>
+    <span class="token parameter variable">--out</span> <span class="token variable">${OUTPUT_DIR}</span>/final_filtered
+
+bgzip <span class="token variable">${OUTPUT_DIR}</span>/final_filtered.recode.vcf
+tabix <span class="token parameter variable">-p</span> vcf <span class="token variable">${OUTPUT_DIR}</span>/final_filtered.recode.vcf.gz
+
+<span class="token builtin class-name">echo</span> <span class="token string">"✅ 联合分型流程完成！"</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"📄 最终结果: <span class="token variable">${OUTPUT_DIR}</span>/final_filtered.recode.vcf.gz"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
 <h2 id="⚡-性能评估"><a class="header-anchor" href="#⚡-性能评估">¶</a>⚡ 性能评估</h2>
 <h3 id="计算资源需求对比"><a class="header-anchor" href="#计算资源需求对比">¶</a>计算资源需求对比</h3>
 <h4 id="内存使用模式"><a class="header-anchor" href="#内存使用模式">¶</a>内存使用模式</h4>
-<figure class="highlight nestedtext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs nestedtext"><span class="hljs-attribute">样本数量 vs 内存需求</span><br><span class="hljs-attribute"></span><br><span class="hljs-attribute">gVCF联合分型</span><span class="hljs-punctuation">:</span><br><span class="hljs-attribute">10 样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~8GB RAM</span><br><span class="hljs-attribute">50 样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~32GB RAM  </span><br><span class="hljs-attribute">100样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~128GB RAM</span><br><span class="hljs-attribute">500样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~512GB RAM</span><br><br><span class="hljs-attribute">VCF合并</span><span class="hljs-punctuation">:</span><br><span class="hljs-attribute">10 样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~2GB RAM</span><br><span class="hljs-attribute">50 样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~4GB RAM</span><br><span class="hljs-attribute">100样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~8GB RAM</span><br><span class="hljs-attribute">500样本</span><span class="hljs-punctuation">:</span> <span class="hljs-string">  ~16GB RAM</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">样本数量 vs 内存需求
+
+gVCF联合分型:
+10 样本:   ~8GB RAM
+50 样本:   ~32GB RAM  
+100样本:   ~128GB RAM
+500样本:   ~512GB RAM
+
+VCF合并:
+10 样本:   ~2GB RAM
+50 样本:   ~4GB RAM
+100样本:   ~8GB RAM
+500样本:   ~16GB RAM<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="处理时间对比"><a class="header-anchor" href="#处理时间对比">¶</a>处理时间对比</h4>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>样本数量</th>
@@ -508,14 +593,29 @@
 <td>36x</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="结果质量评估"><a class="header-anchor" href="#结果质量评估">¶</a>结果质量评估</h3>
 <h4 id="变异检测指标"><a class="header-anchor" href="#变异检测指标">¶</a>变异检测指标</h4>
-<figure class="highlight gcode"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs gcode">指标对比 <span class="hljs-comment">(基于1000个样本的真实数据集)</span>:<br><br>检测灵敏度:<br>- g<span class="hljs-attr">VCF Joint: 98</span><span class="hljs-number">.5</span><span class="hljs-meta">%</span><br>- <span class="hljs-attr">VCF Merge:  94</span><span class="hljs-number">.2</span><span class="hljs-meta">%</span><br>- 提升: <span class="hljs-number">+4.3</span><span class="hljs-meta">%</span><br><br>特异性:<br>- g<span class="hljs-attr">VCF Joint: 99</span><span class="hljs-number">.7</span><span class="hljs-meta">%</span><br>- <span class="hljs-attr">VCF Merge:  98</span><span class="hljs-number">.9</span><span class="hljs-meta">%</span><br>- 提升: <span class="hljs-number">+0.8</span><span class="hljs-meta">%</span><br><br>低频变异检测 <span class="hljs-comment">(MAF &lt; 0.05)</span>:<br>- g<span class="hljs-attr">VCF Joint: 87</span><span class="hljs-number">.3</span><span class="hljs-meta">%</span><br>- <span class="hljs-attr">VCF Merge:  73</span><span class="hljs-number">.1</span><span class="hljs-meta">%</span><br>- 提升: <span class="hljs-number">+14.2</span><span class="hljs-meta">%</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">指标对比 (基于1000个样本的真实数据集):
+
+检测灵敏度:
+- gVCF Joint: 98.5%
+- VCF Merge:  94.2%
+- 提升: +4.3%
+
+特异性:
+- gVCF Joint: 99.7%
+- VCF Merge:  98.9%
+- 提升: +0.8%
+
+低频变异检测 (MAF &lt; 0.05):
+- gVCF Joint: 87.3%
+- VCF Merge:  73.1%
+- 提升: +14.2%<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
 <h2 id="🎯-最佳实践建议"><a class="header-anchor" href="#🎯-最佳实践建议">¶</a>🎯 最佳实践建议</h2>
 <h3 id="选择决策树"><a class="header-anchor" href="#选择决策树">¶</a>选择决策树</h3>
-<pre><code class=" mermaid">graph TD
+<div class="hig-mermaid" data-mermaid-source="graph%20TD%0A%20%20%20%20A%5B%E5%BC%80%E5%A7%8B%E5%A4%9A%E6%A0%B7%E6%9C%AC%E5%8F%98%E5%BC%82%E5%88%86%E6%9E%90%5D%20--%3E%20B%7B%E6%A0%B7%E6%9C%AC%E6%95%B0%E9%87%8F%7D%0A%20%20%20%20B%20--%3E%7C%3C%2010%E4%B8%AA%7C%20C%7B%E5%88%86%E6%9E%90%E7%9B%AE%E7%9A%84%7D%0A%20%20%20%20B%20--%3E%7C%E2%89%A5%2010%E4%B8%AA%7C%20D%7B%E8%AE%A1%E7%AE%97%E8%B5%84%E6%BA%90%7D%0A%20%20%20%20%0A%20%20%20%20C%20--%3E%7C%E6%8E%A2%E7%B4%A2%E6%80%A7%E5%88%86%E6%9E%90%7C%20E%5BVCF%E5%90%88%E5%B9%B6%5D%0A%20%20%20%20C%20--%3E%7C%E6%AD%A3%E5%BC%8F%E7%A0%94%E7%A9%B6%7C%20F%5BgVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%5D%0A%20%20%20%20%0A%20%20%20%20D%20--%3E%7C%E8%B5%84%E6%BA%90%E5%85%85%E8%B6%B3%7C%20F%0A%20%20%20%20D%20--%3E%7C%E8%B5%84%E6%BA%90%E6%9C%89%E9%99%90%7C%20G%7B%E8%83%BD%E5%90%A6%E5%88%86%E6%89%B9%E5%A4%84%E7%90%86%7D%0A%20%20%20%20%0A%20%20%20%20G%20--%3E%7C%E6%98%AF%7C%20H%5B%E5%88%86%E6%89%B9%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%5D%0A%20%20%20%20G%20--%3E%7C%E5%90%A6%7C%20E%0A%20%20%20%20%0A%20%20%20%20E%20--%3E%20I%5B%E5%BF%AB%E9%80%9F%E7%BB%93%E6%9E%9C%5D%0A%20%20%20%20F%20--%3E%20J%5B%E9%AB%98%E8%B4%A8%E9%87%8F%E7%BB%93%E6%9E%9C%5D%0A%20%20%20%20H%20--%3E%20K%5B%E6%8A%98%E4%B8%AD%E6%96%B9%E6%A1%88%5D"><pre class="mermaid">graph TD
     A[开始多样本变异分析] --&gt; B{样本数量}
     B --&gt;|&lt; 10个| C{分析目的}
     B --&gt;|≥ 10个| D{计算资源}
@@ -531,8 +631,7 @@
     
     E --&gt; I[快速结果]
     F --&gt; J[高质量结果]
-    H --&gt; K[折中方案]
-</code></pre>
+    H --&gt; K[折中方案]</pre></div>
 <h3 id="📋-实施建议"><a class="header-anchor" href="#📋-实施建议">¶</a>📋 实施建议</h3>
 <h4 id="🧬-选择gVCF联合分型当："><a class="header-anchor" href="#🧬-选择gVCF联合分型当：">¶</a>🧬 选择gVCF联合分型当：</h4>
 <ul>
@@ -555,9 +654,61 @@
 </ul>
 <h3 id="🔧-优化策略"><a class="header-anchor" href="#🔧-优化策略">¶</a>🔧 优化策略</h3>
 <h4 id="gVCF联合分型优化"><a class="header-anchor" href="#gVCF联合分型优化">¶</a>gVCF联合分型优化</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 大样本量优化策略</span><br><span class="hljs-comment"># 1. 分批处理</span><br><span class="hljs-function"><span class="hljs-title">split_samples_into_batches</span></span>() {<br>    <span class="hljs-built_in">local</span> batch_size=50<br>    <span class="hljs-built_in">local</span> sample_list=<span class="hljs-string">"all_samples.txt"</span><br>    <br>    <span class="hljs-built_in">split</span> -l <span class="hljs-variable">${batch_size}</span> <span class="hljs-variable">${sample_list}</span> batch_<br>    <br>    <span class="hljs-keyword">for</span> batch <span class="hljs-keyword">in</span> batch_*; <span class="hljs-keyword">do</span><br>        <span class="hljs-built_in">echo</span> <span class="hljs-string">"处理批次: <span class="hljs-variable">${batch}</span>"</span><br>        process_batch <span class="hljs-variable">${batch}</span><br>    <span class="hljs-keyword">done</span><br>}<br><br><span class="hljs-comment"># 2. 增量式联合分型</span><br><span class="hljs-function"><span class="hljs-title">incremental_joint_calling</span></span>() {<br>    <span class="hljs-comment"># 先处理核心样本</span><br>    gtx joint -r ref.fa --sample-name-map core_samples.txt -o core.vcf.gz<br>    <br>    <span class="hljs-comment"># 逐步添加新样本</span><br>    <span class="hljs-keyword">for</span> new_sample <span class="hljs-keyword">in</span> new_samples/*.g.vcf.gz; <span class="hljs-keyword">do</span><br>        gtx joint \<br>            -r ref.fa \<br>            -v core.vcf.gz \<br>            -v <span class="hljs-variable">${new_sample}</span> \<br>            -o updated_core.vcf.gz<br>        <span class="hljs-built_in">mv</span> updated_core.vcf.gz core.vcf.gz<br>    <span class="hljs-keyword">done</span><br>}<br><br><span class="hljs-comment"># 3. 内存优化</span><br><span class="hljs-built_in">export</span> JAVA_OPTS=<span class="hljs-string">"-Xmx200g -XX:+UseG1GC"</span><br><span class="hljs-built_in">export</span> GTX_MEMORY=<span class="hljs-string">"200g"</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 大样本量优化策略</span>
+<span class="token comment"># 1. 分批处理</span>
+<span class="token function-name function">split_samples_into_batches</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token builtin class-name">local</span> <span class="token assign-left variable">batch_size</span><span class="token operator">=</span><span class="token number">50</span>
+    <span class="token builtin class-name">local</span> <span class="token assign-left variable">sample_list</span><span class="token operator">=</span><span class="token string">"all_samples.txt"</span>
+    
+    <span class="token function">split</span> <span class="token parameter variable">-l</span> <span class="token variable">${batch_size}</span> <span class="token variable">${sample_list}</span> batch_
+    
+    <span class="token keyword">for</span> <span class="token for-or-select variable">batch</span> <span class="token keyword">in</span> batch_*<span class="token punctuation">;</span> <span class="token keyword">do</span>
+        <span class="token builtin class-name">echo</span> <span class="token string">"处理批次: <span class="token variable">${batch}</span>"</span>
+        process_batch <span class="token variable">${batch}</span>
+    <span class="token keyword">done</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment"># 2. 增量式联合分型</span>
+<span class="token function-name function">incremental_joint_calling</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment"># 先处理核心样本</span>
+    gtx joint <span class="token parameter variable">-r</span> ref.fa --sample-name-map core_samples.txt <span class="token parameter variable">-o</span> core.vcf.gz
+    
+    <span class="token comment"># 逐步添加新样本</span>
+    <span class="token keyword">for</span> <span class="token for-or-select variable">new_sample</span> <span class="token keyword">in</span> new_samples/*.g.vcf.gz<span class="token punctuation">;</span> <span class="token keyword">do</span>
+        gtx joint <span class="token punctuation">\</span>
+            <span class="token parameter variable">-r</span> ref.fa <span class="token punctuation">\</span>
+            <span class="token parameter variable">-v</span> core.vcf.gz <span class="token punctuation">\</span>
+            <span class="token parameter variable">-v</span> <span class="token variable">${new_sample}</span> <span class="token punctuation">\</span>
+            <span class="token parameter variable">-o</span> updated_core.vcf.gz
+        <span class="token function">mv</span> updated_core.vcf.gz core.vcf.gz
+    <span class="token keyword">done</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment"># 3. 内存优化</span>
+<span class="token builtin class-name">export</span> <span class="token assign-left variable">JAVA_OPTS</span><span class="token operator">=</span><span class="token string">"-Xmx200g -XX:+UseG1GC"</span>
+<span class="token builtin class-name">export</span> <span class="token assign-left variable">GTX_MEMORY</span><span class="token operator">=</span><span class="token string">"200g"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="VCF合并优化"><a class="header-anchor" href="#VCF合并优化">¶</a>VCF合并优化</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 大文件合并优化</span><br><span class="hljs-function"><span class="hljs-title">efficient_vcf_merge</span></span>() {<br>    <span class="hljs-comment"># 1. 预处理VCF文件</span><br>    <span class="hljs-keyword">for</span> vcf <span class="hljs-keyword">in</span> *.vcf.gz; <span class="hljs-keyword">do</span><br>        <span class="hljs-comment"># 标准化变异表示</span><br>        bcftools norm -m-both -f reference.fasta <span class="hljs-variable">${vcf}</span> \<br>        | bcftools norm -d both -o normalized_<span class="hljs-variable">${vcf}</span><br>    <span class="hljs-keyword">done</span><br>    <br>    <span class="hljs-comment"># 2. 分区域合并</span><br>    <span class="hljs-keyword">for</span> chr <span class="hljs-keyword">in</span> {1..22} X Y; <span class="hljs-keyword">do</span><br>        <span class="hljs-built_in">echo</span> <span class="hljs-string">"合并染色体: <span class="hljs-variable">${chr}</span>"</span><br>        bcftools merge \<br>            --regions chr<span class="hljs-variable">${chr}</span> \<br>            normalized_*.vcf.gz \<br>            -O z -o chr<span class="hljs-variable">${chr}</span>_merged.vcf.gz<br>    <span class="hljs-keyword">done</span><br>    <br>    <span class="hljs-comment"># 3. 合并所有染色体</span><br>    bcftools concat chr*_merged.vcf.gz -O z -o final_merged.vcf.gz<br>}<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 大文件合并优化</span>
+<span class="token function-name function">efficient_vcf_merge</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment"># 1. 预处理VCF文件</span>
+    <span class="token keyword">for</span> <span class="token for-or-select variable">vcf</span> <span class="token keyword">in</span> *.vcf.gz<span class="token punctuation">;</span> <span class="token keyword">do</span>
+        <span class="token comment"># 标准化变异表示</span>
+        bcftools norm -m-both <span class="token parameter variable">-f</span> reference.fasta <span class="token variable">${vcf}</span> <span class="token punctuation">\</span>
+        <span class="token operator">|</span> bcftools norm <span class="token parameter variable">-d</span> both <span class="token parameter variable">-o</span> normalized_<span class="token variable">${vcf}</span>
+    <span class="token keyword">done</span>
+    
+    <span class="token comment"># 2. 分区域合并</span>
+    <span class="token keyword">for</span> <span class="token for-or-select variable">chr</span> <span class="token keyword">in</span> <span class="token punctuation">{</span><span class="token number">1</span><span class="token punctuation">..</span><span class="token number">22</span><span class="token punctuation">}</span> X Y<span class="token punctuation">;</span> <span class="token keyword">do</span>
+        <span class="token builtin class-name">echo</span> <span class="token string">"合并染色体: <span class="token variable">${chr}</span>"</span>
+        bcftools merge <span class="token punctuation">\</span>
+            <span class="token parameter variable">--regions</span> chr<span class="token variable">${chr}</span> <span class="token punctuation">\</span>
+            normalized_*.vcf.gz <span class="token punctuation">\</span>
+            <span class="token parameter variable">-O</span> z <span class="token parameter variable">-o</span> chr<span class="token variable">${chr}</span>_merged.vcf.gz
+    <span class="token keyword">done</span>
+    
+    <span class="token comment"># 3. 合并所有染色体</span>
+    bcftools concat chr*_merged.vcf.gz <span class="token parameter variable">-O</span> z <span class="token parameter variable">-o</span> final_merged.vcf.gz
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
 <h2 id="📈-实际案例分析"><a class="header-anchor" href="#📈-实际案例分析">¶</a>📈 实际案例分析</h2>
 <h3 id="案例1-大豆育种项目"><a class="header-anchor" href="#案例1-大豆育种项目">¶</a>案例1: 大豆育种项目</h3>
@@ -569,7 +720,15 @@
 </ul>
 <p><strong>方法选择:</strong> gVCF联合分型</p>
 <p><strong>结果对比:</strong></p>
-<figure class="highlight nestedtext"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs nestedtext"><span class="hljs-attribute">传统VCF合并方法</span><span class="hljs-punctuation">:</span><br><span class="hljs-bullet">-</span> <span class="hljs-string">检测到SNP: 4.2M</span><br><span class="hljs-bullet">-</span> <span class="hljs-string">显著关联位点: 12个</span><br><span class="hljs-bullet">-</span> <span class="hljs-string">解释表型变异: 35%</span><br><br><span class="hljs-attribute">gVCF联合分型方法</span><span class="hljs-punctuation">:</span><br><span class="hljs-bullet">-</span> <span class="hljs-string">检测到SNP: 5.1M (+21%)</span><br><span class="hljs-bullet">-</span> <span class="hljs-string">显著关联位点: 18个 (+50%)</span><br><span class="hljs-bullet">-</span> <span class="hljs-string">解释表型变异: 47% (+34%)</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">传统VCF合并方法:
+- 检测到SNP: 4.2M
+- 显著关联位点: 12个
+- 解释表型变异: 35%
+
+gVCF联合分型方法:
+- 检测到SNP: 5.1M (+21%)
+- 显著关联位点: 18个 (+50%)
+- 解释表型变异: 47% (+34%)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="案例2-人类疾病研究"><a class="header-anchor" href="#案例2-人类疾病研究">¶</a>案例2: 人类疾病研究</h3>
 <p><strong>项目背景:</strong></p>
 <ul>
@@ -608,7 +767,7 @@
 <hr>
 <h2 id="📚-总结"><a class="header-anchor" href="#📚-总结">¶</a>📚 总结</h2>
 <h3 id="核心要点回顾"><a class="header-anchor" href="#核心要点回顾">¶</a>核心要点回顾</h3>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -638,7 +797,7 @@
 <td>低计算成本，适合预研</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h3 id="🎯-最终建议"><a class="header-anchor" href="#🎯-最终建议">¶</a>🎯 最终建议</h3>
 <ol>
 <li><strong>🔬 科研项目优先选择gVCF联合分型</strong>
@@ -696,369 +855,132 @@
 <p><strong>免责声明</strong><br>
 本文档仅供学术交流使用，具体应用请结合实际项目需求和计算资源情况。不同工具和版本可能存在差异，请以官方文档为准。</p>
 
-                
-              </div>
-            
-            <hr/>
-            <div>
-              <div class="post-metas my-3">
-  
-    <div class="post-meta mr-3 d-flex align-items-center">
-      <i class="iconfont icon-category"></i>
-      
+    </div>
 
-<span class="category-chains">
-  
-  
     
-      <span class="category-chain">
-        
-  <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/" class="category-chain-item">生物信息学</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-    </div>
-  
-  
-    <div class="post-meta">
-      <i class="iconfont icon-tags"></i>
-      
-        <a href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/" class="print-no-link">#生物信息学</a>
-      
-    </div>
-  
-</div>
-
-
-              
-  
-
-  <div class="license-box my-3">
-    <div class="license-title">
-      <div>关于VCF和gVCF</div>
-      <div>https://lixiang117423.github.io/article/gvcfVSvcf/</div>
-    </div>
-    <div class="license-meta">
-      
-        <div class="license-meta-item">
-          <div>作者</div>
-          <div>李详【Xiang LI】</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>发布于</div>
-          <div>2025年8月14日</div>
-        </div>
-      
-      
-      
-        <div class="license-meta-item">
-          <div>许可协议</div>
-          <div>
-            
-              
-              
-                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
-                    <i class="iconfont icon-cc-by"></i>
-                  </span>
-                </a>
-              
-            
-          </div>
-        </div>
-      
-    </div>
-    <div class="license-icon iconfont"></div>
-  </div>
-
-
-
-              
-                <div class="post-prevnext my-3">
-                  <article class="post-prev col-6">
-                    
-                    
-                      <a href="/article/biopytools_blast/" title="biopytools中blast的用法">
-                        <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">biopytools中blast的用法</span>
-                        <span class="visible-mobile">上一篇</span>
-                      </a>
-                    
-                  </article>
-                  <article class="post-next col-6">
-                    
-                    
-                      <a href="/article/methylkit/" title="配置methylKit环境">
-                        <span class="hidden-mobile">配置methylKit环境</span>
-                        <span class="visible-mobile">下一篇</span>
-                        <i class="iconfont icon-arrowright"></i>
-                      </a>
-                    
-                  </article>
-                </div>
-              
-            </div>
-
-            
-          </article>
-        </div>
+    <section class="hig-copyright-card" aria-label="版权声明">
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">本文作者：</span>
+        <span>小蓝哥</span>
       </div>
-    </div>
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">原文链接：</span>
+        <a href="https://lixiang117423.github.io/article/gvcfVSvcf/">https://lixiang117423.github.io/article/gvcfVSvcf/</a>
+      </div>
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">版权声明：</span>
+        <span>本博客文章默认采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可协议，转载请注明出处。</span>
+      </div>
+    </section>
+    
 
-    <div class="side-col d-none d-lg-block col-lg-2">
+    
+    <nav class="hig-prev-next" aria-label="上下篇导航">
       
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
-
-    </div>
-  </div>
-</div>
-
-
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-    
-
-    
-      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
-        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      <a class="hig-nav-card" href="/article/biopytools_blast/">
+        <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
+        <span class="hig-nav-card-title">biopytools中blast的用法</span>
       </a>
-    
+      
 
+      
+      <a class="hig-nav-card is-next" href="/article/methylkit/">
+        <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+        <span class="hig-nav-card-title">配置methylKit环境</span>
+      </a>
+      
+    </nav>
     
-      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header text-center">
-        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
-        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body mx-3">
-        <div class="md-form mb-5">
-          <input type="text" id="local-search-input" class="form-control validate">
-          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
-        </div>
-        <div class="list-group" id="local-search-result"></div>
-      </div>
-    </div>
-  </div>
+  </article>
+
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B-vs-VCF%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6%EF%BC%9A%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%E7%9A%84%E4%B8%A4%E7%A7%8D%E7%AD%96%E7%95%A5"><span class="toc-text">gVCF联合分型 vs VCF文件合并：深度解析变异检测的两种策略</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%96-%E7%9B%AE%E5%BD%95"><span class="toc-text">📖 目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%A6%82%E8%BF%B0"><span class="toc-text">🎯 概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AC-%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86"><span class="toc-text">🔬 技术原理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E5%B7%A5%E4%BD%9C%E6%9C%BA%E5%88%B6"><span class="toc-text">gVCF联合分型工作机制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#VCF%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6%E5%B7%A5%E4%BD%9C%E6%9C%BA%E5%88%B6"><span class="toc-text">VCF文件合并工作机制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8A-%E8%AF%A6%E7%BB%86%E5%AF%B9%E6%AF%94"><span class="toc-text">📊 详细对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%B7%AE%E5%BC%82%E5%AF%B9%E6%AF%94%E8%A1%A8"><span class="toc-text">核心差异对比表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%E6%95%88%E6%9E%9C%E5%AF%B9%E6%AF%94"><span class="toc-text">变异检测效果对比</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%A3%80%E6%B5%8B%E7%81%B5%E6%95%8F%E5%BA%A6"><span class="toc-text">🎯 检测灵敏度</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%8A-%E8%B4%A8%E9%87%8F%E5%88%86%E6%95%B0%E6%94%B9%E5%96%84"><span class="toc-text">📊 质量分数改善</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%A8-%E5%AE%9E%E9%99%85%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">🎨 实际应用场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%A7%AC-%E6%8E%A8%E8%8D%90%E4%BD%BF%E7%94%A8gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E7%9A%84%E5%9C%BA%E6%99%AF"><span class="toc-text">🧬 推荐使用gVCF联合分型的场景</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%AC-%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E7%A0%94%E7%A9%B6"><span class="toc-text">🔬 群体遗传学研究</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%A7%AA-%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B3%E8%81%94%E5%88%86%E6%9E%90%EF%BC%88GWAS%EF%BC%89"><span class="toc-text">🧪 全基因组关联分析（GWAS）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8F%A5-%E4%B8%B4%E5%BA%8A%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AD%A6"><span class="toc-text">🏥 临床基因组学</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%81-%E6%8E%A8%E8%8D%90%E4%BD%BF%E7%94%A8VCF%E5%90%88%E5%B9%B6%E7%9A%84%E5%9C%BA%E6%99%AF"><span class="toc-text">📁 推荐使用VCF合并的场景</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E2%9A%A1-%E5%BF%AB%E9%80%9F%E6%95%B0%E6%8D%AE%E6%95%B4%E5%90%88"><span class="toc-text">⚡ 快速数据整合</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%92%BB-%E8%B5%84%E6%BA%90%E5%8F%97%E9%99%90%E7%8E%AF%E5%A2%83"><span class="toc-text">💻 资源受限环境</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%92%BB-%E4%BB%A3%E7%A0%81%E7%A4%BA%E4%BE%8B"><span class="toc-text">💻 代码示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="toc-text">gVCF联合分型完整流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A41%EF%BC%9A%E7%94%9F%E6%88%90gVCF%E6%96%87%E4%BB%B6"><span class="toc-text">步骤1：生成gVCF文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A42%EF%BC%9A%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B"><span class="toc-text">步骤2：联合分型</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#VCF%E6%96%87%E4%BB%B6%E5%90%88%E5%B9%B6%E6%B5%81%E7%A8%8B"><span class="toc-text">VCF文件合并流程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E5%90%88%E5%B9%B6%E6%96%B9%E6%B3%95"><span class="toc-text">标准合并方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E7%BA%A7%E5%A4%84%E7%90%86%E8%84%9A%E6%9C%AC"><span class="toc-text">高级处理脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%9A%A1-%E6%80%A7%E8%83%BD%E8%AF%84%E4%BC%B0"><span class="toc-text">⚡ 性能评估</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E8%B5%84%E6%BA%90%E9%9C%80%E6%B1%82%E5%AF%B9%E6%AF%94"><span class="toc-text">计算资源需求对比</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E4%BD%BF%E7%94%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">内存使用模式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%84%E7%90%86%E6%97%B6%E9%97%B4%E5%AF%B9%E6%AF%94"><span class="toc-text">处理时间对比</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-text">结果质量评估</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%E6%8C%87%E6%A0%87"><span class="toc-text">变异检测指标</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E5%BB%BA%E8%AE%AE"><span class="toc-text">🎯 最佳实践建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E5%86%B3%E7%AD%96%E6%A0%91"><span class="toc-text">选择决策树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E5%AE%9E%E6%96%BD%E5%BB%BA%E8%AE%AE"><span class="toc-text">📋 实施建议</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%A7%AC-%E9%80%89%E6%8B%A9gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E5%BD%93%EF%BC%9A"><span class="toc-text">🧬 选择gVCF联合分型当：</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%81-%E9%80%89%E6%8B%A9VCF%E5%90%88%E5%B9%B6%E5%BD%93%EF%BC%9A"><span class="toc-text">📁 选择VCF合并当：</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%A7-%E4%BC%98%E5%8C%96%E7%AD%96%E7%95%A5"><span class="toc-text">🔧 优化策略</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#gVCF%E8%81%94%E5%90%88%E5%88%86%E5%9E%8B%E4%BC%98%E5%8C%96"><span class="toc-text">gVCF联合分型优化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#VCF%E5%90%88%E5%B9%B6%E4%BC%98%E5%8C%96"><span class="toc-text">VCF合并优化</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%88-%E5%AE%9E%E9%99%85%E6%A1%88%E4%BE%8B%E5%88%86%E6%9E%90"><span class="toc-text">📈 实际案例分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B1-%E5%A4%A7%E8%B1%86%E8%82%B2%E7%A7%8D%E9%A1%B9%E7%9B%AE"><span class="toc-text">案例1: 大豆育种项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B2-%E4%BA%BA%E7%B1%BB%E7%96%BE%E7%97%85%E7%A0%94%E7%A9%B6"><span class="toc-text">案例2: 人类疾病研究</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E6%9C%AA%E6%9D%A5%E5%8F%91%E5%B1%95%E8%B6%8B%E5%8A%BF"><span class="toc-text">🔮 未来发展趋势</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%80%E6%9C%AF%E5%8F%91%E5%B1%95%E6%96%B9%E5%90%91"><span class="toc-text">技术发展方向</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%9A%80-%E7%AE%97%E6%B3%95%E4%BC%98%E5%8C%96"><span class="toc-text">🚀 算法优化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%8A-%E8%B4%A8%E9%87%8F%E6%8F%90%E5%8D%87"><span class="toc-text">📊 质量提升</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%A7-%E5%B7%A5%E5%85%B7%E7%94%9F%E6%80%81"><span class="toc-text">🔧 工具生态</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E6%80%BB%E7%BB%93"><span class="toc-text">📚 总结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E5%9B%9E%E9%A1%BE"><span class="toc-text">核心要点回顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%9C%80%E7%BB%88%E5%BB%BA%E8%AE%AE"><span class="toc-text">🎯 最终建议</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8C%9F-%E5%85%B3%E9%94%AE%E6%B4%9E%E5%AF%9F"><span class="toc-text">🌟 关键洞察</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%96-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">📖 参考资料</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E6%96%87%E6%A1%A3"><span class="toc-text">相关工具文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E6%9C%AF%E6%96%87%E7%8C%AE"><span class="toc-text">学术文献</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E8%B5%84%E6%BA%90"><span class="toc-text">在线资源</span></a></li></ol></li></ol></li></ol></nav>
+  </aside>
+  
 </div>
 
-    
-
-    
   </main>
 
-  <footer>
-    <div class="footer-inner">
   
-  
-  
+<footer class="hig-footer" role="contentinfo">
+  <div class="hig-footer-inner">
+    <div class="hig-footer-copy tabular-nums">
+      © 2020–2026 小蓝哥 · 小蓝哥的知识荒原
+    </div>
+
+    <div class="hig-footer-links">
+      
+      <a href="/atom.xml">RSS</a>
+      
+      
+      <a href="/sitemap.xml">Sitemap</a>
+      
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+    </div>
+
+    
+    <div class="hig-segmented" role="group" aria-label="外观模式选择">
+      <button type="button" class="hig-seg-btn" data-theme-set="auto" aria-pressed="true">自动</button>
+      <button type="button" class="hig-seg-btn" data-theme-set="light" aria-pressed="false">浅色</button>
+      <button type="button" class="hig-seg-btn" data-theme-set="dark" aria-pressed="false">深色</button>
+    </div>
+    
+  </div>
+</footer>
+
+  <div id="hig-spotlight" class="hig-spotlight" role="dialog" aria-modal="true" aria-label="Spotlight 站内搜索" aria-hidden="true">
+  <div class="hig-spotlight-panel">
+    <div class="hig-spotlight-input-row">
+      <svg class="hig-icon hig-icon-search" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+      <input
+        id="hig-spotlight-input"
+        class="hig-spotlight-input"
+        type="search"
+        placeholder="搜索文章标题、分类、标签或正文…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索站内文章"
+      >
+      <button id="hig-spotlight-close" type="button" class="hig-icon-btn" aria-label="关闭搜索">
+        <svg class="hig-icon hig-icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div id="hig-spotlight-results" class="hig-spotlight-results" role="listbox" aria-label="搜索结果">
+      <div class="hig-spotlight-hint">输入关键词即时检索全部文章</div>
+    </div>
+
+    <div class="hig-spotlight-footer">
+      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
+    </div>
+  </div>
 </div>
 
-  </footer>
 
-  <!-- Scripts -->
-  
-  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
-  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+  <div id="hig-lightbox" class="hig-lightbox" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true">
+    <button id="hig-lightbox-close" type="button" class="hig-lightbox-close" aria-label="关闭图片预览">
+      <svg class="hig-icon hig-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+    </button>
+    <img id="hig-lightbox-img" class="hig-lightbox-img" src="" alt="">
+    <div id="hig-lightbox-caption" class="hig-lightbox-caption"></div>
+  </div>
 
-  <script>
-    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
-    NProgress.start()
-    window.addEventListener('load', function() {
-      NProgress.done();
-    })
-  </script>
+  <button id="hig-back-top" type="button" class="hig-back-top" aria-label="返回顶部" title="返回顶部">
+    <svg class="hig-icon hig-icon-arrow-up" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
+  </button>
 
+  <div id="hig-toast" class="hig-toast" role="status" aria-live="polite"></div>
 
-<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
-<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
-<script  src="/js/events.js" ></script>
-<script  src="/js/plugins.js" ></script>
-
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
-
-
-
-
-  
-    
-      <script  src="/js/img-lazyload.js" ></script>
-    
-  
-
-
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    window.tocbot.init(Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc));
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-      }
-    });
-  });
-</script>
-
-
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
-
-  <script>Fluid.plugins.codeWidget();</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
-    window.anchors.options = {
-      placement: CONFIG.anchorjs.placement,
-      visible  : CONFIG.anchorjs.visible
-    };
-    if (CONFIG.anchorjs.icon) {
-      window.anchors.options.icon = CONFIG.anchorjs.icon;
-    }
-    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-    var res = [];
-    for (var item of el) {
-      res.push('.markdown-body > ' + item.trim());
-    }
-    if (CONFIG.anchorjs.placement === 'left') {
-      window.anchors.options.class = 'anchorjs-link-left';
-    }
-    window.anchors.add(res.join(', '));
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('anchors' in window) {
-        anchors.removeAll();
-        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-        var res = [];
-        for (var item of el) {
-          res.push('.markdown-body > ' + item.trim());
-        }
-        if (CONFIG.anchorjs.placement === 'left') {
-          anchors.options.class = 'anchorjs-link-left';
-        }
-        anchors.add(res.join(', '));
-      }
-    });
-  });
-</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
-
-
-  <script>Fluid.plugins.imageCaption();</script>
-
-  <script  src="/js/local-search.js" ></script>
-
-
-
-
-
-<!-- 主题的启动项，将它保持在最底部 -->
-<!-- the boot of the theme, keep it at the bottom -->
-<script  src="/js/boot.js" ></script>
-
+  <script defer src="/js/apple-hig.js"></script>
 
   
 
-  <noscript>
-    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
-  </noscript>
+  
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js" onload="window.__higRenderMermaid && window.__higRenderMermaid()"></script>
+  
 </body>
 </html>

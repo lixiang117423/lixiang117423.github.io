@@ -1,298 +1,222 @@
 
-
 <!DOCTYPE html>
-<html lang="zh-CN" data-default-color-scheme=auto>
-
-
-
+<html lang="zh-CN" data-root="/">
 <head>
   <meta charset="UTF-8">
-
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
-  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>关于拷贝数变异CNVs · 小蓝哥的知识荒原</title>
+  <meta name="description" content="🧬 CNV分析全攻略：从传统方法到泛基因组时代 📖 拷贝数变异（Copy Number Variants, CNVs）是基因组学中的重要研究内容。本文将从基础概念开始，详细介绍各种CNV检测方法，特别是最新的泛基因组分析策略。 📋 目录 🔍 什么是CNV？ 🛠️ 传统C…">
   
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  
-  <meta name="theme-color" content="#2f4154">
-  <meta name="author" content="李详【Xiang LI】">
-  <meta name="keywords" content="">
-  <meta name="google-site-verification" content="W0bd7QAXqv4_2p37UlvKzRbXgPQWZun5DbrUuQtdSI4">
-  
-    <meta name="description" content="🧬 CNV分析全攻略：从传统方法到泛基因组时代  📖 拷贝数变异（Copy Number Variants, CNVs）是基因组学中的重要研究内容。本文将从基础概念开始，详细介绍各种CNV检测方法，特别是最新的泛基因组分析策略。  ¶📋 目录  🔍 什么是CNV？ 🛠️ 传统CNV检测方法 💻 基于测序数据的计算方法 🌟 泛基因组时代的CNV分析 📊 实用工具推荐 🎯 实战建议">
-<meta property="og:type" content="article">
-<meta property="og:title" content="关于拷贝数变异CNVs">
-<meta property="og:url" content="https://lixiang117423.github.io/article/cnvs/index.html">
-<meta property="og:site_name" content="小蓝哥的知识荒原">
-<meta property="og:description" content="🧬 CNV分析全攻略：从传统方法到泛基因组时代  📖 拷贝数变异（Copy Number Variants, CNVs）是基因组学中的重要研究内容。本文将从基础概念开始，详细介绍各种CNV检测方法，特别是最新的泛基因组分析策略。  ¶📋 目录  🔍 什么是CNV？ 🛠️ 传统CNV检测方法 💻 基于测序数据的计算方法 🌟 泛基因组时代的CNV分析 📊 实用工具推荐 🎯 实战建议">
-<meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2025-07-01T08:53:47.000Z">
-<meta property="article:modified_time" content="2025-11-14T08:27:55.242Z">
-<meta property="article:author" content="小蓝哥">
-<meta property="article:tag" content="生物信息学">
-<meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/favicon.png">
   
   
+  <link rel="apple-touch-icon" href="/img/favicon.png">
   
-  <title>关于拷贝数变异CNVs - 小蓝哥的知识荒原</title>
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
-
-
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
-
-
-
-<!-- 主题依赖的图标库，不要自行修改 -->
-<!-- Do not modify the link that theme dependent icons -->
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
-
-
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
-
-
-<link  rel="stylesheet" href="/css/main.css" />
-
-
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
   
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  <link rel="alternate" type="application/atom+xml" title="小蓝哥的知识荒原" href="/atom.xml">
   
-
-
-
-
-  <script id="fluid-configs">
-    var Fluid = window.Fluid || {};
-    Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"lixiang117423.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":true,"offset_factor":3},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
-
-    if (CONFIG.web_analytics.follow_dnt) {
-      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
-    }
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('hig-theme-preference');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
   </script>
-  <script  src="/js/utils.js" ></script>
-  <script  src="/js/color-schema.js" ></script>
-  
-
-
-  
+  <link rel="stylesheet" href="/css/apple-hig.css">
+  <link rel="stylesheet" href="/css/code-xcode.css">
 <meta name="generator" content="Hexo 6.3.0">
 <style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
-<link rel="alternate" href="/atom.xml" title="小蓝哥的知识荒原" type="application/atom+xml">
 </head>
-
-
 <body>
+  <a class="hig-skip-link" href="#hig-main-content">跳至正文内容</a>
+
+  
+  <div class="hig-read-progress" aria-hidden="true">
+    <div id="hig-read-progress-bar" class="hig-read-progress-bar"></div>
+  </div>
   
 
-  <header>
-    
-
-<div class="header-inner" style="height: 70vh;">
-  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <strong>小蓝哥的知识荒原</strong>
+  
+<div class="hig-navbar-wrap">
+  <header class="hig-navbar" role="banner">
+    <a class="hig-brand" href="/">
+      
+      <img class="hig-brand-avatar" src="/img/head.png" alt="" width="24" height="24">
+      
+      <span>小蓝哥的知识荒原</span>
     </a>
 
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
-
-    <!-- Collapsible content -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ml-auto text-center">
+    <nav aria-label="主导航">
+      <ul class="hig-nav-links">
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/" target="_self">
-                <i class="iconfont icon-home-fill"></i>
-                <span>首页</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/">
+            首页
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/archives/" target="_self">
-                <i class="iconfont icon-archive-fill"></i>
-                <span>归档</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/archives/">
+            归档
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/" target="_self">
-                <i class="iconfont icon-category-fill"></i>
-                <span>分类</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/categories/">
+            分类
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/tags/" target="_self">
-                <i class="iconfont icon-tags-fill"></i>
-                <span>标签</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/tags/">
+            标签
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/about/" target="_self">
-                <i class="iconfont icon-user-fill"></i>
-                <span>关于</span>
-              </a>
-            </li>
-          
+        <li>
+          <a class="hig-nav-link" href="/about/">
+            关于
+          </a>
+        </li>
         
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/links/" target="_self">
-                <i class="iconfont icon-link-fill"></i>
-                <span>友链</span>
-              </a>
-            </li>
-          
-        
-        
-          <li class="nav-item" id="search-btn">
-            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
-              <i class="iconfont icon-search"></i>
-            </a>
-          </li>
-          
-        
-        
-          <li class="nav-item" id="color-toggle-btn">
-            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
-              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
-            </a>
-          </li>
+        <li>
+          <a class="hig-nav-link" href="/links/">
+            友链
+          </a>
+        </li>
         
       </ul>
+    </nav>
+
+    <div class="hig-nav-actions">
+      <button type="button" class="hig-search-trigger" data-open-spotlight aria-label="打开站内搜索">
+        <svg class="hig-icon hig-icon-search" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+        <span class="hig-search-label">搜索</span>
+        <kbd class="hig-kbd">⌘K</kbd>
+      </button>
+
+      <button id="hig-nav-theme-btn" type="button" class="hig-icon-btn" aria-label="切换外观模式" title="切换外观模式">
+        <svg class="hig-icon hig-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path></svg>
+      </button>
+
+      <button id="hig-mobile-menu-btn" type="button" class="hig-icon-btn hig-mobile-menu-btn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="hig-mobile-sheet">
+        <span class="hig-menu-icon-open"><svg class="hig-icon hig-icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span>
+        <span class="hig-menu-icon-close"><svg class="hig-icon hig-icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+      </button>
     </div>
-  </div>
+  </header>
+</div>
+
+<div id="hig-mobile-sheet-backdrop" class="hig-mobile-sheet-backdrop" aria-hidden="true"></div>
+<nav id="hig-mobile-sheet" class="hig-mobile-sheet" aria-label="移动端导航" aria-hidden="true">
+  <ul class="hig-mobile-nav-list">
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/">
+        <span>首页</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/archives/">
+        <span>归档</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/categories/">
+        <span>分类</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/tags/">
+        <span>标签</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/about/">
+        <span>关于</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/links/">
+        <span>友链</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+  </ul>
 </nav>
 
-  
 
-<div id="banner" class="banner" parallax=true
-     style="background: url('https://bing.biturl.top/?resolution=1920&format=image&index=0&mkt=zh-CN') no-repeat center center; background-size: cover;">
-  <div class="full-bg-img">
-    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
-      <div class="banner-text text-center fade-in-up">
-        <div class="h2">
-          
-            <span id="subtitle" data-typed-text="关于拷贝数变异CNVs"></span>
-          
-        </div>
+  <main id="hig-main-content" class="hig-main is-reader">
+    
+<div class="hig-reader-layout">
+  <article class="hig-article-card">
+    <nav class="hig-breadcrumb" aria-label="面包屑导航">
+      
+      <a href="/">首页</a>
+      <span aria-hidden="true">›</span>
+      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      
+    </nav>
 
-        
-          
-  <div class="mt-3">
-    
-    
-      <span class="post-meta">
-        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2025-07-01 16:53" pubdate>
-          2025年7月1日 下午
-        </time>
+    <h1 class="hig-article-title">关于拷贝数变异CNVs</h1>
+
+    <div class="hig-article-meta tabular-nums">
+      
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-calendar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <time datetime="2025-07-01T08:53:47.000Z">发布于 2025-07-01</time>
       </span>
-    
-  </div>
-
-  <div class="mt-1">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-chart"></i>
-        
-          1.5k 字
-        
+      
+      
+      <span class="hig-meta-item">更新于 2025-11-14</span>
+      
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        818 字
       </span>
-    
-
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-clock-fill"></i>
-        
-        
-        
-          13 分钟
-        
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+        约 3 分钟
       </span>
+    </div>
+
+    
+    <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+    </div>
     
 
     
-    
-  </div>
-
-
-        
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%F0%9F%A7%AC-CNV%E5%88%86%E6%9E%90%E5%85%A8%E6%94%BB%E7%95%A5%EF%BC%9A%E4%BB%8E%E4%BC%A0%E7%BB%9F%E6%96%B9%E6%B3%95%E5%88%B0%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%97%B6%E4%BB%A3"><span class="toc-text">🧬 CNV分析全攻略：从传统方法到泛基因组时代</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8B-%E7%9B%AE%E5%BD%95"><span class="toc-text">📋 目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%8D-%E4%BB%80%E4%B9%88%E6%98%AFCNV%EF%BC%9F"><span class="toc-text">🔍 什么是CNV？</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%9A-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-text">📚 基本概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9D%93-%E5%9F%BA%E5%9B%A0%E7%BB%84-vs-%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">❓ 基因组 vs 转录组</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E4%BC%A0%E7%BB%9FCNV%E6%A3%80%E6%B5%8B%E6%96%B9%E6%B3%95"><span class="toc-text">🛠️ 传统CNV检测方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%AC-%E5%AE%9E%E9%AA%8C%E6%A3%80%E6%B5%8B%E6%96%B9%E6%B3%95"><span class="toc-text">🔬 实验检测方法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1%EF%B8%8F%E2%83%A3-%E6%95%B0%E7%BB%84CGH-Array-CGH"><span class="toc-text">1️⃣ 数组CGH (Array-CGH)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2%EF%B8%8F%E2%83%A3-qPCR%E9%AA%8C%E8%AF%81"><span class="toc-text">2️⃣ qPCR验证</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%92%BB-%E5%9F%BA%E4%BA%8E%E6%B5%8B%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%9A%84%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">💻 基于测序数据的计算方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%88-%E5%9F%BA%E4%BA%8E%E8%A6%86%E7%9B%96%E6%B7%B1%E5%BA%A6-Read-Depth"><span class="toc-text">📈 基于覆盖深度 (Read Depth)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%97-%E5%9F%BA%E4%BA%8E%E9%85%8D%E5%AF%B9%E6%9C%AB%E7%AB%AF-Paired-end"><span class="toc-text">🔗 基于配对末端 (Paired-end)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9C%82%EF%B8%8F-%E5%9F%BA%E4%BA%8E%E5%88%86%E8%A3%82reads-Split-read"><span class="toc-text">✂️ 基于分裂reads (Split-read)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%A6-%E7%BB%BC%E5%90%88%E6%80%A7%E5%B7%A5%E5%85%B7%E5%8C%85"><span class="toc-text">📦 综合性工具包</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8C%9F-%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%97%B6%E4%BB%A3%E7%9A%84CNV%E5%88%86%E6%9E%90"><span class="toc-text">🌟 泛基因组时代的CNV分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9A%AB-%E4%BC%A0%E7%BB%9F%E6%96%B9%E6%B3%95%E7%9A%84%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-text">🚫 传统方法的局限性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8F-%E7%BA%BF%E6%80%A7%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84-Linear-Pangenome"><span class="toc-text">📏 线性泛基因组 (Linear Pangenome)</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8F%97%EF%B8%8F-%E6%9E%84%E5%BB%BA%E6%B5%81%E7%A8%8B"><span class="toc-text">🏗️ 构建流程</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%92%BB-%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">💻 实现代码</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%95%B8%EF%B8%8F-Graph%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84-Graph-Pangenome"><span class="toc-text">🕸️ Graph泛基因组 (Graph Pangenome)</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8E%A8-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="toc-text">🎨 核心概念</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%A7-%E4%B8%BB%E8%A6%81%E5%B7%A5%E5%85%B7"><span class="toc-text">🔧 主要工具</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%8A-%E6%96%B9%E6%B3%95%E5%AF%B9%E6%AF%94"><span class="toc-text">📊 方法对比</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8A-%E5%AE%9E%E7%94%A8%E5%B7%A5%E5%85%B7%E6%8E%A8%E8%8D%90"><span class="toc-text">📊 实用工具推荐</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8C%9F-%E6%96%B0%E6%89%8B%E6%8E%A8%E8%8D%90"><span class="toc-text">🌟 新手推荐</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8E%9B%EF%B8%8F-%E5%B7%A5%E5%85%B7%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97"><span class="toc-text">🎛️ 工具选择指南</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E5%AE%9E%E6%88%98%E5%BB%BA%E8%AE%AE"><span class="toc-text">🎯 实战建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9C%85-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">✅ 最佳实践</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9A%A0%EF%B8%8F-%E5%B8%B8%E8%A7%81%E9%99%B7%E9%98%B1"><span class="toc-text">⚠️ 常见陷阱</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%AE-%E6%9C%AA%E6%9D%A5%E8%B6%8B%E5%8A%BF"><span class="toc-text">🔮 未来趋势</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%80%BB%E7%BB%93"><span class="toc-text">🎯 总结</span></a></li></ol></li></ol></nav>
       </div>
-
-      
-    </div>
-  </div>
-</div>
-
-</div>
-
-  </header>
-
-  <main>
+    </details>
     
-      
 
-<div class="container-fluid nopadding-x">
-  <div class="row nomargin-x">
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-
-    </div>
-
-    <div class="col-lg-8 nopadding-x-md">
-      <div class="container nopadding-x-md" id="board-ctn">
-        <div id="board">
-          <article class="post-content mx-auto">
-            <h1 id="seo-header">关于拷贝数变异CNVs</h1>
-            
-            
-              <div class="markdown-body">
-                
-                <h1>🧬 CNV分析全攻略：从传统方法到泛基因组时代</h1>
+    <div class="hig-prose">
+      <h1 id="🧬-CNV分析全攻略：从传统方法到泛基因组时代">🧬 CNV分析全攻略：从传统方法到泛基因组时代</h1>
 <blockquote>
 <p>📖 拷贝数变异（Copy Number Variants, CNVs）是基因组学中的重要研究内容。本文将从基础概念开始，详细介绍各种CNV检测方法，特别是最新的泛基因组分析策略。</p>
 </blockquote>
@@ -314,10 +238,12 @@
 <li>🔸 <strong>正常情况</strong>：每一页（基因片段）都有标准份数（通常是2份）</li>
 <li>🔸 <strong>CNV情况</strong>：某些"页面"被额外复印或者丢失了</li>
 </ul>
-<figure class="highlight scss"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs scss">正常：  <span class="hljs-selector-attr">[基因A]</span> <span class="hljs-selector-attr">[基因A]</span>     (<span class="hljs-number">2</span>个拷贝)<br>CNV：   <span class="hljs-selector-attr">[基因A]</span>            (<span class="hljs-number">1</span>个拷贝 - 缺失)<br>       <span class="hljs-selector-attr">[基因A]</span> <span class="hljs-selector-attr">[基因A]</span> <span class="hljs-selector-attr">[基因A]</span> (<span class="hljs-number">3</span>个拷贝 - 重复)<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">正常：  [基因A] [基因A]     (2个拷贝)
+CNV：   [基因A]            (1个拷贝 - 缺失)
+       [基因A] [基因A] [基因A] (3个拷贝 - 重复)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="❓-基因组-vs-转录组"><a class="header-anchor" href="#❓-基因组-vs-转录组">¶</a>❓ 基因组 vs 转录组</h3>
 <p>很多人容易混淆这个概念：</p>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>🧬 基因组CNV</th>
@@ -338,22 +264,35 @@
 <td>用RNA-seq检测</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr>
 <h2 id="🛠️-传统CNV检测方法"><a class="header-anchor" href="#🛠️-传统CNV检测方法">¶</a>🛠️ 传统CNV检测方法</h2>
 <h3 id="🔬-实验检测方法"><a class="header-anchor" href="#🔬-实验检测方法">¶</a>🔬 实验检测方法</h3>
 <h4 id="1️⃣-数组CGH-Array-CGH"><a class="header-anchor" href="#1️⃣-数组CGH-Array-CGH">¶</a>1️⃣ 数组CGH (Array-CGH)</h4>
-<figure class="highlight"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs">💡 原理：比较样本和参考DNA的杂交信号<br>✅ 优点：成本低，操作简单<br>❌ 缺点：分辨率有限，需要预设探针<br>💰 适用：预算有限的初步筛查<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">💡 原理：比较样本和参考DNA的杂交信号
+✅ 优点：成本低，操作简单
+❌ 缺点：分辨率有限，需要预设探针
+💰 适用：预算有限的初步筛查<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="2️⃣-qPCR验证"><a class="header-anchor" href="#2️⃣-qPCR验证">¶</a>2️⃣ qPCR验证</h4>
-<figure class="highlight objectivec"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs objectivec">💡 原理：实时定量PCR检测特定区域拷贝数<br>✅ 优点：快速、准确、便宜  <br>❌ 缺点：只能检测已知区域，通量低<br>🎯 适用：验证候选<span class="hljs-built_in">CNV</span>区域<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">💡 原理：实时定量PCR检测特定区域拷贝数
+✅ 优点：快速、准确、便宜  
+❌ 缺点：只能检测已知区域，通量低
+🎯 适用：验证候选CNV区域<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
 <h2 id="💻-基于测序数据的计算方法"><a class="header-anchor" href="#💻-基于测序数据的计算方法">¶</a>💻 基于测序数据的计算方法</h2>
 <h3 id="📈-基于覆盖深度-Read-Depth"><a class="header-anchor" href="#📈-基于覆盖深度-Read-Depth">¶</a>📈 基于覆盖深度 (Read Depth)</h3>
 <p><strong>🔧 代表工具</strong>: <code>CNVnator</code>, <code>FREEC</code>, <code>cn.MOPS</code></p>
 <p><strong>💭 检测原理</strong>:</p>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">正常区域：覆盖深度 ≈ 30x<br>缺失区域：覆盖深度 ≈ 15x  (1个拷贝)<br>重复区域：覆盖深度 ≈ 45x  (3个拷贝)<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">正常区域：覆盖深度 ≈ 30x
+缺失区域：覆盖深度 ≈ 15x  <span class="token punctuation">(</span><span class="token number">1</span>个拷贝<span class="token punctuation">)</span>
+重复区域：覆盖深度 ≈ 45x  <span class="token punctuation">(</span><span class="token number">3</span>个拷贝<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
 <p><strong>🚀 使用示例</strong>:</p>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># CNVnator分析流程</span><br>cnvnator -root file.root -chrom 1 2 3 -tree sample.bam<br>cnvnator -root file.root -d reference_dir -his 100<br>cnvnator -root file.root -<span class="hljs-built_in">stat</span> 100<br>cnvnator -root file.root -partition 100<br>cnvnator -root file.root -call 100 &gt; cnv_results.txt<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># CNVnator分析流程</span>
+cnvnator <span class="token parameter variable">-root</span> file.root <span class="token parameter variable">-chrom</span> <span class="token number">1</span> <span class="token number">2</span> <span class="token number">3</span> <span class="token parameter variable">-tree</span> sample.bam
+cnvnator <span class="token parameter variable">-root</span> file.root <span class="token parameter variable">-d</span> reference_dir <span class="token parameter variable">-his</span> <span class="token number">100</span>
+cnvnator <span class="token parameter variable">-root</span> file.root <span class="token parameter variable">-stat</span> <span class="token number">100</span>
+cnvnator <span class="token parameter variable">-root</span> file.root <span class="token parameter variable">-partition</span> <span class="token number">100</span>
+cnvnator <span class="token parameter variable">-root</span> file.root <span class="token parameter variable">-call</span> <span class="token number">100</span> <span class="token operator">&gt;</span> cnv_results.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="🔗-基于配对末端-Paired-end"><a class="header-anchor" href="#🔗-基于配对末端-Paired-end">¶</a>🔗 基于配对末端 (Paired-end)</h3>
 <p><strong>🔧 代表工具</strong>: <code>BreakDancer</code>, <code>DELLY</code></p>
 <p><strong>💭 检测原理</strong>: 检测插入片段大小异常的reads pair</p>
@@ -361,7 +300,7 @@
 <p><strong>🔧 代表工具</strong>: <code>Pindel</code>, <code>SoftSV</code></p>
 <p><strong>💭 检测原理</strong>: 检测跨越断点的reads</p>
 <h3 id="📦-综合性工具包"><a class="header-anchor" href="#📦-综合性工具包">¶</a>📦 综合性工具包</h3>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>🛠️ 工具</th>
@@ -391,32 +330,64 @@
 <td>📏 PacBio/Nanopore数据</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr>
 <h2 id="🌟-泛基因组时代的CNV分析"><a class="header-anchor" href="#🌟-泛基因组时代的CNV分析">¶</a>🌟 泛基因组时代的CNV分析</h2>
 <h3 id="🚫-传统方法的局限性"><a class="header-anchor" href="#🚫-传统方法的局限性">¶</a>🚫 传统方法的局限性</h3>
 <p><strong>单一参考基因组的问题</strong>:</p>
-<figure class="highlight brainfuck"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs brainfuck"><span class="hljs-comment">参考基因组：</span>  <span class="hljs-literal">---</span><span class="hljs-title">[</span><span class="hljs-comment">基因A</span><span class="hljs-title">]</span><span class="hljs-literal">---</span><span class="hljs-title">[</span><span class="hljs-comment">基因B</span><span class="hljs-title">]</span><span class="hljs-literal">---</span><br><span class="hljs-comment">样本实际：</span>    <span class="hljs-literal">---</span><span class="hljs-title">[</span><span class="hljs-comment">基因A</span><span class="hljs-title">]</span><span class="hljs-literal">---</span><span class="hljs-title">[</span><span class="hljs-comment">基因A</span><span class="hljs-title">]</span><span class="hljs-literal">---</span><span class="hljs-title">[</span><span class="hljs-comment">基因B</span><span class="hljs-title">]</span><span class="hljs-literal">---</span><br><span class="hljs-comment">结果：        ❌ 漏检了基因A的重复！</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">参考基因组：  ---[基因A]---[基因B]---
+样本实际：    ---[基因A]---[基因A]---[基因B]---
+结果：        ❌ 漏检了基因A的重复！<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="📏-线性泛基因组-Linear-Pangenome"><a class="header-anchor" href="#📏-线性泛基因组-Linear-Pangenome">¶</a>📏 线性泛基因组 (Linear Pangenome)</h3>
 <h4 id="🏗️-构建流程"><a class="header-anchor" href="#🏗️-构建流程">¶</a>🏗️ 构建流程</h4>
-<pre><code class=" mermaid">graph LR
+<div class="hig-mermaid" data-mermaid-source="graph%20LR%0A%20%20%20%20A%5B%E5%A4%9A%E4%B8%AA%E5%9F%BA%E5%9B%A0%E7%BB%84%5D%20--%3E%20B%5B%E5%BA%8F%E5%88%97%E6%95%B4%E5%90%88%5D%0A%20%20%20%20B%20--%3E%20C%5B%E5%8E%BB%E9%87%8D%E5%A4%8D%5D%0A%20%20%20%20C%20--%3E%20D%5B%E7%BA%BF%E6%80%A7%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%5D"><pre class="mermaid">graph LR
     A[多个基因组] --&gt; B[序列整合]
     B --&gt; C[去重复]
-    C --&gt; D[线性泛基因组]
-</code></pre>
+    C --&gt; D[线性泛基因组]</pre></div>
 <h4 id="💻-实现代码"><a class="header-anchor" href="#💻-实现代码">¶</a>💻 实现代码</h4>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 1. 构建线性泛基因组</span><br><span class="hljs-built_in">cat</span> genome1.fa genome2.fa genome3.fa &gt; pangenome_linear.fa<br><br><span class="hljs-comment"># 2. 建立索引</span><br>bwa index pangenome_linear.fa<br><br><span class="hljs-comment"># 3. CNV检测</span><br>bwa mem pangenome_linear.fa sample.fq | \<br>  samtools view -Sb | \<br>  cnvnator -root sample.root -tree<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 1. 构建线性泛基因组</span>
+<span class="token function">cat</span> genome1.fa genome2.fa genome3.fa <span class="token operator">&gt;</span> pangenome_linear.fa
+
+<span class="token comment"># 2. 建立索引</span>
+bwa index pangenome_linear.fa
+
+<span class="token comment"># 3. CNV检测</span>
+bwa mem pangenome_linear.fa sample.fq <span class="token operator">|</span> <span class="token punctuation">\</span>
+  samtools view <span class="token parameter variable">-Sb</span> <span class="token operator">|</span> <span class="token punctuation">\</span>
+  cnvnator <span class="token parameter variable">-root</span> sample.root <span class="token parameter variable">-tree</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="🕸️-Graph泛基因组-Graph-Pangenome"><a class="header-anchor" href="#🕸️-Graph泛基因组-Graph-Pangenome">¶</a>🕸️ Graph泛基因组 (Graph Pangenome)</h3>
 <h4 id="🎨-核心概念"><a class="header-anchor" href="#🎨-核心概念">¶</a>🎨 核心概念</h4>
 <p>将基因组表示为<strong>图结构</strong>：</p>
-<figure class="highlight mathematica"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs mathematica">传统线性：  <span class="hljs-variable">A</span> ——— <span class="hljs-variable">B</span> ——— <span class="hljs-built_in">C</span> ——— <span class="hljs-built_in">D</span><br><br><span class="hljs-built_in">Graph</span>结构：        <span class="hljs-variable">B1</span><br>            <span class="hljs-variable">A</span> ———  ┴  ——— <span class="hljs-built_in">D</span>  <br>                  <span class="hljs-variable">B2</span> — <span class="hljs-built_in">C</span><br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">传统线性：  A ——— B ——— C ——— D
+
+Graph结构：        B1
+            A ———  ┴  ——— D  
+                  B2 — C<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="🔧-主要工具"><a class="header-anchor" href="#🔧-主要工具">¶</a>🔧 主要工具</h4>
 <p><strong>1️⃣ vg (Variation Graph)</strong></p>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 构建变异图</span><br>vg construct -r reference.fa -v variants.vcf &gt; graph.vg<br><br><span class="hljs-comment"># 建立索引  </span><br>vg index -x graph.xg graph.vg<br>vg index -g graph.gcsa graph.vg<br><br><span class="hljs-comment"># 比对到图</span><br>vg map -x graph.xg -g graph.gcsa -f reads.fq &gt; aligned.gam<br><br><span class="hljs-comment"># CNV检测</span><br>vg pack -x graph.xg -g aligned.gam -o packed.pack<br>vg call -k packed.pack graph.vg &gt; cnv_calls.vcf<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 构建变异图</span>
+vg construct <span class="token parameter variable">-r</span> reference.fa <span class="token parameter variable">-v</span> variants.vcf <span class="token operator">&gt;</span> graph.vg
+
+<span class="token comment"># 建立索引  </span>
+vg index <span class="token parameter variable">-x</span> graph.xg graph.vg
+vg index <span class="token parameter variable">-g</span> graph.gcsa graph.vg
+
+<span class="token comment"># 比对到图</span>
+vg map <span class="token parameter variable">-x</span> graph.xg <span class="token parameter variable">-g</span> graph.gcsa <span class="token parameter variable">-f</span> reads.fq <span class="token operator">&gt;</span> aligned.gam
+
+<span class="token comment"># CNV检测</span>
+vg pack <span class="token parameter variable">-x</span> graph.xg <span class="token parameter variable">-g</span> aligned.gam <span class="token parameter variable">-o</span> packed.pack
+vg call <span class="token parameter variable">-k</span> packed.pack graph.vg <span class="token operator">&gt;</span> cnv_calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><strong>2️⃣ Minigraph</strong></p>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 构建minigraph</span><br>minigraph -cxggs -t8 genome1.fa genome2.fa genome3.fa &gt; pangenome.gfa<br><br><span class="hljs-comment"># 变异检测</span><br>minimap2 -ax sr pangenome.gfa reads.fq | \<br>  samtools view -Sb | \<br>  cnv_detection_tool<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 构建minigraph</span>
+minigraph <span class="token parameter variable">-cxggs</span> <span class="token parameter variable">-t8</span> genome1.fa genome2.fa genome3.fa <span class="token operator">&gt;</span> pangenome.gfa
+
+<span class="token comment"># 变异检测</span>
+minimap2 <span class="token parameter variable">-ax</span> sr pangenome.gfa reads.fq <span class="token operator">|</span> <span class="token punctuation">\</span>
+  samtools view <span class="token parameter variable">-Sb</span> <span class="token operator">|</span> <span class="token punctuation">\</span>
+  cnv_detection_tool<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h4 id="📊-方法对比"><a class="header-anchor" href="#📊-方法对比">¶</a>📊 方法对比</h4>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>🏷️ 特征</th>
@@ -451,13 +422,19 @@
 <td>🟡 发展中</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr>
 <h2 id="📊-实用工具推荐"><a class="header-anchor" href="#📊-实用工具推荐">¶</a>📊 实用工具推荐</h2>
 <h3 id="🌟-新手推荐"><a class="header-anchor" href="#🌟-新手推荐">¶</a>🌟 新手推荐</h3>
-<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs bash">🎯 推荐流程：<br>1. 质控     → FastQC 检查数据质量<br>2. 比对     → BWA-MEM 或 minimap2  <br>3. CNV检测  → CNVnator (简单) 或 Manta (全面)<br>4. 过滤     → 移除低质量calls<br>5. 注释     → AnnotSV 或 VEP<br>6. 可视化   → IGV 查看结果<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">🎯 推荐流程：
+<span class="token number">1</span>. 质控     → FastQC 检查数据质量
+<span class="token number">2</span>. 比对     → BWA-MEM 或 minimap2  
+<span class="token number">3</span>. CNV检测  → CNVnator <span class="token punctuation">(</span>简单<span class="token punctuation">)</span> 或 Manta <span class="token punctuation">(</span>全面<span class="token punctuation">)</span>
+<span class="token number">4</span>. 过滤     → 移除低质量calls
+<span class="token number">5</span>. 注释     → AnnotSV 或 VEP
+<span class="token number">6</span>. 可视化   → IGV 查看结果<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="🎛️-工具选择指南"><a class="header-anchor" href="#🎛️-工具选择指南">¶</a>🎛️ 工具选择指南</h3>
-<table>
+<div class="hig-table-wrap"><table>
 <thead>
 <tr>
 <th>👤 用户类型</th>
@@ -492,15 +469,41 @@
 <td>最前沿技术</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <hr>
 <h2 id="🎯-实战建议"><a class="header-anchor" href="#🎯-实战建议">¶</a>🎯 实战建议</h2>
 <h3 id="✅-最佳实践"><a class="header-anchor" href="#✅-最佳实践">¶</a>✅ 最佳实践</h3>
-<figure class="highlight markdown"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs markdown">🔸 <span class="hljs-strong">**数据质控是关键**</span><br><span class="hljs-bullet">   -</span> 确保测序深度足够（≥30X）<br><span class="hljs-bullet">   -</span> 检查mapping质量<br><br>🔸 <span class="hljs-strong">**多工具验证**</span>  <br><span class="hljs-bullet">   -</span> CNV检测比SNP更具挑战性<br><span class="hljs-bullet">   -</span> 推荐至少使用2种不同算法<br><br>🔸 <span class="hljs-strong">**合理过滤**</span><br><span class="hljs-bullet">   -</span> 设置合适的size和质量阈值<br><span class="hljs-bullet">   -</span> 关注重复序列区域的结果<br><br>🔸 <span class="hljs-strong">**实验验证**</span><br><span class="hljs-bullet">   -</span> 对重要CNV进行qPCR验证<br><span class="hljs-bullet">   -</span> 特别是与表型相关的变异<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Markdown"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Markdown</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-markdown" data-language="markdown"><code class="language-markdown">🔸 <span class="token bold"><span class="token punctuation">**</span><span class="token content">数据质控是关键</span><span class="token punctuation">**</span></span>
+   <span class="token list punctuation">-</span> 确保测序深度足够（≥30X）
+   <span class="token list punctuation">-</span> 检查mapping质量
+
+🔸 <span class="token bold"><span class="token punctuation">**</span><span class="token content">多工具验证</span><span class="token punctuation">**</span></span>  
+   <span class="token list punctuation">-</span> CNV检测比SNP更具挑战性
+   <span class="token list punctuation">-</span> 推荐至少使用2种不同算法
+
+🔸 <span class="token bold"><span class="token punctuation">**</span><span class="token content">合理过滤</span><span class="token punctuation">**</span></span>
+   <span class="token list punctuation">-</span> 设置合适的size和质量阈值
+   <span class="token list punctuation">-</span> 关注重复序列区域的结果
+
+🔸 <span class="token bold"><span class="token punctuation">**</span><span class="token content">实验验证</span><span class="token punctuation">**</span></span>
+   <span class="token list punctuation">-</span> 对重要CNV进行qPCR验证
+   <span class="token list punctuation">-</span> 特别是与表型相关的变异<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="⚠️-常见陷阱"><a class="header-anchor" href="#⚠️-常见陷阱">¶</a>⚠️ 常见陷阱</h3>
-<figure class="highlight markdown"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs markdown">❌ <span class="hljs-strong">**避免这些错误**</span>：<br><br><span class="hljs-bullet">1.</span> 忽略重复序列区域的检测困难<br><span class="hljs-bullet">2.</span> 没有考虑测序深度的影响  <br><span class="hljs-bullet">3.</span> 过度依赖单一工具的结果<br><span class="hljs-bullet">4.</span> 忽略CNV的功能注释<br><span class="hljs-bullet">5.</span> 没有进行实验验证<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Markdown"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Markdown</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-markdown" data-language="markdown"><code class="language-markdown">❌ <span class="token bold"><span class="token punctuation">**</span><span class="token content">避免这些错误</span><span class="token punctuation">**</span></span>：
+
+<span class="token list punctuation">1.</span> 忽略重复序列区域的检测困难
+<span class="token list punctuation">2.</span> 没有考虑测序深度的影响  
+<span class="token list punctuation">3.</span> 过度依赖单一工具的结果
+<span class="token list punctuation">4.</span> 忽略CNV的功能注释
+<span class="token list punctuation">5.</span> 没有进行实验验证<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="🔮-未来趋势"><a class="header-anchor" href="#🔮-未来趋势">¶</a>🔮 未来趋势</h3>
-<figure class="highlight markdown"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs markdown">🚀 <span class="hljs-strong">**技术发展方向**</span>：<br><br>📏 长读长技术：PacBio HiFi, Oxford Nanopore<br>🕸️ 图算法优化：更好的图构建和遍历算法  <br>📐 标准化：统一的图基因组格式和标准<br>☁️ 云计算：处理大规模泛基因组数据的解决方案<br>🤖 AI集成：机器学习辅助的CNV检测和注释<br></code></pre></td></tr></tbody></table></figure>
+<div class="hig-codeblock" data-lang="Markdown"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Markdown</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-markdown" data-language="markdown"><code class="language-markdown">🚀 <span class="token bold"><span class="token punctuation">**</span><span class="token content">技术发展方向</span><span class="token punctuation">**</span></span>：
+
+📏 长读长技术：PacBio HiFi, Oxford Nanopore
+🕸️ 图算法优化：更好的图构建和遍历算法  
+📐 标准化：统一的图基因组格式和标准
+☁️ 云计算：处理大规模泛基因组数据的解决方案
+🤖 AI集成：机器学习辅助的CNV检测和注释<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
 <h2 id="🎯-总结"><a class="header-anchor" href="#🎯-总结">¶</a>🎯 总结</h2>
 <p>CNV分析正在从传统的单参考基因组方法向泛基因组方法转变。虽然新方法在计算复杂度上更具挑战性，但能够提供更全面和准确的变异检测结果。</p>
@@ -515,369 +518,132 @@
 <p><em>📧 如果你在CNV分析中遇到问题，欢迎在评论区讨论交流！</em></p>
 <p><em>🏷️ 标签：#生物信息学 #CNV #泛基因组 #基因组学 #变异检测</em></p>
 
-                
-              </div>
-            
-            <hr/>
-            <div>
-              <div class="post-metas my-3">
-  
-    <div class="post-meta mr-3 d-flex align-items-center">
-      <i class="iconfont icon-category"></i>
-      
+    </div>
 
-<span class="category-chains">
-  
-  
     
-      <span class="category-chain">
-        
-  <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/" class="category-chain-item">生物信息学</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-    </div>
-  
-  
-    <div class="post-meta">
-      <i class="iconfont icon-tags"></i>
-      
-        <a href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/" class="print-no-link">#生物信息学</a>
-      
-    </div>
-  
-</div>
-
-
-              
-  
-
-  <div class="license-box my-3">
-    <div class="license-title">
-      <div>关于拷贝数变异CNVs</div>
-      <div>https://lixiang117423.github.io/article/cnvs/</div>
-    </div>
-    <div class="license-meta">
-      
-        <div class="license-meta-item">
-          <div>作者</div>
-          <div>李详【Xiang LI】</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>发布于</div>
-          <div>2025年7月1日</div>
-        </div>
-      
-      
-      
-        <div class="license-meta-item">
-          <div>许可协议</div>
-          <div>
-            
-              
-              
-                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
-                    <i class="iconfont icon-cc-by"></i>
-                  </span>
-                </a>
-              
-            
-          </div>
-        </div>
-      
-    </div>
-    <div class="license-icon iconfont"></div>
-  </div>
-
-
-
-              
-                <div class="post-prevnext my-3">
-                  <article class="post-prev col-6">
-                    
-                    
-                      <a href="/article/parabricks/" title="超算上使用Parabricks">
-                        <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">超算上使用Parabricks</span>
-                        <span class="visible-mobile">上一篇</span>
-                      </a>
-                    
-                  </article>
-                  <article class="post-next col-6">
-                    
-                    
-                      <a href="/article/backup_conda/" title="自动备份conda环境信息和配置文件">
-                        <span class="hidden-mobile">自动备份conda环境信息和配置文件</span>
-                        <span class="visible-mobile">下一篇</span>
-                        <i class="iconfont icon-arrowright"></i>
-                      </a>
-                    
-                  </article>
-                </div>
-              
-            </div>
-
-            
-          </article>
-        </div>
+    <section class="hig-copyright-card" aria-label="版权声明">
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">本文作者：</span>
+        <span>小蓝哥</span>
       </div>
-    </div>
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">原文链接：</span>
+        <a href="https://lixiang117423.github.io/article/cnvs/">https://lixiang117423.github.io/article/cnvs/</a>
+      </div>
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">版权声明：</span>
+        <span>本博客文章默认采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可协议，转载请注明出处。</span>
+      </div>
+    </section>
+    
 
-    <div class="side-col d-none d-lg-block col-lg-2">
+    
+    <nav class="hig-prev-next" aria-label="上下篇导航">
       
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
-
-    </div>
-  </div>
-</div>
-
-
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-
-
-
-
-    
-
-    
-      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
-        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      <a class="hig-nav-card" href="/article/parabricks/">
+        <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
+        <span class="hig-nav-card-title">超算上使用Parabricks</span>
       </a>
-    
+      
 
+      
+      <a class="hig-nav-card is-next" href="/article/backup_conda/">
+        <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+        <span class="hig-nav-card-title">自动备份conda环境信息和配置文件</span>
+      </a>
+      
+    </nav>
     
-      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header text-center">
-        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
-        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body mx-3">
-        <div class="md-form mb-5">
-          <input type="text" id="local-search-input" class="form-control validate">
-          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
-        </div>
-        <div class="list-group" id="local-search-result"></div>
-      </div>
-    </div>
-  </div>
+  </article>
+
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%F0%9F%A7%AC-CNV%E5%88%86%E6%9E%90%E5%85%A8%E6%94%BB%E7%95%A5%EF%BC%9A%E4%BB%8E%E4%BC%A0%E7%BB%9F%E6%96%B9%E6%B3%95%E5%88%B0%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%97%B6%E4%BB%A3"><span class="toc-text">🧬 CNV分析全攻略：从传统方法到泛基因组时代</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8B-%E7%9B%AE%E5%BD%95"><span class="toc-text">📋 目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%8D-%E4%BB%80%E4%B9%88%E6%98%AFCNV%EF%BC%9F"><span class="toc-text">🔍 什么是CNV？</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%9A-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="toc-text">📚 基本概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9D%93-%E5%9F%BA%E5%9B%A0%E7%BB%84-vs-%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">❓ 基因组 vs 转录组</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%9B%A0%EF%B8%8F-%E4%BC%A0%E7%BB%9FCNV%E6%A3%80%E6%B5%8B%E6%96%B9%E6%B3%95"><span class="toc-text">🛠️ 传统CNV检测方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%AC-%E5%AE%9E%E9%AA%8C%E6%A3%80%E6%B5%8B%E6%96%B9%E6%B3%95"><span class="toc-text">🔬 实验检测方法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1%EF%B8%8F%E2%83%A3-%E6%95%B0%E7%BB%84CGH-Array-CGH"><span class="toc-text">1️⃣ 数组CGH (Array-CGH)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2%EF%B8%8F%E2%83%A3-qPCR%E9%AA%8C%E8%AF%81"><span class="toc-text">2️⃣ qPCR验证</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%92%BB-%E5%9F%BA%E4%BA%8E%E6%B5%8B%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%9A%84%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">💻 基于测序数据的计算方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%88-%E5%9F%BA%E4%BA%8E%E8%A6%86%E7%9B%96%E6%B7%B1%E5%BA%A6-Read-Depth"><span class="toc-text">📈 基于覆盖深度 (Read Depth)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%97-%E5%9F%BA%E4%BA%8E%E9%85%8D%E5%AF%B9%E6%9C%AB%E7%AB%AF-Paired-end"><span class="toc-text">🔗 基于配对末端 (Paired-end)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9C%82%EF%B8%8F-%E5%9F%BA%E4%BA%8E%E5%88%86%E8%A3%82reads-Split-read"><span class="toc-text">✂️ 基于分裂reads (Split-read)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%A6-%E7%BB%BC%E5%90%88%E6%80%A7%E5%B7%A5%E5%85%B7%E5%8C%85"><span class="toc-text">📦 综合性工具包</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8C%9F-%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%97%B6%E4%BB%A3%E7%9A%84CNV%E5%88%86%E6%9E%90"><span class="toc-text">🌟 泛基因组时代的CNV分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%9A%AB-%E4%BC%A0%E7%BB%9F%E6%96%B9%E6%B3%95%E7%9A%84%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-text">🚫 传统方法的局限性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8F-%E7%BA%BF%E6%80%A7%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84-Linear-Pangenome"><span class="toc-text">📏 线性泛基因组 (Linear Pangenome)</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8F%97%EF%B8%8F-%E6%9E%84%E5%BB%BA%E6%B5%81%E7%A8%8B"><span class="toc-text">🏗️ 构建流程</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%92%BB-%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">💻 实现代码</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%95%B8%EF%B8%8F-Graph%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84-Graph-Pangenome"><span class="toc-text">🕸️ Graph泛基因组 (Graph Pangenome)</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%8E%A8-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="toc-text">🎨 核心概念</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%94%A7-%E4%B8%BB%E8%A6%81%E5%B7%A5%E5%85%B7"><span class="toc-text">🔧 主要工具</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%F0%9F%93%8A-%E6%96%B9%E6%B3%95%E5%AF%B9%E6%AF%94"><span class="toc-text">📊 方法对比</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%8A-%E5%AE%9E%E7%94%A8%E5%B7%A5%E5%85%B7%E6%8E%A8%E8%8D%90"><span class="toc-text">📊 实用工具推荐</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8C%9F-%E6%96%B0%E6%89%8B%E6%8E%A8%E8%8D%90"><span class="toc-text">🌟 新手推荐</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%8E%9B%EF%B8%8F-%E5%B7%A5%E5%85%B7%E9%80%89%E6%8B%A9%E6%8C%87%E5%8D%97"><span class="toc-text">🎛️ 工具选择指南</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E5%AE%9E%E6%88%98%E5%BB%BA%E8%AE%AE"><span class="toc-text">🎯 实战建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9C%85-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">✅ 最佳实践</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%9A%A0%EF%B8%8F-%E5%B8%B8%E8%A7%81%E9%99%B7%E9%98%B1"><span class="toc-text">⚠️ 常见陷阱</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%94%AE-%E6%9C%AA%E6%9D%A5%E8%B6%8B%E5%8A%BF"><span class="toc-text">🔮 未来趋势</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%8E%AF-%E6%80%BB%E7%BB%93"><span class="toc-text">🎯 总结</span></a></li></ol></li></ol></nav>
+  </aside>
+  
 </div>
 
-    
-
-    
   </main>
 
-  <footer>
-    <div class="footer-inner">
   
-  
-  
+<footer class="hig-footer" role="contentinfo">
+  <div class="hig-footer-inner">
+    <div class="hig-footer-copy tabular-nums">
+      © 2020–2026 小蓝哥 · 小蓝哥的知识荒原
+    </div>
+
+    <div class="hig-footer-links">
+      
+      <a href="/atom.xml">RSS</a>
+      
+      
+      <a href="/sitemap.xml">Sitemap</a>
+      
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+    </div>
+
+    
+    <div class="hig-segmented" role="group" aria-label="外观模式选择">
+      <button type="button" class="hig-seg-btn" data-theme-set="auto" aria-pressed="true">自动</button>
+      <button type="button" class="hig-seg-btn" data-theme-set="light" aria-pressed="false">浅色</button>
+      <button type="button" class="hig-seg-btn" data-theme-set="dark" aria-pressed="false">深色</button>
+    </div>
+    
+  </div>
+</footer>
+
+  <div id="hig-spotlight" class="hig-spotlight" role="dialog" aria-modal="true" aria-label="Spotlight 站内搜索" aria-hidden="true">
+  <div class="hig-spotlight-panel">
+    <div class="hig-spotlight-input-row">
+      <svg class="hig-icon hig-icon-search" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+      <input
+        id="hig-spotlight-input"
+        class="hig-spotlight-input"
+        type="search"
+        placeholder="搜索文章标题、分类、标签或正文…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索站内文章"
+      >
+      <button id="hig-spotlight-close" type="button" class="hig-icon-btn" aria-label="关闭搜索">
+        <svg class="hig-icon hig-icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div id="hig-spotlight-results" class="hig-spotlight-results" role="listbox" aria-label="搜索结果">
+      <div class="hig-spotlight-hint">输入关键词即时检索全部文章</div>
+    </div>
+
+    <div class="hig-spotlight-footer">
+      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
+    </div>
+  </div>
 </div>
 
-  </footer>
 
-  <!-- Scripts -->
-  
-  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
-  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+  <div id="hig-lightbox" class="hig-lightbox" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true">
+    <button id="hig-lightbox-close" type="button" class="hig-lightbox-close" aria-label="关闭图片预览">
+      <svg class="hig-icon hig-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+    </button>
+    <img id="hig-lightbox-img" class="hig-lightbox-img" src="" alt="">
+    <div id="hig-lightbox-caption" class="hig-lightbox-caption"></div>
+  </div>
 
-  <script>
-    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
-    NProgress.start()
-    window.addEventListener('load', function() {
-      NProgress.done();
-    })
-  </script>
+  <button id="hig-back-top" type="button" class="hig-back-top" aria-label="返回顶部" title="返回顶部">
+    <svg class="hig-icon hig-icon-arrow-up" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
+  </button>
 
+  <div id="hig-toast" class="hig-toast" role="status" aria-live="polite"></div>
 
-<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
-<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
-<script  src="/js/events.js" ></script>
-<script  src="/js/plugins.js" ></script>
-
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
-
-
-
-
-  
-    
-      <script  src="/js/img-lazyload.js" ></script>
-    
-  
-
-
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    window.tocbot.init(Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc));
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-      }
-    });
-  });
-</script>
-
-
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
-
-  <script>Fluid.plugins.codeWidget();</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
-    window.anchors.options = {
-      placement: CONFIG.anchorjs.placement,
-      visible  : CONFIG.anchorjs.visible
-    };
-    if (CONFIG.anchorjs.icon) {
-      window.anchors.options.icon = CONFIG.anchorjs.icon;
-    }
-    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-    var res = [];
-    for (var item of el) {
-      res.push('.markdown-body > ' + item.trim());
-    }
-    if (CONFIG.anchorjs.placement === 'left') {
-      window.anchors.options.class = 'anchorjs-link-left';
-    }
-    window.anchors.add(res.join(', '));
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('anchors' in window) {
-        anchors.removeAll();
-        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-        var res = [];
-        for (var item of el) {
-          res.push('.markdown-body > ' + item.trim());
-        }
-        if (CONFIG.anchorjs.placement === 'left') {
-          anchors.options.class = 'anchorjs-link-left';
-        }
-        anchors.add(res.join(', '));
-      }
-    });
-  });
-</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
-
-
-  <script>Fluid.plugins.imageCaption();</script>
-
-  <script  src="/js/local-search.js" ></script>
-
-
-
-
-
-<!-- 主题的启动项，将它保持在最底部 -->
-<!-- the boot of the theme, keep it at the bottom -->
-<script  src="/js/boot.js" ></script>
-
+  <script defer src="/js/apple-hig.js"></script>
 
   
 
-  <noscript>
-    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
-  </noscript>
+  
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js" onload="window.__higRenderMermaid && window.__higRenderMermaid()"></script>
+  
 </body>
 </html>
