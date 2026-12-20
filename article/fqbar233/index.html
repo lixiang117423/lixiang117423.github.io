@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>放弃柱状图吧 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="关于数据处理和数据展示的一些Tips。">
+  <title>放弃柱状图吧：科研连续数据的可视化与统计选择 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="结合 PLoS Biology 经典文献，剖析柱状图与误差线在展示小样本连续数据时掩盖分布、离群值与成对变化趋势的问题，并梳理标准误计算、参数与非参数检验选择及全数据点展示原则。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -167,11 +167,13 @@
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
-      <a href="/">← 返回首页</a>
+      <a href="/">首页</a>
+      <span aria-hidden="true">›</span>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">放弃柱状图吧</h1>
+    <h1 class="hig-article-title">放弃柱状图吧：科研连续数据的可视化与统计选择</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -181,18 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        248 字
+        971 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
+    
+    <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E7%A7%91%E7%A0%94%E7%BB%98%E5%9B%BE/">#科研绘图</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%9F%E8%AE%A1%E6%A3%80%E9%AA%8C/">#统计检验</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E7%AC%94%E8%AE%B0/">#文献笔记</a>
+      
+    </div>
     
 
     
@@ -202,43 +216,37 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E5%9B%BE%E8%A1%A8"><span class="toc-text">文献图表</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E6%80%BB%E7%BB%93"><span class="toc-text">文献总结</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BA%94%E5%BD%93%E9%81%BF%E5%85%8D%E7%94%A8%E6%9F%B1%E7%8A%B6%E5%9B%BE%E5%B1%95%E7%A4%BA%E8%BF%9E%E7%BB%AD%E6%95%B0%E6%8D%AE"><span class="toc-text">为什么应当避免用柱状图展示连续数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%90%8C%E6%9F%B1%E7%8A%B6%E5%9B%BE%E8%83%8C%E5%90%8E%E5%8F%AF%E8%83%BD%E9%9A%90%E8%97%8F%E6%88%AA%E7%84%B6%E4%B8%8D%E5%90%8C%E7%9A%84%E5%88%86%E5%B8%83"><span class="toc-text">相同柱状图背后可能隐藏截然不同的分布</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E6%9C%AC%E9%87%8F%E4%B8%8E%E6%A0%87%E5%87%86%E8%AF%AF%E3%80%81%E6%A0%87%E5%87%86%E5%B7%AE%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">样本量与标准误、标准差的关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%90%E5%AF%B9%E6%A0%B7%E6%9C%AC%E7%9A%84%E5%8F%98%E5%8C%96%E8%B6%8B%E5%8A%BF%E5%90%8C%E6%A0%B7%E4%BC%9A%E8%A2%AB%E6%8E%A9%E7%9B%96"><span class="toc-text">成对样本的变化趋势同样会被掩盖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%A3%80%E9%AA%8C%E9%80%89%E6%8B%A9%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%91%88%E7%8E%B0%E5%8E%9F%E5%88%99"><span class="toc-text">统计检验选择与数据呈现原则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="文献图表">文献图表</h1>
-<p>直接是刷新了我的认知：</p>
-
-
-<h1 id="文献总结">文献总结</h1>
-<ul>
-<li>不同的分布可以得到相同的柱状图和误差线；</li>
-</ul>
-
-<ul>
-<li>两个group的标准误相同的时候样品量越大的组的标准差越大：</li>
-</ul>
+      <p>在生物医学与生命科学论文中，带误差线的柱状图长期被用于展示连续型实验数据，但这种形式往往会掩盖样本的真实分布特征。基于 Weissgerber 等人在 <em>PLoS Biology</em> 发表的方法学研究，本文梳理了柱状图在独立样本与成对样本中的信息失真问题，以及小样本场景下统计检验与数据展示的改进原则。</p>
+<h2 id="为什么应当避免用柱状图展示连续数据"><a class="header-anchor" href="#为什么应当避免用柱状图展示连续数据">¶</a>为什么应当避免用柱状图展示连续数据</h2>
+<p>柱状图的设计初衷是展示分类数据的频数或比例汇总值，而非连续变量的分布。当研究样本量较小时，仅用均值与误差线（如标准差或标准误）高度压缩数据，极易造成视觉误导。</p>
+<h3 id="相同柱状图背后可能隐藏截然不同的分布"><a class="header-anchor" href="#相同柱状图背后可能隐藏截然不同的分布">¶</a>相同柱状图背后可能隐藏截然不同的分布</h3>
+<p>仅凭柱高和误差线无法判断数据的真实形态。同一组均值和误差线，既可能来自对称分布的样本，也可能对应存在明显偏态、双峰分布或包含极端离群值的样本。若不展示原始数据点，读者无法识别组间差异究竟源于整体趋势还是少数极端值。</p>
+<p><img src="/img/posts/fqbar233/1.png" alt="不同数据分布对应相同的柱状图与误差线" loading="lazy" decoding="async"></p>
+<h3 id="样本量与标准误、标准差的关系"><a class="header-anchor" href="#样本量与标准误、标准差的关系">¶</a>样本量与标准误、标准差的关系</h3>
+<p>柱状图常使用标准误（Standard Error, $SE$）作为误差线。根据标准误与标准差（Standard Deviation, $SD$）及样本量 $N$ 的换算关系：</p>
 <p>$$SE = \frac{SD}{\sqrt{N}}$$</p>
+<p>当两个比较组在图上呈现相同的 $SE$ 时，并不意味着两组的离散程度一致；相反，样本量 $N$ 越大的组，其真实的标准差 $SD$ 反而越大。单纯依赖误差线长度直观比较组间波动往往会产生误判。</p>
+<h3 id="成对样本的变化趋势同样会被掩盖"><a class="header-anchor" href="#成对样本的变化趋势同样会被掩盖">¶</a>成对样本的变化趋势同样会被掩盖</h3>
+<p>对于前后测或配对设计（paired data）的实验，柱状图只能分别给出两个时间点或条件下的汇总统计量，完全丢失了单个样本内部的变化方向与幅度。在柱高和误差线完全一致的情况下，内部个体既可能呈现一致上升，也可能存在交叉变化或仅由个别样本剧烈波动驱动。</p>
+<p><img src="/img/posts/fqbar233/2.png" alt="成对样本相同柱状图下的多种真实分布与变化模式" loading="lazy" decoding="async"></p>
+<h2 id="统计检验选择与数据呈现原则"><a class="header-anchor" href="#统计检验选择与数据呈现原则">¶</a>统计检验选择与数据呈现原则</h2>
+<p>在实际科研数据分析与作图过程中，统计方法的选择应当与数据的分布特征、样本规模以及图形表达方式保持一致，避免统计方法与图表统计量脱节：</p>
 <ul>
-<li>成对样品的柱状图相同的情况下可以有多种实际分布情况：</li>
+<li><strong>参数检验的适用前提</strong>：<em>t</em> 检验（<em>t</em>-test）和方差分析（ANOVA）等参数检验方法假设数据服从正态分布且不含极端离群值，仅在满足前提条件时使用。</li>
+<li><strong>非参数检验的适用场景</strong>：以 Wilcoxon 秩和检验（Wilcoxon rank-sum test）为代表的非参数检验不依赖数据的正态分布假设；当样本量较小时，或数据呈偏态、分段/离散分布时，优先选用非参数检验更为稳妥。</li>
+<li><strong>统计量与检验方法对应</strong>：当采用非参数检验进行组间比较时，图形与正文中应报告并展示中位数（median）及四分位距等位置与离散指标，而非继续展示均值与标准误。</li>
+<li><strong>小样本全数据点展示</strong>：当每组样本量较小时，应直接绘制所有原始数据点（如散点图、箱线图叠加散点、小提琴图叠加散点，或用于成对数据的连线散点图），让读者能够直接核查分布形态、离群值与个体变化轨迹。</li>
 </ul>
-
-<ul>
-<li>T-test和Anova是在服从正态分布且没有离群值的时候才适用；</li>
-<li>非参数检验，如Wilcox秩和检验是不考虑数据的分布的；</li>
-<li>样品量足够小或者数据是分段的时候最好选择非参数检验；</li>
-<li>使用非参数检验的时候最好的展示中位数，而不是均值；</li>
-<li>数据量足够小的时候最好的把所有数据点都进行展示。</li>
-</ul>
-<h1 id="参考文献">参考文献</h1>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
 <blockquote>
-<p>Weissgerber T L, Milic N M, Winham S J, et al. Beyond bar and line graphs: time for a new data presentation paradigm[J]. PLoS biology, 2015, 13(4): e1002128.</p>
+<p>Weissgerber T L, Milic N M, Winham S J, et al. Beyond bar and line graphs: time for a new data presentation paradigm[J]. <em>PLoS Biology</em>, 2015, 13(4): e1002128.</p>
 </blockquote>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -262,16 +270,16 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/wslncs25/">
+      <a class="hig-nav-card" href="/article/riceblast/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">WSL设置内存和线程数</span>
+        <span class="hig-nav-card-title">水稻-稻瘟病菌互作转录组分析</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/85985tgy/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu部署bookdown</span>
+        <span class="hig-nav-card-title">Ubuntu 使用 Nginx 部署 bookdown 静态书籍</span>
       </a>
       
     </nav>
@@ -281,7 +289,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E5%9B%BE%E8%A1%A8"><span class="toc-text">文献图表</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E6%80%BB%E7%BB%93"><span class="toc-text">文献总结</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BA%94%E5%BD%93%E9%81%BF%E5%85%8D%E7%94%A8%E6%9F%B1%E7%8A%B6%E5%9B%BE%E5%B1%95%E7%A4%BA%E8%BF%9E%E7%BB%AD%E6%95%B0%E6%8D%AE"><span class="toc-text">为什么应当避免用柱状图展示连续数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%90%8C%E6%9F%B1%E7%8A%B6%E5%9B%BE%E8%83%8C%E5%90%8E%E5%8F%AF%E8%83%BD%E9%9A%90%E8%97%8F%E6%88%AA%E7%84%B6%E4%B8%8D%E5%90%8C%E7%9A%84%E5%88%86%E5%B8%83"><span class="toc-text">相同柱状图背后可能隐藏截然不同的分布</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E6%9C%AC%E9%87%8F%E4%B8%8E%E6%A0%87%E5%87%86%E8%AF%AF%E3%80%81%E6%A0%87%E5%87%86%E5%B7%AE%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">样本量与标准误、标准差的关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%90%E5%AF%B9%E6%A0%B7%E6%9C%AC%E7%9A%84%E5%8F%98%E5%8C%96%E8%B6%8B%E5%8A%BF%E5%90%8C%E6%A0%B7%E4%BC%9A%E8%A2%AB%E6%8E%A9%E7%9B%96"><span class="toc-text">成对样本的变化趋势同样会被掩盖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%A3%80%E9%AA%8C%E9%80%89%E6%8B%A9%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%91%88%E7%8E%B0%E5%8E%9F%E5%88%99"><span class="toc-text">统计检验选择与数据呈现原则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -339,7 +347,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

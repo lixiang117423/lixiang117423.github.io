@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Linux运维笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="系统相关 强制重启报错，重启后无法进入系统。解决方法：重启后按上下键，选择第三个内核进入系统。 软件安装 用户相关 Docker相关 暂停并移除所有的容器和镜像 Conda相关">
+  <title>Ubuntu 与 WSL 日常运维实用配置速查手册 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理 Ubuntu 服务器与 Windows WSL 的日常运维高频配置，涵盖内核启动恢复、静态 IP 与 Swap 设置、systemd 开机自启、代理加速、Docker 清理及资源限额等内容。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">Linux运维笔记</h1>
+    <h1 class="hig-article-title">Ubuntu 与 WSL 日常运维实用配置速查手册</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        68 字
+        1.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Docker/">#Docker</a>
+      
+      <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      
+      <a class="hig-tag-mini" href="/tags/WSL/">#WSL</a>
+      
+      <a class="hig-tag-mini" href="/tags/Linux%E8%BF%90%E7%BB%B4/">#Linux运维</a>
+      
+      <a class="hig-tag-mini" href="/tags/systemd/">#systemd</a>
       
     </div>
     
@@ -210,32 +218,129 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E7%9B%B8%E5%85%B3"><span class="toc-text">系统相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E6%88%B7%E7%9B%B8%E5%85%B3"><span class="toc-text">用户相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Docker%E7%9B%B8%E5%85%B3"><span class="toc-text">Docker相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conda%E7%9B%B8%E5%85%B3"><span class="toc-text">Conda相关</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%BC%95%E5%AF%BC%E6%81%A2%E5%A4%8D"><span class="toc-text">Ubuntu 系统与引导恢复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%BA%E5%88%B6%E9%87%8D%E5%90%AF%E5%90%8E%E6%97%A0%E6%B3%95%E8%BF%9B%E5%85%A5%E7%B3%BB%E7%BB%9F"><span class="toc-text">强制重启后无法进入系统</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E5%B9%B6%E6%8C%82%E8%BD%BD-Swap-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98"><span class="toc-text">创建并挂载 Swap 虚拟内存</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E9%85%8D%E7%BD%AE%E4%B8%8E-GitHub-%E8%AE%BF%E9%97%AE%E5%8A%A0%E9%80%9F"><span class="toc-text">网络配置与 GitHub 访问加速</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%9D%99%E6%80%81-IP"><span class="toc-text">配置服务器静态 IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-Clash-%E4%BB%A3%E7%90%86%E5%8A%A0%E9%80%9F-GitHub-%E8%AE%BF%E9%97%AE"><span class="toc-text">通过 Clash 代理加速 GitHub 访问</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E8%87%AA%E5%90%AF%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%AE%A1%E7%90%86"><span class="toc-text">服务自启与进程管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-systemd-%E9%85%8D%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%8A%A8%E8%BF%90%E8%A1%8C%EF%BC%88%E4%BB%A5-frpc-%E4%B8%BA%E4%BE%8B%EF%BC%89"><span class="toc-text">使用 systemd 配置开机自动运行（以 frpc 为例）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-%E5%88%9B%E5%BB%BA%E5%B9%B6%E7%BC%96%E5%86%99%E6%9C%8D%E5%8A%A1%E5%8D%95%E5%85%83%E6%96%87%E4%BB%B6"><span class="toc-text">1. 创建并编写服务单元文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E9%87%8D%E8%BD%BD%E9%85%8D%E7%BD%AE%E5%B9%B6%E5%90%AF%E7%94%A8%E6%9C%8D%E5%8A%A1"><span class="toc-text">2. 重载配置并启用服务</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E5%8F%82%E8%80%83%E9%85%8D%E7%BD%AE%EF%BC%88%E5%90%AB%E9%87%8D%E5%90%AF%E9%97%B4%E9%9A%94%E4%B8%8E%E6%AC%A1%E6%95%B0%E9%99%90%E5%88%B6%EF%BC%89"><span class="toc-text">3. 生产环境参考配置（含重启间隔与次数限制）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E4%B8%8E-Shell-%E6%97%A5%E5%B8%B8%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7"><span class="toc-text">容器与 Shell 日常效率工具</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%81%9C%E6%AD%A2%E5%B9%B6%E6%B8%85%E7%90%86%E5%85%A8%E9%83%A8-Docker-%E5%AE%B9%E5%99%A8%E4%B8%8E%E9%95%9C%E5%83%8F"><span class="toc-text">停止并清理全部 Docker 容器与镜像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-alias-%E5%AE%9A%E4%B9%89%E5%B8%A6%E5%8F%82%E6%95%B0%E7%9A%84%E5%91%BD%E4%BB%A4%E7%AE%80%E5%86%99"><span class="toc-text">使用 alias 定义带参数的命令简写</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Windows-%E4%B8%8E-WSL-%E7%8E%AF%E5%A2%83%E8%BF%90%E7%BB%B4"><span class="toc-text">Windows 与 WSL 环境运维</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%99%90%E5%88%B6-WSL2-%E5%86%85%E5%AD%98%E3%80%81Swap-%E4%B8%8E%E5%A4%84%E7%90%86%E5%99%A8%E7%BA%BF%E7%A8%8B%E6%95%B0"><span class="toc-text">限制 WSL2 内存、Swap 与处理器线程数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E7%90%86-Windows-WinSXS-%E7%BB%84%E4%BB%B6%E5%AD%98%E5%82%A8"><span class="toc-text">清理 Windows WinSXS 组件存储</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="系统相关"><a class="header-anchor" href="#系统相关">¶</a>系统相关</h2>
-<ul>
-<li>强制重启报错，重启后无法进入系统。解决方法：重启后按上下键，选择第三个内核进入系统。</li>
-</ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202212071343200.png" alt="image-20221207134332967" loading="lazy" decoding="async"></p>
-<h2 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h2>
-<h2 id="用户相关"><a class="header-anchor" href="#用户相关">¶</a>用户相关</h2>
-<h2 id="Docker相关"><a class="header-anchor" href="#Docker相关">¶</a>Docker相关</h2>
-<ul>
-<li>
-<p>暂停并移除所有的容器和镜像</p>
-<pre class="line-numbers language-{bash}" data-language="{bash}"><code class="language-{bash}">docker ps -aq
-docker stop $(docker ps -aq)
-docker rm $(docker ps -aq)
-docker rmi $(docker ps -aq)
-docker rmi $(docker images -q)
-docker ps -aq<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-</li>
-</ul>
-<h2 id="Conda相关"><a class="header-anchor" href="#Conda相关">¶</a>Conda相关</h2>
+      <p>在日常生物信息分析与服务器维护中，经常需要处理系统引导异常、网络与代理配置、后台服务托管及容器环境清理等基础运维任务。本文整合了 Ubuntu 服务器与 Windows WSL 环境下的常用排查步骤与配置模板，按功能模块归类整理，方便在重装环境或排查故障时直接查阅复用。</p>
+<h2 id="Ubuntu-系统与引导恢复"><a class="header-anchor" href="#Ubuntu-系统与引导恢复">¶</a>Ubuntu 系统与引导恢复</h2>
+<h3 id="强制重启后无法进入系统"><a class="header-anchor" href="#强制重启后无法进入系统">¶</a>强制重启后无法进入系统</h3>
+<p>当服务器因异常断电或强制重启导致默认内核无法正常引导时，可在系统启动的 GRUB 引导界面通过键盘上下方向键切换启动项，选择列表中的第三个内核版本进入系统后再进行后续排查或修复。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202212071343200.png" alt="GRUB 引导菜单中选择备用内核启动" loading="lazy" decoding="async"></p>
+<h3 id="创建并挂载-Swap-虚拟内存"><a class="header-anchor" href="#创建并挂载-Swap-虚拟内存">¶</a>创建并挂载 Swap 虚拟内存</h3>
+<p>当物理内存不足以支撑高内存任务时，可通过创建临时 Swap 文件扩展虚拟内存空间（以下示例创建 10 GB 的交换文件）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> /swap
+<span class="token builtin class-name">cd</span> /swap
+<span class="token function">sudo</span> <span class="token function">dd</span> <span class="token assign-left variable">if</span><span class="token operator">=</span>/dev/zero <span class="token assign-left variable">of</span><span class="token operator">=</span>swapfile <span class="token assign-left variable">bs</span><span class="token operator">=</span>1024M <span class="token assign-left variable">count</span><span class="token operator">=</span><span class="token number">10</span>
+<span class="token function">mkswap</span> swapfile
+<span class="token function">swapon</span> swapfile
+swapoff swapfile<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>上述命令中，<code>swapon swapfile</code> 用于启用刚生成的交换文件；若后续不再需要或准备调整大小，可执行 <code>swapoff swapfile</code> 卸载。</p>
+<h2 id="网络配置与-GitHub-访问加速"><a class="header-anchor" href="#网络配置与-GitHub-访问加速">¶</a>网络配置与 GitHub 访问加速</h2>
+<h3 id="配置服务器静态-IP"><a class="header-anchor" href="#配置服务器静态-IP">¶</a>配置服务器静态 IP</h3>
+<p>在为实验室服务器配置静态 IP 时，需填写回环接口、目标网卡名称（如 <code>eno1np0</code>）、固定地址、子网掩码、网关及 DNS 服务器地址：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">auto lo
+iface lo inet loopback
+auto eno1np0 # 需要设定的网络端口
+address x.x.x.x # 固定IP地址
+netmask x.x.x.x # 掩码
+gateway x.x.x.x # 网关
+dns-nameserver x.x.x.x # DNS
+dns-nameserver 8.8.8.8 # DNS
+dns-nameserver 9.9.9.x # DNS<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>修改完成后，需要重启网络管理器使配置生效（若仅修改配置文件而未重启服务，新 IP 不会生效）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">service</span> network-manager restart<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="通过-Clash-代理加速-GitHub-访问"><a class="header-anchor" href="#通过-Clash-代理加速-GitHub-访问">¶</a>通过 Clash 代理加速 GitHub 访问</h3>
+<p>当服务器直接拉取 GitHub 仓库或发布包速度较慢时，可在本地端口启用代理转发：</p>
+<ol>
+<li>下载 <a target="_blank" rel="noopener" href="https://github.com/Dreamacro/clash/releases/tag/v1.18.0">Clash</a> 可执行文件并准备对应的 <code>clashconfig.yml</code> 配置文件。</li>
+<li>下载配套的 <a target="_blank" rel="noopener" href="https://github.com/Dreamacro/maxmind-geoip/releases">Country.mmdb</a> 地理数据库文件并置于同级工作目录。</li>
+<li>使用 <code>nohup</code> 将客户端放入后台持续运行：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> ./clash-linux-amd64-v1.18.0 <span class="token parameter variable">-f</span> clashconfig.yml <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="4">
+<li>在当前终端会话中指定 HTTP/HTTPS 代理端口：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">export</span> <span class="token assign-left variable">http_proxy</span><span class="token operator">=</span>http://127.0.0.1:7890
+<span class="token builtin class-name">export</span> <span class="token assign-left variable">https_proxy</span><span class="token operator">=</span>http://127.0.0.1:7890<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202311020950973.png" alt="终端配置代理环境变量并启动服务示意图" loading="lazy" decoding="async"></p>
+<h2 id="服务自启与进程管理"><a class="header-anchor" href="#服务自启与进程管理">¶</a>服务自启与进程管理</h2>
+<h3 id="使用-systemd-配置开机自动运行（以-frpc-为例）"><a class="header-anchor" href="#使用-systemd-配置开机自动运行（以-frpc-为例）">¶</a>使用 systemd 配置开机自动运行（以 frpc 为例）</h3>
+<p>对于需要随系统启动并长期驻留后台的程序（以内网穿透客户端 <code>frpc</code> 为例），可以通过编写 <code>systemd</code> 服务单元实现开机自启与异常自动拉起。</p>
+<h4 id="1-创建并编写服务单元文件"><a class="header-anchor" href="#1-创建并编写服务单元文件">¶</a>1. 创建并编写服务单元文件</h4>
+<p>使用 <code>nano</code> 在 <code>/etc/systemd/system/</code> 目录下创建 <code>frpc.service</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">nano</span> /etc/systemd/system/frpc.service<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>写入基础服务定义（需将 <code>/path/to/frpc</code> 与 <code>/path/to/frpc.toml</code> 替换为实际的文件路径）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[Unit]
+Description=FRP Client Service
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/path/to/frpc -c /path/to/frpc.toml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>在 <code>nano</code> 中按下 <code>CTRL + X</code>，随后按 <code>Y</code> 确认保存，最后按 <code>Enter</code> 退出编辑器。</p>
+<h4 id="2-重载配置并启用服务"><a class="header-anchor" href="#2-重载配置并启用服务">¶</a>2. 重载配置并启用服务</h4>
+<p>依次执行重载配置、设置开机自启、立即启动与状态检查：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> systemctl daemon-reload
+<span class="token function">sudo</span> systemctl <span class="token builtin class-name">enable</span> frpc.service
+<span class="token function">sudo</span> systemctl start frpc.service
+<span class="token function">sudo</span> systemctl status frpc.service<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>若服务未能正常启动，可通过 <code>journalctl</code> 检索该服务的完整输出日志以定位错误原因：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">journalctl <span class="token parameter variable">-u</span> frpc.service<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="3-生产环境参考配置（含重启间隔与次数限制）"><a class="header-anchor" href="#3-生产环境参考配置（含重启间隔与次数限制）">¶</a>3. 生产环境参考配置（含重启间隔与次数限制）</h4>
+<p>在实际部署时，可补充 <code>RestartSec</code>、<code>StartLimitInterval</code> 与 <code>StartLimitBurst</code> 参数，避免网络尚未就绪时频繁触发失败重启：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[Unit]
+Description=FRP Client Service
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/xxx/software/frp/frp_0.61.1_linux_amd64/frpc -c /home/xxx/software/frp/frp_0.61.1_linux_amd64/frpc.toml
+Restart=on-failure
+RestartSec=30          # 重启前的等待时间（秒）
+StartLimitInterval=6000s  # 在这个时间窗口内的限制
+StartLimitBurst=100      # 允许的最大重启次数
+
+[Install]
+WantedBy=multi-user.target<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="容器与-Shell-日常效率工具"><a class="header-anchor" href="#容器与-Shell-日常效率工具">¶</a>容器与 Shell 日常效率工具</h2>
+<h3 id="停止并清理全部-Docker-容器与镜像"><a class="header-anchor" href="#停止并清理全部-Docker-容器与镜像">¶</a>停止并清理全部 Docker 容器与镜像</h3>
+<p>当需要彻底清空本地 Docker 容器与镜像以释放磁盘空间或重置实验环境时，可按以下顺序查看、停止并移除对象：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> <span class="token function">ps</span> <span class="token parameter variable">-aq</span>
+<span class="token function">docker</span> stop <span class="token variable"><span class="token variable">$(</span><span class="token function">docker</span> <span class="token function">ps</span> <span class="token parameter variable">-aq</span><span class="token variable">)</span></span>
+<span class="token function">docker</span> <span class="token function">rm</span> <span class="token variable"><span class="token variable">$(</span><span class="token function">docker</span> <span class="token function">ps</span> <span class="token parameter variable">-aq</span><span class="token variable">)</span></span>
+<span class="token function">docker</span> rmi <span class="token variable"><span class="token variable">$(</span><span class="token function">docker</span> <span class="token function">ps</span> <span class="token parameter variable">-aq</span><span class="token variable">)</span></span>
+<span class="token function">docker</span> rmi <span class="token variable"><span class="token variable">$(</span><span class="token function">docker</span> images <span class="token parameter variable">-q</span><span class="token variable">)</span></span>
+<span class="token function">docker</span> <span class="token function">ps</span> <span class="token parameter variable">-aq</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>最后一次执行 <code>docker ps -aq</code> 可用于确认当前已无残留容器记录。</p>
+<h3 id="使用-alias-定义带参数的命令简写"><a class="header-anchor" href="#使用-alias-定义带参数的命令简写">¶</a>使用 alias 定义带参数的命令简写</h3>
+<p>原生 <code>alias</code> 不直接支持位置参数，可通过内嵌临时函数的方式封装带参数的快捷检索命令。例如，定义 <code>hg</code> 用于在历史命令中按关键词过滤并查看最近匹配的记录：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">alias</span> <span class="token assign-left variable">hg</span><span class="token operator">=</span><span class="token string">'_hg(){history | grep $1 | tail};_hg'</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="Windows-与-WSL-环境运维"><a class="header-anchor" href="#Windows-与-WSL-环境运维">¶</a>Windows 与 WSL 环境运维</h2>
+<h3 id="限制-WSL2-内存、Swap-与处理器线程数"><a class="header-anchor" href="#限制-WSL2-内存、Swap-与处理器线程数">¶</a>限制 WSL2 内存、Swap 与处理器线程数</h3>
+<p>默认情况下 WSL2 会动态占用较大比例的宿主机资源。可以通过用户主目录下的配置文件对内存、虚拟内存和 CPU 线程数设置上限：</p>
+<ol>
+<li>按下 <code>Windows + R</code> 组合键，输入 <code>%UserProfile%</code> 并运行，进入当前 Windows 用户的根目录。</li>
+<li>在该目录下新建名为 <code>.wslconfig</code> 的文件，写入资源分配参数：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[wsl2]
+memory=30G
+swap=12G
+processors=12<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<ol start="3">
+<li>在终端中先彻底关闭 WSL 实例，再重新启动使配置生效：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">wsl <span class="token parameter variable">--shutdown</span>
+wsl<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="清理-Windows-WinSXS-组件存储"><a class="header-anchor" href="#清理-Windows-WinSXS-组件存储">¶</a>清理 Windows WinSXS 组件存储</h3>
+<p>在维护双系统或 WSL 宿主机磁盘空间时，若系统盘中的 <code>WinSXS</code> 文件夹体积过大，可以管理员身份运行 <code>cmd</code> 命令行并执行系统组件清理：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">Dism /online /Cleanup-Image /StartComponentCleanup<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 
     </div>
 
@@ -259,16 +364,16 @@ docker ps -aq<span aria-hidden="true" class="line-numbers-rows"><span></span><sp
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/sra2fastq/">
+      <a class="hig-nav-card" href="/article/bioinf2allin1/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">一行linux命令实现批量sra转fastq</span>
+        <span class="hig-nav-card-title">生物信息学工具、环境配置与分析基础合集</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/ubuntualias/">
+      <a class="hig-nav-card is-next" href="/article/wikijsinstall/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">alias传参简写命令</span>
+        <span class="hig-nav-card-title">Wiki.js 部署指南（Ubuntu 与 PostgreSQL 14）</span>
       </a>
       
     </nav>
@@ -278,7 +383,7 @@ docker ps -aq<span aria-hidden="true" class="line-numbers-rows"><span></span><sp
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E7%9B%B8%E5%85%B3"><span class="toc-text">系统相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8%E6%88%B7%E7%9B%B8%E5%85%B3"><span class="toc-text">用户相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Docker%E7%9B%B8%E5%85%B3"><span class="toc-text">Docker相关</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Conda%E7%9B%B8%E5%85%B3"><span class="toc-text">Conda相关</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%BC%95%E5%AF%BC%E6%81%A2%E5%A4%8D"><span class="toc-text">Ubuntu 系统与引导恢复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%BA%E5%88%B6%E9%87%8D%E5%90%AF%E5%90%8E%E6%97%A0%E6%B3%95%E8%BF%9B%E5%85%A5%E7%B3%BB%E7%BB%9F"><span class="toc-text">强制重启后无法进入系统</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E5%B9%B6%E6%8C%82%E8%BD%BD-Swap-%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98"><span class="toc-text">创建并挂载 Swap 虚拟内存</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E9%85%8D%E7%BD%AE%E4%B8%8E-GitHub-%E8%AE%BF%E9%97%AE%E5%8A%A0%E9%80%9F"><span class="toc-text">网络配置与 GitHub 访问加速</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%9D%99%E6%80%81-IP"><span class="toc-text">配置服务器静态 IP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-Clash-%E4%BB%A3%E7%90%86%E5%8A%A0%E9%80%9F-GitHub-%E8%AE%BF%E9%97%AE"><span class="toc-text">通过 Clash 代理加速 GitHub 访问</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E8%87%AA%E5%90%AF%E4%B8%8E%E8%BF%9B%E7%A8%8B%E7%AE%A1%E7%90%86"><span class="toc-text">服务自启与进程管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-systemd-%E9%85%8D%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%8A%A8%E8%BF%90%E8%A1%8C%EF%BC%88%E4%BB%A5-frpc-%E4%B8%BA%E4%BE%8B%EF%BC%89"><span class="toc-text">使用 systemd 配置开机自动运行（以 frpc 为例）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-%E5%88%9B%E5%BB%BA%E5%B9%B6%E7%BC%96%E5%86%99%E6%9C%8D%E5%8A%A1%E5%8D%95%E5%85%83%E6%96%87%E4%BB%B6"><span class="toc-text">1. 创建并编写服务单元文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E9%87%8D%E8%BD%BD%E9%85%8D%E7%BD%AE%E5%B9%B6%E5%90%AF%E7%94%A8%E6%9C%8D%E5%8A%A1"><span class="toc-text">2. 重载配置并启用服务</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E5%8F%82%E8%80%83%E9%85%8D%E7%BD%AE%EF%BC%88%E5%90%AB%E9%87%8D%E5%90%AF%E9%97%B4%E9%9A%94%E4%B8%8E%E6%AC%A1%E6%95%B0%E9%99%90%E5%88%B6%EF%BC%89"><span class="toc-text">3. 生产环境参考配置（含重启间隔与次数限制）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E4%B8%8E-Shell-%E6%97%A5%E5%B8%B8%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7"><span class="toc-text">容器与 Shell 日常效率工具</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%81%9C%E6%AD%A2%E5%B9%B6%E6%B8%85%E7%90%86%E5%85%A8%E9%83%A8-Docker-%E5%AE%B9%E5%99%A8%E4%B8%8E%E9%95%9C%E5%83%8F"><span class="toc-text">停止并清理全部 Docker 容器与镜像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-alias-%E5%AE%9A%E4%B9%89%E5%B8%A6%E5%8F%82%E6%95%B0%E7%9A%84%E5%91%BD%E4%BB%A4%E7%AE%80%E5%86%99"><span class="toc-text">使用 alias 定义带参数的命令简写</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Windows-%E4%B8%8E-WSL-%E7%8E%AF%E5%A2%83%E8%BF%90%E7%BB%B4"><span class="toc-text">Windows 与 WSL 环境运维</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%99%90%E5%88%B6-WSL2-%E5%86%85%E5%AD%98%E3%80%81Swap-%E4%B8%8E%E5%A4%84%E7%90%86%E5%99%A8%E7%BA%BF%E7%A8%8B%E6%95%B0"><span class="toc-text">限制 WSL2 内存、Swap 与处理器线程数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%85%E7%90%86-Windows-WinSXS-%E7%BB%84%E4%BB%B6%E5%AD%98%E5%82%A8"><span class="toc-text">清理 Windows WinSXS 组件存储</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -336,7 +441,7 @@ docker ps -aq<span aria-hidden="true" class="line-numbers-rows"><span></span><sp
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

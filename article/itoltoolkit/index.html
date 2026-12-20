@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>iTOL辅助R包itol.toolkit学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="写在前面 还是学学这个点点鼠标就能搞定的神器 iTOL 。。。PS：其实暑假是闲着没事干了，数据在服务器跑着要一个月。 安装 直接从 GitHub 安装最新版： 快速开始 折叠分支 有两种方法可以选择： 根据分支名称进行折叠； 根据 Node ID 进行折叠。 个人更倾向于第二种…">
+  <title>iTOL 辅助 R 包 itol.toolkit 学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统记录使用 R 包 itol.toolkit 批量生成 iTOL 系统发育树注释模板的实战流程，涵盖 Hub 与 Unit 构建、分支折叠、标签背景色、柱状图及热图配置，解决手工编写注释文件繁琐易错的问题。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%A7%91%E7%A0%94%E5%B7%A5%E5%85%B7/">科研工具</a>
       
     </nav>
 
-    <h1 class="hig-article-title">iTOL辅助R包itol.toolkit学习笔记</h1>
+    <h1 class="hig-article-title">iTOL 辅助 R 包 itol.toolkit 学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        164 字
+        840 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/iTOL/">#iTOL</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91/">#系统发育树</a>
+      
+      <a class="hig-tag-mini" href="/tags/itol-toolkit/">#itol.toolkit</a>
       
     </div>
     
@@ -210,161 +216,162 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E5%89%8D%E9%9D%A2"><span class="toc-text">写在前面</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%98%E5%8F%A0%E5%88%86%E6%94%AF"><span class="toc-text">折叠分支</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E7%9A%84%E8%83%8C%E6%99%AF%E8%89%B2"><span class="toc-text">标签的背景色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">简单柱状图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E7%83%AD%E5%9B%BE"><span class="toc-text">添加热图</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%98%E5%8F%A0%E5%88%86%E6%94%AF"><span class="toc-text">折叠分支</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E7%9A%84%E8%83%8C%E6%99%AF%E8%89%B2"><span class="toc-text">标签的背景色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">简单柱状图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E7%83%AD%E5%9B%BE"><span class="toc-text">添加热图</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="写在前面"><a class="header-anchor" href="#写在前面">¶</a>写在前面</h2>
-<p>还是学学这个点点鼠标就能搞定的神器<code>iTOL</code>。。。PS：其实暑假是闲着没事干了，数据在服务器跑着要一个月。</p>
+      <p>iTOL（Interactive Tree Of Life）是系统发育树交互式可视化与美化的常用在线工具，但直接手工整理其多种格式的注释配置文件往往较为繁琐。借助 R 包 <code>itol.toolkit</code>，可以将树文件与分组、数值矩阵等元数据在 R 中统一管理，直接生成标准的 iTOL 注释模板文本文件，大幅提升绘图与批量调整效率。</p>
 <h2 id="安装"><a class="header-anchor" href="#安装">¶</a>安装</h2>
-<p>直接从<code>GitHub</code>安装最新版：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">devtools::install_github<span class="token punctuation">(</span><span class="token string">"TongZhou2017/itol.toolkit"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>当前可直接通过 <code>devtools</code> 从 GitHub 安装 <code>itol.toolkit</code> 的最新版本：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">devtools<span class="token operator">::</span>install_github<span class="token punctuation">(</span><span class="token string">"TongZhou2017/itol.toolkit"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <h2 id="快速开始"><a class="header-anchor" href="#快速开始">¶</a>快速开始</h2>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">library<span class="token punctuation">(</span>itol.toolkit<span class="token punctuation">)</span>
+<p><code>itol.toolkit</code> 的核心工作流围绕 <code>hub</code> 与 <code>unit</code> 两个对象展开：首先利用 <code>create_hub()</code> 载入系统发育树文件初始化项目中心对象，再使用 <code>create_unit()</code> 将分组或定量数据绑定到指定模板类型（如色带 <code>DATASET_COLORSTRIP</code>），通过 <code>+</code> 将多个注释单元加入 <code>hub</code>，最后调用 <code>write_hub()</code> 一次性导出可供 iTOL 直接拖入渲染的注释文件。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>itol.toolkit<span class="token punctuation">)</span>
 
 <span class="token comment"># read data</span>
-tree <span class="token operator">&lt;</span>- system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span>,
-                    <span class="token string">"tree_of_itol_templates.tree"</span>,
+tree <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                    <span class="token string">"tree_of_itol_templates.tree"</span><span class="token punctuation">,</span>
                     package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
 data<span class="token punctuation">(</span><span class="token string">"template_groups"</span><span class="token punctuation">)</span>
-df_group <span class="token operator">&lt;</span>- data.frame<span class="token punctuation">(</span>id <span class="token operator">=</span> unique<span class="token punctuation">(</span>template_groups<span class="token variable">$group</span><span class="token punctuation">)</span>, 
-                       data <span class="token operator">=</span> unique<span class="token punctuation">(</span>template_groups<span class="token variable">$group</span><span class="token punctuation">))</span>
+df_group <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>id <span class="token operator">=</span> unique<span class="token punctuation">(</span>template_groups<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                       data <span class="token operator">=</span> unique<span class="token punctuation">(</span>template_groups<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
 <span class="token comment"># create hub</span>
-hub <span class="token operator">&lt;</span>- create_hub<span class="token punctuation">(</span>tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
+hub <span class="token operator">&lt;-</span> create_hub<span class="token punctuation">(</span>tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
 
 <span class="token comment">## create unit</span>
-unit <span class="token operator">&lt;</span>- create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> df_group, 
-                    key <span class="token operator">=</span> <span class="token string">"Quickstart"</span>, 
-                    <span class="token builtin class-name">type</span> <span class="token operator">=</span> <span class="token string">"DATASET_COLORSTRIP"</span>, 
+unit <span class="token operator">&lt;-</span> create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> df_group<span class="token punctuation">,</span> 
+                    key <span class="token operator">=</span> <span class="token string">"Quickstart"</span><span class="token punctuation">,</span> 
+                    type <span class="token operator">=</span> <span class="token string">"DATASET_COLORSTRIP"</span><span class="token punctuation">,</span> 
                     tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
 
 <span class="token comment">## add unit into hub</span>
-hub <span class="token operator">&lt;</span>- hub + unit
+hub <span class="token operator">&lt;-</span> hub <span class="token operator">+</span> unit
 
 <span class="token comment">## write template file</span>
-write_hub<span class="token punctuation">(</span>hub,getwd<span class="token punctuation">(</span><span class="token punctuation">))</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+write_hub<span class="token punctuation">(</span>hub<span class="token punctuation">,</span>getwd<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307171110814.png" alt="image-20230717111006928" loading="lazy" decoding="async"></p>
 <h2 id="折叠分支"><a class="header-anchor" href="#折叠分支">¶</a>折叠分支</h2>
-<p>有两种方法可以选择：</p>
+<p>在展示大型系统发育树时，常需将次要或同源类群折叠以突出主体结构。<code>iTOL</code> 支持两种分支折叠定位方式：</p>
 <ul>
-<li>根据分支名称进行折叠；</li>
-<li>根据<code>Node ID</code>进行折叠。</li>
+<li>根据分支名称（叶节点或已命名内部节点）进行折叠；</li>
+<li>根据内部节点的 <code>Node ID</code> 进行折叠。</li>
 </ul>
-<p>个人更倾向于第二种方法：</p>
-<p>使用<code>iTOL</code>就可以显示<code>Node ID</code>:</p>
+<p>实际操作中更推荐使用 <code>Node ID</code>，定位更精确且不易受标签重名影响。在 iTOL 网页界面中开启节点 ID 显示即可直接查看目标分支编号：</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307171127875.png" alt="image-20230717112704408" loading="lazy" decoding="async"></p>
-<p>现在我准备折叠<code>I15</code>和<code>text</code>这两个分支：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 折叠分支
-library(itol.toolkit)
-tree &lt;- system.file("extdata",
-                    "tree_of_itol_templates.tree",
-                    package = "itol.toolkit")
-data("template_groups")
-group_names &lt;- unique(c("I15", "text"))
-unit_2 &lt;- create_unit(data = group_names, 
-                      key = "E002_collapse_2", 
-                      type = "COLLAPSE", 
-                      tree = tree)
-write_unit(unit_2,
-           paste0(getwd(),"/E002_collapse_2.txt"))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>以下示例将 <code>I15</code> 与 <code>text</code> 两个分支设定为折叠目标，使用 <code>type = "COLLAPSE"</code> 生成单个注释单元并用 <code>write_unit()</code> 单独导出为 <code>E002_collapse_2.txt</code>：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 折叠分支</span>
+library<span class="token punctuation">(</span>itol.toolkit<span class="token punctuation">)</span>
+tree <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                    <span class="token string">"tree_of_itol_templates.tree"</span><span class="token punctuation">,</span>
+                    package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
+data<span class="token punctuation">(</span><span class="token string">"template_groups"</span><span class="token punctuation">)</span>
+group_names <span class="token operator">&lt;-</span> unique<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"I15"</span><span class="token punctuation">,</span> <span class="token string">"text"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+unit_2 <span class="token operator">&lt;-</span> create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> group_names<span class="token punctuation">,</span> 
+                      key <span class="token operator">=</span> <span class="token string">"E002_collapse_2"</span><span class="token punctuation">,</span> 
+                      type <span class="token operator">=</span> <span class="token string">"COLLAPSE"</span><span class="token punctuation">,</span> 
+                      tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
+write_unit<span class="token punctuation">(</span>unit_2<span class="token punctuation">,</span>
+           paste0<span class="token punctuation">(</span>getwd<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">"/E002_collapse_2.txt"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307171133087.png" alt="image-20230717113310926" loading="lazy" decoding="async"></p>
 <h2 id="标签的背景色"><a class="header-anchor" href="#标签的背景色">¶</a>标签的背景色</h2>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 标签的背景色
-library(itol.toolkit)
-tree &lt;- system.file("extdata",
-                    "tree_of_itol_templates.tree",
-                    package = "itol.toolkit")
-hub &lt;- create_hub(tree = tree)
-data("template_groups")
+<p>若需按分类群为分支或标签添加大面积背景色块，可将 <code>type</code> 设为 <code>"TREE_COLORS"</code>，并指定 <code>subtype = "range"</code>。输入数据表需包含节点/叶标签与对应分组信息，<code>write_unit()</code> 会在当前工作目录生成对应的配置文件，上传至 iTOL 后可在控制面板继续微调透明度与填充范围。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 标签的背景色</span>
+library<span class="token punctuation">(</span>itol.toolkit<span class="token punctuation">)</span>
+tree <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                    <span class="token string">"tree_of_itol_templates.tree"</span><span class="token punctuation">,</span>
+                    package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
+hub <span class="token operator">&lt;-</span> create_hub<span class="token punctuation">(</span>tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
+data<span class="token punctuation">(</span><span class="token string">"template_groups"</span><span class="token punctuation">)</span>
 
-unit_7 &lt;- create_unit(data = template_groups, 
-                      key = "E007_tree_colors_1", 
-                      type = "TREE_COLORS", 
-                      subtype = "range", 
-                      tree = tree)
-write_unit(unit_7)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>可以自行调节：</p>
+unit_7 <span class="token operator">&lt;-</span> create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> template_groups<span class="token punctuation">,</span> 
+                      key <span class="token operator">=</span> <span class="token string">"E007_tree_colors_1"</span><span class="token punctuation">,</span> 
+                      type <span class="token operator">=</span> <span class="token string">"TREE_COLORS"</span><span class="token punctuation">,</span> 
+                      subtype <span class="token operator">=</span> <span class="token string">"range"</span><span class="token punctuation">,</span> 
+                      tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
+write_unit<span class="token punctuation">(</span>unit_7<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>导出后即可在 iTOL 中按需调节色块样式与显示效果：</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307171142853.png" alt="image-20230717114208310" loading="lazy" decoding="async"></p>
 <h2 id="简单柱状图"><a class="header-anchor" href="#简单柱状图">¶</a>简单柱状图</h2>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 添加柱状图
-library(itol.toolkit)
-library(data.table)
-library(tidyr)
-library(dplyr)
-library(stringr)
-library(ape)
-tree &lt;- system.file("extdata",
-                    "tree_of_itol_templates.tree",
-                    package = "itol.toolkit")
-df_frequence &lt;- system.file("extdata",
-                            "templates_frequence.txt",
-                            package = "itol.toolkit")
-df_frequence &lt;- fread(df_frequence)
-names(df_frequence) &lt;- c(
-  "id",
-  "Li,S. et al. (2022) J. Hazard. Mater.","Zheng,L. et al. (2022) Environ. Pollut.",
-  "Welter,D.K. et al. (2021) mSystems",
-  "Zhang,L et al. (2022) Nat. Commun.",
-  "Rubbens,P. et al. (2019) mSystems",
-  "Laidoudi,Y. et al. (2022) Pathogens",
-  "Wang,Y. et al. (2022) Nat. Commun.",
-  "Ceres,K.M. et al. (2022) Microb. Genomics",
-  "Youngblut,N.D. et al. (2019) Nat. Commun.",
-  "Balvín,O. et al. (2018) Sci. Rep.",
-  "Prostak,S.M. et al. (2021) Curr. Biol.",
-  "Dijkhuizen,L.W. et al. (2021) Front. Plant Sci.",
-  "Zhang,X. et al. (2022) Microbiol. Spectr.",
-  "Peris,D. et al. (2022) PLOS Genet.",
-  "Denamur,E. et al. (2022) PLOS Genet.",
-  "Dezordi,F.Z. et al. (2022) bioRxiv",
-  "Lin,Y. et al. (2021) Microbiome",
-  "Wang,Y. et al. (2022) bioRxiv",
-  "Qi,Z. et al. (2022) Food Control",
-  "Zhou,X. et al. (2022) Food Res. Int.",
-  "Zhou,X. et al. (2022) Nat. Commun.")
-names(df_frequence) &lt;- stringr::str_remove_all(names(df_frequence),"[()]")
-names(df_frequence) &lt;- stringr::str_replace_all(names(df_frequence),",","-")
+<p>当需要在树分支外围附加单一维度的定量指标（如基因数量、丰度均值或频次统计）时，可使用 <code>DATASET_SIMPLEBAR</code> 模板。输入数据第一列需与树叶节点 ID 对应，后续列为待展示的数值字段；需注意列名中若包含括号或逗号等特殊符号，建议提前用 <code>stringr</code> 清洗，避免影响 iTOL 模板解析。此外，对于多列数值矩阵，还可通过 <code>method = "mean"</code> 等参数按均值汇总后再绘图：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 添加柱状图</span>
+library<span class="token punctuation">(</span>itol.toolkit<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>data.table<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>dplyr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>stringr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ape<span class="token punctuation">)</span>
+tree <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                    <span class="token string">"tree_of_itol_templates.tree"</span><span class="token punctuation">,</span>
+                    package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
+df_frequence <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                            <span class="token string">"templates_frequence.txt"</span><span class="token punctuation">,</span>
+                            package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
+df_frequence <span class="token operator">&lt;-</span> fread<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span>
+names<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>
+  <span class="token string">"id"</span><span class="token punctuation">,</span>
+  <span class="token string">"Li,S. et al. (2022) J. Hazard. Mater."</span><span class="token punctuation">,</span><span class="token string">"Zheng,L. et al. (2022) Environ. Pollut."</span><span class="token punctuation">,</span>
+  <span class="token string">"Welter,D.K. et al. (2021) mSystems"</span><span class="token punctuation">,</span>
+  <span class="token string">"Zhang,L et al. (2022) Nat. Commun."</span><span class="token punctuation">,</span>
+  <span class="token string">"Rubbens,P. et al. (2019) mSystems"</span><span class="token punctuation">,</span>
+  <span class="token string">"Laidoudi,Y. et al. (2022) Pathogens"</span><span class="token punctuation">,</span>
+  <span class="token string">"Wang,Y. et al. (2022) Nat. Commun."</span><span class="token punctuation">,</span>
+  <span class="token string">"Ceres,K.M. et al. (2022) Microb. Genomics"</span><span class="token punctuation">,</span>
+  <span class="token string">"Youngblut,N.D. et al. (2019) Nat. Commun."</span><span class="token punctuation">,</span>
+  <span class="token string">"Balvín,O. et al. (2018) Sci. Rep."</span><span class="token punctuation">,</span>
+  <span class="token string">"Prostak,S.M. et al. (2021) Curr. Biol."</span><span class="token punctuation">,</span>
+  <span class="token string">"Dijkhuizen,L.W. et al. (2021) Front. Plant Sci."</span><span class="token punctuation">,</span>
+  <span class="token string">"Zhang,X. et al. (2022) Microbiol. Spectr."</span><span class="token punctuation">,</span>
+  <span class="token string">"Peris,D. et al. (2022) PLOS Genet."</span><span class="token punctuation">,</span>
+  <span class="token string">"Denamur,E. et al. (2022) PLOS Genet."</span><span class="token punctuation">,</span>
+  <span class="token string">"Dezordi,F.Z. et al. (2022) bioRxiv"</span><span class="token punctuation">,</span>
+  <span class="token string">"Lin,Y. et al. (2021) Microbiome"</span><span class="token punctuation">,</span>
+  <span class="token string">"Wang,Y. et al. (2022) bioRxiv"</span><span class="token punctuation">,</span>
+  <span class="token string">"Qi,Z. et al. (2022) Food Control"</span><span class="token punctuation">,</span>
+  <span class="token string">"Zhou,X. et al. (2022) Food Res. Int."</span><span class="token punctuation">,</span>
+  <span class="token string">"Zhou,X. et al. (2022) Nat. Commun."</span><span class="token punctuation">)</span>
+names<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> stringr<span class="token operator">::</span>str_remove_all<span class="token punctuation">(</span>names<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">"[()]"</span><span class="token punctuation">)</span>
+names<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> stringr<span class="token operator">::</span>str_replace_all<span class="token punctuation">(</span>names<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">","</span><span class="token punctuation">,</span><span class="token string">"-"</span><span class="token punctuation">)</span>
 
-unit_29 &lt;- create_unit(data = df_frequence,
-                       key = "E029_simplebar_1",
-                       type = "DATASET_SIMPLEBAR",
-                       tree = tree)
-write_unit(unit_29)
+unit_29 <span class="token operator">&lt;-</span> create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> df_frequence<span class="token punctuation">,</span>
+                       key <span class="token operator">=</span> <span class="token string">"E029_simplebar_1"</span><span class="token punctuation">,</span>
+                       type <span class="token operator">=</span> <span class="token string">"DATASET_SIMPLEBAR"</span><span class="token punctuation">,</span>
+                       tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
+write_unit<span class="token punctuation">(</span>unit_29<span class="token punctuation">)</span>
 
-unit_30 &lt;- create_unit(data = df_frequence,
-                       key = "E030_simplebar_2",
-                       type = "DATASET_SIMPLEBAR",
-                       method = "mean",
-                       tree = tree)
-write_unit(unit_30)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+unit_30 <span class="token operator">&lt;-</span> create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> df_frequence<span class="token punctuation">,</span>
+                       key <span class="token operator">=</span> <span class="token string">"E030_simplebar_2"</span><span class="token punctuation">,</span>
+                       type <span class="token operator">=</span> <span class="token string">"DATASET_SIMPLEBAR"</span><span class="token punctuation">,</span>
+                       method <span class="token operator">=</span> <span class="token string">"mean"</span><span class="token punctuation">,</span>
+                       tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
+write_unit<span class="token punctuation">(</span>unit_30<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307171154280.png" alt="image-20230717115427115" loading="lazy" decoding="async"></p>
 <h2 id="添加热图"><a class="header-anchor" href="#添加热图">¶</a>添加热图</h2>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 添加热图</span>
+<p>对于多样本或多特征的矩阵数据，使用 <code>type = "DATASET_HEATMAP"</code> 即可在系统发育树外圈直接映射热图。通过修改生成单元 <code>specific_themes$heatmap</code> 下的颜色字段（如 <code>color$min</code>、<code>color$max</code>）及 <code>use_mid</code> 开关（设为 <code>0</code> 表示使用两色连续渐变，不使用中间色），可以在导出前直接固化配色方案：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 添加热图</span>
 library<span class="token punctuation">(</span>itol.toolkit<span class="token punctuation">)</span>
 library<span class="token punctuation">(</span>data.table<span class="token punctuation">)</span>
 library<span class="token punctuation">(</span>ape<span class="token punctuation">)</span>
-tree <span class="token operator">&lt;</span>- system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span>,
-                    <span class="token string">"tree_of_itol_templates.tree"</span>,
+tree <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                    <span class="token string">"tree_of_itol_templates.tree"</span><span class="token punctuation">,</span>
                     package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
-df_frequence <span class="token operator">&lt;</span>- system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span>,
-                            <span class="token string">"templates_frequence.txt"</span>,
+df_frequence <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span>
+                            <span class="token string">"templates_frequence.txt"</span><span class="token punctuation">,</span>
                             package <span class="token operator">=</span> <span class="token string">"itol.toolkit"</span><span class="token punctuation">)</span>
-df_frequence <span class="token operator">&lt;</span>- fread<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span>
+df_frequence <span class="token operator">&lt;-</span> fread<span class="token punctuation">(</span>df_frequence<span class="token punctuation">)</span>
 
-unit_25 <span class="token operator">&lt;</span>- create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> df_frequence,
-                       key <span class="token operator">=</span> <span class="token string">"E025_heatmap_1"</span>,
-                       <span class="token builtin class-name">type</span> <span class="token operator">=</span> <span class="token string">"DATASET_HEATMAP"</span>,
+unit_25 <span class="token operator">&lt;-</span> create_unit<span class="token punctuation">(</span>data <span class="token operator">=</span> df_frequence<span class="token punctuation">,</span>
+                       key <span class="token operator">=</span> <span class="token string">"E025_heatmap_1"</span><span class="token punctuation">,</span>
+                       type <span class="token operator">=</span> <span class="token string">"DATASET_HEATMAP"</span><span class="token punctuation">,</span>
                        tree <span class="token operator">=</span> tree<span class="token punctuation">)</span>
-unit_25@specific_themes<span class="token variable">$heatmap</span><span class="token variable">$color</span><span class="token variable">$min</span> <span class="token operator">&lt;</span>- <span class="token string">"#ffd966"</span>
-unit_25@specific_themes<span class="token variable">$heatmap</span><span class="token variable">$color</span><span class="token variable">$max</span> <span class="token operator">&lt;</span>- <span class="token string">"#cc0000"</span>
-unit_25@specific_themes<span class="token variable">$heatmap</span><span class="token variable">$use_mid</span> <span class="token operator">&lt;</span>- <span class="token number">0</span>
+unit_25<span class="token operator">@</span>specific_themes<span class="token operator">$</span>heatmap<span class="token operator">$</span>color<span class="token operator">$</span>min <span class="token operator">&lt;-</span> <span class="token string">"#ffd966"</span>
+unit_25<span class="token operator">@</span>specific_themes<span class="token operator">$</span>heatmap<span class="token operator">$</span>color<span class="token operator">$</span>max <span class="token operator">&lt;-</span> <span class="token string">"#cc0000"</span>
+unit_25<span class="token operator">@</span>specific_themes<span class="token operator">$</span>heatmap<span class="token operator">$</span>use_mid <span class="token operator">&lt;-</span> <span class="token number">0</span>
 write_unit<span class="token punctuation">(</span>unit_25<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307171200150.png" alt="image-20230717120009942" loading="lazy" decoding="async"></p>
-<hr>
-<p>基本的思路搞定了，先实战一下再说。</p>
+<p>以上操作覆盖了系统发育树注释中最常见的几类模板，后续可将各个 <code>unit</code> 按需组合进同一个 <code>hub</code> 统一输出，以便在实际分析中直接复用并保持多组学图层配色与样式的一致性。</p>
 
     </div>
 
@@ -390,14 +397,14 @@ write_unit<span class="token punctuation">(</span>unit_25<span class="token punc
       
       <a class="hig-nav-card" href="/article/rmap/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">R语言绘制地图</span>
+        <span class="hig-nav-card-title">R语言绘制地图：基于 sf 与 ggplot2 的矢量边界与采样点可视化</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/rziyuan/">
+      <a class="hig-nav-card is-next" href="/article/GTDBTk/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">一些R语言资源</span>
+        <span class="hig-nav-card-title">GTDB-Tk 数据库配置</span>
       </a>
       
     </nav>
@@ -407,7 +414,7 @@ write_unit<span class="token punctuation">(</span>unit_25<span class="token punc
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E5%9C%A8%E5%89%8D%E9%9D%A2"><span class="toc-text">写在前面</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%98%E5%8F%A0%E5%88%86%E6%94%AF"><span class="toc-text">折叠分支</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E7%9A%84%E8%83%8C%E6%99%AF%E8%89%B2"><span class="toc-text">标签的背景色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">简单柱状图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E7%83%AD%E5%9B%BE"><span class="toc-text">添加热图</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%98%E5%8F%A0%E5%88%86%E6%94%AF"><span class="toc-text">折叠分支</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E7%AD%BE%E7%9A%84%E8%83%8C%E6%99%AF%E8%89%B2"><span class="toc-text">标签的背景色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">简单柱状图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E7%83%AD%E5%9B%BE"><span class="toc-text">添加热图</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -465,7 +472,7 @@ write_unit<span class="token punctuation">(</span>unit_25<span class="token punc
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

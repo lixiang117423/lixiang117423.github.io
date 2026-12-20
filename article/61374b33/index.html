@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Python爬取水稻基因的Entrez ID · 小蓝哥的知识荒原</title>
-  <meta name="description" content="海外服务器爬NCBI是真的香！！！">
+  <title>Python 批量爬取水稻基因的 Entrez ID · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对水稻 GO/KEGG 分析中的基因 ID 转换需求，提供基于 Python requests 与 BeautifulSoup 批量获取 NCBI Entrez ID 的脚本，并说明输入格式与断点续爬方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Python爬取水稻基因的Entrez ID</h1>
+    <h1 class="hig-article-title">Python 批量爬取水稻基因的 Entrez ID</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        116 字
+        724 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,80 +200,107 @@
       
       <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
       
+      <a class="hig-tag-mini" href="/tags/NCBI/">#NCBI</a>
+      
+      <a class="hig-tag-mini" href="/tags/Entrez-ID/">#Entrez ID</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0-ID-%E8%BD%AC%E6%8D%A2/">#基因 ID 转换</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E7%8E%AF%E5%A2%83%E4%B8%8E%E4%BE%9D%E8%B5%96%E5%87%86%E5%A4%87"><span class="toc-text">网络环境与依赖准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F%E4%B8%8E%E5%AE%9E%E7%8E%B0%E8%84%9A%E6%9C%AC"><span class="toc-text">输入格式与实现脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B8%8E%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用说明与注意事项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%9B%AE%E5%BD%95%E5%87%86%E5%A4%87"><span class="toc-text">输出目录准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%AD%E7%82%B9%E5%88%87%E7%89%87%E7%BB%AD%E7%88%AC"><span class="toc-text">断点切片续爬</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%B7%E6%B1%82%E9%A2%91%E7%8E%87%E4%B8%8E%E7%BB%93%E6%9E%9C%E6%B1%87%E6%80%BB"><span class="toc-text">请求频率与结果汇总</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>海外服务器爬NCBI是真的香！！！<span id="more"></span></p>
-<p>大概有25000个基因，用R包做KEGG和GO的时候需要把基因ID转换成ENTREZID，显然一个一个查找是不现实的，那就爬虫吧。</p>
-<p>国内网络的话单次爬取500个左右就会断，索性部署到阿里云新加坡的服务器上去，爬取12000+了依旧没有断线，继续分析数据等它爬完。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">import os
-import random
-import openpyxl
-import csv
-import time
-import requests
-from bs4 import BeautifulSoup
-import re
+      <p>使用 R 语言开展水稻基因的 GO 与 KEGG 富集分析时，通常需要将约 25,000 个基因符号（Symbol）批量转换为 NCBI Entrez ID。当本地注释包映射不完整或逐一手工检索不可行时，可通过 Python 脚本直接请求 NCBI Gene 查询页面并解析页面中的 <code>geneid</code> 字段，实现自动化批量提取。</p>
+<h2 id="网络环境与依赖准备"><a class="header-anchor" href="#网络环境与依赖准备">¶</a>网络环境与依赖准备</h2>
+<p>在批量请求 NCBI 页面时，网络链路的稳定性直接影响爬取连续性。实际测试中，国内网络环境下单次连续爬取约 500 条记录后容易出现连接中断；将脚本部署至海外云服务器（如阿里云新加坡节点）运行后，连续抓取 12,000 余条记录仍能保持稳定不断线。</p>
+<p>运行脚本前需准备 Python 3 环境并安装以下第三方依赖库：</p>
+<ul>
+<li><code>requests</code>：用于发送 HTTP GET 请求获取查询页面 HTML。</li>
+<li><code>beautifulsoup4</code>（<code>bs4</code>）：用于解析 HTML DOM 并提取目标 <code>span.geneid</code> 节点。</li>
+<li><code>openpyxl</code>：用于将匹配到的基因 Symbol 与 Entrez ID 写入 <code>.xlsx</code> 文件。</li>
+</ul>
+<h2 id="输入格式与实现脚本"><a class="header-anchor" href="#输入格式与实现脚本">¶</a>输入格式与实现脚本</h2>
+<p>脚本默认读取当前工作目录下的 <code>rice.SYMBOL.csv</code> 文件。该 CSV 文件至少包含两列（无表头或需注意跳过表头行），其中第 1 列（索引 <code>0</code>）为序号 <code>order</code>，第 2 列（索引 <code>1</code>）为待查询的基因标识符 <code>symbol</code>。程序会按行拼接查询链接 <code>https://www.ncbi.nlm.nih.gov/gene/?term=&lt;symbol&gt;</code>，请求成功（HTTP 状态码为 <code>200</code>）后提取页面中首个 <code>class="geneid"</code> 的 <code>&lt;span&gt;</code> 标签文本并截取 ID 值，随后为每个成功匹配的基因在 <code>results/</code> 子目录下生成独立的 <code>&lt;symbol&gt;-entrezid.xlsx</code> 文件。</p>
+<div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> os
+<span class="token keyword">import</span> random
+<span class="token keyword">import</span> openpyxl
+<span class="token keyword">import</span> csv
+<span class="token keyword">import</span> time
+<span class="token keyword">import</span> requests
+<span class="token keyword">from</span> bs4 <span class="token keyword">import</span> BeautifulSoup
+<span class="token keyword">import</span> re
 
-# os.chdir('C:/Users/Administrator/Desktop')
-os.chdir(os.getcwd())
+<span class="token comment"># os.chdir('C:/Users/Administrator/Desktop')</span>
+os<span class="token punctuation">.</span>chdir<span class="token punctuation">(</span>os<span class="token punctuation">.</span>getcwd<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-symbol_id = open('rice.SYMBOL.csv','r')
-read_id = csv.reader(symbol_id)
+symbol_id <span class="token operator">=</span> <span class="token builtin">open</span><span class="token punctuation">(</span><span class="token string">'rice.SYMBOL.csv'</span><span class="token punctuation">,</span><span class="token string">'r'</span><span class="token punctuation">)</span>
+read_id <span class="token operator">=</span> csv<span class="token punctuation">.</span>reader<span class="token punctuation">(</span>symbol_id<span class="token punctuation">)</span>
 
-url_list = []
+url_list <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
 
-for i in read_id:
-    order = i[0]
-    symbol = i[1]
-    url = 'https://www.ncbi.nlm.nih.gov/gene/?term=' + i[1]
+<span class="token keyword">for</span> i <span class="token keyword">in</span> read_id<span class="token punctuation">:</span>
+    order <span class="token operator">=</span> i<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+    symbol <span class="token operator">=</span> i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+    url <span class="token operator">=</span> <span class="token string">'https://www.ncbi.nlm.nih.gov/gene/?term='</span> <span class="token operator">+</span> i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
 
-    url_temp = [order, symbol, url]
+    url_temp <span class="token operator">=</span> <span class="token punctuation">[</span>order<span class="token punctuation">,</span> symbol<span class="token punctuation">,</span> url<span class="token punctuation">]</span>
 
-    url_list.append(url_temp)
+    url_list<span class="token punctuation">.</span>append<span class="token punctuation">(</span>url_temp<span class="token punctuation">)</span>
 
 
-for i in url_list[10388:len(url_list)]:
-    #print(i[0] + '---' + i[1])
-    #print(i[1])
+<span class="token keyword">for</span> i <span class="token keyword">in</span> url_list<span class="token punctuation">[</span><span class="token number">10388</span><span class="token punctuation">:</span><span class="token builtin">len</span><span class="token punctuation">(</span>url_list<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    <span class="token comment">#print(i[0] + '---' + i[1])</span>
+    <span class="token comment">#print(i[1])</span>
     
-    res = requests.get(i[2])
-    #print(res.status_code)
+    res <span class="token operator">=</span> requests<span class="token punctuation">.</span>get<span class="token punctuation">(</span>i<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token comment">#print(res.status_code)</span>
 
-    if res.status_code == 200:
-        soup = BeautifulSoup(res.text,'html.parser')
-        entrezid = soup.find_all('span',class_ = 'geneid')
+    <span class="token keyword">if</span> res<span class="token punctuation">.</span>status_code <span class="token operator">==</span> <span class="token number">200</span><span class="token punctuation">:</span>
+        soup <span class="token operator">=</span> BeautifulSoup<span class="token punctuation">(</span>res<span class="token punctuation">.</span>text<span class="token punctuation">,</span><span class="token string">'html.parser'</span><span class="token punctuation">)</span>
+        entrezid <span class="token operator">=</span> soup<span class="token punctuation">.</span>find_all<span class="token punctuation">(</span><span class="token string">'span'</span><span class="token punctuation">,</span>class_ <span class="token operator">=</span> <span class="token string">'geneid'</span><span class="token punctuation">)</span>
 
-        if len(entrezid) != 0:
-            entrezid = soup.find_all('span',class_ = 'geneid')[0].get_text().split(',')[0].split(': ')[1]
-            res_excel = openpyxl.Workbook()
-            sheet = res_excel.active
-            sheet.title = 'rice gene ENTREZID'
-            col_name = ['SYMBOL','ENTREZID']
-            sheet.append(col_name)
-            res_now = [i[1],entrezid]
-            sheet.append(res_now)
+        <span class="token keyword">if</span> <span class="token builtin">len</span><span class="token punctuation">(</span>entrezid<span class="token punctuation">)</span> <span class="token operator">!=</span> <span class="token number">0</span><span class="token punctuation">:</span>
+            entrezid <span class="token operator">=</span> soup<span class="token punctuation">.</span>find_all<span class="token punctuation">(</span><span class="token string">'span'</span><span class="token punctuation">,</span>class_ <span class="token operator">=</span> <span class="token string">'geneid'</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>get_text<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token string">','</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token string">': '</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+            res_excel <span class="token operator">=</span> openpyxl<span class="token punctuation">.</span>Workbook<span class="token punctuation">(</span><span class="token punctuation">)</span>
+            sheet <span class="token operator">=</span> res_excel<span class="token punctuation">.</span>active
+            sheet<span class="token punctuation">.</span>title <span class="token operator">=</span> <span class="token string">'rice gene ENTREZID'</span>
+            col_name <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">'SYMBOL'</span><span class="token punctuation">,</span><span class="token string">'ENTREZID'</span><span class="token punctuation">]</span>
+            sheet<span class="token punctuation">.</span>append<span class="token punctuation">(</span>col_name<span class="token punctuation">)</span>
+            res_now <span class="token operator">=</span> <span class="token punctuation">[</span>i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span>entrezid<span class="token punctuation">]</span>
+            sheet<span class="token punctuation">.</span>append<span class="token punctuation">(</span>res_now<span class="token punctuation">)</span>
 
-            file_name = os.getcwd() + '/results/' + i[1] + '-entrezid.xlsx'
-            res_excel.save(file_name)
+            file_name <span class="token operator">=</span> os<span class="token punctuation">.</span>getcwd<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'/results/'</span> <span class="token operator">+</span> i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'-entrezid.xlsx'</span>
+            res_excel<span class="token punctuation">.</span>save<span class="token punctuation">(</span>file_name<span class="token punctuation">)</span>
 
-            print(i[0] + '---' + i[1] + '---' + entrezid)
+            <span class="token keyword">print</span><span class="token punctuation">(</span>i<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'---'</span> <span class="token operator">+</span> i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'---'</span> <span class="token operator">+</span> entrezid<span class="token punctuation">)</span>
 
-        else:
-            print(i[0] + '---' + i[1] + '---' + 'NO entrezid')
-            continue
-    else:
-        print(i[0] + '---' + i[1] + '---' + 'Failed')
-        continue
+        <span class="token keyword">else</span><span class="token punctuation">:</span>
+            <span class="token keyword">print</span><span class="token punctuation">(</span>i<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'---'</span> <span class="token operator">+</span> i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'---'</span> <span class="token operator">+</span> <span class="token string">'NO entrezid'</span><span class="token punctuation">)</span>
+            <span class="token keyword">continue</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span>i<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'---'</span> <span class="token operator">+</span> i<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token string">'---'</span> <span class="token operator">+</span> <span class="token string">'Failed'</span><span class="token punctuation">)</span>
+        <span class="token keyword">continue</span>
 
-    time.sleep(0)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+    time<span class="token punctuation">.</span>sleep<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="使用说明与注意事项"><a class="header-anchor" href="#使用说明与注意事项">¶</a>使用说明与注意事项</h2>
+<h3 id="输出目录准备"><a class="header-anchor" href="#输出目录准备">¶</a>输出目录准备</h3>
+<p>脚本通过 <code>os.getcwd() + '/results/' + i[1] + '-entrezid.xlsx'</code> 保存结果，不会自动创建目标目录。首次运行前需在当前工作目录下手动新建 <code>results</code> 文件夹，避免保存阶段抛出路径不存在错误。</p>
+<h3 id="断点切片续爬"><a class="header-anchor" href="#断点切片续爬">¶</a>断点切片续爬</h3>
+<p>代码中 <code>for i in url_list[10388:len(url_list)]:</code> 为中断后从第 10389 条记录继续执行的切片示例。首次全量运行前可改为 <code>for i in url_list:</code>；若中途因网络异常终止，可根据终端最后输出的 <code>order</code> 序号调整切片起始下标，跳过已处理条目。</p>
+<h3 id="请求频率与结果汇总"><a class="header-anchor" href="#请求频率与结果汇总">¶</a>请求频率与结果汇总</h3>
+<p>脚本末尾通过 <code>time.sleep(0)</code> 预留了请求间隔控制位，实际批量运行时可根据需要适当增大休眠秒数以降低被目标站点限流的风险。由于每个基因单独输出一个 Excel 文件，全部抓取完成后可统一读取 <code>results/</code> 下的工作簿合并为单张映射表，再导入 R 中进行下游 GO 与 KEGG 富集分析。</p>
 
     </div>
 
@@ -299,7 +326,7 @@ for i in url_list[10388:len(url_list)]:
       
       <a class="hig-nav-card" href="/article/97c73a9e/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">clusterProfiler做富集分析</span>
+        <span class="hig-nav-card-title">使用 clusterProfiler 进行自定义背景富集分析</span>
       </a>
       
 
@@ -313,6 +340,11 @@ for i in url_list[10388:len(url_list)]:
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E7%8E%AF%E5%A2%83%E4%B8%8E%E4%BE%9D%E8%B5%96%E5%87%86%E5%A4%87"><span class="toc-text">网络环境与依赖准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F%E4%B8%8E%E5%AE%9E%E7%8E%B0%E8%84%9A%E6%9C%AC"><span class="toc-text">输入格式与实现脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B8%8E%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用说明与注意事项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%9B%AE%E5%BD%95%E5%87%86%E5%A4%87"><span class="toc-text">输出目录准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%AD%E7%82%B9%E5%88%87%E7%89%87%E7%BB%AD%E7%88%AC"><span class="toc-text">断点切片续爬</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%B7%E6%B1%82%E9%A2%91%E7%8E%87%E4%B8%8E%E7%BB%93%E6%9E%9C%E6%B1%87%E6%80%BB"><span class="toc-text">请求频率与结果汇总</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -369,7 +401,7 @@ for i in url_list[10388:len(url_list)]:
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

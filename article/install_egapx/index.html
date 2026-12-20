@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>超算集群配置NCBI真核生物基因组注释流程EGAPx · 小蓝哥的知识荒原</title>
-  <meta name="description" content="以下流程是在数据中心的超算上的配置过程。 创建环境 主要是安装依赖的软件。PS：推荐使用 mamba . 下载软件 从 GiHub 克隆官方仓库即可。 拉取镜像 下载BUSCO数据库 需要下载与 taxid 对应的物种适用的 BUSCO 数据库。PS：这里可以不要 short_r…">
+  <title>超算集群部署 NCBI EGAPx 与三代转录组注释排错指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="在超算集群通过 Nextflow 与 Singularity 部署 NCBI 真核生物基因组注释流程 EGAPx 的实战指南，涵盖环境镜像准备、BUSCO 预缓存、作业提交及三代转录组报错修复。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E6%96%87%E7%8C%AE%E9%98%85%E8%AF%BB/">文献阅读</a>
+      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">超算集群配置NCBI真核生物基因组注释流程EGAPx</h1>
+    <h1 class="hig-article-title">超算集群部署 NCBI EGAPx 与三代转录组注释排错指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        288 字
+        975 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E9%98%85%E8%AF%BB/">#文献阅读</a>
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%B3%A8%E9%87%8A/">#基因组注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/EGAPx/">#EGAPx</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84/">#转录组</a>
+      
+      <a class="hig-tag-mini" href="/tags/Singularity/">#Singularity</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%B6%85%E7%AE%97%E9%9B%86%E7%BE%A4/">#超算集群</a>
       
     </div>
     
@@ -210,46 +218,47 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E7%8E%AF%E5%A2%83"><span class="toc-text">创建环境</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E8%BD%AF%E4%BB%B6"><span class="toc-text">下载软件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8B%89%E5%8F%96%E9%95%9C%E5%83%8F"><span class="toc-text">拉取镜像</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BDBUSCO%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">下载BUSCO数据库</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">软件配置文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%B7%E5%93%81%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">样品配置文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%84%9A%E6%9C%AC"><span class="toc-text">运行脚本</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">提交作业</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E5%A4%84%E7%90%86"><span class="toc-text">报错处理</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E4%B8%8E%E9%95%9C%E5%83%8F%E5%87%86%E5%A4%87"><span class="toc-text">环境搭建与镜像准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">创建运行环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E6%BA%90%E7%A0%81%E5%B9%B6%E5%88%9D%E5%A7%8B%E5%8C%96%E9%80%9A%E7%94%A8%E7%BC%93%E5%AD%98"><span class="toc-text">下载源码并初始化通用缓存</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%89%E5%8F%96-Singularity-%E9%95%9C%E5%83%8F"><span class="toc-text">拉取 Singularity 镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E9%A2%84%E7%BC%93%E5%AD%98%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">数据库预缓存与配置文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%89%E7%89%A9%E7%A7%8D-taxid-%E9%A2%84%E4%B8%8B%E8%BD%BD-BUSCO-%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">按物种 taxid 预下载 BUSCO 数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Nextflow-Singularity-%E6%96%87%E4%BB%B6"><span class="toc-text">配置 Nextflow Singularity 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E6%A0%B7%E5%93%81%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">编写样品配置文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E8%84%9A%E6%9C%AC%E7%BC%96%E5%86%99%E4%B8%8E%E9%9B%86%E7%BE%A4%E6%8F%90%E4%BA%A4"><span class="toc-text">作业脚本编写与集群提交</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%84%9A%E6%9C%AC%E7%A4%BA%E4%BE%8B"><span class="toc-text">运行脚本示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">提交作业</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E6%8E%92%E6%9F%A5%E4%B8%8E%E6%BA%90%E7%A0%81%E4%BF%AE%E5%A4%8D"><span class="toc-text">常见报错排查与源码修复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%85%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E5%8D%B4%E6%8C%81%E7%BB%AD%E5%B0%9D%E8%AF%95%E4%B8%8B%E8%BD%BD-SRA"><span class="toc-text">仅使用本地数据却持续尝试下载 SRA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E4%BB%A3%E8%BD%AC%E5%BD%95%E7%BB%84-gz-%E5%8E%8B%E7%BC%A9%E8%BE%93%E5%85%A5%E5%AF%BC%E8%87%B4-rename-fasta-ids-%E6%8A%A5%E9%94%99"><span class="toc-text">三代转录组 .gz 压缩输入导致 rename_fasta_ids 报错</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%AE%E5%A4%8D%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%9A%E5%BC%95%E5%85%A5-gzip-%E8%87%AA%E5%8A%A8%E8%AF%86%E5%88%AB%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%9D%9E%E5%8E%8B%E7%BC%A9%E8%BE%93%E5%85%A5"><span class="toc-text">修复方案一：引入 gzip 自动识别压缩与非压缩输入</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E6%B8%B8-minimap2-wnode-%E9%80%80%E5%87%BA%E7%A0%81-3-%E6%8A%A5%E9%94%99%E4%BF%AE%E5%A4%8D"><span class="toc-text">下游 minimap2_wnode 退出码 3 报错修复</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>以下流程是在数据中心的超算上的配置过程。</p>
-<h1 id="创建环境">创建环境</h1>
-<p>主要是安装依赖的软件。PS：推荐使用<code>mamba</code>.</p>
+      <p>NCBI EGAPx 是官方推出的真核生物基因组注释流程，基于 Nextflow 与容器化环境封装了基因预测与证据比对管线。本文整理了在数据中心超算集群上部署 EGAPx（<code>v0.4.0-alpha</code> / <code>v0.4.1-alpha</code>）的完整配置步骤，并针对本地数据触发 SRA 检索、三代压缩转录组读取失败以及下游 <code>minimap2</code> 报错等常见问题给出可直接落地的修复方案。</p>
+<h2 id="环境搭建与镜像准备"><a class="header-anchor" href="#环境搭建与镜像准备">¶</a>环境搭建与镜像准备</h2>
+<h3 id="创建运行环境"><a class="header-anchor" href="#创建运行环境">¶</a>创建运行环境</h3>
+<p>在超算上使用 Conda（推荐用 <code>mamba</code> 加速依赖解析）创建独立环境，安装 <code>nextflow</code>、<code>singularity</code> 与 <code>openjdk=11</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda create <span class="token parameter variable">--name</span> EGAPx_v.0.4.0-alpha
 conda activate EGAPx_v.0.4.0-alpha
-conda <span class="token function">install</span> bioconda::nextflow 
+conda <span class="token function">install</span> bioconda::nextflow
 conda <span class="token function">install</span> conda-forge::singularity
 conda <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge <span class="token assign-left variable">openjdk</span><span class="token operator">=</span><span class="token number">11</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="下载软件">下载软件</h1>
-<p>从<a target="_blank" rel="noopener" href="https://github.com/ncbi/egapx">GiHub</a>克隆官方仓库即可。</p>
+<h3 id="下载源码并初始化通用缓存"><a class="header-anchor" href="#下载源码并初始化通用缓存">¶</a>下载源码并初始化通用缓存</h3>
+<p>从 <a target="_blank" rel="noopener" href="https://github.com/ncbi/egapx">NCBI EGAPx GitHub 仓库</a> 克隆源码后，先拉取通用配置与基础数据库文件到 <code>local_cache</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">cd</span> ~/software/EGAPX_v.0.4.0-alpha
 <span class="token function">git</span> clone https://github.com/ncbi/egapx.git
 <span class="token builtin class-name">cd</span> egapx
-python3 ui/egapx.py <span class="token parameter variable">-dl</span> <span class="token parameter variable">-lc</span> <span class="token punctuation">..</span>/local_cache <span class="token comment"># 这一步只会下载一些通用的文件，比如示例配置文件</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="拉取镜像">拉取镜像</h1>
+python3 ui/egapx.py <span class="token parameter variable">-dl</span> <span class="token parameter variable">-lc</span> <span class="token punctuation">..</span>/local_cache <span class="token comment"># 仅下载通用文件（如示例配置文件）</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="拉取-Singularity-镜像"><a class="header-anchor" href="#拉取-Singularity-镜像">¶</a>拉取 Singularity 镜像</h3>
+<p>清理旧版镜像与缓存后，通过国内镜像源拉取对应版本的 Singularity 容器镜像：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">cd</span> ~/software/EGAPX_v.0.4.0-alpha/egapx
 
-<span class="token function">rm</span> egap*sif   
+<span class="token function">rm</span> egap*sif
 singularity cache clean
 singularity pull docker://docker.1ms.run/ncbi/egapx:0.4.0-alpha <span class="token comment"># 国内镜像，默认最新版本</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="下载BUSCO数据库">下载BUSCO数据库</h1>
-<p>需要下载与<code>taxid</code>对应的物种适用的<code>BUSCO</code>数据库。PS：这里可以不要<code>short_reads</code>这些信息，下载数据是根据taxid自动下载的。新的物种在运行之前建议先单独下载<code>BUSCO</code>数据库，我是在本地下载好了再上传到集群。</p>
-<p>我的测试<code>yaml</code>文件是这样的：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">genome: /share/org/xx/xx/software/EGAPX_v.0.4.0-alpha/example/GCA_020809275.1_ASM2080927v1_genomic.fna.gz <span class="token comment"># 基因组文件路径</span>
-taxid: <span class="token number">6954</span> <span class="token comment"># 物种在NCBI上的taxid</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>这里重要的是<code>taxid</code>. 下载的过程：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python3 ui/egapx.py  input_D_farinae_small.yaml <span class="token parameter variable">-dl</span> <span class="token parameter variable">-lc</span> <span class="token punctuation">..</span>/local_cache
+<h2 id="数据库预缓存与配置文件"><a class="header-anchor" href="#数据库预缓存与配置文件">¶</a>数据库预缓存与配置文件</h2>
+<h3 id="按物种-taxid-预下载-BUSCO-数据库"><a class="header-anchor" href="#按物种-taxid-预下载-BUSCO-数据库">¶</a>按物种 taxid 预下载 BUSCO 数据库</h3>
+<p>对于计算节点无法联网的超算环境，建议先在本地或联网节点根据物种的 NCBI <code>taxid</code> 预下载对应的 BUSCO 数据库，再上传至集群缓存目录。预下载测试 YAML（例如 <code>input_D_farinae_small.yaml</code>）只需填写基因组路径与 <code>taxid</code>，无需包含 <code>short_reads</code> 等测序配置：</p>
+<div class="hig-codeblock" data-lang="YAML"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">YAML</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-yaml" data-language="yaml"><code class="language-yaml"><span class="token key atrule">genome</span><span class="token punctuation">:</span> /share/org/xx/xx/software/EGAPX_v.0.4.0<span class="token punctuation">-</span>alpha/example/GCA_020809275.1_ASM2080927v1_genomic.fna.gz <span class="token comment"># 基因组文件路径</span>
+<span class="token key atrule">taxid</span><span class="token punctuation">:</span> <span class="token number">6954</span> <span class="token comment"># 物种在 NCBI 上的 taxid</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>执行预下载命令：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python3 ui/egapx.py input_D_farinae_small.yaml <span class="token parameter variable">-dl</span> <span class="token parameter variable">-lc</span> <span class="token punctuation">..</span>/local_cache<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>成功执行后，终端会依次拉取 <code>gnomon</code>、<code>ortholog_references</code>、<code>target_proteins</code>、<code>taxonomy</code>、<code>reference_sets</code>、<code>misc</code>、<code>cmsearch</code> 及对应物种谱系的 BUSCO 数据库：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">/mnt/g/database/egapx/ui/egapx.py:1401: SyntaxWarning: invalid escape sequence '\['
+  biomol_str = " AND biomol_transcript\[properties\] "
 
-<span class="token comment"># 显示结果</span>
-/mnt/g/database/egapx/ui/egapx.py:1401: SyntaxWarning: invalid escape sequence <span class="token string">'\['</span>
-  biomol_str <span class="token operator">=</span> <span class="token string">" AND biomol_transcript\[properties\] "</span>
-
-<span class="token operator">!</span><span class="token operator">!</span>WARNING<span class="token operator">!</span><span class="token operator">!</span>
-This is an alpha release with limited features and organism scope to collect initial feedback on execution. Outputs are not yet complete and not intended <span class="token keyword">for</span> production use.
+!!WARNING!!
+This is an alpha release with limited features and organism scope to collect initial feedback on execution. Outputs are not yet complete and not intended for production use.
 
 Downloading gnomon/2
 Downloading ortholog_references/3
@@ -259,32 +268,32 @@ Downloading reference_sets/3
 Downloading misc/2
 Downloading cmsearch/1
 Download SRA to /mnt/g/database/local_cache/sra_dir
-Downloading BUSCO lineage arachnida_odb10 <span class="token comment"># 提示根据taxid下载了对应的BUSCO数据库</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="软件配置文件">软件配置文件</h1>
-<p>需要制作<code>Nextflow</code>的配置文件：</p>
+Downloading BUSCO lineage arachnida_odb10 # 提示根据 taxid 下载了对应的 BUSCO 数据库<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="配置-Nextflow-Singularity-文件"><a class="header-anchor" href="#配置-Nextflow-Singularity-文件">¶</a>配置 Nextflow Singularity 文件</h3>
+<p>在源码目录下新建 <code>egapx_config/singularity.config</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">cd</span> ~/software/EGAPX_v.0.4.0-alpha/egapx
-
 <span class="token function">mkdir</span> egapx_config
-
-<span class="token function">vi</span> egapx_config/singularity.config<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>在这个文件中输入下面的内容（<strong>这个文件内部不能有中文字符！！！哪怕是注释也不行！！！</strong>）：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">singularity.enabled <span class="token operator">=</span> <span class="token boolean">true</span>
-process.container <span class="token operator">=</span> <span class="token string">'/share/org/xxx/xxx/software/EGAPX_v.0.4.0-alpha/egapx/egapx_0.4.0-alpha.sif'</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h1 id="样品配置文件">样品配置文件</h1>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">genome: /share/org/xxx/xxx/project/xxx/24.hifi_genome/hifiasm/fasta_outputs/xxx.fasta
-taxid: <span class="token number">71234</span>
-short_reads: /share/org/xxx/xxx/project/xxx/34.test_ncbi_egapx/xxx.txt
-locus_tag_prefix: xxx<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>其中的<code>short_reads</code>文件是这样的：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">test_1 /share/org/YZWL/yzwl_lixg/project/06.longliuxing_BSA/01.data/rnaseq/CRR564428_f1.fq.gz
+<span class="token function">vi</span> egapx_config/singularity.config<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>写入容器启用参数与镜像绝对路径。注意：<strong>该配置文件内部严禁出现任何中文字符（包括注释）</strong>，否则会导致 Nextflow 解析异常：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">singularity.enabled = true
+process.container = '/share/org/xxx/xxx/software/EGAPX_v.0.4.0-alpha/egapx/egapx_0.4.0-alpha.sif'<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="编写样品配置文件"><a class="header-anchor" href="#编写样品配置文件">¶</a>编写样品配置文件</h3>
+<p>在项目分析目录准备样品配置 YAML（例如 <code>test_OV.yaml</code>），指定待注释基因组、<code>taxid</code>、转录组路径列表文件与基因位点前缀 <code>locus_tag_prefix</code>：</p>
+<div class="hig-codeblock" data-lang="YAML"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">YAML</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-yaml" data-language="yaml"><code class="language-yaml"><span class="token key atrule">genome</span><span class="token punctuation">:</span> /share/org/xxx/xxx/project/xxx/24.hifi_genome/hifiasm/fasta_outputs/xxx.fasta
+<span class="token key atrule">taxid</span><span class="token punctuation">:</span> <span class="token number">71234</span>
+<span class="token key atrule">short_reads</span><span class="token punctuation">:</span> /share/org/xxx/xxx/project/xxx/34.test_ncbi_egapx/xxx.txt
+<span class="token key atrule">locus_tag_prefix</span><span class="token punctuation">:</span> xxx<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>其中 <code>short_reads</code> 指向的文件（<code>xxx.txt</code>）按“样本名 + 空格 + FASTQ 绝对路径”组织，双端测序同一样本写两行：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">test_1 /share/org/YZWL/yzwl_lixg/project/06.longliuxing_BSA/01.data/rnaseq/CRR564428_f1.fq.gz
 test_1 /share/org/YZWL/yzwl_lixg/project/06.longliuxing_BSA/01.data/rnaseq/CRR564428_r2.fq.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h1 id="运行脚本">运行脚本</h1>
-<p>这里命名为<code>00.test_egapx.sh</code>.</p>
+<h2 id="作业脚本编写与集群提交"><a class="header-anchor" href="#作业脚本编写与集群提交">¶</a>作业脚本编写与集群提交</h2>
+<h3 id="运行脚本示例"><a class="header-anchor" href="#运行脚本示例">¶</a>运行脚本示例</h3>
+<p>新建作业脚本 <code>00.test_egapx.sh</code>，配置 <code>#CSUB</code> 资源头与 <code>JAVA_HOME</code>、<code>PATH</code> 环境变量后调用 <code>ui/egapx.py</code>。实际运行时请确认 <code>-lc</code> 指向的缓存路径与当前部署版本目录（<code>v0.4.0-alpha</code> 或 <code>v0.4.1-alpha</code>）保持一致：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
 <span class="token comment">#CSUB -L /bin/bash</span>
 <span class="token comment">#CSUB -J NCBI_zhushi # 作业名称</span>
 <span class="token comment">#CSUB -q c01 # 作业队列</span>
-<span class="token comment">#CSUB -o Outlog/%J.out #输出文件</span>
+<span class="token comment">#CSUB -o Outlog/%J.out # 输出文件</span>
 <span class="token comment">#CSUB -e Outlog/%J.error # 错误文件</span>
 <span class="token comment">#CSUB -n 88 # CPU核心数</span>
 <span class="token comment">#CSUB -R "span[hosts=1]" # 确保作业在一个节点上运行</span>
@@ -305,28 +314,153 @@ python3 <span class="token punctuation">\</span>
     <span class="token parameter variable">-w</span> /share/org/xxx/xxx/project/xxx/34.test_ncbi_egapx/work <span class="token punctuation">\</span>
     <span class="token parameter variable">-o</span> /share/org/xxx/xxx/project/xxx/34.test_ncbi_egapx/output <span class="token punctuation">\</span>
     <span class="token parameter variable">-lc</span> /share/org/xxx/xxx/software/EGAPX_v.0.4.1-alpha/local_cache<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="提交作业">提交作业</h1>
-<p>我自定义的提交函数：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">sub test_ncbi <span class="token number">83</span>.测试ncbi基因注释流程egapx.sh
---<span class="token operator">&gt;</span> 🚀 提交作业,参数如下:
+<h3 id="提交作业"><a class="header-anchor" href="#提交作业">¶</a>提交作业</h3>
+<p>使用自定义的 <code>sub</code> 函数提交作业到集群队列：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">sub test_ncbi <span class="token number">83</span>.测试ncbi基因注释流程egapx.sh<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>提交后返回作业资源分配与日志路径回执：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">--&gt; 🚀 提交作业,参数如下:
     📝 作业名称: test_ncbi
-    🔄 队列    <span class="token builtin class-name">:</span> c01
-    💻 CPU核心 <span class="token builtin class-name">:</span> <span class="token number">88</span>
-    🧠 内存    <span class="token builtin class-name">:</span> 500G
-    🎮 GPU数量 <span class="token builtin class-name">:</span> <span class="token number">0</span>
-    🖥️  主机数  <span class="token builtin class-name">:</span> <span class="token number">1</span>
-    📤 输出日志: <span class="token number">99</span>.log/2025-08-27-test_ncbi.out
-    📥 错误日志: <span class="token number">99</span>.log/2025-08-27-test_ncbi.err
-    📜 执行脚本: <span class="token number">83</span>.测试ncbi基因注释流程egapx.sh
+    🔄 队列    : c01
+    💻 CPU核心 : 88
+    🧠 内存    : 500G
+    🎮 GPU数量 : 0
+    🖥️  主机数  : 1
+    📤 输出日志: 99.log/2025-08-27-test_ncbi.out
+    📥 错误日志: 99.log/2025-08-27-test_ncbi.err
+    📜 执行脚本: 83.测试ncbi基因注释流程egapx.sh
 --------------------------------------------------
-Job <span class="token number">60273741</span> has been submitted to the queue <span class="token punctuation">[</span>c01<span class="token punctuation">]</span>.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="报错处理">报错处理</h1>
-<p>在使用本地文件的时候，如果一直提示从<code>NCBI</code>下载<code>SRA</code>数据，就修改源代码：</p>
+Job 60273741 has been submitted to the queue [c01].<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="常见报错排查与源码修复"><a class="header-anchor" href="#常见报错排查与源码修复">¶</a>常见报错排查与源码修复</h2>
+<h3 id="仅使用本地数据却持续尝试下载-SRA"><a class="header-anchor" href="#仅使用本地数据却持续尝试下载-SRA">¶</a>仅使用本地数据却持续尝试下载 SRA</h3>
+<p>在完全提供本地基因组与转录组数据时，若流程仍不断触发 NCBI SRA 数据拉取，可在备份源码后于 <code>ui/egapx.py</code> 第 326 行附近强制清空 <code>sras</code> 列表：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 备份原文件</span>
 <span class="token function">cp</span> /share/org/xxx/xxx/software/EGAPX_v.0.4.1-alpha/egapx/ui/egapx.py<span class="token punctuation">{</span>,.backup<span class="token punctuation">}</span>
 
-<span class="token comment"># 编辑文件，在第326行附近添加</span>
+<span class="token comment"># 编辑文件，在第 326 行附近添加</span>
 <span class="token function">sed</span> <span class="token parameter variable">-i</span> <span class="token string">'326a\    sras = []  # Force disable SRA detection'</span> /share/org/xxx/xxx/software/EGAPX_v.0.4.1-alpha/egapx/ui/egapx.py<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="三代转录组-gz-压缩输入导致-rename-fasta-ids-报错"><a class="header-anchor" href="#三代转录组-gz-压缩输入导致-rename-fasta-ids-报错">¶</a>三代转录组 <code>.gz</code> 压缩输入导致 <code>rename_fasta_ids</code> 报错</h3>
+<p>在 <code>v0.4.1-alpha</code> 中输入压缩格式的三代转录组数据时，预处理步骤会因无法直接读取 <code>.gz</code> 文件而失败：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[0a/15eb38] NOTE: Process egapx:rnaseq_long_plane:rename_fasta_ids (1) terminated with an error exit status (1) -- Execution is retried (1)<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>查看 <code>egapx/nf/subworkflows/ncbi/setup/main.nf</code> 中的原始 <code>rename_fasta_ids</code> 进程，其内嵌 Python 脚本直接调用 <code>open('${fastx}', 'r')</code>，仅能解析未压缩的文本文件：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">process rename_fasta_ids {
+    input:
+        tuple val(sampleID), path(fastx, stageAs: "reads/*")
+        val  srr_id
+    output:
+        tuple val(sampleID),  path ('output/*')  , emit: 'fasta_pair_list'
+    script:
+        file_name = fastx.getBaseName() + '.fasta'
+    """
+    #!/usr/bin/env python3
+    import os
+    os.makedirs('output', exist_ok=True)
+    with open('${fastx}', 'r') as infile, open('output/${file_name}', 'w') as outfile:
+        rec_cnt = 1
+        skip_next = False
+        for line in infile:
+            line = line.lstrip()
+            if not line:
+                continue
+            if line[0] in {'&gt;', '@', '+'}:
+                new_id = f"gnl|SRA|SRR{${srr_id}:08d}.{rec_cnt}.1"
+                if line[0] in {'&gt;', '@'}:
+                    outfile.write(f"&gt;{new_id}{os.linesep}")
+                if line[0] in {'&gt;', '+'}:
+                    rec_cnt += 1
+                if line[0] == '+':
+                    skip_next = True
+            elif skip_next:
+                skip_next = False
+            else:
+                outfile.write(line)
+    """
+    stub:
+        file_name = fastx.getBaseName() + '.fasta'
+    """
+    mkdir -p output
+    echo $srr_id &gt; output/$file_name
+    """
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="修复方案一：引入-gzip-自动识别压缩与非压缩输入"><a class="header-anchor" href="#修复方案一：引入-gzip-自动识别压缩与非压缩输入">¶</a>修复方案一：引入 <code>gzip</code> 自动识别压缩与非压缩输入</h4>
+<p>保持原有脚本结构，导入 <code>gzip</code> 并根据文件后缀 <code>.gz</code> 切换读取方式：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">process rename_fasta_ids {
+    input:
+        tuple val(sampleID), path(fastx, stageAs: "reads/*")
+        val  srr_id
+    output:
+        tuple val(sampleID),  path ('output/*')  , emit: 'fasta_pair_list'
+    script:
+        file_name = fastx.getBaseName() + '.fasta'
+    """
+    #!/usr/bin/env python3
+    import os
+    import gzip  # &lt;--- [新增] 引入 gzip 模块
+
+    os.makedirs('output', exist_ok=True)
+
+    input_path = '${fastx}'
+
+    # &lt;--- [新增] 判断文件后缀并选择打开方式
+    if input_path.endswith('.gz'):
+        open_func = gzip.open
+        mode = 'rt' # read text mode
+    else:
+        open_func = open
+        mode = 'r'
+
+    # &lt;--- [修改] 使用 open_func 替代 open
+    with open_func(input_path, mode) as infile, open('output/${file_name}', 'w') as outfile:
+        rec_cnt = 1
+        skip_next = False
+        for line in infile:
+            line = line.lstrip()
+            if not line:
+                continue
+            if line[0] in {'&gt;', '@', '+'}:
+                # 注意：这里 ${srr_id} 是 Nextflow 变量插值，保留原样
+                new_id = f"gnl|SRA|SRR{${srr_id}:08d}.{rec_cnt}.1"
+                if line[0] in {'&gt;', '@'}:
+                    outfile.write(f"&gt;{new_id}{os.linesep}")
+                if line[0] in {'&gt;', '+'}:
+                    rec_cnt += 1
+                if line[0] == '+':
+                    skip_next = True
+            elif skip_next:
+                skip_next = False
+            else:
+                outfile.write(line)
+    """
+    stub:
+        file_name = fastx.getBaseName() + '.fasta'
+    """
+    mkdir -p output
+    echo $srr_id &gt; output/$file_name
+    """
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="下游-minimap2-wnode-退出码-3-报错修复"><a class="header-anchor" href="#下游-minimap2-wnode-退出码-3-报错修复">¶</a>下游 <code>minimap2_wnode</code> 退出码 3 报错修复</h3>
+<p>若解决 <code>.gz</code> 读取后流程在三代比对阶段继续抛出 <code>minimap2_wnode</code> 错误（退出码 <code>3</code>）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">NOTE: Process `egapx:rnaseq_long_plane:minimap2:minimap2_wnode (50)` terminated with an error exit status (3) -- Execution is retried (3)<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>参考 <a target="_blank" rel="noopener" href="https://github.com/ncbi/egapx/issues/166">ncbi/egapx#166</a> 中的社区方案，直接将 <code>egapx/nf/subworkflows/ncbi/setup/main.nf</code> 的 <code>rename_fasta_ids</code> 替换为 <code>seqkit fq2fa</code> 与 <code>seqkit replace</code> 管道实现（<code>seqkit</code> 原生支持 <code>.gz</code> 与单行 FASTA 格式化，同时兼具多线程加速）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">process rename_fasta_ids {
+    input:
+        tuple val(sampleID), path(fastx, stageAs: "reads/*")
+        val  srr_id
+    output:
+        tuple val(sampleID),  path ('output/*')  , emit: 'fasta_pair_list'
+    script:
+        file_name = fastx.getBaseName() + '.fasta'
+        def srrFmt = String.format('SRR%08d', (srr_id as int))
+    """
+    mkdir -p output
+    seqkit fq2fa -j 32 '${fastx}' | seqkit replace -j 32 -w 0 -p '.*' -r 'gnl|SRA|${srrFmt}.{nr}.1' &gt; output/${file_name}
+    """
+    stub:
+        file_name = fastx.getBaseName() + '.fasta'
+    """
+    mkdir -p output
+    echo $srr_id &gt; output/$file_name
+    """
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -352,7 +486,7 @@ Job <span class="token number">60273741</span> has been submitted to the queue <
       
       <a class="hig-nav-card" href="/article/alphagenome/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">AlphaGenome的简单使用方法</span>
+        <span class="hig-nav-card-title">AlphaGenome 使用指南：DNA 序列功能预测与变异效应评估</span>
       </a>
       
 
@@ -369,7 +503,7 @@ Job <span class="token number">60273741</span> has been submitted to the queue <
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E7%8E%AF%E5%A2%83"><span class="toc-text">创建环境</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E8%BD%AF%E4%BB%B6"><span class="toc-text">下载软件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8B%89%E5%8F%96%E9%95%9C%E5%83%8F"><span class="toc-text">拉取镜像</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BDBUSCO%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">下载BUSCO数据库</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">软件配置文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%B7%E5%93%81%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">样品配置文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%84%9A%E6%9C%AC"><span class="toc-text">运行脚本</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">提交作业</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E5%A4%84%E7%90%86"><span class="toc-text">报错处理</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E4%B8%8E%E9%95%9C%E5%83%8F%E5%87%86%E5%A4%87"><span class="toc-text">环境搭建与镜像准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">创建运行环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E6%BA%90%E7%A0%81%E5%B9%B6%E5%88%9D%E5%A7%8B%E5%8C%96%E9%80%9A%E7%94%A8%E7%BC%93%E5%AD%98"><span class="toc-text">下载源码并初始化通用缓存</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%89%E5%8F%96-Singularity-%E9%95%9C%E5%83%8F"><span class="toc-text">拉取 Singularity 镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E9%A2%84%E7%BC%93%E5%AD%98%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">数据库预缓存与配置文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%89%E7%89%A9%E7%A7%8D-taxid-%E9%A2%84%E4%B8%8B%E8%BD%BD-BUSCO-%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">按物种 taxid 预下载 BUSCO 数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Nextflow-Singularity-%E6%96%87%E4%BB%B6"><span class="toc-text">配置 Nextflow Singularity 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E6%A0%B7%E5%93%81%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">编写样品配置文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E8%84%9A%E6%9C%AC%E7%BC%96%E5%86%99%E4%B8%8E%E9%9B%86%E7%BE%A4%E6%8F%90%E4%BA%A4"><span class="toc-text">作业脚本编写与集群提交</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%84%9A%E6%9C%AC%E7%A4%BA%E4%BE%8B"><span class="toc-text">运行脚本示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">提交作业</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E6%8E%92%E6%9F%A5%E4%B8%8E%E6%BA%90%E7%A0%81%E4%BF%AE%E5%A4%8D"><span class="toc-text">常见报错排查与源码修复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%85%E4%BD%BF%E7%94%A8%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E5%8D%B4%E6%8C%81%E7%BB%AD%E5%B0%9D%E8%AF%95%E4%B8%8B%E8%BD%BD-SRA"><span class="toc-text">仅使用本地数据却持续尝试下载 SRA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E4%BB%A3%E8%BD%AC%E5%BD%95%E7%BB%84-gz-%E5%8E%8B%E7%BC%A9%E8%BE%93%E5%85%A5%E5%AF%BC%E8%87%B4-rename-fasta-ids-%E6%8A%A5%E9%94%99"><span class="toc-text">三代转录组 .gz 压缩输入导致 rename_fasta_ids 报错</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%AE%E5%A4%8D%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%9A%E5%BC%95%E5%85%A5-gzip-%E8%87%AA%E5%8A%A8%E8%AF%86%E5%88%AB%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%9D%9E%E5%8E%8B%E7%BC%A9%E8%BE%93%E5%85%A5"><span class="toc-text">修复方案一：引入 gzip 自动识别压缩与非压缩输入</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E6%B8%B8-minimap2-wnode-%E9%80%80%E5%87%BA%E7%A0%81-3-%E6%8A%A5%E9%94%99%E4%BF%AE%E5%A4%8D"><span class="toc-text">下游 minimap2_wnode 退出码 3 报错修复</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -427,7 +561,7 @@ Job <span class="token number">60273741</span> has been submitted to the queue <
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

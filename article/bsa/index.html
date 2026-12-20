@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>BSA测序的原理和分析 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="BSA（Bulk Segregant Analysis，混合分离分析）是一种分子标记辅助的基因定位技术。我将从原理、方法、分析和代码实现等方面详细阐述。 1 BSA原理 BSA基于孟德尔遗传定律，通过构建具有极端表型的DNA混合池来快速定位控制目标性状的基因或QTL。核心原理是：…">
+  <title>BSA 测序的原理与分析 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统介绍混合分离分析（BSA）及 BSA-seq 的遗传学原理、实验流程、关键统计与质控指标，并结合 Python 实现从等位基因频率计算、卡方检验、滑动窗口平滑到曼哈顿图可视化的完整下游分析示例。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">BSA测序的原理和分析</h1>
+    <h1 class="hig-article-title">BSA 测序的原理与分析</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        904 字
+        2.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 3 分钟
+        约 7 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6/">#群体遗传学</a>
+      
+      <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
+      
+      <a class="hig-tag-mini" href="/tags/BSA-seq/">#BSA-seq</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E5%AE%9A%E4%BD%8D/">#基因定位</a>
       
     </div>
     
@@ -210,459 +216,458 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-BSA%E5%8E%9F%E7%90%86"><span class="toc-text">1 BSA原理</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-BSA%E6%96%B9%E6%B3%95%E6%B5%81%E7%A8%8B"><span class="toc-text">2 BSA方法流程</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-1-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1"><span class="toc-text">2.1 实验设计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-2-DNA%E5%88%B6%E5%A4%87%E4%B8%8E%E6%B7%B7%E5%90%88"><span class="toc-text">2.2 DNA制备与混合</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-%E5%88%86%E5%AD%90%E6%A0%87%E8%AE%B0%E6%A3%80%E6%B5%8B"><span class="toc-text">2.3 分子标记检测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-4-%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90"><span class="toc-text">2.4 数据分析</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-BSA-seq%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">3 BSA-seq分析流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-BSA%E5%88%86%E6%9E%90%E7%9A%84%E5%85%B3%E9%94%AE%E6%8C%87%E6%A0%87"><span class="toc-text">4 BSA分析的关键指标</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E7%BB%9F%E8%AE%A1%E5%8F%82%E6%95%B0"><span class="toc-text">4.1 统计参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E6%8C%87%E6%A0%87"><span class="toc-text">4.2 质量控制指标</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-BSA%E7%9A%84%E4%BC%98%E5%8A%BF%E4%B8%8E%E5%B1%80%E9%99%90"><span class="toc-text">5 BSA的优势与局限</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5-1-%E4%BC%98%E5%8A%BF"><span class="toc-text">5.1 优势</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-2-%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-text">5.2 局限性</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E5%BA%94%E7%94%A8%E9%A2%86%E5%9F%9F"><span class="toc-text">6 应用领域</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-Claude%E7%BB%99%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">7 Claude给的代码</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86"><span class="toc-text">基本原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%B8%B8%E8%A7%84%E6%B5%81%E7%A8%8B"><span class="toc-text">实验设计与常规流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1"><span class="toc-text">实验设计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#DNA-%E5%88%B6%E5%A4%87%E4%B8%8E%E6%B7%B7%E5%90%88"><span class="toc-text">DNA 制备与混合</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%AD%90%E6%A0%87%E8%AE%B0%E6%A3%80%E6%B5%8B"><span class="toc-text">分子标记检测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90"><span class="toc-text">数据分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BSA-seq-%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">BSA-seq 生物信息学分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%BB%9F%E8%AE%A1%E9%87%8F%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E6%8C%87%E6%A0%87"><span class="toc-text">关键统计量与质量控制指标</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%8F%82%E6%95%B0"><span class="toc-text">统计参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E6%8C%87%E6%A0%87"><span class="toc-text">质量控制指标</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8A%BF%E3%80%81%E5%B1%80%E9%99%90%E4%B8%8E%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">优势、局限与应用场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E4%BC%98%E5%8A%BF"><span class="toc-text">主要优势</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-text">局限性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">应用场景</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python-%E4%B8%8B%E6%B8%B8%E5%88%86%E6%9E%90%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96%E7%A4%BA%E4%BE%8B"><span class="toc-text">Python 下游分析与可视化示例</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>BSA（Bulk Segregant Analysis，混合分离分析）是一种分子标记辅助的基因定位技术。我将从原理、方法、分析和代码实现等方面详细阐述。</p>
-<h1 id="1-BSA原理">1 BSA原理</h1>
-<p>BSA基于孟德尔遗传定律，通过构建具有极端表型的DNA混合池来快速定位控制目标性状的基因或QTL。核心原理是：</p>
+      <p>混合分离分析（Bulk Segregant Analysis，BSA）是一种结合分离群体构建与混池检测的高效基因定位策略，通过比较两个极端表型混池间的等位基因频率差异来锁定控制目标性状的基因组区间。随着高通量测序成本下降，将 BSA 与全基因组重测序结合的 BSA-seq 已成为定位主效基因与数量性状位点（QTL）的常用方法。</p>
+<h2 id="基本原理"><a class="header-anchor" href="#基本原理">¶</a>基本原理</h2>
+<p>BSA 基于孟德尔遗传定律与连锁互换原理，通过极端表型个体 DNA 混池实现全基因组关联定位，其核心逻辑可分为四步：</p>
 <ol>
-<li><strong>分离群体构建</strong>：杂交后代中，控制目标性状的基因区域在极端表型个体中会表现出不同的等位基因频率</li>
-<li><strong>DNA混合</strong>：将具有相同极端表型的个体DNA等量混合，形成两个对比鲜明的基因池</li>
-<li><strong>标记检测</strong>：与目标基因紧密连锁的分子标记在两个基因池间会显示多态性差异</li>
-<li><strong>区间定位</strong>：通过全基因组扫描找到与目标性状连锁的染色体区间</li>
+<li><strong>分离群体构建</strong>：选择目标性状差异显著的亲本杂交构建分离群体；在后代中，与控制目标性状基因紧密连锁的染色体区段会在不同表型个体间呈现显著的等位基因频率分化，而未连锁区域则保持随机分离。</li>
+<li><strong>极端表型 DNA 混合</strong>：分别挑选表型处于两端的个体，将单株 DNA 等量混合为两个遗传背景均一但目标位点高度富集的基因池（Bulk）。</li>
+<li><strong>多态性标记检测</strong>：在全基因组范围内检测两个混池中各多态性位点的等位基因分布；与目标基因紧密连锁的标记会在两池间表现出明显的等位基因频率偏移。</li>
+<li><strong>候选区间定位</strong>：通过滑动窗口扫描或统计显著性检验识别频率差异峰值区域，从而确定与目标性状连锁的染色体物理区间。</li>
 </ol>
-<h1 id="2-BSA方法流程">2 BSA方法流程</h1>
-<h2 id="2-1-实验设计"><a class="header-anchor" href="#2-1-实验设计">¶</a>2.1 实验设计</h2>
+<h2 id="实验设计与常规流程"><a class="header-anchor" href="#实验设计与常规流程">¶</a>实验设计与常规流程</h2>
+<h3 id="实验设计"><a class="header-anchor" href="#实验设计">¶</a>实验设计</h3>
 <ul>
-<li>选择表型差异明显的亲本进行杂交</li>
-<li>构建F2或回交群体</li>
-<li>从分离后代中选择极端表型个体（通常各20-50个）</li>
+<li>挑选目标性状对比鲜明且遗传背景相对清晰的亲本进行杂交。</li>
+<li>构建 F2、回交（BC）或重组自交系（RIL）等分离群体。</li>
+<li>依据准确表型鉴定结果，从分离群体两端各筛选极端表型个体（通常每池 20–50 个个体）。</li>
 </ul>
-<h2 id="2-2-DNA制备与混合"><a class="header-anchor" href="#2-2-DNA制备与混合">¶</a>2.2 DNA制备与混合</h2>
+<h3 id="DNA-制备与混合"><a class="header-anchor" href="#DNA-制备与混合">¶</a>DNA 制备与混合</h3>
 <ul>
-<li>提取单个个体基因组DNA</li>
-<li>等量混合同一表型组的DNA样品</li>
-<li>形成两个对比基因池（bulk）</li>
+<li>分别提取入选单株的基因组 DNA 并进行定量质控。</li>
+<li>将同一极端表型组内的个体 DNA 严格等摩尔或等质量混合，避免单株比例失衡引入频率偏差。</li>
+<li>形成两个对照基因池（如高值池/抗病池与低值池/感病池），必要时同步测序双亲本作为参考基因型。</li>
 </ul>
-<h2 id="2-3-分子标记检测"><a class="header-anchor" href="#2-3-分子标记检测">¶</a>2.3 分子标记检测</h2>
-<p>传统方法：</p>
+<h3 id="分子标记检测"><a class="header-anchor" href="#分子标记检测">¶</a>分子标记检测</h3>
 <ul>
-<li>RAPD（随机扩增多态DNA）</li>
-<li>AFLP（扩增片段长度多态性）</li>
-<li>SSR（简单序列重复）</li>
+<li><strong>传统分子标记</strong>：早期常用随机扩增多态 DNA（RAPD）、扩增片段长度多态性（AFLP）以及简单序列重复（SSR）等标记进行多态性筛选。</li>
+<li><strong>高通量检测方法</strong>：目前主要采用基于二代测序（NGS）的全基因组重测序（BSA-seq），或在已有高密度标记体系的物种中采用 SNP 芯片进行分型。</li>
 </ul>
-<p>现代方法：</p>
+<h3 id="数据分析"><a class="header-anchor" href="#数据分析">¶</a>数据分析</h3>
 <ul>
-<li>BSA-seq（结合高通量测序）</li>
-<li>SNP芯片检测</li>
+<li>统计每个多态性位点在两个混池中的等位基因支持读数（Allele Depth）与等位基因频率。</li>
+<li>利用卡方检验、G 检验或基于二项分布的统计模型评估两池间的频率分化显著性。</li>
+<li>通过滑动窗口平滑噪声信号并划定连锁候选区间，结合参考基因组注释筛选候选基因。</li>
 </ul>
-<h2 id="2-4-数据分析"><a class="header-anchor" href="#2-4-数据分析">¶</a>2.4 数据分析</h2>
-<ul>
-<li>计算各标记位点的等位基因频率</li>
-<li>统计显著性检验</li>
-<li>构建连锁图谱</li>
-<li>基因定位</li>
-</ul>
-<h1 id="3-BSA-seq分析流程">3 BSA-seq分析流程</h1>
-<h1 id="4-BSA分析的关键指标">4 BSA分析的关键指标</h1>
-<h2 id="4-1-统计参数"><a class="header-anchor" href="#4-1-统计参数">¶</a>4.1 统计参数</h2>
-<ul>
-<li><strong>等位基因频率差异</strong>：两个基因池间的频率差异，理论值0.5表示完全连锁</li>
-<li><strong>卡方检验</strong>：检验两个基因池间等位基因频率是否存在显著差异</li>
-<li><strong>LOD值</strong>：对数优势比，评估连锁程度</li>
-<li><strong>置信区间</strong>：基因定位的可信区间</li>
-</ul>
-<h2 id="4-2-质量控制指标"><a class="header-anchor" href="#4-2-质量控制指标">¶</a>4.2 质量控制指标</h2>
-<ul>
-<li><strong>测序深度</strong>：每个位点的读数深度，建议≥20×</li>
-<li><strong>SNP密度</strong>：单位长度内的SNP数量</li>
-<li><strong>基因池大小</strong>：每个pool的个体数量，建议≥20个</li>
-<li><strong>表型分离比</strong>：确保符合预期的遗传模式</li>
-</ul>
-<h1 id="5-BSA的优势与局限">5 BSA的优势与局限</h1>
-<h2 id="5-1-优势"><a class="header-anchor" href="#5-1-优势">¶</a>5.1 优势</h2>
+<h2 id="BSA-seq-生物信息学分析流程"><a class="header-anchor" href="#BSA-seq-生物信息学分析流程">¶</a>BSA-seq 生物信息学分析流程</h2>
+<p>标准的 BSA-seq 生信分析通常包括上游变异检测与下游统计定位两个阶段：</p>
 <ol>
-<li><strong>高效快速</strong>：相比传统QTL定位，大大减少了基因型检测工作量</li>
-<li><strong>成本效益</strong>：减少了标记开发和检测成本</li>
-<li><strong>全基因组扫描</strong>：可以同时检测多个基因位点</li>
-<li><strong>分辨率高</strong>：结合高通量测序，可达到基因水平的精度</li>
+<li><strong>原始测序数据质控与比对</strong>：对双亲及两个极端混池的 FASTQ 测序数据进行去接头与低质量过滤（如 <code>fastp</code>），随后使用 <code>BWA-MEM</code> 或 <code>bwa-mem2</code> 将干净读段比对至参考基因组，并经排序、去重得到 BAM 文件。</li>
+<li><strong>变异检测与过滤</strong>：利用 <code>GATK HaplotypeCaller</code> 或 <code>bcftools mpileup/call</code> 提取全基因组 SNP/InDel 位点，生成包含各样本 <code>AD</code>（各等位基因支持读数）与 <code>DP</code>（总深度）字段的 VCF 文件，并过滤低测序深度、多等位或高缺失率位点。</li>
+<li><strong>频率差异与滑动窗口统计</strong>：计算两个混池在每个过滤后 SNP 位点的参考/变异等位基因频率、频率差值（如 <code>ΔSNP-index</code> 或绝对频率差）以及卡方检验 / G 检验显著性，再通过固定窗口大小与步长计算窗口均值及平滑曲线。</li>
+<li><strong>显著区间识别与候选基因注释</strong>：依据置换检验阈值或经验分位数阈值（如 95% 或 99% 分位）提取峰值区间，结合参考基因组 GFF 注释与变异功能预测（如 <code>SnpEff</code>）进一步排查非同义突变或调控区变异。</li>
 </ol>
-<h2 id="5-2-局限性"><a class="header-anchor" href="#5-2-局限性">¶</a>5.2 局限性</h2>
+<h2 id="关键统计量与质量控制指标"><a class="header-anchor" href="#关键统计量与质量控制指标">¶</a>关键统计量与质量控制指标</h2>
+<h3 id="统计参数"><a class="header-anchor" href="#统计参数">¶</a>统计参数</h3>
+<ul>
+<li><strong>等位基因频率差异</strong>：衡量两混池在某一位点处变异等位基因频率的差值；完全连锁区域在理想分离模式下会呈现接近群体理论上限的显著分化。</li>
+<li><strong>卡方检验（Chi-square test）</strong>：基于各混池的 <code>REF</code> 与 <code>ALT</code> 读数构建 2×2 列联表，检验两池等位基因组成是否存在统计学显著差异。</li>
+<li><strong>LOD 值</strong>：对数优势比（Logarithm of Odds），用于定量评估标记与目标性状之间的连锁强度。</li>
+<li><strong>置信区间</strong>：依据统计量峰值或置换检验分布界定目标基因所在的可信物理范围。</li>
+</ul>
+<h3 id="质量控制指标"><a class="header-anchor" href="#质量控制指标">¶</a>质量控制指标</h3>
+<ul>
+<li><strong>测序深度</strong>：混池单个位点的有效覆盖深度建议 <code>≥ 20×</code>，以降低随机抽样带来的等位基因频率估算方差。</li>
+<li><strong>SNP 密度</strong>：单位物理长度内可用的多态性标记数量，直接决定滑动窗口定位的分辨率。</li>
+<li><strong>基因池大小</strong>：每个混池包含的极端表型单株数建议 <code>≥ 20</code> 个；混池过小容易放大背景区段的随机偏析噪声。</li>
+<li><strong>表型分离比</strong>：群体整体表型分布应符合预期的孟德尔或数量性状遗传规律，避免混入非遗传因素导致的误判个体。</li>
+</ul>
+<h2 id="优势、局限与应用场景"><a class="header-anchor" href="#优势、局限与应用场景">¶</a>优势、局限与应用场景</h2>
+<h3 id="主要优势"><a class="header-anchor" href="#主要优势">¶</a>主要优势</h3>
 <ol>
-<li><strong>只适用于主效基因</strong>：对微效基因检测能力有限</li>
-<li><strong>需要极端表型</strong>：要求目标性状表型分布明确</li>
-<li><strong>群体结构影响</strong>：遗传背景复杂时影响结果准确性</li>
-<li><strong>基因互作</strong>：多基因控制性状时分析复杂</li>
+<li><strong>高效省时</strong>：无需对整个分离群体所有单株逐一进行全基因组基因型分型，显著缩减实验周期。</li>
+<li><strong>成本可控</strong>：仅需对两个混池（及可选双亲）建库测序即可完成全基因组扫描。</li>
+<li><strong>高通量全基因组覆盖</strong>：依托重测序技术可一次性覆盖全基因组范围内的大量 SNP 标记。</li>
+<li><strong>定位精度高</strong>：高密度标记结合滑动窗口分析可将候选区间缩小至兆碱基（Mb）甚至基因水平。</li>
 </ol>
-<h1 id="6-应用领域">6 应用领域</h1>
-<p>BSA技术广泛应用于：</p>
+<h3 id="局限性"><a class="header-anchor" href="#局限性">¶</a>局限性</h3>
 <ol>
-<li><strong>作物育种</strong>：抗病基因、品质基因、产量基因定位</li>
-<li><strong>医学遗传学</strong>：疾病易感基因识别</li>
-<li><strong>进化生物学</strong>：适应性基因发现</li>
-<li><strong>功能基因组学</strong>：基因功能验证</li>
+<li><strong>对微效多基因敏感度有限</strong>：更适合定位主效基因或贡献率较高的主效 QTL，对微效基因检测效力较弱。</li>
+<li><strong>高度依赖准确表型</strong>：要求目标性状在群体中具有清晰可辨的极端表型分化，表型鉴定误差会直接稀释连锁信号。</li>
+<li><strong>易受群体结构干扰</strong>：当遗传背景复杂或存在偏分离区段时，容易产生假阳性峰值。</li>
+<li><strong>上位性与基因互作解析较难</strong>：面对多基因复杂互作控制的性状时，单一混池对比难以拆解各基因之间的互作效应。</li>
 </ol>
-<p>BSA技术作为一种强大的基因定位工具，在现代分子育种和基因组学研究中发挥着重要作用。随着测序技术的发展和成本降低，BSA-seq已成为基因定位的首选方法之一。</p>
-<h1 id="7-Claude给的代码">7 Claude给的代码</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">#!/usr/bin/env python3
-"""
+<h3 id="应用场景"><a class="header-anchor" href="#应用场景">¶</a>应用场景</h3>
+<ul>
+<li><strong>作物分子育种</strong>：快速定位抗病、抗逆、品质及产量相关主效基因与 QTL。</li>
+<li><strong>医学与动物遗传学</strong>：辅助筛查遗传疾病或经济性状相关的关联基因组区段。</li>
+<li><strong>进化生物学</strong>：识别与环境适应性分化紧密关联的选择清扫区间。</li>
+<li><strong>功能基因组学</strong>：配合精细定位与转基因验证加速目标基因克隆。</li>
+</ul>
+<h2 id="Python-下游分析与可视化示例"><a class="header-anchor" href="#Python-下游分析与可视化示例">¶</a>Python 下游分析与可视化示例</h2>
+<p>下面给出一个用于 BSA-seq 下游统计分析与可视化的 Python 面向对象示例（依赖 <code>pandas</code>、<code>numpy</code>、<code>scipy</code>、<code>matplotlib</code>、<code>seaborn</code>）。该脚本以位点级的等位基因读数表（需包含 <code>CHROM</code>、<code>POS</code>、<code>REF</code>、<code>ALT</code>、<code>BULK1_REF</code>、<code>BULK1_ALT</code>、<code>BULK2_REF</code>、<code>BULK2_ALT</code> 列）为输入，依次完成等位基因频率计算、低深度过滤（<code>min_depth = 10</code>）、逐位点卡方检验、滑动窗口汇总（默认窗口 <code>1 Mb</code>、步长 <code>100 kb</code>）、Savitzky-Golay 信号平滑、95% 分位阈值峰值识别，并输出文本报告 <code>bsa_report.txt</code>、全基因组曼哈顿图以及指定染色体细节图。</p>
+<p>需要注意，示例中的 <code>load_vcf_data()</code> 方法默认生成包含 50,000 个 SNP 位点的模拟数据集，并在 <code>chr2: 20–30 Mb</code> 人为增强了频率差异信号以便直接运行演示；处理真实项目的 VCF 文件时，应使用 <code>pysam</code>、<code>cyvcf2</code> 或预先通过 <code>bcftools query</code> 导出的读数表替换该数据加载逻辑。</p>
+<div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment">#!/usr/bin/env python3</span>
+<span class="token triple-quoted-string string">"""
 BSA-seq (Bulk Segregant Analysis with sequencing) 数据分析流程
 包含数据预处理、SNP检测、统计分析和可视化
-"""
+"""</span>
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from scipy import stats
-from scipy.signal import savgol_filter
-import warnings
-warnings.filterwarnings('ignore')
+<span class="token keyword">import</span> pandas <span class="token keyword">as</span> pd
+<span class="token keyword">import</span> numpy <span class="token keyword">as</span> np
+<span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
+<span class="token keyword">import</span> seaborn <span class="token keyword">as</span> sns
+<span class="token keyword">from</span> scipy <span class="token keyword">import</span> stats
+<span class="token keyword">from</span> scipy<span class="token punctuation">.</span>signal <span class="token keyword">import</span> savgol_filter
+<span class="token keyword">import</span> warnings
+warnings<span class="token punctuation">.</span>filterwarnings<span class="token punctuation">(</span><span class="token string">'ignore'</span><span class="token punctuation">)</span>
 
-class BSAAnalysis:
-    def __init__(self, vcf_file=None, window_size=1000000, step_size=100000):
-        """
+<span class="token keyword">class</span> <span class="token class-name">BSAAnalysis</span><span class="token punctuation">:</span>
+    <span class="token keyword">def</span> <span class="token function">__init__</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> vcf_file<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span> window_size<span class="token operator">=</span><span class="token number">1000000</span><span class="token punctuation">,</span> step_size<span class="token operator">=</span><span class="token number">100000</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         初始化BSA分析对象
         
         Parameters:
         vcf_file: VCF格式的变异文件路径
         window_size: 滑动窗口大小(bp)
         step_size: 滑动窗口步长(bp)
-        """
-        self.vcf_file = vcf_file
-        self.window_size = window_size
-        self.step_size = step_size
-        self.snp_data = None
-        self.bsa_results = None
+        """</span>
+        self<span class="token punctuation">.</span>vcf_file <span class="token operator">=</span> vcf_file
+        self<span class="token punctuation">.</span>window_size <span class="token operator">=</span> window_size
+        self<span class="token punctuation">.</span>step_size <span class="token operator">=</span> step_size
+        self<span class="token punctuation">.</span>snp_data <span class="token operator">=</span> <span class="token boolean">None</span>
+        self<span class="token punctuation">.</span>bsa_results <span class="token operator">=</span> <span class="token boolean">None</span>
         
-    def load_vcf_data(self, vcf_file=None):
-        """
+    <span class="token keyword">def</span> <span class="token function">load_vcf_data</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> vcf_file<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         加载VCF格式的SNP数据
-        """
-        if vcf_file:
-            self.vcf_file = vcf_file
+        """</span>
+        <span class="token keyword">if</span> vcf_file<span class="token punctuation">:</span>
+            self<span class="token punctuation">.</span>vcf_file <span class="token operator">=</span> vcf_file
             
-        # 模拟VCF数据加载（实际应使用pysam或其他VCF解析工具）
-        print("加载VCF数据...")
-        # 这里应该实现真实的VCF文件解析
-        # 示例数据结构
-        np.random.seed(42)
-        n_snps = 50000
+        <span class="token comment"># 模拟VCF数据加载（实际应使用pysam或其他VCF解析工具）</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"加载VCF数据..."</span><span class="token punctuation">)</span>
+        <span class="token comment"># 这里应该实现真实的VCF文件解析</span>
+        <span class="token comment"># 示例数据结构</span>
+        np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>seed<span class="token punctuation">(</span><span class="token number">42</span><span class="token punctuation">)</span>
+        n_snps <span class="token operator">=</span> <span class="token number">50000</span>
         
-        self.snp_data = pd.DataFrame({
-            'CHROM': np.random.choice(['chr1', 'chr2', 'chr3', 'chr4', 'chr5'], n_snps),
-            'POS': np.random.randint(1, 100000000, n_snps),
-            'REF': np.random.choice(['A', 'T', 'C', 'G'], n_snps),
-            'ALT': np.random.choice(['A', 'T', 'C', 'G'], n_snps),
-            'BULK1_REF': np.random.randint(5, 50, n_snps),
-            'BULK1_ALT': np.random.randint(5, 50, n_snps),
-            'BULK2_REF': np.random.randint(5, 50, n_snps),
-            'BULK2_ALT': np.random.randint(5, 50, n_snps)
-        })
+        self<span class="token punctuation">.</span>snp_data <span class="token operator">=</span> pd<span class="token punctuation">.</span>DataFrame<span class="token punctuation">(</span><span class="token punctuation">{</span>
+            <span class="token string">'CHROM'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>choice<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token string">'chr1'</span><span class="token punctuation">,</span> <span class="token string">'chr2'</span><span class="token punctuation">,</span> <span class="token string">'chr3'</span><span class="token punctuation">,</span> <span class="token string">'chr4'</span><span class="token punctuation">,</span> <span class="token string">'chr5'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'POS'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">100000000</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'REF'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>choice<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token string">'A'</span><span class="token punctuation">,</span> <span class="token string">'T'</span><span class="token punctuation">,</span> <span class="token string">'C'</span><span class="token punctuation">,</span> <span class="token string">'G'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'ALT'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>choice<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token string">'A'</span><span class="token punctuation">,</span> <span class="token string">'T'</span><span class="token punctuation">,</span> <span class="token string">'C'</span><span class="token punctuation">,</span> <span class="token string">'G'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'BULK1_REF'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">50</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'BULK1_ALT'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">50</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'BULK2_REF'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">50</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token string">'BULK2_ALT'</span><span class="token punctuation">:</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">50</span><span class="token punctuation">,</span> n_snps<span class="token punctuation">)</span>
+        <span class="token punctuation">}</span><span class="token punctuation">)</span>
         
-        # 添加一些目标区域的信号
-        target_region = (self.snp_data['CHROM'] == 'chr2') &amp; \
-                       (self.snp_data['POS'] &gt;= 20000000) &amp; \
-                       (self.snp_data['POS'] &lt;= 30000000)
+        <span class="token comment"># 添加一些目标区域的信号</span>
+        target_region <span class="token operator">=</span> <span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token string">'chr2'</span><span class="token punctuation">)</span> <span class="token operator">&amp;</span> \
+                       <span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'POS'</span><span class="token punctuation">]</span> <span class="token operator">&gt;=</span> <span class="token number">20000000</span><span class="token punctuation">)</span> <span class="token operator">&amp;</span> \
+                       <span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'POS'</span><span class="token punctuation">]</span> <span class="token operator">&lt;=</span> <span class="token number">30000000</span><span class="token punctuation">)</span>
         
-        # 在目标区域增强信号
-        self.snp_data.loc[target_region, 'BULK1_ALT'] *= 2
-        self.snp_data.loc[target_region, 'BULK2_REF'] *= 2
+        <span class="token comment"># 在目标区域增强信号</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">.</span>loc<span class="token punctuation">[</span>target_region<span class="token punctuation">,</span> <span class="token string">'BULK1_ALT'</span><span class="token punctuation">]</span> <span class="token operator">*=</span> <span class="token number">2</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">.</span>loc<span class="token punctuation">[</span>target_region<span class="token punctuation">,</span> <span class="token string">'BULK2_REF'</span><span class="token punctuation">]</span> <span class="token operator">*=</span> <span class="token number">2</span>
         
-        print(f"加载了 {len(self.snp_data)} 个SNP位点")
-        return self.snp_data
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"加载了 </span><span class="token interpolation"><span class="token punctuation">{</span><span class="token builtin">len</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> 个SNP位点"</span></span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>snp_data
     
-    def calculate_allele_frequency(self):
-        """
+    <span class="token keyword">def</span> <span class="token function">calculate_allele_frequency</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         计算等位基因频率
-        """
-        print("计算等位基因频率...")
+        """</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"计算等位基因频率..."</span><span class="token punctuation">)</span>
         
-        # 计算每个bulk的总读数和ALT等位基因频率
-        self.snp_data['BULK1_TOTAL'] = self.snp_data['BULK1_REF'] + self.snp_data['BULK1_ALT']
-        self.snp_data['BULK2_TOTAL'] = self.snp_data['BULK2_REF'] + self.snp_data['BULK2_ALT']
+        <span class="token comment"># 计算每个bulk的总读数和ALT等位基因频率</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_TOTAL'</span><span class="token punctuation">]</span> <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_REF'</span><span class="token punctuation">]</span> <span class="token operator">+</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_ALT'</span><span class="token punctuation">]</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_TOTAL'</span><span class="token punctuation">]</span> <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_REF'</span><span class="token punctuation">]</span> <span class="token operator">+</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_ALT'</span><span class="token punctuation">]</span>
         
-        self.snp_data['BULK1_FREQ'] = self.snp_data['BULK1_ALT'] / self.snp_data['BULK1_TOTAL']
-        self.snp_data['BULK2_FREQ'] = self.snp_data['BULK2_ALT'] / self.snp_data['BULK2_TOTAL']
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_FREQ'</span><span class="token punctuation">]</span> <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_ALT'</span><span class="token punctuation">]</span> <span class="token operator">/</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_TOTAL'</span><span class="token punctuation">]</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_FREQ'</span><span class="token punctuation">]</span> <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_ALT'</span><span class="token punctuation">]</span> <span class="token operator">/</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_TOTAL'</span><span class="token punctuation">]</span>
         
-        # 计算频率差异
-        self.snp_data['FREQ_DIFF'] = self.snp_data['BULK1_FREQ'] - self.snp_data['BULK2_FREQ']
+        <span class="token comment"># 计算频率差异</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'FREQ_DIFF'</span><span class="token punctuation">]</span> <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_FREQ'</span><span class="token punctuation">]</span> <span class="token operator">-</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_FREQ'</span><span class="token punctuation">]</span>
         
-        # 过滤低质量SNP
-        min_depth = 10
-        self.snp_data = self.snp_data[
-            (self.snp_data['BULK1_TOTAL'] &gt;= min_depth) &amp; 
-            (self.snp_data['BULK2_TOTAL'] &gt;= min_depth)
-        ].copy()
+        <span class="token comment"># 过滤低质量SNP</span>
+        min_depth <span class="token operator">=</span> <span class="token number">10</span>
+        self<span class="token punctuation">.</span>snp_data <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span>
+            <span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK1_TOTAL'</span><span class="token punctuation">]</span> <span class="token operator">&gt;=</span> min_depth<span class="token punctuation">)</span> <span class="token operator">&amp;</span> 
+            <span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'BULK2_TOTAL'</span><span class="token punctuation">]</span> <span class="token operator">&gt;=</span> min_depth<span class="token punctuation">)</span>
+        <span class="token punctuation">]</span><span class="token punctuation">.</span>copy<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        print(f"过滤后保留 {len(self.snp_data)} 个高质量SNP")
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"过滤后保留 </span><span class="token interpolation"><span class="token punctuation">{</span><span class="token builtin">len</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> 个高质量SNP"</span></span><span class="token punctuation">)</span>
         
-    def statistical_test(self):
-        """
+    <span class="token keyword">def</span> <span class="token function">statistical_test</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         进行统计检验
-        """
-        print("进行统计检验...")
+        """</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"进行统计检验..."</span><span class="token punctuation">)</span>
         
-        p_values = []
-        for idx, row in self.snp_data.iterrows():
-            # 使用卡方检验
-            obs = np.array([[row['BULK1_REF'], row['BULK1_ALT']], 
-                           [row['BULK2_REF'], row['BULK2_ALT']]])
+        p_values <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+        <span class="token keyword">for</span> idx<span class="token punctuation">,</span> row <span class="token keyword">in</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">.</span>iterrows<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            <span class="token comment"># 使用卡方检验</span>
+            obs <span class="token operator">=</span> np<span class="token punctuation">.</span>array<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">[</span>row<span class="token punctuation">[</span><span class="token string">'BULK1_REF'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> row<span class="token punctuation">[</span><span class="token string">'BULK1_ALT'</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span> 
+                           <span class="token punctuation">[</span>row<span class="token punctuation">[</span><span class="token string">'BULK2_REF'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> row<span class="token punctuation">[</span><span class="token string">'BULK2_ALT'</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
             
-            chi2, p_val = stats.chi2_contingency(obs)[:2]
-            p_values.append(p_val)
+            chi2<span class="token punctuation">,</span> p_val <span class="token operator">=</span> stats<span class="token punctuation">.</span>chi2_contingency<span class="token punctuation">(</span>obs<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token number">2</span><span class="token punctuation">]</span>
+            p_values<span class="token punctuation">.</span>append<span class="token punctuation">(</span>p_val<span class="token punctuation">)</span>
         
-        self.snp_data['P_VALUE'] = p_values
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'P_VALUE'</span><span class="token punctuation">]</span> <span class="token operator">=</span> p_values
         
-        # 计算-log10(p)值用于可视化
-        self.snp_data['NEG_LOG10_P'] = -np.log10(self.snp_data['P_VALUE'] + 1e-300)
+        <span class="token comment"># 计算-log10(p)值用于可视化</span>
+        self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'NEG_LOG10_P'</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token operator">-</span>np<span class="token punctuation">.</span>log10<span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'P_VALUE'</span><span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token number">1e-300</span><span class="token punctuation">)</span>
         
-    def sliding_window_analysis(self):
-        """
+    <span class="token keyword">def</span> <span class="token function">sliding_window_analysis</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         滑动窗口分析
-        """
-        print("进行滑动窗口分析...")
+        """</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"进行滑动窗口分析..."</span><span class="token punctuation">)</span>
         
-        results = []
+        results <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
         
-        for chrom in self.snp_data['CHROM'].unique():
-            chrom_data = self.snp_data[self.snp_data['CHROM'] == chrom].copy()
-            chrom_data = chrom_data.sort_values('POS')
+        <span class="token keyword">for</span> chrom <span class="token keyword">in</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>unique<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            chrom_data <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span> <span class="token operator">==</span> chrom<span class="token punctuation">]</span><span class="token punctuation">.</span>copy<span class="token punctuation">(</span><span class="token punctuation">)</span>
+            chrom_data <span class="token operator">=</span> chrom_data<span class="token punctuation">.</span>sort_values<span class="token punctuation">(</span><span class="token string">'POS'</span><span class="token punctuation">)</span>
             
-            max_pos = chrom_data['POS'].max()
+            max_pos <span class="token operator">=</span> chrom_data<span class="token punctuation">[</span><span class="token string">'POS'</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
             
-            for start in range(0, int(max_pos), self.step_size):
-                end = start + self.window_size
+            <span class="token keyword">for</span> start <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">(</span>max_pos<span class="token punctuation">)</span><span class="token punctuation">,</span> self<span class="token punctuation">.</span>step_size<span class="token punctuation">)</span><span class="token punctuation">:</span>
+                end <span class="token operator">=</span> start <span class="token operator">+</span> self<span class="token punctuation">.</span>window_size
                 
-                window_snps = chrom_data[
-                    (chrom_data['POS'] &gt;= start) &amp; 
-                    (chrom_data['POS'] &lt; end)
-                ]
+                window_snps <span class="token operator">=</span> chrom_data<span class="token punctuation">[</span>
+                    <span class="token punctuation">(</span>chrom_data<span class="token punctuation">[</span><span class="token string">'POS'</span><span class="token punctuation">]</span> <span class="token operator">&gt;=</span> start<span class="token punctuation">)</span> <span class="token operator">&amp;</span> 
+                    <span class="token punctuation">(</span>chrom_data<span class="token punctuation">[</span><span class="token string">'POS'</span><span class="token punctuation">]</span> <span class="token operator">&lt;</span> end<span class="token punctuation">)</span>
+                <span class="token punctuation">]</span>
                 
-                if len(window_snps) &lt; 5:  # 窗口内SNP数量太少
-                    continue
+                <span class="token keyword">if</span> <span class="token builtin">len</span><span class="token punctuation">(</span>window_snps<span class="token punctuation">)</span> <span class="token operator">&lt;</span> <span class="token number">5</span><span class="token punctuation">:</span>  <span class="token comment"># 窗口内SNP数量太少</span>
+                    <span class="token keyword">continue</span>
                 
-                # 计算窗口统计量
-                mean_freq_diff = window_snps['FREQ_DIFF'].mean()
-                abs_freq_diff = np.abs(window_snps['FREQ_DIFF']).mean()
-                mean_neg_log_p = window_snps['NEG_LOG10_P'].mean()
-                max_neg_log_p = window_snps['NEG_LOG10_P'].max()
-                snp_count = len(window_snps)
+                <span class="token comment"># 计算窗口统计量</span>
+                mean_freq_diff <span class="token operator">=</span> window_snps<span class="token punctuation">[</span><span class="token string">'FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>mean<span class="token punctuation">(</span><span class="token punctuation">)</span>
+                abs_freq_diff <span class="token operator">=</span> np<span class="token punctuation">.</span><span class="token builtin">abs</span><span class="token punctuation">(</span>window_snps<span class="token punctuation">[</span><span class="token string">'FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>mean<span class="token punctuation">(</span><span class="token punctuation">)</span>
+                mean_neg_log_p <span class="token operator">=</span> window_snps<span class="token punctuation">[</span><span class="token string">'NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>mean<span class="token punctuation">(</span><span class="token punctuation">)</span>
+                max_neg_log_p <span class="token operator">=</span> window_snps<span class="token punctuation">[</span><span class="token string">'NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+                snp_count <span class="token operator">=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>window_snps<span class="token punctuation">)</span>
                 
-                results.append({
-                    'CHROM': chrom,
-                    'START': start,
-                    'END': end,
-                    'CENTER': start + self.window_size // 2,
-                    'SNP_COUNT': snp_count,
-                    'MEAN_FREQ_DIFF': mean_freq_diff,
-                    'ABS_FREQ_DIFF': abs_freq_diff,
-                    'MEAN_NEG_LOG10_P': mean_neg_log_p,
-                    'MAX_NEG_LOG10_P': max_neg_log_p
-                })
+                results<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token punctuation">{</span>
+                    <span class="token string">'CHROM'</span><span class="token punctuation">:</span> chrom<span class="token punctuation">,</span>
+                    <span class="token string">'START'</span><span class="token punctuation">:</span> start<span class="token punctuation">,</span>
+                    <span class="token string">'END'</span><span class="token punctuation">:</span> end<span class="token punctuation">,</span>
+                    <span class="token string">'CENTER'</span><span class="token punctuation">:</span> start <span class="token operator">+</span> self<span class="token punctuation">.</span>window_size <span class="token operator">//</span> <span class="token number">2</span><span class="token punctuation">,</span>
+                    <span class="token string">'SNP_COUNT'</span><span class="token punctuation">:</span> snp_count<span class="token punctuation">,</span>
+                    <span class="token string">'MEAN_FREQ_DIFF'</span><span class="token punctuation">:</span> mean_freq_diff<span class="token punctuation">,</span>
+                    <span class="token string">'ABS_FREQ_DIFF'</span><span class="token punctuation">:</span> abs_freq_diff<span class="token punctuation">,</span>
+                    <span class="token string">'MEAN_NEG_LOG10_P'</span><span class="token punctuation">:</span> mean_neg_log_p<span class="token punctuation">,</span>
+                    <span class="token string">'MAX_NEG_LOG10_P'</span><span class="token punctuation">:</span> max_neg_log_p
+                <span class="token punctuation">}</span><span class="token punctuation">)</span>
         
-        self.bsa_results = pd.DataFrame(results)
-        print(f"生成了 {len(self.bsa_results)} 个滑动窗口")
+        self<span class="token punctuation">.</span>bsa_results <span class="token operator">=</span> pd<span class="token punctuation">.</span>DataFrame<span class="token punctuation">(</span>results<span class="token punctuation">)</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"生成了 </span><span class="token interpolation"><span class="token punctuation">{</span><span class="token builtin">len</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> 个滑动窗口"</span></span><span class="token punctuation">)</span>
         
-    def smooth_signals(self, column='ABS_FREQ_DIFF', window_length=21, polyorder=3):
-        """
+    <span class="token keyword">def</span> <span class="token function">smooth_signals</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> column<span class="token operator">=</span><span class="token string">'ABS_FREQ_DIFF'</span><span class="token punctuation">,</span> window_length<span class="token operator">=</span><span class="token number">21</span><span class="token punctuation">,</span> polyorder<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         对信号进行平滑处理
-        """
-        for chrom in self.bsa_results['CHROM'].unique():
-            mask = self.bsa_results['CHROM'] == chrom
-            values = self.bsa_results.loc[mask, column].values
+        """</span>
+        <span class="token keyword">for</span> chrom <span class="token keyword">in</span> self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>unique<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            mask <span class="token operator">=</span> self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span> <span class="token operator">==</span> chrom
+            values <span class="token operator">=</span> self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">.</span>loc<span class="token punctuation">[</span>mask<span class="token punctuation">,</span> column<span class="token punctuation">]</span><span class="token punctuation">.</span>values
             
-            if len(values) &gt; window_length:
-                smoothed = savgol_filter(values, window_length, polyorder)
-                self.bsa_results.loc[mask, f'{column}_SMOOTH'] = smoothed
-            else:
-                self.bsa_results.loc[mask, f'{column}_SMOOTH'] = values
+            <span class="token keyword">if</span> <span class="token builtin">len</span><span class="token punctuation">(</span>values<span class="token punctuation">)</span> <span class="token operator">&gt;</span> window_length<span class="token punctuation">:</span>
+                smoothed <span class="token operator">=</span> savgol_filter<span class="token punctuation">(</span>values<span class="token punctuation">,</span> window_length<span class="token punctuation">,</span> polyorder<span class="token punctuation">)</span>
+                self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">.</span>loc<span class="token punctuation">[</span>mask<span class="token punctuation">,</span> <span class="token string-interpolation"><span class="token string">f'</span><span class="token interpolation"><span class="token punctuation">{</span>column<span class="token punctuation">}</span></span><span class="token string">_SMOOTH'</span></span><span class="token punctuation">]</span> <span class="token operator">=</span> smoothed
+            <span class="token keyword">else</span><span class="token punctuation">:</span>
+                self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">.</span>loc<span class="token punctuation">[</span>mask<span class="token punctuation">,</span> <span class="token string-interpolation"><span class="token string">f'</span><span class="token interpolation"><span class="token punctuation">{</span>column<span class="token punctuation">}</span></span><span class="token string">_SMOOTH'</span></span><span class="token punctuation">]</span> <span class="token operator">=</span> values
     
-    def identify_peaks(self, threshold_percentile=95):
-        """
+    <span class="token keyword">def</span> <span class="token function">identify_peaks</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> threshold_percentile<span class="token operator">=</span><span class="token number">95</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         识别显著峰值区域
-        """
-        print("识别候选区域...")
+        """</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"识别候选区域..."</span><span class="token punctuation">)</span>
         
-        threshold = np.percentile(self.bsa_results['ABS_FREQ_DIFF_SMOOTH'], threshold_percentile)
+        threshold <span class="token operator">=</span> np<span class="token punctuation">.</span>percentile<span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF_SMOOTH'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> threshold_percentile<span class="token punctuation">)</span>
         
-        candidate_regions = self.bsa_results[
-            self.bsa_results['ABS_FREQ_DIFF_SMOOTH'] &gt; threshold
-        ].copy()
+        candidate_regions <span class="token operator">=</span> self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span>
+            self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF_SMOOTH'</span><span class="token punctuation">]</span> <span class="token operator">&gt;</span> threshold
+        <span class="token punctuation">]</span><span class="token punctuation">.</span>copy<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        print(f"识别到 {len(candidate_regions)} 个候选窗口，阈值: {threshold:.3f}")
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"识别到 </span><span class="token interpolation"><span class="token punctuation">{</span><span class="token builtin">len</span><span class="token punctuation">(</span>candidate_regions<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string"> 个候选窗口，阈值: </span><span class="token interpolation"><span class="token punctuation">{</span>threshold<span class="token punctuation">:</span><span class="token format-spec">.3f</span><span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
         
-        return candidate_regions
+        <span class="token keyword">return</span> candidate_regions
     
-    def plot_manhattan(self, figsize=(15, 8)):
-        """
+    <span class="token keyword">def</span> <span class="token function">plot_manhattan</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">15</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         绘制曼哈顿图
-        """
-        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=figsize, sharex=True)
+        """</span>
+        fig<span class="token punctuation">,</span> <span class="token punctuation">(</span>ax1<span class="token punctuation">,</span> ax2<span class="token punctuation">)</span> <span class="token operator">=</span> plt<span class="token punctuation">.</span>subplots<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> figsize<span class="token operator">=</span>figsize<span class="token punctuation">,</span> sharex<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
         
-        # 为每个染色体分配颜色
-        colors = plt.cm.Set3(np.linspace(0, 1, len(self.bsa_results['CHROM'].unique())))
-        chrom_colors = dict(zip(self.bsa_results['CHROM'].unique(), colors))
+        <span class="token comment"># 为每个染色体分配颜色</span>
+        colors <span class="token operator">=</span> plt<span class="token punctuation">.</span>cm<span class="token punctuation">.</span>Set3<span class="token punctuation">(</span>np<span class="token punctuation">.</span>linspace<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token builtin">len</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>unique<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        chrom_colors <span class="token operator">=</span> <span class="token builtin">dict</span><span class="token punctuation">(</span><span class="token builtin">zip</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>unique<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> colors<span class="token punctuation">)</span><span class="token punctuation">)</span>
         
-        # 计算染色体在x轴上的位置
-        chrom_positions = {}
-        x_pos = 0
-        x_ticks = []
-        x_labels = []
+        <span class="token comment"># 计算染色体在x轴上的位置</span>
+        chrom_positions <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>
+        x_pos <span class="token operator">=</span> <span class="token number">0</span>
+        x_ticks <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+        x_labels <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
         
-        for chrom in sorted(self.bsa_results['CHROM'].unique()):
-            chrom_data = self.bsa_results[self.bsa_results['CHROM'] == chrom]
-            positions = chrom_data['CENTER'] / 1e6 + x_pos  # 转换为Mb
+        <span class="token keyword">for</span> chrom <span class="token keyword">in</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span><span class="token punctuation">.</span>unique<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            chrom_data <span class="token operator">=</span> self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span> <span class="token operator">==</span> chrom<span class="token punctuation">]</span>
+            positions <span class="token operator">=</span> chrom_data<span class="token punctuation">[</span><span class="token string">'CENTER'</span><span class="token punctuation">]</span> <span class="token operator">/</span> <span class="token number">1e6</span> <span class="token operator">+</span> x_pos  <span class="token comment"># 转换为Mb</span>
             
-            chrom_positions[chrom] = positions
-            x_ticks.append(positions.mean())
-            x_labels.append(chrom.replace('chr', ''))
+            chrom_positions<span class="token punctuation">[</span>chrom<span class="token punctuation">]</span> <span class="token operator">=</span> positions
+            x_ticks<span class="token punctuation">.</span>append<span class="token punctuation">(</span>positions<span class="token punctuation">.</span>mean<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+            x_labels<span class="token punctuation">.</span>append<span class="token punctuation">(</span>chrom<span class="token punctuation">.</span>replace<span class="token punctuation">(</span><span class="token string">'chr'</span><span class="token punctuation">,</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
             
-            # 绘制频率差异
-            ax1.scatter(positions, chrom_data['ABS_FREQ_DIFF'], 
-                       c=[chrom_colors[chrom]], alpha=0.6, s=20)
-            ax1.plot(positions, chrom_data['ABS_FREQ_DIFF_SMOOTH'], 
-                    color='red', linewidth=2, alpha=0.8)
+            <span class="token comment"># 绘制频率差异</span>
+            ax1<span class="token punctuation">.</span>scatter<span class="token punctuation">(</span>positions<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> 
+                       c<span class="token operator">=</span><span class="token punctuation">[</span>chrom_colors<span class="token punctuation">[</span>chrom<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.6</span><span class="token punctuation">,</span> s<span class="token operator">=</span><span class="token number">20</span><span class="token punctuation">)</span>
+            ax1<span class="token punctuation">.</span>plot<span class="token punctuation">(</span>positions<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF_SMOOTH'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> 
+                    color<span class="token operator">=</span><span class="token string">'red'</span><span class="token punctuation">,</span> linewidth<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.8</span><span class="token punctuation">)</span>
             
-            # 绘制-log10(p)值
-            ax2.scatter(positions, chrom_data['MEAN_NEG_LOG10_P'], 
-                       c=[chrom_colors[chrom]], alpha=0.6, s=20)
+            <span class="token comment"># 绘制-log10(p)值</span>
+            ax2<span class="token punctuation">.</span>scatter<span class="token punctuation">(</span>positions<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'MEAN_NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> 
+                       c<span class="token operator">=</span><span class="token punctuation">[</span>chrom_colors<span class="token punctuation">[</span>chrom<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.6</span><span class="token punctuation">,</span> s<span class="token operator">=</span><span class="token number">20</span><span class="token punctuation">)</span>
             
-            x_pos = positions.max() + 10  # 染色体间隔
+            x_pos <span class="token operator">=</span> positions<span class="token punctuation">.</span><span class="token builtin">max</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">10</span>  <span class="token comment"># 染色体间隔</span>
         
-        # 设置图形属性
-        ax1.set_ylabel('绝对频率差异', fontsize=12)
-        ax1.set_title('BSA-seq 分析结果 - 频率差异', fontsize=14, fontweight='bold')
-        ax1.grid(True, alpha=0.3)
+        <span class="token comment"># 设置图形属性</span>
+        ax1<span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'绝对频率差异'</span><span class="token punctuation">,</span> fontsize<span class="token operator">=</span><span class="token number">12</span><span class="token punctuation">)</span>
+        ax1<span class="token punctuation">.</span>set_title<span class="token punctuation">(</span><span class="token string">'BSA-seq 分析结果 - 频率差异'</span><span class="token punctuation">,</span> fontsize<span class="token operator">=</span><span class="token number">14</span><span class="token punctuation">,</span> fontweight<span class="token operator">=</span><span class="token string">'bold'</span><span class="token punctuation">)</span>
+        ax1<span class="token punctuation">.</span>grid<span class="token punctuation">(</span><span class="token boolean">True</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.3</span><span class="token punctuation">)</span>
         
-        ax2.set_ylabel('-log₁₀(P值)', fontsize=12)
-        ax2.set_xlabel('染色体位置 (Mb)', fontsize=12)
-        ax2.set_title('统计显著性', fontsize=14, fontweight='bold')
-        ax2.grid(True, alpha=0.3)
+        ax2<span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'-log₁₀(P值)'</span><span class="token punctuation">,</span> fontsize<span class="token operator">=</span><span class="token number">12</span><span class="token punctuation">)</span>
+        ax2<span class="token punctuation">.</span>set_xlabel<span class="token punctuation">(</span><span class="token string">'染色体位置 (Mb)'</span><span class="token punctuation">,</span> fontsize<span class="token operator">=</span><span class="token number">12</span><span class="token punctuation">)</span>
+        ax2<span class="token punctuation">.</span>set_title<span class="token punctuation">(</span><span class="token string">'统计显著性'</span><span class="token punctuation">,</span> fontsize<span class="token operator">=</span><span class="token number">14</span><span class="token punctuation">,</span> fontweight<span class="token operator">=</span><span class="token string">'bold'</span><span class="token punctuation">)</span>
+        ax2<span class="token punctuation">.</span>grid<span class="token punctuation">(</span><span class="token boolean">True</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.3</span><span class="token punctuation">)</span>
         
-        # 设置x轴标签
-        ax2.set_xticks(x_ticks)
-        ax2.set_xticklabels(x_labels)
+        <span class="token comment"># 设置x轴标签</span>
+        ax2<span class="token punctuation">.</span>set_xticks<span class="token punctuation">(</span>x_ticks<span class="token punctuation">)</span>
+        ax2<span class="token punctuation">.</span>set_xticklabels<span class="token punctuation">(</span>x_labels<span class="token punctuation">)</span>
         
-        # 添加显著性阈值线
-        threshold = np.percentile(self.bsa_results['ABS_FREQ_DIFF_SMOOTH'], 95)
-        ax1.axhline(y=threshold, color='red', linestyle='--', alpha=0.7, 
-                   label=f'95%阈值 ({threshold:.3f})')
-        ax1.legend()
+        <span class="token comment"># 添加显著性阈值线</span>
+        threshold <span class="token operator">=</span> np<span class="token punctuation">.</span>percentile<span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF_SMOOTH'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">95</span><span class="token punctuation">)</span>
+        ax1<span class="token punctuation">.</span>axhline<span class="token punctuation">(</span>y<span class="token operator">=</span>threshold<span class="token punctuation">,</span> color<span class="token operator">=</span><span class="token string">'red'</span><span class="token punctuation">,</span> linestyle<span class="token operator">=</span><span class="token string">'--'</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.7</span><span class="token punctuation">,</span> 
+                   label<span class="token operator">=</span><span class="token string-interpolation"><span class="token string">f'95%阈值 (</span><span class="token interpolation"><span class="token punctuation">{</span>threshold<span class="token punctuation">:</span><span class="token format-spec">.3f</span><span class="token punctuation">}</span></span><span class="token string">)'</span></span><span class="token punctuation">)</span>
+        ax1<span class="token punctuation">.</span>legend<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        plt.tight_layout()
-        return fig
+        plt<span class="token punctuation">.</span>tight_layout<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> fig
     
-    def plot_chromosome_detail(self, chrom, figsize=(12, 8)):
-        """
+    <span class="token keyword">def</span> <span class="token function">plot_chromosome_detail</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> chrom<span class="token punctuation">,</span> figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         绘制单个染色体的详细图
-        """
-        chrom_data = self.bsa_results[self.bsa_results['CHROM'] == chrom].copy()
-        chrom_snps = self.snp_data[self.snp_data['CHROM'] == chrom].copy()
+        """</span>
+        chrom_data <span class="token operator">=</span> self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span> <span class="token operator">==</span> chrom<span class="token punctuation">]</span><span class="token punctuation">.</span>copy<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        chrom_snps <span class="token operator">=</span> self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span> <span class="token operator">==</span> chrom<span class="token punctuation">]</span><span class="token punctuation">.</span>copy<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        fig, axes = plt.subplots(3, 1, figsize=figsize, sharex=True)
+        fig<span class="token punctuation">,</span> axes <span class="token operator">=</span> plt<span class="token punctuation">.</span>subplots<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> figsize<span class="token operator">=</span>figsize<span class="token punctuation">,</span> sharex<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
         
-        positions_mb = chrom_data['CENTER'] / 1e6
-        snp_pos_mb = chrom_snps['POS'] / 1e6
+        positions_mb <span class="token operator">=</span> chrom_data<span class="token punctuation">[</span><span class="token string">'CENTER'</span><span class="token punctuation">]</span> <span class="token operator">/</span> <span class="token number">1e6</span>
+        snp_pos_mb <span class="token operator">=</span> chrom_snps<span class="token punctuation">[</span><span class="token string">'POS'</span><span class="token punctuation">]</span> <span class="token operator">/</span> <span class="token number">1e6</span>
         
-        # 频率差异
-        axes[0].scatter(snp_pos_mb, chrom_snps['FREQ_DIFF'], alpha=0.5, s=10, color='gray')
-        axes[0].plot(positions_mb, chrom_data['MEAN_FREQ_DIFF'], 'b-', linewidth=2, label='窗口均值')
-        axes[0].set_ylabel('频率差异')
-        axes[0].set_title(f'{chrom} 详细分析')
-        axes[0].grid(True, alpha=0.3)
-        axes[0].legend()
+        <span class="token comment"># 频率差异</span>
+        axes<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>scatter<span class="token punctuation">(</span>snp_pos_mb<span class="token punctuation">,</span> chrom_snps<span class="token punctuation">[</span><span class="token string">'FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.5</span><span class="token punctuation">,</span> s<span class="token operator">=</span><span class="token number">10</span><span class="token punctuation">,</span> color<span class="token operator">=</span><span class="token string">'gray'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>plot<span class="token punctuation">(</span>positions_mb<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'MEAN_FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">'b-'</span><span class="token punctuation">,</span> linewidth<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">,</span> label<span class="token operator">=</span><span class="token string">'窗口均值'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'频率差异'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>set_title<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'</span><span class="token interpolation"><span class="token punctuation">{</span>chrom<span class="token punctuation">}</span></span><span class="token string"> 详细分析'</span></span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>grid<span class="token punctuation">(</span><span class="token boolean">True</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.3</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>legend<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 绝对频率差异
-        axes[1].plot(positions_mb, chrom_data['ABS_FREQ_DIFF'], 'o-', color='green', 
-                    linewidth=2, markersize=4, label='原始信号')
-        axes[1].plot(positions_mb, chrom_data['ABS_FREQ_DIFF_SMOOTH'], 'r-', 
-                    linewidth=3, label='平滑信号')
-        axes[1].set_ylabel('绝对频率差异')
-        axes[1].grid(True, alpha=0.3)
-        axes[1].legend()
+        <span class="token comment"># 绝对频率差异</span>
+        axes<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>plot<span class="token punctuation">(</span>positions_mb<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">'o-'</span><span class="token punctuation">,</span> color<span class="token operator">=</span><span class="token string">'green'</span><span class="token punctuation">,</span> 
+                    linewidth<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">,</span> markersize<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">,</span> label<span class="token operator">=</span><span class="token string">'原始信号'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>plot<span class="token punctuation">(</span>positions_mb<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF_SMOOTH'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">'r-'</span><span class="token punctuation">,</span> 
+                    linewidth<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">,</span> label<span class="token operator">=</span><span class="token string">'平滑信号'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'绝对频率差异'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>grid<span class="token punctuation">(</span><span class="token boolean">True</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.3</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>legend<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 统计显著性
-        axes[2].scatter(snp_pos_mb, chrom_snps['NEG_LOG10_P'], alpha=0.5, s=10, color='purple')
-        axes[2].plot(positions_mb, chrom_data['MEAN_NEG_LOG10_P'], 'orange', linewidth=2)
-        axes[2].set_ylabel('-log₁₀(P值)')
-        axes[2].set_xlabel('位置 (Mb)')
-        axes[2].grid(True, alpha=0.3)
+        <span class="token comment"># 统计显著性</span>
+        axes<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>scatter<span class="token punctuation">(</span>snp_pos_mb<span class="token punctuation">,</span> chrom_snps<span class="token punctuation">[</span><span class="token string">'NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.5</span><span class="token punctuation">,</span> s<span class="token operator">=</span><span class="token number">10</span><span class="token punctuation">,</span> color<span class="token operator">=</span><span class="token string">'purple'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>plot<span class="token punctuation">(</span>positions_mb<span class="token punctuation">,</span> chrom_data<span class="token punctuation">[</span><span class="token string">'MEAN_NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">'orange'</span><span class="token punctuation">,</span> linewidth<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'-log₁₀(P值)'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>set_xlabel<span class="token punctuation">(</span><span class="token string">'位置 (Mb)'</span><span class="token punctuation">)</span>
+        axes<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">.</span>grid<span class="token punctuation">(</span><span class="token boolean">True</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.3</span><span class="token punctuation">)</span>
         
-        plt.tight_layout()
-        return fig
+        plt<span class="token punctuation">.</span>tight_layout<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> fig
     
-    def generate_report(self, output_file='bsa_report.txt'):
-        """
+    <span class="token keyword">def</span> <span class="token function">generate_report</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> output_file<span class="token operator">=</span><span class="token string">'bsa_report.txt'</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         生成分析报告
-        """
-        candidates = self.identify_peaks()
+        """</span>
+        candidates <span class="token operator">=</span> self<span class="token punctuation">.</span>identify_peaks<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        with open(output_file, 'w', encoding='utf-8') as f:
-            f.write("BSA-seq 分析报告\n")
-            f.write("=" * 50 + "\n\n")
+        <span class="token keyword">with</span> <span class="token builtin">open</span><span class="token punctuation">(</span>output_file<span class="token punctuation">,</span> <span class="token string">'w'</span><span class="token punctuation">,</span> encoding<span class="token operator">=</span><span class="token string">'utf-8'</span><span class="token punctuation">)</span> <span class="token keyword">as</span> f<span class="token punctuation">:</span>
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string">"BSA-seq 分析报告\n"</span><span class="token punctuation">)</span>
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string">"="</span> <span class="token operator">*</span> <span class="token number">50</span> <span class="token operator">+</span> <span class="token string">"\n\n"</span><span class="token punctuation">)</span>
             
-            f.write(f"总SNP数量: {len(self.snp_data)}\n")
-            f.write(f"滑动窗口数量: {len(self.bsa_results)}\n")
-            f.write(f"窗口大小: {self.window_size/1e6:.1f} Mb\n")
-            f.write(f"步长: {self.step_size/1e3:.0f} kb\n\n")
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"总SNP数量: </span><span class="token interpolation"><span class="token punctuation">{</span><span class="token builtin">len</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>snp_data<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">\n"</span></span><span class="token punctuation">)</span>
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"滑动窗口数量: </span><span class="token interpolation"><span class="token punctuation">{</span><span class="token builtin">len</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>bsa_results<span class="token punctuation">)</span><span class="token punctuation">}</span></span><span class="token string">\n"</span></span><span class="token punctuation">)</span>
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"窗口大小: </span><span class="token interpolation"><span class="token punctuation">{</span>self<span class="token punctuation">.</span>window_size<span class="token operator">/</span><span class="token number">1e6</span><span class="token punctuation">:</span><span class="token format-spec">.1f</span><span class="token punctuation">}</span></span><span class="token string"> Mb\n"</span></span><span class="token punctuation">)</span>
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"步长: </span><span class="token interpolation"><span class="token punctuation">{</span>self<span class="token punctuation">.</span>step_size<span class="token operator">/</span><span class="token number">1e3</span><span class="token punctuation">:</span><span class="token format-spec">.0f</span><span class="token punctuation">}</span></span><span class="token string"> kb\n\n"</span></span><span class="token punctuation">)</span>
             
-            f.write("候选区域:\n")
-            f.write("-" * 30 + "\n")
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string">"候选区域:\n"</span><span class="token punctuation">)</span>
+            f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string">"-"</span> <span class="token operator">*</span> <span class="token number">30</span> <span class="token operator">+</span> <span class="token string">"\n"</span><span class="token punctuation">)</span>
             
-            for idx, row in candidates.iterrows():
-                f.write(f"染色体: {row['CHROM']}\n")
-                f.write(f"位置: {row['START']/1e6:.2f}-{row['END']/1e6:.2f} Mb\n")
-                f.write(f"频率差异: {row['ABS_FREQ_DIFF']:.3f}\n")
-                f.write(f"显著性: {row['MEAN_NEG_LOG10_P']:.2f}\n")
-                f.write(f"SNP数量: {row['SNP_COUNT']}\n")
-                f.write("-" * 30 + "\n")
+            <span class="token keyword">for</span> idx<span class="token punctuation">,</span> row <span class="token keyword">in</span> candidates<span class="token punctuation">.</span>iterrows<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+                f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"染色体: </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">\n"</span></span><span class="token punctuation">)</span>
+                f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"位置: </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'START'</span><span class="token punctuation">]</span><span class="token operator">/</span><span class="token number">1e6</span><span class="token punctuation">:</span><span class="token format-spec">.2f</span><span class="token punctuation">}</span></span><span class="token string">-</span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'END'</span><span class="token punctuation">]</span><span class="token operator">/</span><span class="token number">1e6</span><span class="token punctuation">:</span><span class="token format-spec">.2f</span><span class="token punctuation">}</span></span><span class="token string"> Mb\n"</span></span><span class="token punctuation">)</span>
+                f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"频率差异: </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'ABS_FREQ_DIFF'</span><span class="token punctuation">]</span><span class="token punctuation">:</span><span class="token format-spec">.3f</span><span class="token punctuation">}</span></span><span class="token string">\n"</span></span><span class="token punctuation">)</span>
+                f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"显著性: </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'MEAN_NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">:</span><span class="token format-spec">.2f</span><span class="token punctuation">}</span></span><span class="token string">\n"</span></span><span class="token punctuation">)</span>
+                f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"SNP数量: </span><span class="token interpolation"><span class="token punctuation">{</span>row<span class="token punctuation">[</span><span class="token string">'SNP_COUNT'</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">\n"</span></span><span class="token punctuation">)</span>
+                f<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string">"-"</span> <span class="token operator">*</span> <span class="token number">30</span> <span class="token operator">+</span> <span class="token string">"\n"</span><span class="token punctuation">)</span>
         
-        print(f"报告已保存至: {output_file}")
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"报告已保存至: </span><span class="token interpolation"><span class="token punctuation">{</span>output_file<span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
     
-    def run_complete_analysis(self):
-        """
+    <span class="token keyword">def</span> <span class="token function">run_complete_analysis</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token triple-quoted-string string">"""
         运行完整的BSA分析流程
-        """
-        print("开始BSA-seq完整分析流程...")
+        """</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"开始BSA-seq完整分析流程..."</span><span class="token punctuation">)</span>
         
-        # 1. 加载数据
-        if self.snp_data is None:
-            self.load_vcf_data()
+        <span class="token comment"># 1. 加载数据</span>
+        <span class="token keyword">if</span> self<span class="token punctuation">.</span>snp_data <span class="token keyword">is</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+            self<span class="token punctuation">.</span>load_vcf_data<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 2. 计算等位基因频率
-        self.calculate_allele_frequency()
+        <span class="token comment"># 2. 计算等位基因频率</span>
+        self<span class="token punctuation">.</span>calculate_allele_frequency<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 3. 统计检验
-        self.statistical_test()
+        <span class="token comment"># 3. 统计检验</span>
+        self<span class="token punctuation">.</span>statistical_test<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 4. 滑动窗口分析
-        self.sliding_window_analysis()
+        <span class="token comment"># 4. 滑动窗口分析</span>
+        self<span class="token punctuation">.</span>sliding_window_analysis<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 5. 信号平滑
-        self.smooth_signals()
+        <span class="token comment"># 5. 信号平滑</span>
+        self<span class="token punctuation">.</span>smooth_signals<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 6. 生成图表
-        manhattan_fig = self.plot_manhattan()
-        plt.show()
+        <span class="token comment"># 6. 生成图表</span>
+        manhattan_fig <span class="token operator">=</span> self<span class="token punctuation">.</span>plot_manhattan<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        plt<span class="token punctuation">.</span>show<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        # 7. 生成报告
-        self.generate_report()
+        <span class="token comment"># 7. 生成报告</span>
+        self<span class="token punctuation">.</span>generate_report<span class="token punctuation">(</span><span class="token punctuation">)</span>
         
-        print("BSA分析完成！")
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"BSA分析完成！"</span><span class="token punctuation">)</span>
         
-        return self.bsa_results
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>bsa_results
 
-# 使用示例
-if __name__ == "__main__":
-    # 创建BSA分析对象
-    bsa = BSAAnalysis(window_size=1000000, step_size=100000)
+<span class="token comment"># 使用示例</span>
+<span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">"__main__"</span><span class="token punctuation">:</span>
+    <span class="token comment"># 创建BSA分析对象</span>
+    bsa <span class="token operator">=</span> BSAAnalysis<span class="token punctuation">(</span>window_size<span class="token operator">=</span><span class="token number">1000000</span><span class="token punctuation">,</span> step_size<span class="token operator">=</span><span class="token number">100000</span><span class="token punctuation">)</span>
     
-    # 运行完整分析
-    results = bsa.run_complete_analysis()
+    <span class="token comment"># 运行完整分析</span>
+    results <span class="token operator">=</span> bsa<span class="token punctuation">.</span>run_complete_analysis<span class="token punctuation">(</span><span class="token punctuation">)</span>
     
-    # 查看特定染色体的详细分析
-    detail_fig = bsa.plot_chromosome_detail('chr2')
-    plt.show()
+    <span class="token comment"># 查看特定染色体的详细分析</span>
+    detail_fig <span class="token operator">=</span> bsa<span class="token punctuation">.</span>plot_chromosome_detail<span class="token punctuation">(</span><span class="token string">'chr2'</span><span class="token punctuation">)</span>
+    plt<span class="token punctuation">.</span>show<span class="token punctuation">(</span><span class="token punctuation">)</span>
     
-    # 打印候选区域
-    candidates = bsa.identify_peaks()
-    print("\n候选区域:")
-    print(candidates[['CHROM', 'START', 'END', 'ABS_FREQ_DIFF', 'MEAN_NEG_LOG10_P']].head())<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+    <span class="token comment"># 打印候选区域</span>
+    candidates <span class="token operator">=</span> bsa<span class="token punctuation">.</span>identify_peaks<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"\n候选区域:"</span><span class="token punctuation">)</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span>candidates<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">'CHROM'</span><span class="token punctuation">,</span> <span class="token string">'START'</span><span class="token punctuation">,</span> <span class="token string">'END'</span><span class="token punctuation">,</span> <span class="token string">'ABS_FREQ_DIFF'</span><span class="token punctuation">,</span> <span class="token string">'MEAN_NEG_LOG10_P'</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">.</span>head<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -688,7 +693,7 @@ if __name__ == "__main__":
       
       <a class="hig-nav-card" href="/article/genomeann/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Claude给的基因组组装和注释的流程代码</span>
+        <span class="hig-nav-card-title">Claude 生成的基因组组装与注释全流程参考代码</span>
       </a>
       
 
@@ -705,7 +710,7 @@ if __name__ == "__main__":
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-BSA%E5%8E%9F%E7%90%86"><span class="toc-text">1 BSA原理</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-BSA%E6%96%B9%E6%B3%95%E6%B5%81%E7%A8%8B"><span class="toc-text">2 BSA方法流程</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-1-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1"><span class="toc-text">2.1 实验设计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-2-DNA%E5%88%B6%E5%A4%87%E4%B8%8E%E6%B7%B7%E5%90%88"><span class="toc-text">2.2 DNA制备与混合</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-%E5%88%86%E5%AD%90%E6%A0%87%E8%AE%B0%E6%A3%80%E6%B5%8B"><span class="toc-text">2.3 分子标记检测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-4-%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90"><span class="toc-text">2.4 数据分析</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-BSA-seq%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">3 BSA-seq分析流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-BSA%E5%88%86%E6%9E%90%E7%9A%84%E5%85%B3%E9%94%AE%E6%8C%87%E6%A0%87"><span class="toc-text">4 BSA分析的关键指标</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E7%BB%9F%E8%AE%A1%E5%8F%82%E6%95%B0"><span class="toc-text">4.1 统计参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E6%8C%87%E6%A0%87"><span class="toc-text">4.2 质量控制指标</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-BSA%E7%9A%84%E4%BC%98%E5%8A%BF%E4%B8%8E%E5%B1%80%E9%99%90"><span class="toc-text">5 BSA的优势与局限</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5-1-%E4%BC%98%E5%8A%BF"><span class="toc-text">5.1 优势</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-2-%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-text">5.2 局限性</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E5%BA%94%E7%94%A8%E9%A2%86%E5%9F%9F"><span class="toc-text">6 应用领域</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-Claude%E7%BB%99%E7%9A%84%E4%BB%A3%E7%A0%81"><span class="toc-text">7 Claude给的代码</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86"><span class="toc-text">基本原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%B8%B8%E8%A7%84%E6%B5%81%E7%A8%8B"><span class="toc-text">实验设计与常规流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1"><span class="toc-text">实验设计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#DNA-%E5%88%B6%E5%A4%87%E4%B8%8E%E6%B7%B7%E5%90%88"><span class="toc-text">DNA 制备与混合</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E5%AD%90%E6%A0%87%E8%AE%B0%E6%A3%80%E6%B5%8B"><span class="toc-text">分子标记检测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90"><span class="toc-text">数据分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#BSA-seq-%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">BSA-seq 生物信息学分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%BB%9F%E8%AE%A1%E9%87%8F%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E6%8C%87%E6%A0%87"><span class="toc-text">关键统计量与质量控制指标</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%8F%82%E6%95%B0"><span class="toc-text">统计参数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6%E6%8C%87%E6%A0%87"><span class="toc-text">质量控制指标</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8A%BF%E3%80%81%E5%B1%80%E9%99%90%E4%B8%8E%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">优势、局限与应用场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E4%BC%98%E5%8A%BF"><span class="toc-text">主要优势</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%80%E9%99%90%E6%80%A7"><span class="toc-text">局限性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">应用场景</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python-%E4%B8%8B%E6%B8%B8%E5%88%86%E6%9E%90%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96%E7%A4%BA%E4%BE%8B"><span class="toc-text">Python 下游分析与可视化示例</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -763,7 +768,7 @@ if __name__ == "__main__":
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

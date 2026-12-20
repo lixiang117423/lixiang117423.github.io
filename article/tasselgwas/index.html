@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>TASSEL进行GWAS分析 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="一开始折腾的是GAPIT，可是老是报错，实在是没办法了，就折腾TASSEL. 参考文献 Bradbury P J, Zhang Z, Kroon D E, et al. TASSEL: software for association mapping of complex tra…">
+  <title>使用 TASSEL 进行 GWAS 分析 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍使用 TASSEL 图形界面完成全基因组关联分析（GWAS）的完整流程，涵盖 VCF 基因型与 &lt;Trait&gt; 表型文件准备、数据导入与合并，以及 GLM 和基于 Kinship 矩阵的 MLM 建模与结果可视化方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">TASSEL进行GWAS分析</h1>
+    <h1 class="hig-article-title">使用 TASSEL 进行 GWAS 分析</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        358 字
+        1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
+      <a class="hig-tag-mini" href="/tags/GWAS/">#GWAS</a>
+      
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/TASSEL/">#TASSEL</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E9%87%8F%E9%81%97%E4%BC%A0%E5%AD%A6/">#数量遗传学</a>
       
     </div>
     
@@ -210,45 +216,57 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85"><span class="toc-text">下载安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">基因型文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">表型文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">导入文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GLM"><span class="toc-text">GLM</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MLM"><span class="toc-text">MLM</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">可视化</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">下载与安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">基因型文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">表型文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%90%88%E5%B9%B6%E6%95%B0%E6%8D%AE"><span class="toc-text">导入与合并数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GLM-%E5%88%86%E6%9E%90"><span class="toc-text">GLM 分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MLM-%E5%88%86%E6%9E%90"><span class="toc-text">MLM 分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA-Kinship-%E7%9F%A9%E9%98%B5"><span class="toc-text">构建 Kinship 矩阵</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C-MLM-%E6%A8%A1%E5%9E%8B"><span class="toc-text">运行 MLM 模型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E5%AF%BC%E5%87%BA%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结果导出与自定义可视化</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>一开始折腾的是GAPIT，可是老是报错，实在是没办法了，就折腾TASSEL.</p>
+      <p>全基因组关联分析（Genome-Wide Association Study, GWAS）用于解析复杂性状与基因组遗传变异之间的关联。当使用 R 语言工具（如 GAPIT）因格式兼容或运行环境频繁报错时，具备图形化界面的 TASSEL 是完成标准 GWAS 建模的稳妥替代方案，支持一般线性模型（GLM）和混合线性模型（MLM）。</p>
 <h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://academic.oup.com/bioinformatics/article-abstract/23/19/2633/185151">Bradbury P J, Zhang Z, Kroon D E, et al. TASSEL: software for association mapping of complex traits in diverse samples[J]. Bioinformatics, 2007, 23(19): 2633-2635.</a></p>
 </blockquote>
-<h2 id="下载安装"><a class="header-anchor" href="#下载安装">¶</a>下载安装</h2>
-<p>直接从<a target="_blank" rel="noopener" href="https://tassel.bitbucket.io/">https://tassel.bitbucket.io/</a>下载安装即可。</p>
+<h2 id="下载与安装"><a class="header-anchor" href="#下载与安装">¶</a>下载与安装</h2>
+<p>前往 TASSEL 官方网站 <a target="_blank" rel="noopener" href="https://tassel.bitbucket.io/">https://tassel.bitbucket.io/</a> 下载对应操作系统（Windows、macOS 或 Linux）的安装包，按提示安装并启动图形界面程序即可。软件基于 Java 运行，处理大规模标记数据时建议预留充足的运行内存。</p>
 <h2 id="数据准备"><a class="header-anchor" href="#数据准备">¶</a>数据准备</h2>
+<p>GWAS 分析需要同时准备基因型与表型两类输入文件，并确保两者中的样本名称完全一致。</p>
 <h3 id="基因型文件"><a class="header-anchor" href="#基因型文件">¶</a>基因型文件</h3>
-<p>一开始准备了各种文件，但是一直报错，索性就直接用VCF文件了：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041354350.png" alt="image-20240104135444715" loading="lazy" decoding="async"></p>
+<p>TASSEL 支持多种基因型格式（如 HapMap、VCF 等），但在实际操作中自定义文本格式较容易触发解析报错。直接使用标准的 VCF（Variant Call Format）文件通常更为省心，兼容性也更好。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041354350.png" alt="基因型 VCF 文件示例" loading="lazy" decoding="async"></p>
 <h3 id="表型文件"><a class="header-anchor" href="#表型文件">¶</a>表型文件</h3>
-<p>表型文件前面需要加上<code>&lt;Trait&gt;</code>，第二列就是表型名称。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041355106.png" alt="image-20240104135530587" loading="lazy" decoding="async"></p>
-<h2 id="导入文件"><a class="header-anchor" href="#导入文件">¶</a>导入文件</h2>
-<p>选择这个模式就会自动识别数据类型。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041357481.png" alt="image-20240104135720088" loading="lazy" decoding="async"></p>
-<p>基因型文件长这样：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041358812.png" alt="image-20240104135816522" loading="lazy" decoding="async"></p>
-<p>表型文件长这样：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041358761.png" alt="image-20240104135853884" loading="lazy" decoding="async"></p>
-<p>同时选中基因型文件和表型文件，选择<code>Data</code>中的数据合并就能将两个数据合并为一个：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041401404.png" alt="image-20240104140108733" loading="lazy" decoding="async"></p>
-<h2 id="GLM"><a class="header-anchor" href="#GLM">¶</a>GLM</h2>
-<p>选择上一步中合并得到的文件，选择<code>Analysis</code>中的<code>GLM</code>就能使用<code>GLM</code>进行GWAS分析。选中得到的结果文件，选择<code>Results</code>中的Q-Q图和曼哈顿图就能得到这两个图形：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041403573.png" alt="image-20240104140328617" loading="lazy" decoding="async"></p>
-<h2 id="MLM"><a class="header-anchor" href="#MLM">¶</a>MLM</h2>
-<p>在使用MLM之前需要先构建<code>Kinship</code>，选中基因型文件，再选择<code>Analysis</code>中的<code>Kinship</code>就能得到<code>Kinship</code>.</p>
-<p><img src="C:%5CUsers%5Clixia%5CAppData%5CRoaming%5CTypora%5Ctypora-user-images%5Cimage-20240104140509292.png" alt="image-20240104140509292" loading="lazy" decoding="async"></p>
-<p>选中之前合并的基因型文件和表型文件，再选中生成的<code>Kinship</code>矩阵就能使用<code>MLM</code>进行GWAS分析了：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041407344.png" alt="image-20240104140723883" loading="lazy" decoding="async"></p>
-<h2 id="可视化"><a class="header-anchor" href="#可视化">¶</a>可视化</h2>
-<p>得到结果表格后就可以使用<code>ggplot2</code>对数据进行可视化了。</p>
+<p>表型文件为制表符分隔的纯文本文件。文件第一行第一列必须添加标记 <code>&lt;Trait&gt;</code>，随后依次填写各个表型性状的名称；从第二行起，第一列为样本编号，其余各列为对应样本的表型测定值。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041355106.png" alt="表型文件格式示例" loading="lazy" decoding="async"></p>
+<h2 id="导入与合并数据"><a class="header-anchor" href="#导入与合并数据">¶</a>导入与合并数据</h2>
+<p>导入文件时选择自动识别数据类型模式，TASSEL 会根据文件内容自动解析为基因型或表型对象。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041357481.png" alt="TASSEL 文件导入模式选择" loading="lazy" decoding="async"></p>
+<p>成功导入后，可以在左侧数据树中预览基因型数据与表型数据的结构。</p>
+<p>基因型数据预览如下：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041358812.png" alt="导入后的基因型数据视图" loading="lazy" decoding="async"></p>
+<p>表型数据预览如下：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041358761.png" alt="导入后的表型数据视图" loading="lazy" decoding="async"></p>
+<p>在关联分析前，需要将基因型与表型按样本匹配并合并为一个联合数据集：按住 Ctrl（macOS 为 Command）同时选中已导入的基因型文件与表型文件，点击菜单栏 <code>Data</code> 中的数据合并（<code>Intersect Join</code>）功能即可完成合并。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041401404.png" alt="使用 Data 菜单合并基因型与表型数据" loading="lazy" decoding="async"></p>
+<h2 id="GLM-分析"><a class="header-anchor" href="#GLM-分析">¶</a>GLM 分析</h2>
+<p>一般线性模型（General Linear Model, GLM）运算速度快，适合初步探索显著关联位点或配合群体结构协变量控制假阳性。</p>
+<ol>
+<li>在左侧数据树中选中上一步合并得到的联合数据集。</li>
+<li>点击菜单栏 <code>Analysis</code> 中的 <code>GLM</code> 启动分析并等待计算完成。</li>
+<li>选中生成的统计结果表，点击菜单栏 <code>Results</code> 中的 Q-Q 图（QQ Plot）与曼哈顿图（Manhattan Plot），即可直接查看关联检验的分布与显著峰。</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041403573.png" alt="GLM 分析与结果可视化入口" loading="lazy" decoding="async"></p>
+<h2 id="MLM-分析"><a class="header-anchor" href="#MLM-分析">¶</a>MLM 分析</h2>
+<p>混合线性模型（Mixed Linear Model, MLM）在模型中引入了个体间的亲缘关系矩阵（Kinship）作为随机效应，能够更有效地校正群体分层与个体亲缘关系导致的假阳性关联。</p>
+<h3 id="构建-Kinship-矩阵"><a class="header-anchor" href="#构建-Kinship-矩阵">¶</a>构建 Kinship 矩阵</h3>
+<p>运行 MLM 前必须先计算亲缘关系矩阵：在左侧数据树中选中基因型文件，点击菜单栏 <code>Analysis</code> 中的 <code>Kinship</code>，即可基于全基因组标记计算并生成对应的 <code>Kinship</code> 矩阵对象。</p>
+<blockquote>
+<p>注：此处原本地截图（<code>Kinship</code> 矩阵生成界面）已失效；实际操作时只需选中纯基因型节点后依次点击 <code>Analysis</code> → <code>Kinship</code> 即可生成。</p>
+</blockquote>
+<h3 id="运行-MLM-模型"><a class="header-anchor" href="#运行-MLM-模型">¶</a>运行 MLM 模型</h3>
+<p>同时选中合并后的基因型-表型联合数据集以及上一步生成的 <code>Kinship</code> 矩阵，随后点击菜单栏 <code>Analysis</code> 中的 <code>MLM</code>，即可执行混合线性模型关联分析。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202401041407344.png" alt="MLM 模型联合输入与运行界面" loading="lazy" decoding="async"></p>
+<h2 id="结果导出与自定义可视化"><a class="header-anchor" href="#结果导出与自定义可视化">¶</a>结果导出与自定义可视化</h2>
+<p>TASSEL 内置的曼哈顿图和 Q-Q 图便于快速预览，但用于论文发表时通常需要更精细的排版与配色控制。可在 <code>Results</code> 中将 GLM 或 MLM 的统计结果表导出为制表符分隔的文本文件，再导入 R 语言中使用 <code>ggplot2</code> 等绘图包重新绘制高质量的曼哈顿图与 Q-Q 图。</p>
 
     </div>
 
@@ -274,14 +292,14 @@
       
       <a class="hig-nav-card" href="/article/vsearch/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">微生物组VSEARCH学习笔记</span>
+        <span class="hig-nav-card-title">微生物组 VSEARCH 学习笔记</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/manhattan/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">ggplot2绘制GWAS曼哈顿图</span>
+        <span class="hig-nav-card-title">ggplot2 绘制 GWAS 曼哈顿图</span>
       </a>
       
     </nav>
@@ -291,7 +309,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85"><span class="toc-text">下载安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">基因型文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">表型文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">导入文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GLM"><span class="toc-text">GLM</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MLM"><span class="toc-text">MLM</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">可视化</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">下载与安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">基因型文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">表型文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%90%88%E5%B9%B6%E6%95%B0%E6%8D%AE"><span class="toc-text">导入与合并数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GLM-%E5%88%86%E6%9E%90"><span class="toc-text">GLM 分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MLM-%E5%88%86%E6%9E%90"><span class="toc-text">MLM 分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA-Kinship-%E7%9F%A9%E9%98%B5"><span class="toc-text">构建 Kinship 矩阵</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C-MLM-%E6%A8%A1%E5%9E%8B"><span class="toc-text">运行 MLM 模型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E5%AF%BC%E5%87%BA%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结果导出与自定义可视化</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -349,7 +367,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

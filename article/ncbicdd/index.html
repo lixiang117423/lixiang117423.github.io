@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>NCBI-CDD本地搭建 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="起因 需要大量使用CDD-Search检索结构域，但是网页版有限制，单次序列不能超过1000条（我单次就近条啊），索性直接在服务器上搭建CDD本地版。 数据下载 然后直接解压即可。 数据库构建 新建了一个 blast+ 的环境才运行成功。 比对 同样需要进入新的环境进行操作。 结…">
+  <title>NCBI-CDD 本地数据库搭建与批量结构域检索 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对 NCBI CDD 网页端单次检索不超过 1000 条序列的限制，本文记录在服务器本地搭建 CDD 数据库的完整步骤，涵盖数据下载、索引构建、批量比对及结构域注释关联。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">NCBI-CDD本地搭建</h1>
+    <h1 class="hig-article-title">NCBI-CDD 本地数据库搭建与批量结构域检索</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        139 字
+        607 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E5%BA%93/">#本地数据库</a>
+      
+      <a class="hig-tag-mini" href="/tags/NCBI-CDD/">#NCBI-CDD</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%93%E6%9E%84%E5%9F%9F%E6%B3%A8%E9%87%8A/">#结构域注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/RPS-BLAST/">#RPS-BLAST</a>
       
     </div>
     
@@ -210,29 +216,31 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%B7%E5%9B%A0"><span class="toc-text">起因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E6%9E%84%E5%BB%BA"><span class="toc-text">数据库构建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9"><span class="toc-text">比对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%9F%9F%E5%8C%B9%E9%85%8D"><span class="toc-text">结构域匹配</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%88%86%E7%B1%BB%E4%BF%A1%E6%81%AF"><span class="toc-text">下载分类信息</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD%E4%B8%8E%E8%A7%A3%E5%8E%8B"><span class="toc-text">数据下载与解压</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%9C%AC%E5%9C%B0-RPS-BLAST-%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">构建本地 RPS-BLAST 数据库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E5%BA%8F%E5%88%97%E7%BB%93%E6%9E%84%E5%9F%9F%E6%AF%94%E5%AF%B9"><span class="toc-text">批量序列结构域比对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%9F%9F%E6%B3%A8%E9%87%8A%E4%BF%A1%E6%81%AF%E5%8C%B9%E9%85%8D"><span class="toc-text">结构域注释信息匹配</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="起因"><a class="header-anchor" href="#起因">¶</a>起因</h2>
-<p>需要大量使用CDD-Search检索结构域，但是网页版有限制，单次序列不能超过1000条（我单次就近条啊），索性直接在服务器上搭建CDD本地版。</p>
-<h2 id="数据下载"><a class="header-anchor" href="#数据下载">¶</a>数据下载</h2>
+      <p>NCBI CDD（Conserved Domain Database）网页版批量检索每次最多仅支持 1000 条序列，面对大规模蛋白家族或全基因组蛋白序列时往往无法一次性完成。在 Linux 服务器本地部署 CDD 数据库并配合 <code>rpsblast</code> 进行多线程比对，可以有效突破数量限制并便于批量自动化注释。</p>
+<h2 id="数据下载与解压"><a class="header-anchor" href="#数据下载与解压">¶</a>数据下载与解压</h2>
+<p>使用 Aspera 高速传输工具（<code>ascp</code>）从 NCBI FTP 服务器拉取完整的 CDD 压缩包 <code>cdd.tar.gz</code>，命令中 <code>-i</code> 指定安装环境自带的私钥文件，<code>-l 1000m</code> 设定最大传输带宽上限：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">ascp <span class="token parameter variable">-v</span> <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token parameter variable">-T</span> <span class="token parameter variable">-l</span> 1000m <span class="token parameter variable">-i</span> ~/mambaforge/envs/tools4bioinf/etc/asperaweb_id_dsa.openssh  anonftp@ftp.ncbi.nih.gov:/pub/mmdb/cdd/cdd.tar.gz ./<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>然后直接解压即可。</p>
-<h2 id="数据库构建"><a class="header-anchor" href="#数据库构建">¶</a>数据库构建</h2>
-<p>新建了一个<code>blast+</code>的环境才运行成功。</p>
+<p>下载完成后将其解压至目标目录，解压结果中包含各保守结构域的 PSSM 模型文件以及用于建库的列表索引文件（如 <code>Cdd.pn</code>）。</p>
+<h2 id="构建本地-RPS-BLAST-数据库"><a class="header-anchor" href="#构建本地-RPS-BLAST-数据库">¶</a>构建本地 RPS-BLAST 数据库</h2>
+<p>建库工具 <code>makeprofiledb</code> 属于 NCBI BLAST+ 套件。为避免与系统已有软件或旧版工具链产生依赖冲突，建议在独立的 <code>blast+</code> 环境中执行建库操作：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">makeprofiledb <span class="token parameter variable">-in</span> Cdd.pn <span class="token parameter variable">-out</span> <span class="token punctuation">..</span>/db/ncbi.cdd <span class="token parameter variable">-dbtype</span> rps<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="比对"><a class="header-anchor" href="#比对">¶</a>比对</h2>
-<p>同样需要进入新的环境进行操作。</p>
+<p>该命令会读取 <code>Cdd.pn</code> 中登记的模型文件，通过 <code>-dbtype rps</code> 参数在 <code>../db/ncbi.cdd</code> 路径下生成供 <code>rpsblast</code> 检索的二进制数据库索引。</p>
+<h2 id="批量序列结构域比对"><a class="header-anchor" href="#批量序列结构域比对">¶</a>批量序列结构域比对</h2>
+<p>在同一个 <code>blast+</code> 环境中调用 <code>rpsblast</code>，将待注释的蛋白序列 FASTA 文件与本地构建好的数据库进行比对：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">rpsblast <span class="token parameter variable">-query</span> results/oryza.1/6.all.wrky.pep.fa <span class="token parameter variable">-outfmt</span> <span class="token number">6</span> <span class="token parameter variable">-evalue</span> <span class="token number">0.01</span> <span class="token parameter variable">-db</span> ~/database/ncbi.cdd/db/ncbi.cdd <span class="token parameter variable">-out</span> results/oryza.1/7.ncbi.cdd.res.txt <span class="token parameter variable">-num_threads</span> <span class="token number">60</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="结构域匹配"><a class="header-anchor" href="#结构域匹配">¶</a>结构域匹配</h2>
-<h3 id="下载分类信息"><a class="header-anchor" href="#下载分类信息">¶</a>下载分类信息</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">ascp -v -k 1 -T -l 1000m -i ~/mambaforge/envs/tools4bioinf/etc/asperaweb_id_dsa.openssh  anonftp@ftp.ncbi.nih.gov:/pub/mmdb/cdd/cddid.tbl.gz ./     <span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>解压后如下：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">427140  pfam03106       WRKY    WRKY DNA -binding domain.       57<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>剩下的就是将比对的结果和这个表进行关联即可。</p>
+<p>上述命令以蛋白序列 <code>results/oryza.1/6.all.wrky.pep.fa</code> 作为输入（<code>-query</code>），采用 <code>-outfmt 6</code> 输出制表符分隔的比对结果，设置 E-value 阈值为 <code>0.01</code>，并通过 <code>-num_threads 60</code> 指定并行线程数以加速大批量序列检索。</p>
+<h2 id="结构域注释信息匹配"><a class="header-anchor" href="#结构域注释信息匹配">¶</a>结构域注释信息匹配</h2>
+<p><code>rpsblast</code> 的 <code>-outfmt 6</code> 输出结果中，目标序列列记录的是数字编号形式的 PSSM-Id，而非直观的结构域名称与功能描述。为了将比对结果转换为可读的结构域注释，需额外下载 <code>cddid.tbl.gz</code> 映射表：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">ascp <span class="token parameter variable">-v</span> <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token parameter variable">-T</span> <span class="token parameter variable">-l</span> 1000m <span class="token parameter variable">-i</span> ~/mambaforge/envs/tools4bioinf/etc/asperaweb_id_dsa.openssh  anonftp@ftp.ncbi.nih.gov:/pub/mmdb/cdd/cddid.tbl.gz ./<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>将 <code>cddid.tbl.gz</code> 解压后，每行以制表符分隔，依次对应 PSSM-Id、结构域编号、简写名称、功能描述以及模型长度，示例条目如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">427140  pfam03106       WRKY    WRKY DNA -binding domain.       57<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>提取 <code>rpsblast</code> 输出结果中的 PSSM-Id（如去除前缀后的 <code>427140</code>），与 <code>cddid.tbl</code> 的第一列进行表关联，即可为每条蛋白序列补充完整保守结构域编号与功能说明。</p>
 
     </div>
 
@@ -256,16 +264,16 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/undefined/">
+      <a class="hig-nav-card" href="/article/phylotree/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">生物信息学软件笔记</span>
+        <span class="hig-nav-card-title">系统发育树构建中的模型选择（ChatGPT 版）</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/ubuntufrpc/">
+      <a class="hig-nav-card is-next" href="/article/VScoderemoteServer/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu上设置frp内网穿透自动启动</span>
+        <span class="hig-nav-card-title">VS Code 远程连接服务器并使用 R 语言</span>
       </a>
       
     </nav>
@@ -275,7 +283,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%B7%E5%9B%A0"><span class="toc-text">起因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E6%9E%84%E5%BB%BA"><span class="toc-text">数据库构建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9"><span class="toc-text">比对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%9F%9F%E5%8C%B9%E9%85%8D"><span class="toc-text">结构域匹配</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%88%86%E7%B1%BB%E4%BF%A1%E6%81%AF"><span class="toc-text">下载分类信息</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD%E4%B8%8E%E8%A7%A3%E5%8E%8B"><span class="toc-text">数据下载与解压</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%9C%AC%E5%9C%B0-RPS-BLAST-%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">构建本地 RPS-BLAST 数据库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E5%BA%8F%E5%88%97%E7%BB%93%E6%9E%84%E5%9F%9F%E6%AF%94%E5%AF%B9"><span class="toc-text">批量序列结构域比对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%9F%9F%E6%B3%A8%E9%87%8A%E4%BF%A1%E6%81%AF%E5%8C%B9%E9%85%8D"><span class="toc-text">结构域注释信息匹配</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -333,7 +341,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

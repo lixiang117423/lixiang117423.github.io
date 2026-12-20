@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Zotero删除重复文献条目 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="在左侧的 重复条目 里面选中所有重复的文献条目，以此点击Tools-Developer-Run JavaScript，复制粘贴下方的代码运行： 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>Zotero 删除重复文献条目 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍在 Zotero 中选中重复条目后，通过内置开发者工具运行 JavaScript 脚本，以定时循环方式批量合并大量重复文献的操作步骤与代码。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Zotero删除重复文献条目</h1>
+    <h1 class="hig-article-title">Zotero 删除重复文献条目</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        46 字
+        428 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,24 +198,53 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E9%98%85%E8%AF%BB/">#文献阅读</a>
+      <a class="hig-tag-mini" href="/tags/Zotero/">#Zotero</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E7%AE%A1%E7%90%86/">#文献管理</a>
+      
+      <a class="hig-tag-mini" href="/tags/JavaScript/">#JavaScript</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF%E4%B8%8E%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-text">适用场景与准备工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4"><span class="toc-text">操作步骤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E8%AF%B4%E6%98%8E%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8F%90%E7%A4%BA"><span class="toc-text">脚本说明与使用提示</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>在左侧的<span class="hig-label hig-label-purple">重复条目</span>里面选中所有重复的文献条目，以此点击Tools-Developer-Run JavaScript，复制粘贴下方的代码运行：</p>
+      <p>在管理大规模文献库时，导入重复文献会导致库内条目冗余；Zotero 默认仅支持在 <code>重复条目</code> 视图中逐组手动合并，条目数量较多时操作十分繁琐。通过 Zotero 内置的开发者 JavaScript 运行器执行循环合并脚本，可以按固定间隔自动完成批量去重。</p>
+<h2 id="适用场景与准备工作"><a class="header-anchor" href="#适用场景与准备工作">¶</a>适用场景与准备工作</h2>
+<p>该脚本适用于 Zotero 文献库中存在大量待合并重复条目、需要连续触发合并操作的场景。运行前需要做好以下准备：</p>
+<ul>
+<li>建议提前备份本地 Zotero 数据目录，以免批量合并后无法直接还原为独立条目。</li>
+<li>在 Zotero 左侧导航栏进入 <code>重复条目</code> 视图，确认已选中需要合并的重复文献条目。</li>
+</ul>
+<h2 id="操作步骤"><a class="header-anchor" href="#操作步骤">¶</a>操作步骤</h2>
+<ol>
+<li>在 Zotero 左侧边栏的 <code>重复条目</code> 视图中选中所有重复的文献条目。</li>
+<li>依次点击菜单栏的 <code>Tools</code> -&gt; <code>Developer</code> -&gt; <code>Run JavaScript</code>，打开脚本运行窗口。</li>
+<li>复制粘贴下方代码并运行：</li>
+</ol>
 <div class="hig-codeblock" data-lang="JavaScript"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">JavaScript</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript"><span class="token keyword">var</span> DupPane <span class="token operator">=</span> Zotero<span class="token punctuation">.</span><span class="token function">getZoteroPanes</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">1000</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
 <span class="token keyword">await</span> <span class="token keyword">new</span> <span class="token class-name">Promise</span><span class="token punctuation">(</span><span class="token parameter">r</span> <span class="token operator">=&gt;</span> <span class="token function">setTimeout</span><span class="token punctuation">(</span>r<span class="token punctuation">,</span> <span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 DupPane<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">mergeSelectedItems</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 Zotero_Duplicates_Pane<span class="token punctuation">.</span><span class="token function">merge</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 <span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<h2 id="脚本说明与使用提示"><a class="header-anchor" href="#脚本说明与使用提示">¶</a>脚本说明与使用提示</h2>
+<ul>
+<li><strong>循环次数与执行间隔</strong>：代码中 <code>i &lt; 1000</code> 表示最多循环执行 1000 次，<code>setTimeout(r, 1000)</code> 表示每轮执行前等待 1000 毫秒（1 秒），用于给界面状态刷新留出间隔。</li>
+<li><strong>按需调整上限</strong>：若待合并的重复文献组数超过 1000 组，可相应调大循环次数；若数量较少，也可以改小上限以减少等待时间。</li>
+<li><strong>合并调用方式</strong>：脚本通过 <code>Zotero.getZoteroPanes()</code> 获取当前界面窗格对象，并调用 <code>DupPane[0].mergeSelectedItems()</code> 与 <code>Zotero_Duplicates_Pane.merge()</code> 对当前选中的重复条目执行合并。</li>
+</ul>
 
     </div>
 
@@ -239,22 +268,27 @@ Zotero_Duplicates_Pane<span class="token punctuation">.</span><span class="token
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/fastalab/">
+      <a class="hig-nav-card" href="/article/githubee/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">fasta文件加标签</span>
+        <span class="hig-nav-card-title">Git 同时管理 GitHub 与 Gitee 远程仓库</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/fig4mmz/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">密码子表</span>
+        <span class="hig-nav-card-title">标准遗传密码子表</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF%E4%B8%8E%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-text">适用场景与准备工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4"><span class="toc-text">操作步骤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E8%AF%B4%E6%98%8E%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8F%90%E7%A4%BA"><span class="toc-text">脚本说明与使用提示</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -311,7 +345,7 @@ Zotero_Duplicates_Pane<span class="token punctuation">.</span><span class="token
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>ggplot2绘制GWAS曼哈顿图 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="数据长这样： 代码： 图：">
+  <title>ggplot2 绘制 GWAS 曼哈顿图 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍如何使用 R 语言 tidyverse 与 ggplot2 计算染色体累积坐标，将全基因组滑窗核苷酸多样性（π）或 GWAS 关联统计量绘制为交替配色的曼哈顿图。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">ggplot2绘制GWAS曼哈顿图</h1>
+    <h1 class="hig-article-title">ggplot2 绘制 GWAS 曼哈顿图</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,71 +183,101 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        8 字
+        616 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/GWAS/">#GWAS</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%9B%BC%E5%93%88%E9%A1%BF%E5%9B%BE/">#曼哈顿图</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入数据格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%98%E5%9B%BE%E6%B5%81%E7%A8%8B%E4%B8%8E-R-%E4%BB%A3%E7%A0%81"><span class="toc-text">绘图流程与 R 代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%95%88%E6%9E%9C"><span class="toc-text">输出效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%8D%E7%94%A8%E4%B8%8E%E5%8F%82%E6%95%B0%E8%B0%83%E6%95%B4%E8%AF%B4%E6%98%8E"><span class="toc-text">复用与参数调整说明</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>数据长这样：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">chr01<span class="token punctuation">;</span><span class="token number">25000.0</span><span class="token punctuation">;</span><span class="token number">1.8163221360895787</span>
-chr01<span class="token punctuation">;</span><span class="token number">75000.0</span><span class="token punctuation">;</span><span class="token number">2.1779931093884595</span>
-chr01<span class="token punctuation">;</span><span class="token number">125000.0</span><span class="token punctuation">;</span><span class="token number">7.688242894056851</span>
-chr01<span class="token punctuation">;</span><span class="token number">175000.0</span><span class="token punctuation">;</span><span class="token number">6.450387596899228</span>
-chr01<span class="token punctuation">;</span><span class="token number">225000.0</span><span class="token punctuation">;</span><span class="token number">7.576356589147288</span>
-chr01<span class="token punctuation">;</span><span class="token number">275000.0</span><span class="token punctuation">;</span><span class="token number">4.8746339362618425</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>代码：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 的一个文件
-readr::read_delim("./pi-per-site-acuce_windows-50000.csv", col_names = FALSE) %&gt;%
-  magrittr::set_names(c("chr", "pos", "pi")) %&gt;%
-  dplyr::mutate(chr = stringr::str_replace(chr, "chr", "") %&gt;% as.numeric(),
-                snp = paste0(chr, pos))-&gt; df.pi
+      <p>在全基因组关联分析（GWAS）或群体遗传学滑窗统计（如核苷酸多样性 π）中，使用 <code>ggplot2</code> 从底层自定义绘制曼哈顿图，可以灵活控制染色体交替配色、坐标轴刻度与主题样式。本文以分号分隔的滑窗统计文件为例，整理了一套基于 <code>tidyverse</code> 整理全基因组累积坐标并用 <code>ggplot2</code> 渲染曼哈顿图的完整代码与绘制说明。</p>
+<h2 id="输入数据格式"><a class="header-anchor" href="#输入数据格式">¶</a>输入数据格式</h2>
+<p>输入文件为无表头的分号（<code>;</code>）分隔文本，共包含三列，依次对应染色体名称（如 <code>chr01</code>）、窗口位置坐标以及待展示的统计量数值（示例为 <code>pi</code>）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">chr01;25000.0;1.8163221360895787
+chr01;75000.0;2.1779931093884595
+chr01;125000.0;7.688242894056851
+chr01;175000.0;6.450387596899228
+chr01;225000.0;7.576356589147288
+chr01;275000.0;4.8746339362618425<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="绘图流程与-R-代码"><a class="header-anchor" href="#绘图流程与-R-代码">¶</a>绘图流程与 R 代码</h2>
+<p>整个绘图流程分为三步：</p>
+<ol>
+<li><strong>数据读取与预处理</strong>：使用 <code>readr::read_delim()</code> 读取文件并命名为 <code>chr</code>、<code>pos</code>、<code>pi</code>，剔除染色体前缀 <code>"chr"</code> 后转为数值型，以便按染色体编号有序排列。</li>
+<li><strong>构建全基因组累积横坐标</strong>：按染色体分组计算 <code>chr.len</code>，推算各染色体起始偏移量 <code>total</code> 并生成累积坐标 <code>cum</code>，再计算每条染色体 <code>cum</code> 的中点 <code>X_axis$center</code>，作为 X 轴染色体标签的放置位置。</li>
+<li><strong>图层绘制与样式配置</strong>：利用 <code>geom_jitter()</code> 绘制散点，按染色体编号奇偶交替映射 <code>#00A087FF</code> 与 <code>#3C5488FF</code> 两种颜色，设置坐标轴刻度范围并隐藏图例。</li>
+</ol>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 的一个文件</span>
+readr<span class="token operator">::</span>read_delim<span class="token punctuation">(</span><span class="token string">"./pi-per-site-acuce_windows-50000.csv"</span><span class="token punctuation">,</span> col_names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"chr"</span><span class="token punctuation">,</span> <span class="token string">"pos"</span><span class="token punctuation">,</span> <span class="token string">"pi"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>chr <span class="token operator">=</span> stringr<span class="token operator">::</span>str_replace<span class="token punctuation">(</span>chr<span class="token punctuation">,</span> <span class="token string">"chr"</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> as.numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                snp <span class="token operator">=</span> paste0<span class="token punctuation">(</span>chr<span class="token punctuation">,</span> pos<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">-&gt;</span> df.pi
 
-df.pi %&gt;%
-  dplyr::mutate(temp = paste0(chr, pi)) %&gt;%
-  # dplyr::filter(!duplicated(temp)) %&gt;%
-  dplyr::group_by(chr) %&gt;%
-  dplyr::mutate(chr.len = max(pos)) %&gt;%  # 染色体长度
-  dplyr::ungroup() %&gt;%
-  dplyr::mutate(total = cumsum(chr.len) - chr.len) %&gt;%  # 每条染色体起始位置
-  dplyr::arrange(chr, pos) %&gt;%
-  dplyr::mutate(cum = pos + total) %&gt;%
-  dplyr::mutate(new.pi = -log2(pi)) %&gt;%
-  dplyr::mutate(rs = paste0(chr, pos)) %&gt;%
-  dplyr::mutate(chr = stringr::str_replace(chr, "chr", "") %&gt;% as.numeric())-&gt; df
+df.pi <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>temp <span class="token operator">=</span> paste0<span class="token punctuation">(</span>chr<span class="token punctuation">,</span> pi<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  <span class="token comment"># dplyr::filter(!duplicated(temp)) %&gt;%</span>
+  dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>chr<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>chr.len <span class="token operator">=</span> max<span class="token punctuation">(</span>pos<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>  <span class="token comment"># 染色体长度</span>
+  dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>total <span class="token operator">=</span> cumsum<span class="token punctuation">(</span>chr.len<span class="token punctuation">)</span> <span class="token operator">-</span> chr.len<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>  <span class="token comment"># 每条染色体起始位置</span>
+  dplyr<span class="token operator">::</span>arrange<span class="token punctuation">(</span>chr<span class="token punctuation">,</span> pos<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>cum <span class="token operator">=</span> pos <span class="token operator">+</span> total<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>new.pi <span class="token operator">=</span> <span class="token operator">-</span>log2<span class="token punctuation">(</span>pi<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>rs <span class="token operator">=</span> paste0<span class="token punctuation">(</span>chr<span class="token punctuation">,</span> pos<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>chr <span class="token operator">=</span> stringr<span class="token operator">::</span>str_replace<span class="token punctuation">(</span>chr<span class="token punctuation">,</span> <span class="token string">"chr"</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> as.numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">-&gt;</span> df
 
-df %&gt;%
-  group_by(chr) %&gt;%
-  summarize(center=(max(cum) + min(cum) ) / 2) -&gt; X_axis
+df <span class="token percent-operator operator">%&gt;%</span>
+  group_by<span class="token punctuation">(</span>chr<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  summarize<span class="token punctuation">(</span>center<span class="token operator">=</span><span class="token punctuation">(</span>max<span class="token punctuation">(</span>cum<span class="token punctuation">)</span> <span class="token operator">+</span> min<span class="token punctuation">(</span>cum<span class="token punctuation">)</span> <span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> X_axis
 
-df %&gt;%
-  ggplot(aes(cum, pi)) +
-  geom_jitter(aes(color = as.factor(chr))) +
-  labs(x = "Chromosome", y = "π", title = "pi-per-site-acuce_windows-50000") +
-  scale_color_manual(values = rep(c("#00A087FF", "#3C5488FF"), 6)) +
-  scale_x_continuous( label = X_axis$chr, breaks= X_axis$center) +
-  scale_y_continuous(expand = c(0, 0), limits = c(0,250), breaks = seq(0, 250,50)) +
-  pac4xiang::mytheme_cn()  +
-  theme(legend.position = "none") -&gt; p.3a.1<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>图：</p>
+df <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>cum<span class="token punctuation">,</span> pi<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_jitter<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>color <span class="token operator">=</span> as.factor<span class="token punctuation">(</span>chr<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"Chromosome"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"π"</span><span class="token punctuation">,</span> title <span class="token operator">=</span> <span class="token string">"pi-per-site-acuce_windows-50000"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_manual<span class="token punctuation">(</span>values <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"#00A087FF"</span><span class="token punctuation">,</span> <span class="token string">"#3C5488FF"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">6</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_x_continuous<span class="token punctuation">(</span> label <span class="token operator">=</span> X_axis<span class="token operator">$</span>chr<span class="token punctuation">,</span> breaks<span class="token operator">=</span> X_axis<span class="token operator">$</span>center<span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">,</span> limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">250</span><span class="token punctuation">)</span><span class="token punctuation">,</span> breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">250</span><span class="token punctuation">,</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  pac4xiang<span class="token operator">::</span>mytheme_cn<span class="token punctuation">(</span><span class="token punctuation">)</span>  <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">"none"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> p.<span class="token number">3</span>a.<span class="token number">1</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="输出效果"><a class="header-anchor" href="#输出效果">¶</a>输出效果</h2>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202312211916316.png" alt="image-20231221191649833" loading="lazy" decoding="async"></p>
+<h2 id="复用与参数调整说明"><a class="header-anchor" href="#复用与参数调整说明">¶</a>复用与参数调整说明</h2>
+<ul>
+<li><strong>染色体数量与交替配色</strong>：<code>scale_color_manual(values = rep(c("#00A087FF", "#3C5488FF"), 6))</code> 会生成 12 个配色值，对应 12 条染色体；若目标物种的染色体数目不同，需同步调整 <code>rep()</code> 的重复次数（或改用 <code>length.out</code> 指定长度）。</li>
+<li><strong>累积起始坐标计算</strong>：上述示例直接在逐行数据 <code>df.pi</code> 上计算 <code>cumsum(chr.len) - chr.len</code>。复用至常规 GWAS 或全基因组滑窗数据时，建议先对每条染色体的 <code>chr.len</code> 去重汇总并计算起始偏移 <code>total</code>，再通过 <code>left_join()</code> 关联回原数据表计算 <code>cum</code>，以保证同一染色体内部的偏移量一致。</li>
+<li><strong>坐标范围与主题依赖</strong>：示例中 Y 轴固定为 <code>limits = c(0, 250)</code>，绘制 GWAS 常用的 <code>-log10(P)</code> 或其他指标时需按实际极值调整；<code>pac4xiang::mytheme_cn()</code> 为自定义个人包中的主题函数，在未安装该包的环境中可替换为 <code>ggplot2::theme_classic()</code> 或 <code>ggplot2::theme_bw()</code>。</li>
+</ul>
 
     </div>
 
@@ -273,20 +303,25 @@ df %&gt;%
       
       <a class="hig-nav-card" href="/article/TASSELGWAS/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">TASSEL进行GWAS分析</span>
+        <span class="hig-nav-card-title">使用 TASSEL 进行 GWAS 分析</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/mambaerror/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">记录安装Mambaforge遇到的坑</span>
+        <span class="hig-nav-card-title">Zsh 环境下安装 Mambaforge 后 mamba init 失效的排查与配置</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入数据格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%98%E5%9B%BE%E6%B5%81%E7%A8%8B%E4%B8%8E-R-%E4%BB%A3%E7%A0%81"><span class="toc-text">绘图流程与 R 代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%95%88%E6%9E%9C"><span class="toc-text">输出效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%8D%E7%94%A8%E4%B8%8E%E5%8F%82%E6%95%B0%E8%B0%83%E6%95%B4%E8%AF%B4%E6%98%8E"><span class="toc-text">复用与参数调整说明</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -343,7 +378,7 @@ df %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>生物信息学知识库 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="浅言前言 软件安装 Linux基础 报错及解决方案 Some index files failed to download. They have been ignored, or old ones used instead. ：编辑 vi /etc/resolv.conf ，加入…">
+  <meta name="description" content="整理生物信息学日常笔记，涵盖 Linux DNS 排错、Nginx 反向代理配置、常见基因组与植物数据库导航，以及使用 gffread 和 Biopython 提取蛋白、基因与启动子序列的实用脚本。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        290 字
+        1.1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/Linux/">#Linux</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BA%8F%E5%88%97%E5%A4%84%E7%90%86/">#序列处理</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E6%95%B0%E6%8D%AE%E5%BA%93/">#生物数据库</a>
       
     </div>
     
@@ -210,121 +216,95 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%85%E8%A8%80%E5%89%8D%E8%A8%80"><span class="toc-text">浅言前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Linux%E5%9F%BA%E7%A1%80"><span class="toc-text">Linux基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="toc-text">报错及解决方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nginx"><span class="toc-text">Nginx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">数据库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%A4%84%E7%90%86"><span class="toc-text">序列处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取基因序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%90%AF%E5%8A%A8%E5%AD%90%E5%BA%8F%E5%88%97"><span class="toc-text">提取启动子序列</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Linux-%E5%9F%BA%E7%A1%80"><span class="toc-text">Linux 基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="toc-text">报错及解决方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nginx"><span class="toc-text">Nginx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">数据库</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%9A%E7%94%A8%E5%88%86%E5%AD%90%E5%B7%A5%E5%85%B7"><span class="toc-text">基因组评估与通用分子工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E5%9B%A0%E5%AD%90%E4%B8%8E%E6%A4%8D%E7%89%A9%E7%A0%94%E7%A9%B6%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">转录因子与植物研究数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AE%E7%94%9F%E7%89%A9%E6%95%B0%E6%8D%AE%E8%B5%84%E6%BA%90"><span class="toc-text">微生物数据资源</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%A4%84%E7%90%86"><span class="toc-text">序列处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取基因序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%90%AF%E5%8A%A8%E5%AD%90%E5%BA%8F%E5%88%97"><span class="toc-text">提取启动子序列</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="浅言前言"><a class="header-anchor" href="#浅言前言">¶</a>浅言前言</h2>
-<h2 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h2>
-<h2 id="Linux基础"><a class="header-anchor" href="#Linux基础">¶</a>Linux基础</h2>
+      <p>本文汇集了生物信息学分析与生信服务器日常维护中的高频实用笔记，涵盖 Linux 网络与 Nginx 反向代理配置、基因组及植物转录组常用数据库导航，以及基于 <code>gffread</code>、<code>gffutils</code> 和 <code>Biopython</code> 提取蛋白、基因全长和启动子序列的脚本与用法说明。</p>
+<h2 id="Linux-基础"><a class="header-anchor" href="#Linux-基础">¶</a>Linux 基础</h2>
 <h3 id="报错及解决方案"><a class="header-anchor" href="#报错及解决方案">¶</a>报错及解决方案</h3>
-<ul>
-<li><code>Some index files failed to download. They have been ignored, or old ones used instead.</code>：编辑<code>vi /etc/resolv.conf</code>，加入：</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">nameserver 8.8.8.8
+<p>在 Ubuntu/Debian 系统更新软件包索引时，若出现 <code>Some index files failed to download. They have been ignored, or old ones used instead.</code> 报错，通常由本地 DNS 解析异常导致软件源索引拉取失败。可编辑 <code>/etc/resolv.conf</code>（例如执行 <code>sudo vi /etc/resolv.conf</code>），添加公共 DNS 服务器地址后重试：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">nameserver 8.8.8.8
 nameserver 8.8.4.4<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 <h3 id="Nginx"><a class="header-anchor" href="#Nginx">¶</a>Nginx</h3>
-<ul>
-<li>不同域名指定端口</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># Default server configuration</span>
+<p>当一台服务器需要托管多个 Web 服务时，可通过 Nginx 的 <code>server</code> 块按域名匹配并反向代理至本地不同端口（以下示例分别转发至 <code>3000</code> 和 <code>1288</code> 端口，实际部署时需将 <code>server_name</code> 中的 <code>xxx.xxx.com</code> 替换为各自对应的真实域名）：</p>
+<div class="hig-codeblock" data-lang="Nginx"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Nginx</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-nginx" data-language="nginx"><code class="language-nginx"><span class="token comment"># Default server configuration</span>
 <span class="token comment">#</span>
-server <span class="token punctuation">{</span>
-	listen <span class="token number">80</span> default_server<span class="token punctuation">;</span>
-	listen <span class="token punctuation">[</span>::<span class="token punctuation">]</span>:80 default_server<span class="token punctuation">;</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+	<span class="token directive"><span class="token keyword">listen</span> <span class="token number">80</span> default_server</span><span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">listen</span> [::]:80 default_server</span><span class="token punctuation">;</span>
 
-	root /var/www/html<span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">root</span> /var/www/html</span><span class="token punctuation">;</span>
 
 	<span class="token comment"># Add index.php to the list if you are using PHP</span>
-	index index.html index.htm index.nginx-debian.html<span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">index</span> index.html index.htm index.nginx-debian.html</span><span class="token punctuation">;</span>
 
-	server_name _<span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">server_name</span> _</span><span class="token punctuation">;</span>
 
-	location / <span class="token punctuation">{</span>
+	<span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
 		<span class="token comment"># First attempt to serve request as file, then</span>
 		<span class="token comment"># as directory, then fall back to displaying a 404.</span>
-		try_files <span class="token variable">$uri</span> <span class="token variable">$uri</span>/ <span class="token operator">=</span><span class="token number">404</span><span class="token punctuation">;</span>
+		<span class="token directive"><span class="token keyword">try_files</span> <span class="token variable">$uri</span> <span class="token variable">$uri</span>/ =404</span><span class="token punctuation">;</span>
 	<span class="token punctuation">}</span>
 <span class="token punctuation">}</span>
 
-server <span class="token punctuation">{</span>
-    listen <span class="token number">80</span><span class="token punctuation">;</span>
-    server_name xxx.xxx.com<span class="token punctuation">;</span>
-    location / <span class="token punctuation">{</span>
-        proxy_pass http://localhost:3000<span class="token punctuation">;</span>
-        proxy_set_header Host <span class="token variable">$host</span><span class="token punctuation">;</span>
-        proxy_set_header X-Real-IP <span class="token variable">$remote_addr</span><span class="token punctuation">;</span>
-        proxy_set_header X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span><span class="token punctuation">;</span>
-        proxy_set_header X-Forwarded-Proto <span class="token variable">$scheme</span><span class="token punctuation">;</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">listen</span> <span class="token number">80</span></span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">server_name</span> xxx.xxx.com</span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
+        <span class="token directive"><span class="token keyword">proxy_pass</span> http://localhost:3000</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Host <span class="token variable">$host</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Real-IP <span class="token variable">$remote_addr</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-Proto <span class="token variable">$scheme</span></span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
 <span class="token punctuation">}</span>
 
-server <span class="token punctuation">{</span>
-    listen <span class="token number">80</span><span class="token punctuation">;</span>
-    server_name xxx.xxx.com<span class="token punctuation">;</span>
-    location / <span class="token punctuation">{</span>
-        proxy_pass http://localhost:1288<span class="token punctuation">;</span>
-        proxy_set_header Host <span class="token variable">$host</span><span class="token punctuation">;</span>
-        proxy_set_header X-Real-IP <span class="token variable">$remote_addr</span><span class="token punctuation">;</span>
-        proxy_set_header X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span><span class="token punctuation">;</span>
-        proxy_set_header X-Forwarded-Proto <span class="token variable">$scheme</span><span class="token punctuation">;</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">listen</span> <span class="token number">80</span></span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">server_name</span> xxx.xxx.com</span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
+        <span class="token directive"><span class="token keyword">proxy_pass</span> http://localhost:1288</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Host <span class="token variable">$host</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Real-IP <span class="token variable">$remote_addr</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-Proto <span class="token variable">$scheme</span></span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
 <span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h2 id="数据库"><a class="header-anchor" href="#数据库">¶</a>数据库</h2>
+<p>以下整理了基因组质量评估、分子实验辅助、植物基因互作与转录组表达及微生物数据下载等常用在线资源。</p>
+<h3 id="基因组评估与通用分子工具"><a class="header-anchor" href="#基因组评估与通用分子工具">¶</a>基因组评估与通用分子工具</h3>
 <ul>
-<li>
-<p><a target="_blank" rel="noopener" href="https://busco.ezlab.org/">BUSCO</a>：基因组组装质量评估软件。</p>
-<ul>
-<li>使用教程：<a target="_blank" rel="noopener" href="https://www.jianshu.com/p/5041460f7a5d">简书链接</a></li>
+<li><a target="_blank" rel="noopener" href="https://busco.ezlab.org/">BUSCO</a>：基于单拷贝直系同源基因评估基因组组装完整度的工具（参考教程：<a target="_blank" rel="noopener" href="https://www.jianshu.com/p/5041460f7a5d">简书链接</a>）。</li>
+<li><a target="_blank" rel="noopener" href="https://www.addgene.org/">Addgene</a>：非营利性公共质粒库，提供质粒检索与共享服务。</li>
+<li><a target="_blank" rel="noopener" href="https://www.primer3plus.com/">Primer3Plus</a>：常用的在线 PCR 与荧光定量引物设计工具。</li>
+<li><a target="_blank" rel="noopener" href="https://ftp.ncbi.nih.gov/blast/db/">NCBI blast数据库</a>：NCBI 官方预建 BLAST 格式化数据库 FTP 下载目录。</li>
+<li>NAR 专刊：<a target="_blank" rel="noopener" href="https://academic.oup.com/nar/issue/47/D1">各种数据库文章</a>：《Nucleic Acids Research》年度数据库专刊合集。</li>
 </ul>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://www.addgene.org/">Addgene</a>：非营利性的质粒库</p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://www.primer3plus.com/">Primer3Plus</a>：引物设计</p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://transcriptionfactor.org/">DBD</a>：转录因子预测数据库</p>
-</li>
-<li>
-<p>[Plant Transcription Factor Database](Plant Transcription Factor Database)：植物转录因子数据库</p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://bis.zju.edu.cn/ricenetdb/"><em>RiceNetDB</em></a>：水稻基因互作数据库（浙大）</p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://cgm.sjtu.edu.cn/3kricedb/">RPAN: Rice Pan-genome Browser</a>：水稻泛基因组数据库（上海交大）</p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://ftp.ncbi.nih.gov/blast/db/">NCBI blast数据库</a></p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://nmdc.cn/datadownload">国家微生物数据科学中心数据下载</a></p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="http://systbio.cau.edu.cn/plad/index.php">PlaD</a>：植物对病原体防御反应的转录组学数据库</p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="http://ipf.sustech.edu.cn/pub/ricerna/">植物转录组表达数据库</a></p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://jaspar.genereg.net/">JASPAR：预测转录因子结合位点的网站</a></p>
-</li>
-<li>
-<p>NAR专刊: <a target="_blank" rel="noopener" href="https://academic.oup.com/nar/issue/47/D1">各种数据库文章</a></p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="http://ipf.sustech.edu.cn/pub/plantrna/">南方科技大学-植物转录组数据库</a></p>
-</li>
+<h3 id="转录因子与植物研究数据库"><a class="header-anchor" href="#转录因子与植物研究数据库">¶</a>转录因子与植物研究数据库</h3>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://transcriptionfactor.org/">DBD</a>：转录因子预测与结构域注释数据库。</li>
+<li><strong>Plant Transcription Factor Database</strong>：植物转录因子数据库（原笔记链接缺失，可按名称检索访问）。</li>
+<li><a target="_blank" rel="noopener" href="https://jaspar.genereg.net/">JASPAR：预测转录因子结合位点的网站</a>：收录真核生物转录因子结合基序（motif）与结合位点预测。</li>
+<li><a target="_blank" rel="noopener" href="https://bis.zju.edu.cn/ricenetdb/"><em>RiceNetDB</em></a>：水稻基因互作数据库（浙江大学）。</li>
+<li><a target="_blank" rel="noopener" href="https://cgm.sjtu.edu.cn/3kricedb/">RPAN: Rice Pan-genome Browser</a>：水稻泛基因组数据库（上海交通大学）。</li>
+<li><a target="_blank" rel="noopener" href="http://systbio.cau.edu.cn/plad/index.php">PlaD</a>：植物对病原体防御反应的转录组学数据库。</li>
+<li><a target="_blank" rel="noopener" href="http://ipf.sustech.edu.cn/pub/ricerna/">植物转录组表达数据库</a>：水稻转录组表达检索平台（南方科技大学）。</li>
+<li><a target="_blank" rel="noopener" href="http://ipf.sustech.edu.cn/pub/plantrna/">南方科技大学-植物转录组数据库</a>：植物转录组数据平台（南方科技大学）。</li>
+</ul>
+<h3 id="微生物数据资源"><a class="header-anchor" href="#微生物数据资源">¶</a>微生物数据资源</h3>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://nmdc.cn/datadownload">国家微生物数据科学中心数据下载</a>：国家微生物科学数据中心（NMDC）公开数据下载入口。</li>
 </ul>
 <h2 id="序列处理"><a class="header-anchor" href="#序列处理">¶</a>序列处理</h2>
 <h3 id="从基因组提取蛋白序列"><a class="header-anchor" href="#从基因组提取蛋白序列">¶</a>从基因组提取蛋白序列</h3>
+<p>已知参考基因组 FASTA 文件（<code>genome.fa</code>）与基因结构注释文件（<code>genome.gff</code>）时，可直接调用 <code>gffread</code> 翻译并导出各转录本对应的蛋白序列（<code>-g</code> 指定基因组序列，<code>-y</code> 指定输出的蛋白 FASTA 文件）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">gffread genome.gff <span class="token parameter variable">-g</span> genome.fa <span class="token parameter variable">-y</span> <span class="token number">100</span>.pep<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <h3 id="从基因组提取基因序列"><a class="header-anchor" href="#从基因组提取基因序列">¶</a>从基因组提取基因序列</h3>
-<p>搜索半天找不到合适的工具，让ChatGPT写了一个：</p>
+<p>当需要批量提取所有 <code>gene</code> 特征对应的完整核酸序列（包含内含子，且自动对负链基因取反向互补序列）时，可通过 <code>gffutils</code> 将 GFF3 文件构建为本地 SQLite 索引库，再结合 <code>Biopython</code> 的 <code>SeqIO</code> 按 1-based 闭区间到 0-based 半开区间的换算规则（<code>start - 1 : end</code>）截取序列。</p>
+<p>脚本接收三个必填参数：<code>-genome</code>（基因组 FASTA）、<code>-gff</code>（GFF3 注释文件）和 <code>-out</code>（输出 FASTA 路径），运行时会在 GFF3 同级目录生成 <code>&lt;gff_file&gt;.db</code> 索引文件：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> Bio <span class="token keyword">import</span> SeqIO
 <span class="token keyword">import</span> gffutils
 <span class="token keyword">import</span> argparse
@@ -362,6 +342,7 @@ db <span class="token operator">=</span> gffutils<span class="token punctuation"
             out_file<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string">"&gt;"</span> <span class="token operator">+</span> gene<span class="token punctuation">.</span><span class="token builtin">id</span> <span class="token operator">+</span> <span class="token string">"\n"</span><span class="token punctuation">)</span>
             out_file<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token builtin">str</span><span class="token punctuation">(</span>gene_seq<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">"\n"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="提取启动子序列"><a class="header-anchor" href="#提取启动子序列">¶</a>提取启动子序列</h3>
+<p>以下脚本基于基因组 FASTA 与 GFF3 文件中的 <code>mRNA</code> 记录，按转录本正负链方向提取上游指定长度（默认 <code>1500</code> bp）的候选启动子序列，并以转录本 ID 作为 FASTA 序列头输出：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 导入所需的包</span>
 <span class="token keyword">from</span> Bio <span class="token keyword">import</span> SeqIO
 <span class="token keyword">import</span> argparse
@@ -429,11 +410,11 @@ genome_dict <span class="token operator">=</span> SeqIO<span class="token punctu
             promoter_seq <span class="token operator">=</span> <span class="token builtin">str</span><span class="token punctuation">(</span>genome_dict<span class="token punctuation">[</span>chr_num<span class="token punctuation">]</span><span class="token punctuation">.</span>seq<span class="token punctuation">[</span>promoter_start<span class="token punctuation">:</span>promoter_end<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">.</span>upper<span class="token punctuation">(</span><span class="token punctuation">)</span>
             <span class="token comment"># 将启动子序列写入输出文件</span>
             out_file<span class="token punctuation">.</span>write<span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'&gt;</span><span class="token interpolation"><span class="token punctuation">{</span>transcript_id<span class="token punctuation">}</span></span><span class="token string">\n</span><span class="token interpolation"><span class="token punctuation">{</span>promoter_seq<span class="token punctuation">}</span></span><span class="token string">\n'</span></span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>用法如下：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">python getpromoterseqfromgenome.py -genome 1.fa -gff temp.gff -length 5 -out test.fa    <span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<p>原笔记记录的调用命令如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python getpromoterseqfromgenome.py <span class="token parameter variable">-genome</span> <span class="token number">1</span>.fa <span class="token parameter variable">-gff</span> temp.gff <span class="token parameter variable">-length</span> <span class="token number">5</span> <span class="token parameter variable">-out</span> test.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>需要注意，上述 Python 源码中 <code>argparse</code> 实际定义的参数名为 <code>-i</code>/<code>--input</code>（GFF）、<code>-g</code>/<code>--genome</code>（基因组 FASTA）、<code>-o</code>/<code>--output</code>（输出文件）和 <code>-l</code>/<code>--length</code>（启动子长度），直接运行上方源码时应按定义传入对应参数，例如：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python getpromoterseqfromgenome.py <span class="token parameter variable">-i</span> temp.gff <span class="token parameter variable">-g</span> <span class="token number">1</span>.fa <span class="token parameter variable">-l</span> <span class="token number">1500</span> <span class="token parameter variable">-o</span> test.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>此外，该脚本直接按制表符切分每一行且未跳过 <code>#</code> 开头的注释行，同时假定第 9 列前两个属性依次为 <code>ID=</code> 和 <code>Parent=</code>，且负链分支未做反向互补处理；用于正式分析前建议先去除 GFF 注释头，并结合目标需求校对链方向与边界坐标。</p>
 
     </div>
 
@@ -457,16 +438,16 @@ genome_dict <span class="token operator">=</span> SeqIO<span class="token punctu
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/plantR/">
+      <a class="hig-nav-card" href="/article/nbs-lrr/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">植物R基因分类</span>
+        <span class="hig-nav-card-title">植物抗病基因（R 基因）分类与 NBS-LRR 核心知识笔记</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/eggNotmapper/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">eggNOG-mapper本地化</span>
+        <span class="hig-nav-card-title">eggNOG-mapper 本地化部署与功能注释</span>
       </a>
       
     </nav>
@@ -476,7 +457,7 @@ genome_dict <span class="token operator">=</span> SeqIO<span class="token punctu
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%85%E8%A8%80%E5%89%8D%E8%A8%80"><span class="toc-text">浅言前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Linux%E5%9F%BA%E7%A1%80"><span class="toc-text">Linux基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="toc-text">报错及解决方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nginx"><span class="toc-text">Nginx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">数据库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%A4%84%E7%90%86"><span class="toc-text">序列处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取基因序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%90%AF%E5%8A%A8%E5%AD%90%E5%BA%8F%E5%88%97"><span class="toc-text">提取启动子序列</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Linux-%E5%9F%BA%E7%A1%80"><span class="toc-text">Linux 基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="toc-text">报错及解决方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nginx"><span class="toc-text">Nginx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">数据库</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E8%AF%84%E4%BC%B0%E4%B8%8E%E9%80%9A%E7%94%A8%E5%88%86%E5%AD%90%E5%B7%A5%E5%85%B7"><span class="toc-text">基因组评估与通用分子工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E5%9B%A0%E5%AD%90%E4%B8%8E%E6%A4%8D%E7%89%A9%E7%A0%94%E7%A9%B6%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">转录因子与植物研究数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AE%E7%94%9F%E7%89%A9%E6%95%B0%E6%8D%AE%E8%B5%84%E6%BA%90"><span class="toc-text">微生物数据资源</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%A4%84%E7%90%86"><span class="toc-text">序列处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E5%BA%8F%E5%88%97"><span class="toc-text">从基因组提取基因序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%90%AF%E5%8A%A8%E5%AD%90%E5%BA%8F%E5%88%97"><span class="toc-text">提取启动子序列</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -534,7 +515,7 @@ genome_dict <span class="token operator">=</span> SeqIO<span class="token punctu
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

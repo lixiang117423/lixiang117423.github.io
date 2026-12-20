@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>UniProt数据库爬虫获取相关信息 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="最近在分析转录组，基因组是自己组装的，好多基因注释不到KEGG和GO这两个数据库，就索性先把基因蛋白blast到SwissProt数据库，然后得到比对的蛋白的ID，再经过筛选后再去看蛋白相关的GO term。但是，这么多基因我也不可能一个一个查啊，那就Python爬虫吧。">
+  <title>使用 Python 爬虫批量获取 UniProt 蛋白注释与 GO 信息 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对自组装转录组基因缺少 GO 注释的问题，本文介绍基于 SwissProt 比对得到的 UniProt 编号，使用 Python 爬虫批量抓取蛋白功能描述与 GO 条目并导出为 Excel 表格的脚本实现。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">UniProt数据库爬虫获取相关信息</h1>
+    <h1 class="hig-article-title">使用 Python 爬虫批量获取 UniProt 蛋白注释与 GO 信息</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        106 字
+        699 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,14 +200,37 @@
       
       <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
       
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/UniProt/">#UniProt</a>
+      
+      <a class="hig-tag-mini" href="/tags/GO%E6%B3%A8%E9%87%8A/">#GO注释</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E8%83%8C%E6%99%AF%E4%B8%8E%E8%BE%93%E5%85%A5%E5%87%86%E5%A4%87"><span class="toc-text">应用背景与输入准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%8A%93%E5%8F%96%E4%B8%8E%E8%A7%A3%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">批量抓取与解析脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B8%8E%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用说明与注意事项</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>最近在分析转录组，基因组是自己组装的，好多基因注释不到KEGG和GO这两个数据库，就索性先把基因蛋白blast到SwissProt数据库，然后得到比对的蛋白的ID，再经过筛选后再去看蛋白相关的GO term。但是，这么多基因我也不可能一个一个查啊，那就Python爬虫吧。</p>
-<span id="more"></span>
+      <p>在对从头组装（<em>de novo</em> assembly）获得的转录组进行功能注释时，部分基因往往无法直接比对到 KEGG 或 GO 数据库。实际分析中，可以先将预测蛋白序列 BLAST 比对至 SwissProt 数据库，获取同源蛋白的 UniProt 编号，再通过 Python 脚本批量访问对应 UniProt 条目页面，提取物种、蛋白名称、功能描述及关联的 GO Term 并整理为表格。</p>
+<h2 id="应用背景与输入准备"><a class="header-anchor" href="#应用背景与输入准备">¶</a>应用背景与输入准备</h2>
+<p>在执行批量抓取前，需要提前完成两项准备工作：</p>
+<ol>
+<li><strong>准备输入文件 <code>temp.txt</code></strong>：该文件为制表符（<code>\t</code>）分隔的文本文件。脚本默认按 0-based 索引读取第 2 列（<code>line.split('\t')[1]</code>）作为本地转录本/蛋白编号（例如形如 <code>gene_id.isoform</code> 的格式，并通过 <code>.split('.')[0]</code> 提取基因编号），读取第 3 列（<code>line.split('\t')[2]</code>）作为比对得到的 UniProt 编号。</li>
+<li><strong>准备环境与输出目录</strong>：脚本依赖第三方库 <code>requests</code>、<code>beautifulsoup4</code>（<code>bs4</code>）和 <code>openpyxl</code>，运行前需确保工作目录下已存在 <code>results</code> 文件夹，用于存放生成的 <code>.xlsx</code> 结果文件。</li>
+</ol>
+<h2 id="批量抓取与解析脚本"><a class="header-anchor" href="#批量抓取与解析脚本">¶</a>批量抓取与解析脚本</h2>
+<p>以下脚本逐行读取 <code>temp.txt</code> 中的比对记录，请求对应 UniProt 条目页面，解析生物体、基因名、蛋白名称、功能注释以及 Molecular Function（分子功能）和 Biological Process（生物学过程）两类 GO 条目，并将每条注释结果写入 Excel 文件：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> os
 <span class="token keyword">import</span> random
 <span class="token keyword">import</span> openpyxl
@@ -287,10 +310,12 @@ os<span class="token punctuation">.</span>chdir<span class="token punctuation">(
                     sheet<span class="token punctuation">.</span>append<span class="token punctuation">(</span>res_new<span class="token punctuation">)</span>
                     file_name <span class="token operator">=</span> os<span class="token punctuation">.</span>getcwd<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'/results/'</span> <span class="token operator">+</span> <span class="token string">'GO_Biological_process_'</span> <span class="token operator">+</span> acuce_prot_id <span class="token operator">+</span> <span class="token string">'_'</span> <span class="token operator">+</span> match_uniprot_id <span class="token operator">+</span> <span class="token string">'_'</span> <span class="token operator">+</span>go_item_id<span class="token punctuation">.</span>replace<span class="token punctuation">(</span><span class="token string">':'</span><span class="token punctuation">,</span><span class="token string">'_'</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'.xlsx'</span>
                     res_excel<span class="token punctuation">.</span>save<span class="token punctuation">(</span>file_name<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+<h2 id="使用说明与注意事项"><a class="header-anchor" href="#使用说明与注意事项">¶</a>使用说明与注意事项</h2>
+<ul>
+<li><strong>路径与表头适配</strong>：脚本开头的 <code>os.chdir('C:/Users/Administrator/Desktop')</code> 为示例工作路径，实际使用时需修改为本地存放 <code>temp.txt</code> 的目录，并同步调整输出表头中面向特定材料的字段命名（如示例中的 <code>'月亮谷基因编号'</code>）。此外，逐行读取 <code>temp.txt</code> 时建议在末尾加 <code>.strip()</code>，避免行末换行符混入 <code>match_uniprot_id</code>。</li>
+<li><strong>代码细节检查</strong>：原脚本在 <code>go_mol</code> 分支写入 <code>res_new</code> 时将 <code>GO Description</code> 列也填入为 <code>go_item_id</code>，且输出文件名统一使用了 <code>GO_Biological_process_</code> 前缀；若需区分分子功能并保留条目描述，可将对应的 <code>res_new</code> 倒数第二项改为 <code>go_item</code> 并调整文件名前缀。</li>
+<li><strong>运行效率与接口适配</strong>：当前脚本会为每条 GO 记录单独生成一个 <code>.xlsx</code> 文件；当目标基因数量较多时，可将所有行汇总到同一个工作簿或 CSV/TSV 文件中统一落盘，并适当加入请求间隔（<code>time.sleep()</code>）及异常处理。另外，该脚本基于早期 UniProt 网页的 HTML 标签结构（如 <code>content-organism</code>、<code>noNumbering</code> 等类名）编写，若后续站点改版导致 DOM 结构变化，建议改用 UniProt 官方 REST API 获取 JSON/TSV 格式的注释数据。</li>
+</ul>
 
     </div>
 
@@ -316,20 +341,25 @@ os<span class="token punctuation">.</span>chdir<span class="token punctuation">(
       
       <a class="hig-nav-card" href="/article/c13c3eb8/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">基因or蛋白序列文件处理常用Python代码</span>
+        <span class="hig-nav-card-title">FASTA 序列文件批量处理常用 Python 与 Shell 脚本合集</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/6a3c6c2a/">
+      <a class="hig-nav-card is-next" href="/article/2f176420/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">合并基因组文件</span>
+        <span class="hig-nav-card-title">Linux Tips：生信文本处理与服务器运维常用命令</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E8%83%8C%E6%99%AF%E4%B8%8E%E8%BE%93%E5%85%A5%E5%87%86%E5%A4%87"><span class="toc-text">应用背景与输入准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%8A%93%E5%8F%96%E4%B8%8E%E8%A7%A3%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">批量抓取与解析脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B8%8E%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用说明与注意事项</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -386,7 +416,7 @@ os<span class="token punctuation">.</span>chdir<span class="token punctuation">(
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

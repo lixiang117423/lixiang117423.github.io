@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>R包安装报错及其解决方法 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="解决方法： 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>Linux 与 macOS 下 R 环境升级及疑难 R 包安装排错大全 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="汇总 Ubuntu 与 macOS 下 R 环境升级、Conda 安装配置，以及 Rcpp、rJava、proj4、gdtools、edgeR、mlr3verse 与 igraph 等 R 包安装报错的解决方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">R包安装报错及其解决方法</h1>
+    <h1 class="hig-article-title">Linux 与 macOS 下 R 环境升级及疑难 R 包安装排错大全</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        10 字
+        1.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
@@ -200,22 +200,161 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/">#环境配置</a>
+      
+      <a class="hig-tag-mini" href="/tags/macOS/">#macOS</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80-R-%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85%E4%B8%8E%E7%89%88%E6%9C%AC%E5%8D%87%E7%BA%A7"><span class="toc-text">基础 R 环境安装与版本升级</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Ubuntu-%E9%80%9A%E8%BF%87-APT-%E6%BA%90%E5%8D%87%E7%BA%A7%E6%9C%80%E6%96%B0%E7%89%88-R"><span class="toc-text">Ubuntu 通过 APT 源升级最新版 R</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-Conda-%E5%AE%89%E8%A3%85%E6%8C%87%E5%AE%9A%E7%89%88%E6%9C%AC-R"><span class="toc-text">通过 Conda 安装指定版本 R</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E7%94%A8%E7%BC%96%E8%AF%91%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%AE%89%E8%A3%85%E6%8E%92%E9%94%99"><span class="toc-text">通用编译与二进制安装排错</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E6%9E%B6%E6%9E%84%E5%AD%90%E7%9B%AE%E5%BD%95%E7%BC%BA%E5%A4%B1%EF%BC%9Asub-architecture-R-is-not-installed"><span class="toc-text">多架构子目录缺失：sub-architecture &#39;R&#39; is not installed</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E5%A4%B1%E8%B4%A5%EF%BC%9A%E4%BC%98%E5%85%88%E9%80%89%E7%94%A8%E9%A2%84%E7%BC%96%E8%AF%91%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%8C%85%EF%BC%88Rcpp%EF%BC%89"><span class="toc-text">源码编译失败：优先选用预编译二进制包（Rcpp）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E4%B8%8B%E7%B3%BB%E7%BB%9F%E4%BE%9D%E8%B5%96%E7%BC%BA%E5%A4%B1%E5%AF%BC%E8%87%B4%E7%9A%84-R-%E5%8C%85%E7%BC%96%E8%AF%91%E5%A4%B1%E8%B4%A5"><span class="toc-text">Ubuntu 下系统依赖缺失导致的 R 包编译失败</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#gdtools%EF%BC%9A%E7%BC%BA%E5%B0%91-cairo-ft-h-%E5%A4%B4%E6%96%87%E4%BB%B6"><span class="toc-text">gdtools：缺少 cairo-ft.h 头文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#proj4%EF%BC%9A%E7%BC%BA%E5%B0%91-PROJ-%E4%B8%8E-GDAL-%E5%BC%80%E5%8F%91%E5%BA%93"><span class="toc-text">proj4：缺少 PROJ 与 GDAL 开发库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#rJava%EF%BC%9A%E7%BC%BA%E5%B0%91-JDK-JRE-%E7%8E%AF%E5%A2%83%E5%8F%8A-Java-%E8%B7%AF%E5%BE%84%E6%9C%AA%E6%B3%A8%E5%86%8C"><span class="toc-text">rJava：缺少 JDK&#x2F;JRE 环境及 Java 路径未注册</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-Conda-%E6%8E%A5%E7%AE%A1%E5%A4%8D%E6%9D%82-R-%E5%8C%85%E4%B8%8E-Bioconductor-%E5%AE%89%E8%A3%85"><span class="toc-text">使用 Conda 接管复杂 R 包与 Bioconductor 安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3-Conda-%E4%BE%9D%E8%B5%96%E8%A7%A3%E6%9E%90%E5%8D%A1%E6%AD%BB%E6%88%96%E5%A4%B1%E8%B4%A5%EF%BC%88edgeR%EF%BC%89"><span class="toc-text">解决 Conda 依赖解析卡死或失败（edgeR）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E5%86%85%E5%AD%98%E8%80%97%E5%B0%BD%E6%97%A0%E6%B3%95%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%88mlr3verse%EF%BC%89"><span class="toc-text">解决内存耗尽无法源码编译的问题（mlr3verse）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#macOS%EF%BC%88Apple-Silicon-Homebrew%EF%BC%89%E7%BC%96%E8%AF%91%E5%99%A8%E4%B8%8E-OpenMP-%E7%AC%A6%E5%8F%B7%E7%BC%BA%E5%A4%B1"><span class="toc-text">macOS（Apple Silicon &#x2F; Homebrew）编译器与 OpenMP 符号缺失</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E6%9F%A5%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">排查与解决方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <hr>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">*** arch - R ERROR: sub-architecture 'R' is not installed 
+      <p>在生物信息学分析与统计建模过程中，R 语言环境的版本更迭以及底层 C/C++/Fortran/Java 编译依赖缺失经常导致包安装中断。本文系统整理了 Ubuntu 与 macOS 平台下 R 基础环境升级、Conda 替代方案以及多类常见编译与链接报错的排查方法。</p>
+<h2 id="基础-R-环境安装与版本升级"><a class="header-anchor" href="#基础-R-环境安装与版本升级">¶</a>基础 R 环境安装与版本升级</h2>
+<p>系统自带仓库中的 R 版本通常较旧，安装新发布的 CRAN 或 Bioconductor 包时容易因版本不匹配而失败，通常建议通过官方镜像源或 Conda 进行升级。</p>
+<h3 id="Ubuntu-通过-APT-源升级最新版-R"><a class="header-anchor" href="#Ubuntu-通过-APT-源升级最新版-R">¶</a>Ubuntu 通过 APT 源升级最新版 R</h3>
+<p>在 Ubuntu 环境下，可通过添加 CRAN 官方 APT 镜像源并导入公钥，直接安装或升级新版 <code>r-base</code> 与编译开发工具包 <code>r-base-dev</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">su</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"deb http://www.stats.bris.ac.uk/R/bin/linux/ubuntu xenial-cran40/"</span> <span class="token operator">&gt;&gt;</span> /etc/apt/sources.list
+apt-key adv <span class="token parameter variable">--keyserver</span> keyserver.ubuntu.com --recv-keys E084DAB9
+<span class="token function">apt-get</span> update
+<span class="token function">apt-get</span> upgrade
+
+<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> r-base
+<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> r-base-dev<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p>注：实际使用时请根据当前系统的 Ubuntu 发行版代号（如 <code>xenial</code>、<code>focal</code>、<code>jammy</code> 等）调整镜像源行中的代号名称。</p>
+</blockquote>
+<h3 id="通过-Conda-安装指定版本-R"><a class="header-anchor" href="#通过-Conda-安装指定版本-R">¶</a>通过 Conda 安装指定版本 R</h3>
+<p>当没有系统 <code>root</code> 权限或需要隔离多套生信分析环境时，优先使用 <code>conda-forge</code> 频道检索并安装指定版本的 <code>r-base</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda config <span class="token parameter variable">--add</span> channels conda-forge
+conda config <span class="token parameter variable">--set</span> channel_priority strict
+conda search r-base
+conda <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge r-base<span class="token operator">=</span><span class="token number">4.1</span>.2<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="通用编译与二进制安装排错"><a class="header-anchor" href="#通用编译与二进制安装排错">¶</a>通用编译与二进制安装排错</h2>
+<h3 id="多架构子目录缺失：sub-architecture-R-is-not-installed"><a class="header-anchor" href="#多架构子目录缺失：sub-architecture-R-is-not-installed">¶</a>多架构子目录缺失：sub-architecture 'R' is not installed</h3>
+<p>在部分 Linux 发行版（如 Debian/Ubuntu）安装或更新部分 R 包（例如 <code>esquisse</code>）时，可能触发如下多架构检查报错：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">*** arch - R ERROR: sub-architecture 'R' is not installed 
 *** arch - R.dpkg-new ERROR: sub-architecture 'R.dpkg-new' is not installed 
 *** arch - R.dpkg-tmp ERROR: sub-architecture 'R.dpkg-tmp' is not installed<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>解决方法：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">install.packages("esquisse", INSTALL_opts = "--no-multiarch")<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<hr>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<p>在 <code>install.packages()</code> 中传入 <code>--no-multiarch</code> 参数跳过多架构编译检查即可解决：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">"esquisse"</span><span class="token punctuation">,</span> INSTALL_opts <span class="token operator">=</span> <span class="token string">"--no-multiarch"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="源码编译失败：优先选用预编译二进制包（Rcpp）"><a class="header-anchor" href="#源码编译失败：优先选用预编译二进制包（Rcpp）">¶</a>源码编译失败：优先选用预编译二进制包（Rcpp）</h3>
+<p>安装 <code>Rcpp</code> 等含底层编译代码的包时，有时会报错 <code>installation of package ‘Rcpp’ had non-zero exit status</code>。如果当前环境不需要从源码定制编译，可直接安装官方预编译二进制版本。</p>
+<p>在 R 的安装目录下直接启动 R 客户端：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220316103135-fh2bph1.png" alt="在 R 安装目录下启动客户端" loading="lazy" decoding="async"></p>
+<p>运行安装命令：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">"Rcpp"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>当终端提示 <code>Do you want to install from sources the package which needs compilation? (Yes/no/cancel)</code> 时，输入并选择 <code>no</code>，跳过源码编译直接安装二进制包即可。</p>
+<h2 id="Ubuntu-下系统依赖缺失导致的-R-包编译失败"><a class="header-anchor" href="#Ubuntu-下系统依赖缺失导致的-R-包编译失败">¶</a>Ubuntu 下系统依赖缺失导致的 R 包编译失败</h2>
+<p>许多涉及图形渲染、空间地理计算或跨语言调用的 R 包，在 Linux 上需要依赖对应的系统级开发头文件（<code>-dev</code> 包）。</p>
+<h3 id="gdtools：缺少-cairo-ft-h-头文件"><a class="header-anchor" href="#gdtools：缺少-cairo-ft-h-头文件">¶</a>gdtools：缺少 cairo-ft.h 头文件</h3>
+<p>在 Ubuntu 下安装 <code>gdtools</code> 时，若遇到 <code>fatal error: cairo-ft.h</code> 报错，说明系统缺少 Cairo 图形库开发文件，安装 <code>libcairo2-dev</code> 即可：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> libcairo2-dev<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="proj4：缺少-PROJ-与-GDAL-开发库"><a class="header-anchor" href="#proj4：缺少-PROJ-与-GDAL-开发库">¶</a>proj4：缺少 PROJ 与 GDAL 开发库</h3>
+<p>安装空间分析包 <code>proj4</code> 前，需先通过 APT 补齐底层的投影与地理空间库依赖：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> libproj-dev libgdal-dev<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>依赖就绪后回到 R 中安装：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">"proj4"</span><span class="token punctuation">,</span> dependencies <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="rJava：缺少-JDK-JRE-环境及-Java-路径未注册"><a class="header-anchor" href="#rJava：缺少-JDK-JRE-环境及-Java-路径未注册">¶</a>rJava：缺少 JDK/JRE 环境及 Java 路径未注册</h3>
+<p><code>rJava</code> 依赖系统级的 Java 运行时与开发工具链，并且需要向 R 注册 Java 配置信息。依次安装 JRE、JDK 并执行 <code>javareconf</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> default-jre
+<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> default-jdk
+<span class="token function">sudo</span> R CMD javareconf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>随后在 R 中执行安装：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">"rJava"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="使用-Conda-接管复杂-R-包与-Bioconductor-安装"><a class="header-anchor" href="#使用-Conda-接管复杂-R-包与-Bioconductor-安装">¶</a>使用 Conda 接管复杂 R 包与 Bioconductor 安装</h2>
+<p>对于依赖链庞大、编译极耗内存或自带复杂 C/C++ 工具链的 R 包，直接在 R 内部编译耗时且极易失败，改用 Conda 安装预编译包是更稳妥的替代方案。</p>
+<h3 id="解决-Conda-依赖解析卡死或失败（edgeR）"><a class="header-anchor" href="#解决-Conda-依赖解析卡死或失败（edgeR）">¶</a>解决 Conda 依赖解析卡死或失败（edgeR）</h3>
+<p>在混合使用多个 Conda 频道安装 Bioconductor 包（如 <code>edgeR</code>）时，严格频道优先级常导致依赖解算失败并出现如下报错：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Collecting package metadata (current_repodata.json): done
+Solving environment: failed with initial frozen solve. Retrying with flexible solve.
+Solving environment: failed with repodata from current_repodata.json, will retry with next repodata source.
+Collecting package metadata (repodata.json): done
+Solving environment: failed with initial frozen solve. Retrying with flexible solve.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>将频道优先级设为 <code>flexible</code> 后再执行安装：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda config <span class="token parameter variable">--set</span> channel_priority flexible
+conda <span class="token function">install</span> <span class="token parameter variable">-c</span> bioconda bioconductor-edger<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>若需要在系统 R 环境中直接加载 Conda 环境下安装的 <code>edgeR</code>，单纯建立软链接或拷贝包目录往往无法正常工作。可以在 R 的启动配置文件（如 <code>~/.Rprofile</code>）中将对应 Conda 环境的包目录加入 <code>.libPaths()</code>：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token keyword">if</span> <span class="token punctuation">(</span>require<span class="token punctuation">(</span>edgeR<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  .libPaths<span class="token punctuation">(</span><span class="token string">"/home/lixiang/miniconda3/envs/Rpackages/lib/R/library/"</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="解决内存耗尽无法源码编译的问题（mlr3verse）"><a class="header-anchor" href="#解决内存耗尽无法源码编译的问题（mlr3verse）">¶</a>解决内存耗尽无法源码编译的问题（mlr3verse）</h3>
+<p><code>mlr3verse</code> 集成了大量机器学习生态包，在部分 Ubuntu 服务器上即使将交换内存（Swap）扩展至 120 GB 仍可能因编译或依赖冲突而安装失败。可直接通过 <code>conda-forge</code> 安装已编译好的版本，并将所需库目录软链接至系统 R 路径，同时确保对应 Conda 环境已加入环境变量：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge r-mlr3verse
+<span class="token function">sudo</span> <span class="token function">ln</span> <span class="token parameter variable">-s</span> /home/lixiang/miniconda3/lib/R/library/R62S3 /usr/local/lib/R/site-library<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="macOS（Apple-Silicon-Homebrew）编译器与-OpenMP-符号缺失"><a class="header-anchor" href="#macOS（Apple-Silicon-Homebrew）编译器与-OpenMP-符号缺失">¶</a>macOS（Apple Silicon / Homebrew）编译器与 OpenMP 符号缺失</h2>
+<p>在 macOS 上通过 Homebrew 安装的 R 编译 C/C++/OpenMP 扩展包（如 <code>igraph</code>）时，若编译器路径或 OpenMP 库未正确对齐，动态库加载阶段会出现 <code>symbol not found in flat namespace '___kmpc_barrier'</code> 报错：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">installing to /opt/homebrew/lib/R/4.5/site-library/00LOCK-igraph/00new/igraph/libs
+** R
+** demo
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+Error: package or namespace load failed for ‘igraph’ in dyn.load(file, DLLpath = DLLpath, ...):
+ 无法载入共享目标对象‘/opt/homebrew/lib/R/4.5/site-library/00LOCK-igraph/00new/igraph/libs/igraph.so’：:
+  dlopen(/opt/homebrew/lib/R/4.5/site-library/00LOCK-igraph/00new/igraph/libs/igraph.so, 0x0006): symbol not found in flat namespace '___kmpc_barrier'
+错误: 载入失败
+停止执行
+ERROR: loading failed
+* removing ‘/opt/homebrew/lib/R/4.5/site-library/igraph’
+下载的程序包在
+	‘/private/var/folders/t4/w5lxpw4j3lvfq7bs3f2x_wlr0000gn/T/Rtmp4m6rCx/downloaded_packages’里
+警告信息:
+In install.packages("igraph", dependencies = TRUE) :
+  安装程序包‘igraph’时退出狀態的值不是0<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="排查与解决方法"><a class="header-anchor" href="#排查与解决方法">¶</a>排查与解决方法</h3>
+<ol>
+<li>通过 Homebrew 安装 <code>libomp</code> 与 <code>llvm</code>；</li>
+<li>清理旧的 <code>~/.R/Makevars</code> 配置，重新编写并显式指向正确的 Homebrew GCC 15 工具链（<code>gcc-15</code>、<code>g++-15</code>、<code>gfortran-15</code>）及头文件/库路径：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 安装编译软件</span>
+brew <span class="token function">install</span> libomp llvm
+
+<span class="token comment"># 删除旧的配置文件</span>
+<span class="token function">rm</span> ~/.R/Makevars
+
+<span class="token comment"># 创建新的配置文件，指向正确的gcc-15</span>
+<span class="token function">mkdir</span> <span class="token parameter variable">-p</span> ~/.R
+<span class="token function">cat</span> <span class="token operator">&lt;&lt;</span> <span class="token string">'EOF'<span class="token bash punctuation"> <span class="token operator">&gt;</span> ~/.R/Makevars</span>
+CC=/opt/homebrew/bin/gcc-15
+CXX=/opt/homebrew/bin/g++-15
+CXX11=/opt/homebrew/bin/g++-15
+CXX14=/opt/homebrew/bin/g++-15
+CXX17=/opt/homebrew/bin/g++-15
+CXX20=/opt/homebrew/bin/g++-15
+FC=/opt/homebrew/bin/gfortran-15
+F77=/opt/homebrew/bin/gfortran-15
+FLIBS=-L/opt/homebrew/lib/gcc/current
+LDFLAGS=-L/opt/homebrew/lib
+CPPFLAGS=-I/opt/homebrew/include
+EOF</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>完成工具链配置后，回到 R 中重新安装 <code>igraph</code>：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">"igraph"</span><span class="token punctuation">,</span> dependencies <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="参考资料"><a class="header-anchor" href="#参考资料">¶</a>参考资料</h2>
+<ul>
+<li>Ubuntu 更新 R 参考：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_41929524/article/details/108470515">https://blog.csdn.net/weixin_41929524/article/details/108470515</a></li>
+</ul>
 
     </div>
 
@@ -239,22 +378,27 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/condainstallR/">
+      <a class="hig-nav-card" href="/article/HRPtoFindNB-LRR/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Conda安装最新版R</span>
+        <span class="hig-nav-card-title">HRP 鉴定 NB-LRR 基因完整流程代码</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/asperainwindows/">
+      <a class="hig-nav-card is-next" href="/article/pythonargs/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Windows下使用Aspera上传数据到NCBI</span>
+        <span class="hig-nav-card-title">Python 科研脚本实用基础：pip 清华源加速与命令行传参实战</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80-R-%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85%E4%B8%8E%E7%89%88%E6%9C%AC%E5%8D%87%E7%BA%A7"><span class="toc-text">基础 R 环境安装与版本升级</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Ubuntu-%E9%80%9A%E8%BF%87-APT-%E6%BA%90%E5%8D%87%E7%BA%A7%E6%9C%80%E6%96%B0%E7%89%88-R"><span class="toc-text">Ubuntu 通过 APT 源升级最新版 R</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-Conda-%E5%AE%89%E8%A3%85%E6%8C%87%E5%AE%9A%E7%89%88%E6%9C%AC-R"><span class="toc-text">通过 Conda 安装指定版本 R</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E7%94%A8%E7%BC%96%E8%AF%91%E4%B8%8E%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%AE%89%E8%A3%85%E6%8E%92%E9%94%99"><span class="toc-text">通用编译与二进制安装排错</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E6%9E%B6%E6%9E%84%E5%AD%90%E7%9B%AE%E5%BD%95%E7%BC%BA%E5%A4%B1%EF%BC%9Asub-architecture-R-is-not-installed"><span class="toc-text">多架构子目录缺失：sub-architecture &#39;R&#39; is not installed</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E5%A4%B1%E8%B4%A5%EF%BC%9A%E4%BC%98%E5%85%88%E9%80%89%E7%94%A8%E9%A2%84%E7%BC%96%E8%AF%91%E4%BA%8C%E8%BF%9B%E5%88%B6%E5%8C%85%EF%BC%88Rcpp%EF%BC%89"><span class="toc-text">源码编译失败：优先选用预编译二进制包（Rcpp）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E4%B8%8B%E7%B3%BB%E7%BB%9F%E4%BE%9D%E8%B5%96%E7%BC%BA%E5%A4%B1%E5%AF%BC%E8%87%B4%E7%9A%84-R-%E5%8C%85%E7%BC%96%E8%AF%91%E5%A4%B1%E8%B4%A5"><span class="toc-text">Ubuntu 下系统依赖缺失导致的 R 包编译失败</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#gdtools%EF%BC%9A%E7%BC%BA%E5%B0%91-cairo-ft-h-%E5%A4%B4%E6%96%87%E4%BB%B6"><span class="toc-text">gdtools：缺少 cairo-ft.h 头文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#proj4%EF%BC%9A%E7%BC%BA%E5%B0%91-PROJ-%E4%B8%8E-GDAL-%E5%BC%80%E5%8F%91%E5%BA%93"><span class="toc-text">proj4：缺少 PROJ 与 GDAL 开发库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#rJava%EF%BC%9A%E7%BC%BA%E5%B0%91-JDK-JRE-%E7%8E%AF%E5%A2%83%E5%8F%8A-Java-%E8%B7%AF%E5%BE%84%E6%9C%AA%E6%B3%A8%E5%86%8C"><span class="toc-text">rJava：缺少 JDK&#x2F;JRE 环境及 Java 路径未注册</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-Conda-%E6%8E%A5%E7%AE%A1%E5%A4%8D%E6%9D%82-R-%E5%8C%85%E4%B8%8E-Bioconductor-%E5%AE%89%E8%A3%85"><span class="toc-text">使用 Conda 接管复杂 R 包与 Bioconductor 安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3-Conda-%E4%BE%9D%E8%B5%96%E8%A7%A3%E6%9E%90%E5%8D%A1%E6%AD%BB%E6%88%96%E5%A4%B1%E8%B4%A5%EF%BC%88edgeR%EF%BC%89"><span class="toc-text">解决 Conda 依赖解析卡死或失败（edgeR）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E5%86%85%E5%AD%98%E8%80%97%E5%B0%BD%E6%97%A0%E6%B3%95%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%88mlr3verse%EF%BC%89"><span class="toc-text">解决内存耗尽无法源码编译的问题（mlr3verse）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#macOS%EF%BC%88Apple-Silicon-Homebrew%EF%BC%89%E7%BC%96%E8%AF%91%E5%99%A8%E4%B8%8E-OpenMP-%E7%AC%A6%E5%8F%B7%E7%BC%BA%E5%A4%B1"><span class="toc-text">macOS（Apple Silicon &#x2F; Homebrew）编译器与 OpenMP 符号缺失</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E6%9F%A5%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">排查与解决方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -311,7 +455,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

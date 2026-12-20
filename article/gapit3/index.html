@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>GAPIT3笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="安装 服务器编译失败，转用腾讯云安装，然后将对应的R包拷贝到服务器上。 示例 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>GAPIT3 使用笔记：安装迁移与多模型 GWAS 示例 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录在服务器编译 GAPIT3 失败后改由腾讯云安装并拷贝 R 包的部署方法，以及基于表型、基因型与 SNP 位置文件运行 GLM、MLM、CMLM、FarmCPU 与 Blink 多模型 GWAS 分析的示例。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">GAPIT3笔记</h1>
+    <h1 class="hig-article-title">GAPIT3 使用笔记：安装迁移与多模型 GWAS 示例</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        39 字
+        465 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,38 +198,54 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
+      <a class="hig-tag-mini" href="/tags/GWAS/">#GWAS</a>
+      
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/GAPIT3/">#GAPIT3</a>
+      
+      <a class="hig-tag-mini" href="/tags/R/">#R</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E8%B7%A8%E6%9C%BA%E8%BF%81%E7%A7%BB"><span class="toc-text">安装与跨机迁移</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E6%A8%A1%E5%9E%8B-GWAS-%E7%A4%BA%E4%BE%8B"><span class="toc-text">多模型 GWAS 示例</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>安装</li>
-</ul>
-<p>服务器编译失败，转用腾讯云安装，然后将对应的R包拷贝到服务器上。</p>
+      <p>GAPIT3（Genome Association and Prediction Integrated Tool）是用于全基因组关联分析（GWAS，检验全基因组范围内遗传变异与表型性状关联的统计分析）与基因组预测的 R 语言工具包。本文记录在受限服务器环境中通过腾讯云安装并拷贝 R 包完成部署的思路，以及使用内置示例数据同时运行多种 GWAS 模型的完整代码与参数说明。</p>
+<h2 id="安装与跨机迁移"><a class="header-anchor" href="#安装与跨机迁移">¶</a>安装与跨机迁移</h2>
+<p>当目标服务器直接编译安装 <code>GAPIT3</code> 及其依赖包失败时，可以先在编译环境正常的腾讯云主机上完成安装，再将对应的 R 包目录打包拷贝至目标服务器的 R 库路径中。采用跨机迁移方式时，需确保两端机器的操作系统发行版、CPU 架构及 R 主次版本保持一致，以避免包含本地编译产物的依赖包在目标环境中加载失败。</p>
+<h2 id="多模型-GWAS-示例"><a class="header-anchor" href="#多模型-GWAS-示例">¶</a>多模型 GWAS 示例</h2>
+<p>调用 <code>GAPIT()</code> 通常需要准备三类输入文件，分别对应表型数据、数值编码的基因型矩阵与分子标记注释信息：</p>
 <ul>
-<li>示例</li>
+<li><strong>表型矩阵（<code>Y</code>）</strong>：第一列为个体 ID，其余列为待测性状表型值；示例中提取第 1 列与第 3 列（授粉期天数 <code>days to pollination</code>）参与分析。</li>
+<li><strong>基因型矩阵（<code>GD</code>）与标记信息（<code>GM</code>）</strong>：<code>GD</code> 存放数值型基因型编码，<code>GM</code> 记录各 SNP（单核苷酸多态性）位点的染色体及物理位置信息。</li>
+<li><strong>核心参数设置</strong>：<code>PCA.total = 3</code> 表示纳入前 3 个主成分作为群体结构协变量以控制假阳性；<code>model = c("GLM", "MLM", "CMLM", "FarmCPU", "Blink")</code> 与 <code>Multiple_analysis = TRUE</code> 用于在单次运行中依次执行 5 种常见 GWAS 模型并汇总结果。</li>
 </ul>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(GAPIT3)
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>GAPIT3<span class="token punctuation">)</span>
 
-myY &lt;- read.table("~/temp_file/GAPIT3-master/inst/extdata/mdp_traits.txt", head = TRUE)
-myGD=read.table(file="~/temp_file/GAPIT3-master/inst/extdata/mdp_numeric.txt",head=T)
-myGM=read.table(file="~/temp_file/GAPIT3-master/inst/extdata/mdp_SNP_information.txt",head=T)
+myY <span class="token operator">&lt;-</span> read.table<span class="token punctuation">(</span><span class="token string">"~/temp_file/GAPIT3-master/inst/extdata/mdp_traits.txt"</span><span class="token punctuation">,</span> head <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
+myGD<span class="token operator">=</span>read.table<span class="token punctuation">(</span>file<span class="token operator">=</span><span class="token string">"~/temp_file/GAPIT3-master/inst/extdata/mdp_numeric.txt"</span><span class="token punctuation">,</span>head<span class="token operator">=</span>T<span class="token punctuation">)</span>
+myGM<span class="token operator">=</span>read.table<span class="token punctuation">(</span>file<span class="token operator">=</span><span class="token string">"~/temp_file/GAPIT3-master/inst/extdata/mdp_SNP_information.txt"</span><span class="token punctuation">,</span>head<span class="token operator">=</span>T<span class="token punctuation">)</span>
 
-myGAPIT_MLM &lt;- GAPIT(
-  Y=myY[,c(1,3)], #fist column is individual ID, the third columns is days to pollination
-  GD=myGD,
-  GM=myGM,
-  PCA.total=3,
-  model=c("GLM", "MLM", "CMLM", "FarmCPU", "Blink"),
-  Multiple_analysis=TRUE)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+myGAPIT_MLM <span class="token operator">&lt;-</span> GAPIT<span class="token punctuation">(</span>
+  Y<span class="token operator">=</span>myY<span class="token punctuation">[</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token comment">#fist column is individual ID, the third columns is days to pollination</span>
+  GD<span class="token operator">=</span>myGD<span class="token punctuation">,</span>
+  GM<span class="token operator">=</span>myGM<span class="token punctuation">,</span>
+  PCA.total<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">,</span>
+  model<span class="token operator">=</span>c<span class="token punctuation">(</span><span class="token string">"GLM"</span><span class="token punctuation">,</span> <span class="token string">"MLM"</span><span class="token punctuation">,</span> <span class="token string">"CMLM"</span><span class="token punctuation">,</span> <span class="token string">"FarmCPU"</span><span class="token punctuation">,</span> <span class="token string">"Blink"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  Multiple_analysis<span class="token operator">=</span><span class="token boolean">TRUE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/v2-2f2237fd6320754735d519eb50c4a633_720w.jpg" alt="img" loading="lazy" decoding="async"></p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -253,22 +269,27 @@ myGAPIT_MLM &lt;- GAPIT(
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/Rparameters/">
+      <a class="hig-nav-card" href="/article/shareR/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">R语言传参示例</span>
+        <span class="hig-nav-card-title">R 语言笔记：统计可视化、组学分析与 Shiny 开发</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/extractfromlist/">
+      <a class="hig-nav-card is-next" href="/article/Rclasslist/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">dplyr提取列表元素</span>
+        <span class="hig-nav-card-title">R 语言周末班授课大纲</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E8%B7%A8%E6%9C%BA%E8%BF%81%E7%A7%BB"><span class="toc-text">安装与跨机迁移</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E6%A8%A1%E5%9E%8B-GWAS-%E7%A4%BA%E4%BE%8B"><span class="toc-text">多模型 GWAS 示例</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -325,7 +346,7 @@ myGAPIT_MLM &lt;- GAPIT(
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

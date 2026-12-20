@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>NMDS分析 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="NMDS（nonmetric multidimensional scaling，非度量多维尺度分析）是排序（ordination）分析一种。排序分析的目的在于寻找数据的连续性（也就是通过连续的排序轴来展示数据的主要趋势）。">
+  <title>NMDS 非度量多维尺度分析：原理、R 语言实现与可视化 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍非度量多维尺度分析（NMDS）的降维原理及排序方法分类，演示利用 R 语言 vegan 包计算 Bray-Curtis 距离并评估 Stress 与拟合优度，提供置信椭圆、凸多边形及质心放射线三种 ggplot2 可视化方案。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">NMDS分析</h1>
+    <h1 class="hig-article-title">NMDS 非度量多维尺度分析：原理、R 语言实现与可视化</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        726 字
+        1.4k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 4 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/NMDS/">#NMDS</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90/">#排序分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/vegan/">#vegan</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
       
     </div>
     
@@ -210,134 +218,132 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%94%A8%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90"><span class="toc-text">为什么要用排序分析</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90%E5%88%86%E7%B1%BB"><span class="toc-text">排序分析分类</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#NMDS%E7%9A%84%E5%8E%9F%E7%90%86"><span class="toc-text">NMDS的原理</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#NMDS%E5%9C%A8R%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="toc-text">NMDS在R中的实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#NMDS%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">NMDS可视化</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90"><span class="toc-text">为什么需要排序分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90%E7%9A%84%E5%B8%B8%E8%A7%81%E5%88%86%E7%B1%BB"><span class="toc-text">排序分析的常见分类</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#NMDS-%E7%9A%84%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86"><span class="toc-text">NMDS 的基本原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#NMDS-%E7%9A%84-R-%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8B%9F%E5%90%88%E8%AF%84%E4%BC%B0"><span class="toc-text">NMDS 的 R 语言实现与拟合评估</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#NMDS-%E7%BB%93%E6%9E%9C%E7%9A%84%E5%8F%AF%E8%A7%86%E5%8C%96%E6%96%B9%E6%A1%88"><span class="toc-text">NMDS 结果的可视化方案</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BD%AE%E4%BF%A1%E6%A4%AD%E5%9C%86"><span class="toc-text">置信椭圆</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%B8%E5%A4%9A%E8%BE%B9%E5%BD%A2"><span class="toc-text">凸多边形</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E5%BF%83%E6%94%BE%E5%B0%84%E7%BA%BF"><span class="toc-text">质心放射线</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>NMDS（nonmetric multidimensional scaling，非度量多维尺度分析）是排序（ordination）分析一种。排序分析的目的在于寻找数据的连续性（也就是通过连续的排序轴来展示数据的主要趋势）。</p>
-<span id="more"></span>
-<p>为什么在微生物（微生态）研究中常用排序分析呢？因为自然生态群落往往是沿着环境梯度呈连续性分布的。</p>
-<h1 id="为什么要用排序分析">为什么要用排序分析</h1>
-<p>假设现在有这样一组数据：100个样本，100个变量（如基因），那得到的数据就是一个100行×100列的表，也就是100×100=10000维的数据，我（们）能理解（想象）的维度只能到3维，超过3维的数据就很难理解（想象）了。那怎么办呢？既然维度太高我们无法理解，那就把维度降低，降到一维、二维或者三维就能理解了。所以，我理解的排序分析的本质就是降维（个人理解）。</p>
-<h1 id="排序分析分类">排序分析分类</h1>
-<p>那都有哪些排序分析方法呢？</p>
-<p>按照是否”约束“可以分成两类：</p>
+      <p>非度量多维尺度分析（nonmetric multidimensional scaling，NMDS）是一种常用的排序（ordination）分析方法。排序分析的核心目标是寻找数据的连续性特征，即通过少数几个连续的排序轴展示高维数据的主要变化趋势；在微生态与群落生态学研究中，由于自然群落组成往往随环境梯度呈连续变化，排序分析因此成为揭示样本间群落结构差异的重要手段。</p>
+<h2 id="为什么需要排序分析"><a class="header-anchor" href="#为什么需要排序分析">¶</a>为什么需要排序分析</h2>
+<p>在组学或生态学研究中，样本与观测变量通常构成高维矩阵。例如，包含 100 个样本与 100 个变量（如基因或物种）的数据表对应着高维特征空间，而人类直观理解和可视化的维度通常不超过三维。排序分析的本质就是<strong>降维</strong>：在尽可能保留样本间原始关系的前提下，将高维数据压缩到一维、二维或三维排序空间中进行展示与比较。</p>
+<h2 id="排序分析的常见分类"><a class="header-anchor" href="#排序分析的常见分类">¶</a>排序分析的常见分类</h2>
+<p>根据是否引入环境变量作为解释变量（即是否受"约束"），排序方法主要分为两类：</p>
 <ul>
-<li>约束（典范）排序：RDA（冗余分析）、CCA（典范对应分析）、LDA（线性判别分析）等；</li>
-<li>非约束排序：PCA（主成分分析）、CA对应分析、PCoA（主坐标分析）、NMDS（非度量多维尺度分析）等。</li>
+<li><strong>约束（典范）排序</strong>：包括冗余分析（RDA）、典范对应分析（CCA）、线性判别分析（LDA）等。此类方法将群落特征与已知环境因子直接关联，需要通过统计检验（如置换检验）来评估排序结果的显著性。</li>
+<li><strong>非约束排序</strong>：包括主成分分析（PCA）、对应分析（CA）、主坐标分析（PCoA）以及非度量多维尺度分析（NMDS）等。此类方法仅基于样本自身特征或距离矩阵进行降维展示，属于描述性探索分析，排序过程本身不涉及对环境变量解释力的显著性检验。</li>
 </ul>
-<p>需要注意的是：非约束排序只是一种描述性的方法，不存在统计检验评估排序结果显著性的问题；而约束排序则需要对排序的结果进行显著性检验。</p>
-<h1 id="NMDS的原理">NMDS的原理</h1>
-<p>数学原理和算法很复杂，我们作为应用中，只需要要知道怎么用就可以了（下面的例子都是我自己的理解，不妥指出还请批评指正）。</p>
-<p>举个很简单的例子，假设现在路上有4个人在跑步，分别是①②③④。现在我们并不关心他们之间的具体的距离是多少，我们在乎的只是对某个人来说，其他三个人和他的相对距离。现在假设我是图中的①，那么②就是我的”第一远“，思就是我的”第二远“，③就是我的”第三远“。</p>
+<h2 id="NMDS-的基本原理"><a class="header-anchor" href="#NMDS-的基本原理">¶</a>NMDS 的基本原理</h2>
+<p>与 PCoA 等直接保留样本间定量距离的度量型排序不同，NMDS 关注的是样本间距离的<strong>相对大小顺序（秩次）</strong>，而非绝对距离数值。</p>
+<p>可以通过一个直观的类比来理解：假设赛道上有 ①、②、③、④ 四名选手，分析关注的并不是各自之间精确相距多少米，而是对某一位选手而言其他人的相对远近顺位。若以 ① 为参考视角，则 ② 为"第一远"，④ 为"第二远"，③ 为"第三远"。NMDS 正是在低维空间（如二维平面）中不断迭代调整样本点位置，使低维空间中的点间距离排序尽可能吻合原始高维空间中的距离顺位，其中的排序轴即相当于用于比较样本相对位置的坐标维度。</p>
+<p><img src="/img/posts/4e41844f/1.png" alt="1" loading="lazy" decoding="async"></p>
+<h2 id="NMDS-的-R-语言实现与拟合评估"><a class="header-anchor" href="#NMDS-的-R-语言实现与拟合评估">¶</a>NMDS 的 R 语言实现与拟合评估</h2>
+<p>在 R 语言中，生态学经典包 <code>vegan</code> 提供了 <code>metaMDS()</code> 函数用于执行 NMDS 分析，结合 <code>tidyverse</code> 和 <code>ggplot2</code> 可以完成从计算、质量评估到出版级绘图的完整流程。</p>
+<p>以下示例使用内置群落数据集 <code>Doubs.RData</code> 中的物种丰度矩阵 <code>spe</code>。在计算之前，需要先剔除不含任何物种观测记录的空样本（第 8 行），否则距离计算会出现异常；随后调用 <code>vegan::metaMDS()</code> 指定 <code>distance = 'bray'</code> 计算 Bray-Curtis 相异度并执行二维 NMDS 降维。</p>
+<p>模型质量主要通过**应力值（Stress）**与 **Shepard 拟合图（<code>stressplot()</code>）**进行评估：一般经验标准认为，Stress &lt; 0.05 代表极佳的降维代表性，Stress &lt; 0.1 表示结果非常好，Stress &lt; 0.2 属于可接受范围，而接近或超过 0.3 则说明二维排序对原始关系的保留较差，需要谨慎解读或考虑增加维度。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-<p>在NMDS中，排序轴就是一条条的跑道，根据排序轴来比较样本的差异。</p>
-<h1 id="NMDS在R中的实现">NMDS在R中的实现</h1>
-<p>好像是有好多软件能完成NMDS分析，但是我还是觉得R语言是最好的。PS：就在我些这个文章的时候，同学告诉我说经典的进化树可视化软件（软件）<code>iTOL</code>开始收费了，所以是，开源不收费还是好啊。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+library<span class="token punctuation">(</span>ade4<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>plyr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
 
-library(ade4)
-library(vegan)
-library(plyr)
-library(tidyverse)
-library(ggsci)
+<span class="token comment"># download data</span>
+load<span class="token punctuation">(</span><span class="token string">'Doubs.RData'</span><span class="token punctuation">)</span>
+spe <span class="token operator">=</span> spe<span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">8</span><span class="token punctuation">,</span><span class="token punctuation">]</span> <span class="token comment"># 提出无物种数据的样本</span>
 
-# download data
-load('Doubs.RData')
-spe = spe[-8,] # 提出无物种数据的样本
-
-# run NMDS
-spe.nmds = vegan::metaMDS(spe, distance = 'bray')
+<span class="token comment"># run NMDS</span>
+spe.nmds <span class="token operator">=</span> vegan<span class="token operator">::</span>metaMDS<span class="token punctuation">(</span>spe<span class="token punctuation">,</span> distance <span class="token operator">=</span> <span class="token string">'bray'</span><span class="token punctuation">)</span>
 spe.nmds
 
-# 经验法则：应力 &lt; 0.05 可很好地表示尺寸减小，
-# &lt;0.1 非常好，&lt;0.2 还不错，而应力 &lt; 0.3 有待提高。
-spe.nmds$stress
+<span class="token comment"># 经验法则：应力 &lt; 0.05 可很好地表示尺寸减小，</span>
+<span class="token comment"># &lt;0.1 非常好，&lt;0.2 还不错，而应力 &lt; 0.3 有待提高。</span>
+spe.nmds<span class="token operator">$</span>stress
 
-plot(spe.nmds,type = 't')
+plot<span class="token punctuation">(</span>spe.nmds<span class="token punctuation">,</span>type <span class="token operator">=</span> <span class="token string">'t'</span><span class="token punctuation">)</span>
 
-# 评估拟合度
-png(filename = '20201109NMDS(非度量多维尺度分析)/figures/2.png',
-    width = 500, heigh = 400)
-stressplot(spe.nmds)
-dev.off()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<p>这个图看$R<sup>2$即可，$R</sup>2$越大越好。</p>
-<h1 id="NMDS可视化">NMDS可视化</h1>
-<p>NMDS的可视化本质是散点图，通常有三种可视化方法：</p>
+<span class="token comment"># 评估拟合度</span>
+png<span class="token punctuation">(</span>filename <span class="token operator">=</span> <span class="token string">'20201109NMDS(非度量多维尺度分析)/figures/2.png'</span><span class="token punctuation">,</span>
+    width <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">,</span> heigh <span class="token operator">=</span> <span class="token number">400</span><span class="token punctuation">)</span>
+stressplot<span class="token punctuation">(</span>spe.nmds<span class="token punctuation">)</span>
+dev.off<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/4e41844f/2.png" alt="2" loading="lazy" decoding="async"></p>
+<p>在 <code>stressplot()</code> 生成的 Shepard 图中，重点关注图中的拟合优度 $R<sup>2$，$R</sup>2$ 越接近 1，说明降维后的排序距离与原始相异度秩次之间的一致性越高。</p>
+<h2 id="NMDS-结果的可视化方案"><a class="header-anchor" href="#NMDS-结果的可视化方案">¶</a>NMDS 结果的可视化方案</h2>
+<p>NMDS 排序图的本质是二维散点图，为了直观呈现不同分组（本例按样本顺序构建 <code>a</code>、<code>b</code>、<code>c</code> 三组）之间的聚集趋势与离散程度，通常采用以下三种分组边界或中心连线策略：</p>
 <ol>
-<li>置信椭圆</li>
-<li>多边形</li>
-<li>放射线</li>
+<li><strong>置信椭圆</strong>：使用 <code>stat_ellipse()</code> 绘制分组的置信椭圆（如 <code>level = 0.68</code>），适合样本量较充足且近似呈单峰分布的分组。</li>
+<li><strong>凸多边形</strong>：利用 <code>chull()</code> 提取每组样本在二维平面上的最外围顶点，并用 <code>geom_polygon()</code> 填充半透明多边形，能够准确勾勒出各组的实际覆盖范围。</li>
+<li><strong>质心放射线</strong>：先计算每组在 <code>MDS1</code> 与 <code>MDS2</code> 轴上的均值作为组中心（质心），再通过 <code>geom_segment()</code> 将各样本点与所属组质心相连，便于观察组内离散度及各组中心的相对位置。</li>
 </ol>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 利用ggplot2进行可视化
-nmds.res = spe.nmds[["points"]] %&gt;%
-  as.data.frame() %&gt;%
-  mutate(group = rep(c('a','b','c'),c(10,10,9)))
+<h3 id="置信椭圆"><a class="header-anchor" href="#置信椭圆">¶</a>置信椭圆</h3>
+<p>从 <code>spe.nmds[["points"]]</code> 提取样本的 <code>MDS1</code> 与 <code>MDS2</code> 坐标并添加分组列后，利用 <code>ggplot2</code> 与 <code>ggsci::scale_color_aaas()</code> 配色绘制带 68% 置信椭圆的散点图，同时在左下角标注 $R^2$ 与 Stress 值。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 利用ggplot2进行可视化</span>
+nmds.res <span class="token operator">=</span> spe.nmds<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"points"</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  mutate<span class="token punctuation">(</span>group <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'a'</span><span class="token punctuation">,</span><span class="token string">'b'</span><span class="token punctuation">,</span><span class="token string">'c'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span><span class="token number">10</span><span class="token punctuation">,</span><span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-# 椭圆
-p1 = ggplot(nmds.res, aes(MDS1, MDS2, color = group)) +
-  geom_point() +
-  stat_ellipse(level = 0.68, show.legend = F) +
-  scale_x_continuous(breaks = seq(-2,2,0.5)) +
-  scale_color_aaas() +
-  annotate('text', x = -1.4, y = -1.2, label = 'Rseq = 0.995 \n Stress = 0.0738') +
-  labs(x = 'NMDS1',y = 'NMDS2') +
-  theme_bw() +
-  theme(legend.position = c(0.1,0.3))
+<span class="token comment"># 椭圆</span>
+p1 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>nmds.res<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>MDS1<span class="token punctuation">,</span> MDS2<span class="token punctuation">,</span> color <span class="token operator">=</span> group<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  stat_ellipse<span class="token punctuation">(</span>level <span class="token operator">=</span> <span class="token number">0.68</span><span class="token punctuation">,</span> show.legend <span class="token operator">=</span> F<span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_x_continuous<span class="token punctuation">(</span>breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">0.5</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span><span class="token string">'text'</span><span class="token punctuation">,</span> x <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1.4</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1.2</span><span class="token punctuation">,</span> label <span class="token operator">=</span> <span class="token string">'Rseq = 0.995 \n Stress = 0.0738'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">'NMDS1'</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">'NMDS2'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span><span class="token number">0.3</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 p1
-ggsave(p1, filename = '20201109NMDS(非度量多维尺度分析)/figures/3.png',
-       width = 5, height = 5)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+ggsave<span class="token punctuation">(</span>p1<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'20201109NMDS(非度量多维尺度分析)/figures/3.png'</span><span class="token punctuation">,</span>
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/4e41844f/3.png" alt="3" loading="lazy" decoding="async"></p>
+<h3 id="凸多边形"><a class="header-anchor" href="#凸多边形">¶</a>凸多边形</h3>
+<p>使用 <code>plyr::ddply()</code> 对各分组调用 <code>chull()</code> 计算凸包边界索引，得到 <code>group_border</code> 数据框后叠加半透明 <code>geom_polygon()</code> 图层，即可清晰区分各组样本在排序空间中的分布边界与重叠区域。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 多边形</span>
+group_border <span class="token operator">=</span> ddply<span class="token punctuation">(</span>nmds.res<span class="token punctuation">,</span> <span class="token string">'group'</span><span class="token punctuation">,</span> 
+                     <span class="token keyword">function</span><span class="token punctuation">(</span>df<span class="token punctuation">)</span> df<span class="token punctuation">[</span>chull<span class="token punctuation">(</span>df<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span> df<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 多边形
-group_border = ddply(nmds.res, 'group', 
-                     function(df) df[chull(df[[1]], df[[2]]), ])
-
-p2 = ggplot(nmds.res, aes(MDS1, MDS2, color = group, fill = group)) +
-  geom_point() +
-  geom_polygon(data = group_border, alpha = 0.4, show.legend = F) +
-  scale_x_continuous(breaks = seq(-2,2,0.5)) +
-  scale_color_aaas() +
-  scale_fill_aaas() +
-  annotate('text', x = -1.4, y = -1.2, label = 'Rseq = 0.995 \n Stress = 0.0738') +
-  labs(x = 'NMDS1',y = 'NMDS2') +
-  theme_bw() +
-  theme(legend.position = c(0.1,0.3))
+p2 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>nmds.res<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>MDS1<span class="token punctuation">,</span> MDS2<span class="token punctuation">,</span> color <span class="token operator">=</span> group<span class="token punctuation">,</span> fill <span class="token operator">=</span> group<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_polygon<span class="token punctuation">(</span>data <span class="token operator">=</span> group_border<span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">0.4</span><span class="token punctuation">,</span> show.legend <span class="token operator">=</span> F<span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_x_continuous<span class="token punctuation">(</span>breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">0.5</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span><span class="token string">'text'</span><span class="token punctuation">,</span> x <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1.4</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1.2</span><span class="token punctuation">,</span> label <span class="token operator">=</span> <span class="token string">'Rseq = 0.995 \n Stress = 0.0738'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">'NMDS1'</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">'NMDS2'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span><span class="token number">0.3</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 p2
-ggsave(p1, filename = '20201109NMDS(非度量多维尺度分析)/figures/4.png',
-       width = 5, height = 5)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+ggsave<span class="token punctuation">(</span>p1<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'20201109NMDS(非度量多维尺度分析)/figures/4.png'</span><span class="token punctuation">,</span>
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/4e41844f/4.png" alt="4" loading="lazy" decoding="async"></p>
+<h3 id="质心放射线"><a class="header-anchor" href="#质心放射线">¶</a>质心放射线</h3>
+<p>通过 <code>aggregate()</code> 计算每个分组在两个排序轴上的均值坐标 <code>cent1</code>、<code>cent2</code>，再与原样本坐标合并，利用 <code>geom_point()</code> 突出显示组质心并用 <code>geom_segment()</code> 连接样本点与质心，适合用于展示组内变异结构。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 放射线</span>
 
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 放射线
+<span class="token comment"># mean</span>
+cent <span class="token operator">=</span> aggregate<span class="token punctuation">(</span>cbind<span class="token punctuation">(</span>MDS1<span class="token punctuation">,</span>MDS2<span class="token punctuation">)</span> <span class="token operator">~</span> group<span class="token punctuation">,</span> data <span class="token operator">=</span> nmds.res<span class="token punctuation">,</span> FUN <span class="token operator">=</span> mean<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>cent<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token operator">:</span><span class="token number">3</span><span class="token punctuation">]</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'cent1'</span><span class="token punctuation">,</span><span class="token string">'cent2'</span><span class="token punctuation">)</span>
 
-# mean
-cent = aggregate(cbind(MDS1,MDS2) ~ group, data = nmds.res, FUN = mean)
-colnames(cent)[2:3] = c('cent1','cent2')
+<span class="token comment"># merge data</span>
+nmds.res <span class="token operator">=</span> merge<span class="token punctuation">(</span>nmds.res<span class="token punctuation">,</span> cent<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">'group'</span><span class="token punctuation">,</span> all.x <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
 
-# merge data
-nmds.res = merge(nmds.res, cent, by = 'group', all.x = TRUE)
-
-p3 = ggplot(nmds.res, aes(MDS1, MDS2, color = group)) +
-  geom_point() +
-  geom_point(data = cent, aes(cent1, cent2), size = 5, show.legend = FALSE) +
-  geom_segment(mapping = aes(xend = cent1, yend = cent2), show.legend = FALSE) +
-  scale_x_continuous(breaks = seq(-2,2,0.5)) +
-  scale_color_aaas() +
-  scale_fill_aaas() +
-  annotate('text', x = -1.4, y = -1.2, label = 'Rseq = 0.995 \n Stress = 0.0738') +
-  labs(x = 'NMDS1',y = 'NMDS2') +
-  theme_bw() +
-  theme(legend.position = c(0.1,0.3))
+p3 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>nmds.res<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>MDS1<span class="token punctuation">,</span> MDS2<span class="token punctuation">,</span> color <span class="token operator">=</span> group<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>data <span class="token operator">=</span> cent<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>cent1<span class="token punctuation">,</span> cent2<span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> show.legend <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_segment<span class="token punctuation">(</span>mapping <span class="token operator">=</span> aes<span class="token punctuation">(</span>xend <span class="token operator">=</span> cent1<span class="token punctuation">,</span> yend <span class="token operator">=</span> cent2<span class="token punctuation">)</span><span class="token punctuation">,</span> show.legend <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_x_continuous<span class="token punctuation">(</span>breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">0.5</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span><span class="token string">'text'</span><span class="token punctuation">,</span> x <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1.4</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1.2</span><span class="token punctuation">,</span> label <span class="token operator">=</span> <span class="token string">'Rseq = 0.995 \n Stress = 0.0738'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">'NMDS1'</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">'NMDS2'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span><span class="token number">0.3</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 p3
-ggsave(p3, filename = '20201109NMDS(非度量多维尺度分析)/figures/5.png',
-       width = 5, height = 5)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<hr>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+ggsave<span class="token punctuation">(</span>p3<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'20201109NMDS(非度量多维尺度分析)/figures/5.png'</span><span class="token punctuation">,</span>
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/4e41844f/5.png" alt="5" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -361,16 +367,16 @@ ggsave(p3, filename = '20201109NMDS(非度量多维尺度分析)/figures/5.png',
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/4fa06897/">
+      <a class="hig-nav-card" href="/article/c5bde688/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Ubuntu更新R</span>
+        <span class="hig-nav-card-title">Tools4You 在线科研统计平台完整教程（t 检验、相关回归、PCA/PCoA 与方差分析）</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/29e3cb7/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">R包stat4xiang</span>
+        <span class="hig-nav-card-title">自研统计工具包 stat4xiang 安装与核心函数说明</span>
       </a>
       
     </nav>
@@ -380,7 +386,7 @@ ggsave(p3, filename = '20201109NMDS(非度量多维尺度分析)/figures/5.png',
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%94%A8%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90"><span class="toc-text">为什么要用排序分析</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90%E5%88%86%E7%B1%BB"><span class="toc-text">排序分析分类</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#NMDS%E7%9A%84%E5%8E%9F%E7%90%86"><span class="toc-text">NMDS的原理</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#NMDS%E5%9C%A8R%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="toc-text">NMDS在R中的实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#NMDS%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">NMDS可视化</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90"><span class="toc-text">为什么需要排序分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E5%88%86%E6%9E%90%E7%9A%84%E5%B8%B8%E8%A7%81%E5%88%86%E7%B1%BB"><span class="toc-text">排序分析的常见分类</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#NMDS-%E7%9A%84%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86"><span class="toc-text">NMDS 的基本原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#NMDS-%E7%9A%84-R-%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0%E4%B8%8E%E6%8B%9F%E5%90%88%E8%AF%84%E4%BC%B0"><span class="toc-text">NMDS 的 R 语言实现与拟合评估</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#NMDS-%E7%BB%93%E6%9E%9C%E7%9A%84%E5%8F%AF%E8%A7%86%E5%8C%96%E6%96%B9%E6%A1%88"><span class="toc-text">NMDS 结果的可视化方案</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BD%AE%E4%BF%A1%E6%A4%AD%E5%9C%86"><span class="toc-text">置信椭圆</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%B8%E5%A4%9A%E8%BE%B9%E5%BD%A2"><span class="toc-text">凸多边形</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E5%BF%83%E6%94%BE%E5%B0%84%E7%BA%BF"><span class="toc-text">质心放射线</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -438,7 +444,7 @@ ggsave(p3, filename = '20201109NMDS(非度量多维尺度分析)/figures/5.png',
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>
@@ -461,6 +467,21 @@ ggsave(p3, filename = '20201109NMDS(非度量多维尺度分析)/figures/5.png',
 
   <script defer src="/js/apple-hig.js"></script>
 
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   
 
   

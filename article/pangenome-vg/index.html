@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>泛基因组工具vg · 小蓝哥的知识荒原</title>
-  <meta name="description" content="vg：variation graph data structures, interchange formats, alignment, genotyping, and variant calling methods. 1 基础知识 vg 其实就是 variation graph…">
+  <title>泛基因组工具 vg：变异图原理、格式转换与比对指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文系统介绍泛基因组变异图工具 vg 的核心概念（节点、边、路径），详解其安装配置、基于 VCF 或组装序列构建泛基因组图、GFA/GBZ 格式转换以及 vg giraffe 等序列比对入门实践。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">泛基因组工具vg</h1>
+    <h1 class="hig-article-title">泛基因组工具 vg：变异图原理、格式转换与比对指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        7k 字
+        7.6k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 22 分钟
+        约 24 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9/">#序列比对</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84/">#泛基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%8F%98%E5%BC%82%E5%9B%BE/">#变异图</a>
+      
+      <a class="hig-tag-mini" href="/tags/vg/">#vg</a>
       
     </div>
     
@@ -210,125 +216,94 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-text">1 基础知识</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-1-Node-%EF%BC%88%E8%8A%82%E7%82%B9%EF%BC%89"><span class="toc-text">1.1 **Node**（节点）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-2-Edge-%EF%BC%88%E8%BE%B9%EF%BC%89"><span class="toc-text">1.2 **Edge**（边）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-3-Path-%EF%BC%88%E8%B7%AF%E5%BE%84%EF%BC%89"><span class="toc-text">1.3 **Path**（路径）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-4-%E4%B8%89%E8%80%85%E5%85%B3%E7%B3%BB%E4%B8%8E%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-text">1.4 三者关系与泛基因组的意义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-5-%E7%B1%BB%E6%AF%94%E8%A7%A3%E9%87%8A"><span class="toc-text">1.5 类比解释</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-6-vg%E7%9A%84%E4%BC%98%E5%8A%BF"><span class="toc-text">1.6 vg的优势</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85%E6%96%B9%E6%B3%95"><span class="toc-text">2 安装方法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B"><span class="toc-text">3 快速上手</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-vg%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1 vg构建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-1-%E4%BB%8EVCF%E6%96%87%E4%BB%B6%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1.1 从VCF文件构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-2-%E4%BB%8E%E7%BB%84%E8%A3%85%E7%BB%93%E6%9E%9C%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.1.2 从组装结果构建泛基因组</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-%E5%AF%BC%E5%85%A5%E5%92%8C%E5%AF%BC%E5%87%BA%E4%B8%8D%E5%90%8C%E6%A0%BC%E5%BC%8F%E7%9A%84graph"><span class="toc-text">3.2 导入和导出不同格式的graph</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-1-vg%E6%94%AF%E6%8C%81%E7%9A%84%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%A0%BC%E5%BC%8F"><span class="toc-text">3.2.1 vg支持的泛基因组格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-2-%E5%AF%BC%E5%85%A5%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.2 导入泛基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-3-%E5%AF%BC%E5%87%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.3 导出泛基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-4-Path%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.2.4 Path类型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E6%9F%A5%E7%9C%8Bgraph"><span class="toc-text">3.3 查看graph</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-4-Mapping"><span class="toc-text">3.4 Mapping</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-1-vg-giraffe"><span class="toc-text">3.4.1 vg giraffe</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-2-vg-map"><span class="toc-text">3.4.2 vg map</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-5-Graph-augmentation"><span class="toc-text">3.5 Graph augmentation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-6-Variant-Calling"><span class="toc-text">3.6 Variant Calling</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-1-read-support"><span class="toc-text">3.6.1 read support</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-2-Calling-variants-from-paths-in-the-graph"><span class="toc-text">3.6.2 Calling variants from paths in the graph</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-7-%E8%BD%AC%E5%BD%95%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">3.7 转录组分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-8-Alignment"><span class="toc-text">3.8 Alignment</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4"><span class="toc-text">4 常用命令</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-%E6%96%87%E7%8C%AE%E5%BC%95%E7%94%A8"><span class="toc-text">5 文献引用</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E8%AF%A6%E7%BB%86Wiki"><span class="toc-text">6 详细Wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#6-1-%E5%AE%89%E8%A3%85vg"><span class="toc-text">6.1 安装vg</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-2-vg%E7%9B%B8%E5%85%B3%E7%9A%84%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2 vg相关的格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-1-%E6%A0%BC%E5%BC%8F%E6%80%BB%E8%A7%88"><span class="toc-text">6.2.1 格式总览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-2-%E6%A0%BC%E5%BC%8F%E6%A1%86%E6%9E%B6"><span class="toc-text">6.2.2 格式框架</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-3-vg%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2.3 .vg格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-4-graph%E6%9C%AF%E8%AF%AD"><span class="toc-text">6.2.4 graph术语</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-5-xg-XG-lightweight-graph-path-index"><span class="toc-text">6.2.5 .xg (XG lightweight graph &#x2F; path index)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-6-gcsa-GCSA-generalized-compressed-suffix-array-index"><span class="toc-text">6.2.6 .gcsa (GCSA generalized compressed suffix array index)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-7-gam%EF%BC%88vg%E7%9A%84BAM%E6%96%87%E4%BB%B6%EF%BC%89"><span class="toc-text">6.2.7 .gam（vg的BAM文件）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-8-gam-index-GAM-%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.8 .gam.index (GAM 索引）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-9-dot%EF%BC%88DOT-format-for-graphtools-viz%EF%BC%89"><span class="toc-text">6.2.9 .dot（DOT format for graphtools viz）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-10-GFA%EF%BC%88Graph-Fragment-Assembly-format%EF%BC%89"><span class="toc-text">6.2.10 GFA（Graph Fragment &#x2F; Assembly format）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-11-vg%E6%89%A9%E5%B1%95%E5%88%B0GFA"><span class="toc-text">6.2.11 vg扩展到GFA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-12-%E7%9F%A2%E9%87%8F%E5%8C%96"><span class="toc-text">6.2.12 矢量化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-3-%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95"><span class="toc-text">6.3 基础用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-1-%E7%94%A8%E6%B3%95%E6%80%BB%E8%A7%88"><span class="toc-text">6.3.1 用法总览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-2-%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">6.3.2 构建泛基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-3-vg-msga%E6%9B%BF%E6%8D%A2vg-construct"><span class="toc-text">6.3.3 vg msga替换vg construct</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-4-%E6%9E%84%E5%BB%BAgraph%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4 构建graph索引</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-1-xg%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.1 xg索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-2-GCSA2%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.2 GCSA2索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-3-GBWT%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.3 GBWT索引</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-5-Mapping-reads"><span class="toc-text">6.3.5 Mapping reads</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-6-Calling-variants"><span class="toc-text">6.3.6 Calling variants</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-1-vg-call"><span class="toc-text">6.3.6.1 vg call</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-2-vg-genotype"><span class="toc-text">6.3.6.2 vg genotype</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-Mapping-long-reads-with-Giraffe"><span class="toc-text">7 Mapping long reads with Giraffe</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#7-1-%E6%9E%84%E5%BB%BA%E7%B4%A2%E5%BC%95"><span class="toc-text">7.1 构建索引</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-Mapping"><span class="toc-text">7.2 Mapping</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-3-Mapping%E5%85%B6%E4%BB%96%E6%A0%BC%E5%BC%8F"><span class="toc-text">7.3 Mapping其他格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-4-%E5%A4%84%E7%90%86Long-Read-Alignments"><span class="toc-text">7.4 处理Long Read Alignments</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-1-%E6%8F%8F%E8%BF%B0%E6%80%A7%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="toc-text">7.4.1 描述性统计信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-2-%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2"><span class="toc-text">7.4.2 格式转换</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-1-GAM%E8%BD%ACGAF"><span class="toc-text">7.4.2.1 GAM转GAF</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-2-GAF%E8%BD%ACGAM"><span class="toc-text">7.4.2.2 GAF转GAM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-3-%E5%89%A5%E7%A6%BBGAM%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">7.4.2.3 剥离GAM元数据</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-3-%E5%B0%86%E9%95%BFreads%E6%B7%BB%E5%8A%A0%E5%88%B0BAM"><span class="toc-text">7.4.3 将长reads添加到BAM</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-5-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E6%93%8D%E4%BD%9C"><span class="toc-text">7.5 最佳实践操作</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#8-%E5%8D%95%E5%80%8D%E5%9E%8Bsampling"><span class="toc-text">8 单倍型sampling</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#8-1-%E6%96%87%E7%8C%AE"><span class="toc-text">8.1 文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-2-%E5%A4%84%E7%90%86graph"><span class="toc-text">8.2 处理graph</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-text">1 基础知识</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-Node%EF%BC%88%E8%8A%82%E7%82%B9%EF%BC%89"><span class="toc-text">1.1 Node（节点）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-Edge%EF%BC%88%E8%BE%B9%EF%BC%89"><span class="toc-text">1.2 Edge（边）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-Path%EF%BC%88%E8%B7%AF%E5%BE%84%EF%BC%89"><span class="toc-text">1.3 Path（路径）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E4%B8%89%E8%80%85%E5%85%B3%E7%B3%BB%E4%B8%8E%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-text">1.4 三者关系与泛基因组的意义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-5-%E7%B1%BB%E6%AF%94%E8%A7%A3%E9%87%8A"><span class="toc-text">1.5 类比解释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-6-vg-%E7%9A%84%E4%BC%98%E5%8A%BF"><span class="toc-text">1.6 vg 的优势</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85%E6%96%B9%E6%B3%95"><span class="toc-text">2 安装方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B"><span class="toc-text">3 快速上手</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-vg-%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1 vg 构建</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-1-%E4%BB%8E-VCF-%E6%96%87%E4%BB%B6%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1.1 从 VCF 文件构建</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-2-%E4%BB%8E%E7%BB%84%E8%A3%85%E7%BB%93%E6%9E%9C%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.1.2 从组装结果构建泛基因组</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%AF%BC%E5%85%A5%E5%92%8C%E5%AF%BC%E5%87%BA%E4%B8%8D%E5%90%8C%E6%A0%BC%E5%BC%8F%E7%9A%84-graph"><span class="toc-text">3.2 导入和导出不同格式的 graph</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-1-vg-%E6%94%AF%E6%8C%81%E7%9A%84%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%A0%BC%E5%BC%8F"><span class="toc-text">3.2.1 vg 支持的泛基因组格式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-2-%E5%AF%BC%E5%85%A5%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.2 导入泛基因组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-3-%E5%AF%BC%E5%87%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.3 导出泛基因组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-4-Path-%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.2.4 Path 类型</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%9F%A5%E7%9C%8B-graph"><span class="toc-text">3.3 查看 graph</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-Mapping%EF%BC%88%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%89"><span class="toc-text">3.4 Mapping（序列比对）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-1-vg-giraffe"><span class="toc-text">3.4.1 vg giraffe</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-2-vg-map"><span class="toc-text">3.4.2 vg map</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-Graph-augmentation%EF%BC%88%E5%9B%BE%E5%A2%9E%E5%BC%BA%EF%BC%89"><span class="toc-text">3.5 Graph augmentation（图增强）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-Variant-Calling%EF%BC%88%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%EF%BC%89"><span class="toc-text">3.6 Variant Calling（变异检测）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-6-1-Read-support"><span class="toc-text">3.6.1 Read support</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-6-2-Calling-variants-from-paths-in-the-graph"><span class="toc-text">3.6.2 Calling variants from paths in the graph</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-7-%E8%BD%AC%E5%BD%95%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">3.7 转录组分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-8-Alignment%EF%BC%88%E5%B1%80%E9%83%A8%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%89"><span class="toc-text">3.8 Alignment（局部序列比对）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4"><span class="toc-text">4 常用命令</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%96%87%E7%8C%AE%E5%BC%95%E7%94%A8"><span class="toc-text">5 文献引用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E8%AF%A6%E7%BB%86-Wiki"><span class="toc-text">6 详细 Wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%AE%89%E8%A3%85-vg"><span class="toc-text">6.1 安装 vg</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-vg-%E7%9B%B8%E5%85%B3%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2 vg 相关格式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-1-%E6%A0%BC%E5%BC%8F%E6%80%BB%E8%A7%88"><span class="toc-text">6.2.1 格式总览</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-2-%E6%A0%BC%E5%BC%8F%E6%A1%86%E6%9E%B6"><span class="toc-text">6.2.2 格式框架</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-3-vg-%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2.3 .vg 格式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-4-%E5%9B%BE%EF%BC%88graph%EF%BC%89%E7%9B%B8%E5%85%B3%E6%9C%AF%E8%AF%AD"><span class="toc-text">6.2.4 图（graph）相关术语</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-5-xg%EF%BC%88XG-%E8%BD%BB%E9%87%8F%E7%BA%A7%E5%9B%BE-%E8%B7%AF%E5%BE%84%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.5 .xg（XG 轻量级图 &#x2F; 路径索引）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-6-gcsa%EF%BC%88GCSA-%E5%B9%BF%E4%B9%89%E5%8E%8B%E7%BC%A9%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.6 .gcsa（GCSA 广义压缩后缀数组索引）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-7-gam%EF%BC%88vg-%E7%9A%84-BAM-%E7%AD%89%E4%BB%B7%E6%A0%BC%E5%BC%8F%EF%BC%89"><span class="toc-text">6.2.7 .gam（vg 的 BAM 等价格式）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-8-gam-index%EF%BC%88GAM-%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.8 .gam.index（GAM 索引）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-9-dot%EF%BC%88%E7%94%A8%E4%BA%8E-graphtools-%E5%8F%AF%E8%A7%86%E5%8C%96%E7%9A%84-DOT-%E6%A0%BC%E5%BC%8F%EF%BC%89"><span class="toc-text">6.2.9 .dot（用于 graphtools 可视化的 DOT 格式）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-10-GFA%EF%BC%88Graph-Fragment-Assembly-%E6%A0%BC%E5%BC%8F%EF%BC%89"><span class="toc-text">6.2.10 GFA（Graph Fragment &#x2F; Assembly 格式）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-11-vg-%E5%AF%B9-GFA-%E7%9A%84%E6%89%A9%E5%B1%95%E6%94%AF%E6%8C%81"><span class="toc-text">6.2.11 vg 对 GFA 的扩展支持</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-12-%E7%9F%A2%E9%87%8F%E5%8C%96"><span class="toc-text">6.2.12 矢量化</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95"><span class="toc-text">6.3 基础用法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-1-%E7%94%A8%E6%B3%95%E6%80%BB%E8%A7%88"><span class="toc-text">6.3.1 用法总览</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-2-%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">6.3.2 构建泛基因组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-3-%E4%BD%BF%E7%94%A8-vg-msga-%E6%9B%BF%E4%BB%A3-vg-construct"><span class="toc-text">6.3.3 使用 vg msga 替代 vg construct</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-%E6%9E%84%E5%BB%BA%E5%9B%BE%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4 构建图索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-1-XG-%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.1 XG 索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-2-GCSA2-%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.2 GCSA2 索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-3-GBWT-%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.3 GBWT 索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-5-%E8%AF%BB%E6%AE%B5%E6%AF%94%E5%AF%B9%EF%BC%88Mapping-reads%EF%BC%89"><span class="toc-text">6.3.5 读段比对（Mapping reads）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%EF%BC%88Calling-variants%EF%BC%89"><span class="toc-text">6.3.6 变异检测（Calling variants）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-1-vg-call"><span class="toc-text">6.3.6.1 vg call</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-2-vg-genotype"><span class="toc-text">6.3.6.2 vg genotype</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E4%BD%BF%E7%94%A8-Giraffe-%E6%AF%94%E5%AF%B9%E9%95%BF%E8%AF%BB%E9%95%BF%EF%BC%88Mapping-long-reads-with-Giraffe%EF%BC%89"><span class="toc-text">7 使用 Giraffe 比对长读长（Mapping long reads with Giraffe）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E6%9E%84%E5%BB%BA%E7%B4%A2%E5%BC%95"><span class="toc-text">7.1 构建索引</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%88Mapping%EF%BC%89"><span class="toc-text">7.2 序列比对（Mapping）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-3-%E8%BE%93%E5%87%BA%E5%85%B6%E4%BB%96%E6%AF%94%E5%AF%B9%E6%A0%BC%E5%BC%8F"><span class="toc-text">7.3 输出其他比对格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-4-%E5%A4%84%E7%90%86%E9%95%BF-reads-%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%EF%BC%88Long-Read-Alignments%EF%BC%89"><span class="toc-text">7.4 处理长 reads 比对结果（Long Read Alignments）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-1-%E6%8F%8F%E8%BF%B0%E6%80%A7%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="toc-text">7.4.1 描述性统计信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-2-%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2"><span class="toc-text">7.4.2 格式转换</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-1-GAM-%E8%BD%AC-GAF"><span class="toc-text">7.4.2.1 GAM 转 GAF</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-2-GAF-%E8%BD%AC-GAM"><span class="toc-text">7.4.2.2 GAF 转 GAM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-3-%E5%89%A5%E7%A6%BB-GAM-%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">7.4.2.3 剥离 GAM 元数据</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-3-%E5%B0%86%E9%95%BF-reads-%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E6%8A%95%E5%B0%84%E5%88%B0%E7%BA%BF%E6%80%A7-BAM"><span class="toc-text">7.4.3 将长 reads 比对结果投射到线性 BAM</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-5-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E6%93%8D%E4%BD%9C"><span class="toc-text">7.5 最佳实践操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%8D%95%E5%80%8D%E5%9E%8B%E9%87%87%E6%A0%B7%EF%BC%88Sampling%EF%BC%89"><span class="toc-text">8 单倍型采样（Sampling）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">8.1 参考文献</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E5%A4%84%E7%90%86-graph"><span class="toc-text">8.2 处理 graph</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>vg：variation graph data structures, interchange formats, alignment, genotyping, and variant calling methods.</p>
+      <p><code>vg</code>：variation graph data structures, interchange formats, alignment, genotyping, and variant calling methods.</p>
 <p><img src="https://raw.githubusercontent.com/vgteam/vg/master/doc/figures/vg_logo_small.png" alt="" loading="lazy" decoding="async"></p>
-<h1 id="1-基础知识">1 基础知识</h1>
-<p><code>vg</code>其实就是<code>variation graph</code>的缩写:),一个<code>vg</code>中有这些元素：</p>
-<h2 id="1-1-Node-（节点）"><a class="header-anchor" href="#1-1-Node-（节点）">¶</a>1.1 <code>**Node**</code><strong>（节点）</strong></h2>
+<h2 id="1-基础知识"><a class="header-anchor" href="#1-基础知识">¶</a>1 基础知识</h2>
+<p><code>vg</code> 即 <code>variation graph</code>（变异图）的缩写，一个 <code>vg</code> 变异图包含以下核心元素：</p>
+<h3 id="1-1-Node（节点）"><a class="header-anchor" href="#1-1-Node（节点）">¶</a>1.1 Node（节点）</h3>
 <ul>
-<li>
-<p><strong>定义</strong>：表示基因组中的一段<strong>序列片段</strong>，可以是：</p>
+<li><strong>定义</strong>：表示基因组中的一段<strong>序列片段</strong>，可以是：
+<ul>
+<li>核心基因（所有个体共享的序列）。</li>
+<li>可变基因或结构变异（如插入、缺失、倒位等）。</li>
+<li>单核苷酸多态性（SNP）的不同等位形式。</li>
+</ul>
 </li>
-<li>
-<p>核心基因（所有个体共享的序列）。</p>
-</li>
-<li>
-<p>可变基因或结构变异（如插入、缺失、倒位等）。</p>
-</li>
-<li>
-<p>单核苷酸多态性（SNP）的不同等位形式。</p>
-</li>
-<li>
-<p><strong>特点</strong>：</p>
-</li>
-<li>
-<p>每个节点可能对应多个等位（allele），例如不同个体在同一位置的变异。</p>
-</li>
-<li>
-<p>节点之间可以是连续的（如参考基因组的线性序列），也可以通过边连接非连续的变异区域。<br>
-<strong>示例</strong>：<br>
-在人类基因组中，一个节点可能代表某段DNA序列（如基因区域），而另一个节点可能代表该区域的SNP变异（如A→T）。</p>
+<li><strong>特点</strong>：
+<ul>
+<li>每个节点可能对应多个等位（allele），例如不同个体在同一位置的变异。</li>
+<li>节点之间可以是连续的（如参考基因组的线性序列），也可以通过边连接非连续的变异区域。</li>
+<li><strong>示例</strong>：在人类基因组中，一个节点可能代表某段 DNA 序列（如基因区域），而另一个节点可能代表该区域的 SNP 变异（如 A→T）。</li>
+</ul>
 </li>
 </ul>
 <hr>
-<h2 id="1-2-Edge-（边）"><a class="header-anchor" href="#1-2-Edge-（边）">¶</a>1.2 <code>**Edge**</code><strong>（边）</strong></h2>
+<h3 id="1-2-Edge（边）"><a class="header-anchor" href="#1-2-Edge（边）">¶</a>1.2 Edge（边）</h3>
 <ul>
-<li>
-<p><strong>定义</strong>：表示节点之间的<strong>连接关系</strong>，描述序列如何从一个节点过渡到另一个节点。</p>
-</li>
-<li>
-<p><strong>特点</strong>：</p>
-</li>
-<li>
-<p>边可以是<strong>物理相邻</strong>的连接（如参考基因组中相邻的序列）。</p>
-</li>
-<li>
-<p>也可以表示<strong>变异路径</strong>（如不同等位或结构变异之间的选择）。</p>
-</li>
-<li>
-<p>边可能带有权重（如变异频率）或标签（如变异类型）。<br>
-<strong>示例</strong>：<br>
-如果一个节点代表插入序列，另一个节点代表缺失，边可以表示两种变异之间的连接关系（如某个群体更倾向于携带插入）。</p>
+<li><strong>定义</strong>：表示节点之间的<strong>连接关系</strong>，描述序列如何从一个节点过渡到另一个节点。</li>
+<li><strong>特点</strong>：
+<ul>
+<li>边可以是<strong>物理相邻</strong>的连接（如参考基因组中相邻的序列）。</li>
+<li>也可以表示<strong>变异路径</strong>（如不同等位或结构变异之间的选择）。</li>
+<li>边可能带有权重（如变异频率）或标签（如变异类型）。</li>
+<li><strong>示例</strong>：如果一个节点代表插入序列，另一个节点代表缺失，边可以表示两种变异之间的连接关系（如某个群体更倾向于携带插入）。</li>
+</ul>
 </li>
 </ul>
 <hr>
-<h2 id="1-3-Path-（路径）"><a class="header-anchor" href="#1-3-Path-（路径）">¶</a>1.3 <code>**Path**</code><strong>（路径）</strong></h2>
+<h3 id="1-3-Path（路径）"><a class="header-anchor" href="#1-3-Path（路径）">¶</a>1.3 Path（路径）</h3>
 <ul>
-<li>
-<p><strong>定义</strong>：表示某个个体基因组在泛基因组图中的<strong>行走路径</strong>，由一系列节点和边组成，反映该个体的独特基因组序列。</p>
-</li>
-<li>
-<p><strong>特点</strong>：</p>
-</li>
-<li>
-<p>不同个体的路径可能不同，体现遗传多样性。</p>
+<li><strong>定义</strong>：表示某个个体基因组在泛基因组图中的<strong>行走路径</strong>，由一系列节点和边组成，反映该个体的独特基因组序列。</li>
+<li><strong>特点</strong>：
+<ul>
+<li>不同个体的路径可能不同，体现遗传多样性。</li>
+<li>路径可以覆盖核心基因（所有个体共享）和可变基因（部分个体特有）。</li>
+<li><strong>示例</strong>：个体 A 的路径可能是 <code>节点1（参考序列）→ 节点2（SNP等位A）→ 节点3（插入序列）</code>，而个体 B 的路径可能是 <code>节点1 → 节点2（SNP等位T）→ 节点4（无插入）</code>。</li>
+</ul>
 </li>
 </ul>
-<ol>
-<li>路径可以覆盖核心基因（所有个体共享）和可变基因（部分个体特有）。<br>
-<strong>示例</strong>：<br>
-个体A的路径可能是：<code>节点1（参考序列）→ 节点2（SNP等位A）→ 节点3（插入序列）</code>，而个体B的路径可能是：<code>节点1→节点2（SNP等位T）→节点4（无插入）</code>。</li>
-</ol>
-<h2 id="1-4-三者关系与泛基因组的意义"><a class="header-anchor" href="#1-4-三者关系与泛基因组的意义">¶</a>1.4 <strong>三者关系与泛基因组的意义</strong></h2>
+<h3 id="1-4-三者关系与泛基因组的意义"><a class="header-anchor" href="#1-4-三者关系与泛基因组的意义">¶</a>1.4 三者关系与泛基因组的意义</h3>
 <ul>
-<li>
-<p><strong>整合多样性</strong>：通过节点和边整合所有已知变异，避免传统线性参考基因组的单一性偏差。</p>
-</li>
-<li>
-<p><strong>灵活表示</strong>：路径允许不同个体的基因组以不同方式遍历图结构，准确反映变异组合。</p>
-</li>
-<li>
-<p><strong>应用场景</strong>：</p>
-</li>
-<li>
-<p><strong>序列比对</strong>：将测序数据比对到泛基因组图，提高变异检测的准确性。</p>
-</li>
-<li>
-<p><strong>进化分析</strong>：通过路径差异推断群体结构或进化关系。</p>
-</li>
-<li>
-<p><strong>功能研究</strong>：关联特定路径（如携带某结构变异的路径）与表型。</p>
+<li><strong>整合多样性</strong>：通过节点和边整合所有已知变异，避免传统线性参考基因组的单一性偏差。</li>
+<li><strong>灵活表示</strong>：路径允许不同个体的基因组以不同方式遍历图结构，准确反映变异组合。</li>
+<li><strong>应用场景</strong>：
+<ul>
+<li><strong>序列比对</strong>：将测序数据比对到泛基因组图，提高变异检测的准确性。</li>
+<li><strong>进化分析</strong>：通过路径差异推断群体结构或进化关系。</li>
+<li><strong>功能研究</strong>：关联特定路径（如携带某结构变异的路径）与表型。</li>
+</ul>
 </li>
 </ul>
 <hr>
-<h2 id="1-5-类比解释"><a class="header-anchor" href="#1-5-类比解释">¶</a>1.5 <strong>类比解释</strong></h2>
-<p>将泛基因组图想象成<strong>地铁网络</strong>：</p>
+<h3 id="1-5-类比解释"><a class="header-anchor" href="#1-5-类比解释">¶</a>1.5 类比解释</h3>
+<p>可以将泛基因组图想象成<strong>地铁网络</strong>：</p>
 <ul>
 <li><strong>节点</strong> = 地铁站（不同的序列位置或变异）。</li>
 <li><strong>边</strong> = 轨道（连接站点的路线，代表可能的序列过渡）。</li>
-<li><strong>路径</strong> = 乘客的行程（个体基因组选择的具体路线，反映其遗传组成）。通过这种结构，泛基因组能够更全面、灵活地表示物种的遗传多样性，为精准基因组学分析提供基础。</li>
+<li><strong>路径</strong> = 乘客的行程（个体基因组选择的具体路线，反映其遗传组成）。</li>
 </ul>
+<p>通过这种结构，泛基因组能够更全面、灵活地表示物种的遗传多样性，为精准基因组学分析提供基础。</p>
 <hr>
-<p>如何通俗地理解<code>vg</code>这种泛基因组格式呢？下图可以很容易地看出来这种格式的特点。所有的序列都可以看成<code>node</code>，也就是一个“点”，这个点可以是一个<code>SNP</code>，也可以是一大段片段。如果某个<code>node</code>在所有的样品里面都存在，那么这些<code>node</code>就会都连接到这个<code>node</code>，如下图中的<code>20030</code>.；如果是单个存在的，就用一条单独的<code>edge</code>连接这个<code>node</code>和下一个<code>node</code>，就像下图黄色的这个序列一样，直接从<code>20030→2033</code>，也就是缺失了<code>20031</code>和<code>20032</code>这两个<code>nodes</code>；如果多个样品共享一个<code>node</code>的，只用一个<code>edge</code>即可，就像<code>2009→20030</code>一样。</p>
+<p>如何通俗地理解 <code>vg</code> 这种泛基因组格式呢？从下图可以直观看出其结构特点：所有序列片段都可以视为 <code>node</code>（节点），即图中的一个“点”，它可以是一个 <code>SNP</code>，也可以是一大段序列。如果某个 <code>node</code> 在所有样品中都存在，各样品路径就会共同连接到这个 <code>node</code>（如下图中的 <code>20030</code>）；如果某段路径仅在单个样品中出现，则用一条单独的 <code>edge</code>（边）连接该 <code>node</code> 与下一个 <code>node</code>——正如图中黄色的序列直接从 <code>20030→2033</code>，表示缺失了 <code>20031</code> 和 <code>20032</code> 这两个 <code>nodes</code>；而如果多个样品共享相邻连接关系，则只需共用一条 <code>edge</code> 即可，如图中的 <code>2009→20030</code>。</p>
 <p><img src="https://cdn.nlark.com/yuque/0/2025/png/23014278/1740535629537-e5aa936a-9fcb-4d88-bce8-49ce0b1fa69e.png" alt="" loading="lazy" decoding="async"></p>
-<h2 id="1-6-vg的优势"><a class="header-anchor" href="#1-6-vg的优势">¶</a>1.6 vg的优势</h2>
-<p>使用paths可以保证每条序列都是唯一的，当有新的序列被添加进去以后不会影响原理的序列的空间坐标，保证了结果的稳定性。</p>
+<h3 id="1-6-vg-的优势"><a class="header-anchor" href="#1-6-vg-的优势">¶</a>1.6 <code>vg</code> 的优势</h3>
+<p>使用 <code>paths</code> 可以保证每条序列都是唯一的；当有新序列加入时，不会影响原有序列的空间坐标，从而保证了分析结果的稳定性。</p>
 <hr>
-<h1 id="2-安装方法">2 安装方法</h1>
-<p>Linux系统最好的安装方式就是使用编译好的版本，下载链接：</p>
+<h2 id="2-安装方法"><a class="header-anchor" href="#2-安装方法">¶</a>2 安装方法</h2>
+<p>在 Linux 系统中，最简便的安装方式是直接使用预编译二进制版本，下载链接如下：</p>
 <p><a target="_blank" rel="noopener" href="https://github.com/vgteam/vg/releases/latest">https://github.com/vgteam/vg/releases/latest</a></p>
-<p>然后添加可执行权限即可：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">chmod +x ./vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>下载后为其添加可执行权限：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">chmod</span> +x ./vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <p>测试是否安装成功：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">./vg help<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>输出下面的内容就是安装成功了：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg: variation graph tool, version v1.63.1 "Boccaleone"
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">./vg <span class="token builtin class-name">help</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>若输出如下内容，即表示安装成功：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vg: variation graph tool, version v1.63.1 "Boccaleone"
 
 usage: ./vg &lt;command&gt; [options]
 
@@ -395,37 +370,39 @@ developer commands:
   -- zipcode       find distances between seeds using zipcodes
 
 For technical support, please visit: https://www.biostars.org/tag/vg/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><strong>如果使用conda安装PGGB的话</strong><a target="_blank" rel="noopener" href="https://www.yuque.com/web4xiang/paper/pggb" title="01.PGGB">01.PGGB</a><strong>，会自动安装上最新版本的vg.</strong></p>
-<h1 id="3-快速上手">3 快速上手</h1>
-<h2 id="3-1-vg构建"><a class="header-anchor" href="#3-1-vg构建">¶</a>3.1 vg构建</h2>
-<h3 id="3-1-1-从VCF文件构建"><a class="header-anchor" href="#3-1-1-从VCF文件构建">¶</a>3.1.1 从VCF文件构建</h3>
-<p>这种方法直接使用参考基因组和VCF文件进行构建，就两个参数：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg construct -r small/x.fa -v small/x.vcf.gz &gt;x.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>需要注意的是需要使用SAMtools中的工具tavix对VCF文件构建索引：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">tabix -p vcf x.vcf.gz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="3-1-2-从组装结果构建泛基因组"><a class="header-anchor" href="#3-1-2-从组装结果构建泛基因组">¶</a>3.1.2 从组装结果构建泛基因组</h3>
-<p>可以直接使用组装后的基因组进行泛基因组组装，所用的方法是 <code>Minigraph-Cactus</code>：</p>
+<blockquote>
+<p><strong>提示</strong>：如果通过 conda 安装 PGGB（参考 <a target="_blank" rel="noopener" href="https://www.yuque.com/web4xiang/paper/pggb" title="01.PGGB">01.PGGB</a>），系统会自动附带安装最新版本的 <code>vg</code>。</p>
+</blockquote>
+<h2 id="3-快速上手"><a class="header-anchor" href="#3-快速上手">¶</a>3 快速上手</h2>
+<h3 id="3-1-vg-构建"><a class="header-anchor" href="#3-1-vg-构建">¶</a>3.1 <code>vg</code> 构建</h3>
+<h4 id="3-1-1-从-VCF-文件构建"><a class="header-anchor" href="#3-1-1-从-VCF-文件构建">¶</a>3.1.1 从 VCF 文件构建</h4>
+<p>该方法直接使用参考基因组和 VCF 文件进行构建，仅需两个核心参数：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg construct <span class="token parameter variable">-r</span> small/x.fa <span class="token parameter variable">-v</span> small/x.vcf.gz <span class="token operator">&gt;</span>x.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>需要注意的是，需先使用 SAMtools 套件中的 <code>tabix</code> 工具对 VCF 文件建立索引：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">tabix <span class="token parameter variable">-p</span> vcf x.vcf.gz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="3-1-2-从组装结果构建泛基因组"><a class="header-anchor" href="#3-1-2-从组装结果构建泛基因组">¶</a>3.1.2 从组装结果构建泛基因组</h4>
+<p>也可以直接使用组装后的基因组构建泛基因组，所用方法为 <code>Minigraph-Cactus</code>：</p>
 <p><a target="_blank" rel="noopener" href="https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md">https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md</a></p>
-<h2 id="3-2-导入和导出不同格式的graph"><a class="header-anchor" href="#3-2-导入和导出不同格式的graph">¶</a>3.2 导入和导出不同格式的graph</h2>
-<h3 id="3-2-1-vg支持的泛基因组格式"><a class="header-anchor" href="#3-2-1-vg支持的泛基因组格式">¶</a>3.2.1 vg支持的泛基因组格式</h3>
+<h3 id="3-2-导入和导出不同格式的-graph"><a class="header-anchor" href="#3-2-导入和导出不同格式的-graph">¶</a>3.2 导入和导出不同格式的 graph</h3>
+<h4 id="3-2-1-vg-支持的泛基因组格式"><a class="header-anchor" href="#3-2-1-vg-支持的泛基因组格式">¶</a>3.2.1 <code>vg</code> 支持的泛基因组格式</h4>
 <ul>
-<li><code>PackedGraph</code>（.vg）：这种格式是vg的原生格式，优点是可以编辑，但是样品数量足够多或者是泛基因组太复杂时效率不足，尤其是path较多时。</li>
-<li><code>GFA</code>（.gfa）：GFA是一种标准的基于文本的格式，是vg和其他泛基因组工具之间处理数据时最好的格式。vg可以直接对未压缩的GFA文件进行操作，是PackedGraph将泛基因组导入到内存中进行操作的。</li>
-<li><code>GBZ</code>（.gbz）：GBZ是一种高度压缩的格式，可以使用较少的空间存储更多的paths，但是呢不利于编辑等操作。</li>
+<li><code>PackedGraph</code>（<code>.vg</code>）：<code>vg</code> 的原生格式，优点是支持编辑；但当样品数量过多或泛基因组过于复杂（尤其是 <code>path</code> 较多）时，运行效率会不足。</li>
+<li><code>GFA</code>（<code>.gfa</code>）：标准的文本格式，是在 <code>vg</code> 与其他泛基因组工具之间交互处理数据时最理想的格式。<code>vg</code> 可直接对未压缩的 GFA 文件进行操作，底层通过 <code>PackedGraph</code> 将泛基因组载入内存处理。</li>
+<li><code>GBZ</code>（<code>.gbz</code>）：高度压缩的图格式，能以更少的空间存储更多的 <code>paths</code>，但不利于进行编辑等修改操作。</li>
 </ul>
-<p>可以使用下面的命令查看泛基因组的格式：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg stats -F<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="3-2-2-导入泛基因组"><a class="header-anchor" href="#3-2-2-导入泛基因组">¶</a>3.2.2 导入泛基因组</h3>
-<p>通常情况下可以使用<code>vg autoindex</code>从<code>GFA</code>或者是<code>VCF</code>文件构建泛基因组并构建索引，或者是通过<code>Minigraph-Cactus</code>构建泛基因组并建立索引。此外，还可以使用<code>vg convert -g</code>从<code>ODGI</code>或<code>PGGB</code>等工具输出的结果中导入<code>GFA</code>格式的泛基因组。</p>
-<h3 id="3-2-3-导出泛基因组"><a class="header-anchor" href="#3-2-3-导出泛基因组">¶</a>3.2.3 导出泛基因组</h3>
-<p>可以使用<code>vg convert -f</code>将任意格式的<code>grapha</code>转换为GFA格式。<code>vg</code>默认使用<code>V1.1</code>的<code>GFA</code>，<code>paths</code>用<code>W-lines</code>表示；如果使用<code>P-lines</code>的会需要<code>V1.0</code>的<code>GFA</code>，代码是<code>vg convert -fW</code>.</p>
-<h3 id="3-2-4-Path类型"><a class="header-anchor" href="#3-2-4-Path类型">¶</a>3.2.4 Path类型</h3>
-<p><code>GBZ</code>格式可以区分<code>REFERENCE</code>和<code>HAPLOTYPE</code>这两种paths. <code>REFERENCE</code>path可以作为坐标系统，但是需要更多的资源来存储结果。<code>HAPLOTYPE</code>这种path类型是高度压缩的，但是不能用于位置定位查找。在人类泛基因组中（HPRC），来自<code>GRCh38</code>和<code>CHM13</code>的contigs是<code>REFERENCE</code>path，其余样品的contigs是<code>HAPLOTYPE</code>path.</p>
-<p>这两种path的区别被延续到<code>.vg</code>和<code>.gfa</code>格式中，以便想换转换和操作。在<code>.gfa</code>path中，<code>REFERENCE</code>path是<code>P-lines</code>或者是<code>W-lines</code>，对应的样品名称放在了好<code>header</code>中。但是在<code>HPLOTYPE</code>path的<code>W-lines</code>中，样品名称没有在<code>header</code>中。 在<code>.vg</code>中使用特定的命名约定来表示。</p>
-<p>需要注意的是，如果想在<code>.vg</code>中加载大规模的<code>HAPLOTYPE</code>paths，只能用<code>GBZ</code>格式。<code>vg convert -H</code>可以把<code>HAPLOTYPE</code>paths移除。</p>
-<h2 id="3-3-查看graph"><a class="header-anchor" href="#3-3-查看graph">¶</a>3.3 查看graph</h2>
-<p>使用<code>vg view</code>可以把graph转换为多种格式：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># GFA output
+<p>可以使用以下命令查看泛基因组图的格式信息：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg stats <span class="token parameter variable">-F</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="3-2-2-导入泛基因组"><a class="header-anchor" href="#3-2-2-导入泛基因组">¶</a>3.2.2 导入泛基因组</h4>
+<p>通常可以使用 <code>vg autoindex</code> 从 <code>GFA</code> 或 <code>VCF</code> 文件构建泛基因组并生成索引，或者通过 <code>Minigraph-Cactus</code> 完成泛基因组构建与建索引。此外，还可以使用 <code>vg convert -g</code> 从 <code>ODGI</code> 或 <code>PGGB</code> 等工具输出的结果中导入 <code>GFA</code> 格式的泛基因组。</p>
+<h4 id="3-2-3-导出泛基因组"><a class="header-anchor" href="#3-2-3-导出泛基因组">¶</a>3.2.3 导出泛基因组</h4>
+<p>可以使用 <code>vg convert -f</code> 将任意格式的图（graph）转换为 GFA 格式。<code>vg</code> 默认输出 <code>V1.1</code> 版本的 <code>GFA</code>，其中 <code>paths</code> 以 <code>W-lines</code> 表示；如果需要输出使用 <code>P-lines</code> 的 <code>V1.0</code> 版本 <code>GFA</code>，可使用 <code>vg convert -fW</code>。</p>
+<h4 id="3-2-4-Path-类型"><a class="header-anchor" href="#3-2-4-Path-类型">¶</a>3.2.4 Path 类型</h4>
+<p><code>GBZ</code> 格式能够区分 <code>REFERENCE</code> 和 <code>HAPLOTYPE</code> 两种 <code>paths</code>。<code>REFERENCE</code> path 可以作为坐标系统，但需要占用更多存储资源；<code>HAPLOTYPE</code> path 采用高度压缩存储，但不能用于坐标位置定位查找。在人类泛基因组参考联盟（HPRC）中，来自 <code>GRCh38</code> 和 <code>CHM13</code> 的 contigs 属于 <code>REFERENCE</code> path，其余样品的 contigs 则属于 <code>HAPLOTYPE</code> path。</p>
+<p>这两种 path 的区分同样延续到了 <code>.vg</code> 和 <code>.gfa</code> 格式中，以便互相转换和操作。在 <code>.gfa</code> 文件中，<code>REFERENCE</code> path 以 <code>P-lines</code> 或 <code>W-lines</code> 表示，对应的样品名称记录在 <code>header</code> 中；而在 <code>HAPLOTYPE</code> path 的 <code>W-lines</code> 中，样品名称未记录在 <code>header</code> 中。在 <code>.vg</code> 格式中则使用特定的命名约定来表示。</p>
+<p>需要注意的是，如果要在 <code>.vg</code> 相关流程中加载大规模的 <code>HAPLOTYPE</code> paths，只能使用 <code>GBZ</code> 格式。使用 <code>vg convert -H</code> 可以将图中的 <code>HAPLOTYPE</code> paths 移除。</p>
+<h3 id="3-3-查看-graph"><a class="header-anchor" href="#3-3-查看-graph">¶</a>3.3 查看 graph</h3>
+<p>使用 <code>vg view</code> 可以将图转换为多种格式进行查看：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># GFA output
 vg view x.vg &gt;x.gfa
 
 # dot output suitable for graphviz
@@ -436,16 +413,16 @@ cp small/x-s1337-n1.gam x.gam
 
 # json version of binary alignments
 vg view -a x.gam &gt;x.json<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="3-4-Mapping"><a class="header-anchor" href="#3-4-Mapping">¶</a>3.4 Mapping</h2>
-<p>vg中有多个模块可以用于mapping：</p>
+<h3 id="3-4-Mapping（序列比对）"><a class="header-anchor" href="#3-4-Mapping（序列比对）">¶</a>3.4 Mapping（序列比对）</h3>
+<p><code>vg</code> 中包含多个可用于序列比对的模块：</p>
 <ul>
-<li><code>vg giraffe</code>：适合高准确度的短reads，将这些reads比对到graph上，能够保留单倍型信息。</li>
-<li><code>vg map</code>：常用的mapper.</li>
-<li><code>vg mpmap</code>：可以实现<code>multi-path</code>mapping，以便对不确定的局部alignment进行描述。这种方法尤其适用于转录组数据。</li>
+<li><code>vg giraffe</code>：适合高准确度的短 reads，能够将其比对到图上并保留单倍型信息。</li>
+<li><code>vg map</code>：通用的传统图比对工具（mapper）。</li>
+<li><code>vg mpmap</code>：支持多路径比对（<code>multi-path</code> mapping），用于描述存在不确定性的局部比对（alignment），尤其适用于转录组数据。</li>
 </ul>
-<h3 id="3-4-1-vg-giraffe"><a class="header-anchor" href="#3-4-1-vg-giraffe">¶</a>3.4.1 <code>vg giraffe</code></h3>
-<p>使用<code>vg giraffe</code>的第一步是构建索引，最佳方式是<code>vg autoindex</code>. 为了保证<code>vg autoindex</code>能够使用VCF文件中的单倍型信息，可以把VCF文件和对应的线性参考基因组同时给<code>vg autoindex</code>.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># construct the graph and indexes (paths below assume running from `vg/test` directory)
+<h4 id="3-4-1-vg-giraffe"><a class="header-anchor" href="#3-4-1-vg-giraffe">¶</a>3.4.1 <code>vg giraffe</code></h4>
+<p>使用 <code>vg giraffe</code> 的第一步是构建索引，最佳方式是使用 <code>vg autoindex</code>。为保证 <code>vg autoindex</code> 能够利用 VCF 文件中的单倍型信息，需将 VCF 文件与对应的线性参考基因组同时传入 <code>vg autoindex</code>：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># construct the graph and indexes (paths below assume running from `vg/test` directory)
 vg autoindex --workflow giraffe -r small/x.fa -v small/x.vcf.gz -p x
 
 # simulate a bunch of 150bp reads from the graph, into a GAM file of reads aligned to a graph
@@ -453,9 +430,9 @@ vg sim -n 1000 -l 150 -x x.giraffe.gbz -a &gt; x.sim.gam
 # now re-map these reads against the graph, and get BAM output in linear space
 # FASTQ input uses -f instead of -G.
 vg giraffe -Z x.giraffe.gbz -G x.sim.gam -o BAM &gt; aln.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="3-4-2-vg-map"><a class="header-anchor" href="#3-4-2-vg-map">¶</a>3.4.2 <code>vg map</code></h3>
-<p>如果泛基因组的graph表达，那么就需要使用<code>vg index</code>来存储graph，然后使用<code>vg map</code>进行比对。所构建的索引包括graph和特定大小的kmers. 在mapping的时候，可以使用任何比构建索引所用的kmers；当使用的kmers没有成功mapping时，会自动降低kmers来增加mapping的灵敏度。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># construct the graph (paths below assume running from `vg/test` directory)
+<h4 id="3-4-2-vg-map"><a class="header-anchor" href="#3-4-2-vg-map">¶</a>3.4.2 <code>vg map</code></h4>
+<p>如果泛基因组图规模较大，则需要使用 <code>vg index</code> 构建并存储图索引，再使用 <code>vg map</code> 进行比对。所构建的索引包含图结构以及特定长度的 k-mers。在比对时，可以使用不大于建索引所用长度的任意 k-mer；当设定的 k-mer 未能成功比对时，工具会自动缩短 k-mer 长度以提高比对灵敏度：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># construct the graph (paths below assume running from `vg/test` directory)
 vg construct -r small/x.fa -v small/x.vcf.gz &gt; x.vg
 
 # store the graph in the xg/gcsa index pair
@@ -476,28 +453,30 @@ vg surject -x x.xg -b aln.gam &gt; aln.bam
 # or alternatively, surject them to BAM in the call to map
 vg sim -n 1000 -l 150 -x x.xg &gt; x.sim.txt
 vg map -T x.sim.txt -x x.xg -g x.gcsa --surject-to bam &gt; aln.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="3-5-Graph-augmentation"><a class="header-anchor" href="#3-5-Graph-augmentation">¶</a>3.5 Graph augmentation</h2>
-<p>在mapping鉴定到的variation可以反向添加到graph中，这个过程叫做Augmentation（增强）。但是需要注意的是<code>vg augment</code>用于变异鉴定的话还处于试验阶段，不稳定，官方的结果是这种方法不如<code>DeepVariant</code>等线性变异鉴定工具。</p>
-<p><code>Warning</code> Using vg augment for variant calling remains very experimental. It is not at all recommended for structural variant calling, and even for small variants, you will often get much more accurate results (at least on human) by projecting your alignment to BAM and running a linear variant caller such as DeepVariant.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># augment the graph with all variation from the GAM except that implied by soft clips, saving to aug.vg.  aug.gam contains the same reads as aln.gam but mapped to aug.vg
+<h3 id="3-5-Graph-augmentation（图增强）"><a class="header-anchor" href="#3-5-Graph-augmentation（图增强）">¶</a>3.5 Graph augmentation（图增强）</h3>
+<p>比对过程中鉴定到的新变异（variation）可以反向添加到泛基因组图中，这一过程称为图增强（Augmentation）。但需要注意的是，使用 <code>vg augment</code> 进行变异检测目前仍处于实验阶段且不够稳定；官方指出，其效果通常不如 <code>DeepVariant</code> 等线性参考基因组变异检测工具：</p>
+<blockquote>
+<p><strong>Warning</strong>: Using <code>vg augment</code> for variant calling remains very experimental. It is not at all recommended for structural variant calling, and even for small variants, you will often get much more accurate results (at least on human) by projecting your alignment to BAM and running a linear variant caller such as DeepVariant.</p>
+</blockquote>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># augment the graph with all variation from the GAM except that implied by soft clips, saving to aug.vg.  aug.gam contains the same reads as aln.gam but mapped to aug.vg
 vg augment x.vg aln.gam -A aug.gam &gt; aug.vg
 
 # augment the graph with all variation from the GAM, saving each mapping as a path in the graph.
 # softclips of alignment paths are preserved (`-S`).
 # Note, this can be much less efficient than the above example if there are many alignments in the GAM
 vg augment x.vg aln.gam -i -S &gt; aug_with_paths.vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="3-6-Variant-Calling"><a class="header-anchor" href="#3-6-Variant-Calling">¶</a>3.6 Variant Calling</h2>
-<h3 id="3-6-1-read-support"><a class="header-anchor" href="#3-6-1-read-support">¶</a>3.6.1 read support</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># Compute the read support from the GAM
+<h3 id="3-6-Variant-Calling（变异检测）"><a class="header-anchor" href="#3-6-Variant-Calling（变异检测）">¶</a>3.6 Variant Calling（变异检测）</h3>
+<h4 id="3-6-1-Read-support"><a class="header-anchor" href="#3-6-1-Read-support">¶</a>3.6.1 Read support</h4>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># Compute the read support from the GAM
 # -Q 5: ignore mapping and base qualitiy &lt; 5
 vg pack -x x.xg -g aln.gam -Q 5  -o aln.pack
 
 # Generate a VCF from the support.  
 vg call x.xg -k aln.pack &gt; graph_calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>默认情况下<code>vg call</code>会忽略<code>0/0</code>这种类型的变异，这样可以让生成的VCF文件更加紧凑，但是不利于比较不同样本之间的差异。即使使用同一个graph得到的VCF文件也难以比较，因为坐标不同。<code>-a</code>参数可以解决这个问题，添加这个参数之后会对每个<code>snarl</code>进行比对，这时候使用的是相同的坐标体系。输出的结果可以使用<code>bcftools merge -m all</code>进行合并。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg call x.xg -k aln.pack -a &gt; snarl_genotypes.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>如果要考虑reads中新的变异的话，就需要使用augmented后的graph哥GAM.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># Index our augmented graph
+<p>默认情况下，<code>vg call</code> 会忽略 <code>0/0</code> 基因型的变异位点，这虽然能使生成的 VCF 文件更加紧凑，但不利于比较不同样本之间的差异——即使基于同一个图得到的 VCF 文件，也会因位点坐标不一致而难以直接合并对比。添加 <code>-a</code> 参数可以解决这一问题：该参数会对每一个 <code>snarl</code> 进行基因分型并对齐到同一套坐标体系，之后可使用 <code>bcftools merge -m all</code> 合并多个样本的结果：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg call x.xg <span class="token parameter variable">-k</span> aln.pack <span class="token parameter variable">-a</span> <span class="token operator">&gt;</span> snarl_genotypes.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>如果要纳入 reads 中检测到的新变异，则需要使用经过 <code>augment</code> 增强后的图和 GAM 文件：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># Index our augmented graph
 vg index aug.vg -x aug.xg
 
 # Compute the read support from the augmented GAM (ignoring qualitiy &lt; 5, and 1st and last 5bp of each read)
@@ -505,8 +484,8 @@ vg pack -x aug.xg -g aug.gam -Q 5 -s 5 -o aln_aug.pack
 
 # Generate a VCF from the support
 vg call aug.xg -k aln_aug.pack &gt; calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>可以使用类似的步骤对VCF文件中的已知的变异进行基因分型，有个要求是graph必须是使用<code>vg construct -a</code>构建的，<code>vg autoindex</code>和<code>Minigraph-Cactus</code>构建的graph不能用。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># Re-construct the same graph as before but with `-a`
+<p>也可以采用类似步骤对 VCF 文件中的已知变异进行基因分型，但要求图必须是由 <code>vg construct -a</code> 构建的（<code>vg autoindex</code> 和 <code>Minigraph-Cactus</code> 构建的图不适用于此方式）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># Re-construct the same graph as before but with `-a`
 vg construct -r small/x.fa -v small/x.vcf.gz -a &gt; xa.vg
 
 # Index the graph with `-L' to preserve alt paths in the xg
@@ -517,22 +496,24 @@ vg pack -x xa.xg -g aln.gam -o aln.pack
 
 # Genotype the VCF (use -v)
 vg call xa.xg -k aln.pack -v small/x.vcf.gz &gt; genotypes.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>在<code>Calling SNP</code>之间可以先对GAM进行预过滤处理：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># filter secondary and ambiguous read mappings out of the GAM
+<p>在进行 SNP 检测（Calling SNP）之前，可以先对 GAM 文件进行预过滤处理：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># filter secondary and ambiguous read mappings out of the GAM
 vg filter aln.gam -r 0.90 -fu -m 1 -q 15 -D 999 -x x.xg &gt; aln.filtered.gam
 
 # then compute the support from aln.filtered.gam instead of aln.gam in above etc.
 vg pack -x xa.xg -g aln.filtered.gam -o aln.pack
 vg call xa.xg -k aln.pack -v small/x.vcf.gz &gt; genotypes.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>如果graph较大，那么建议将<code>snarls</code>分开进行计算：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg snarls x.xg &gt; x.snarls
+<p>如果泛基因组图较大，建议将 <code>snarls</code> 分开进行计算：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vg snarls x.xg &gt; x.snarls
 
 # load snarls from a file instead of computing on the fly
 vg call x.xg -k aln.pack -r x.snarls &gt; calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>注意：<code>vg augment</code>、<code>vg pack</code>、<code>vg call</code>和<code>vg snarls</code>可以对任意格式的graph进行处理，包括<code>.gfa</code>、<code>.vg</code>、<code>.xg</code>；还能处理<code>vg convert</code>转换后的graph；但是不能处理<code>augment</code>处理后的graph. <code>.vg</code>和<code>.gfa</code>组要最多的内存，graph较大时不建议使用这两种格式。<code>vg pack</code>输出的结果只能和用于构建它的grap一起施用，所以<code>vg pack x.vg -g aln.gam -o x.pack</code>和<code>vg call x.xg -k x.pack</code>不能正常运行。</p>
-<h3 id="3-6-2-Calling-variants-from-paths-in-the-graph"><a class="header-anchor" href="#3-6-2-Calling-variants-from-paths-in-the-graph">¶</a>3.6.2 Calling variants from paths in the graph</h3>
-<p>一个从利用多个基因组比对结构构建的graph中Calling SVs的示例：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># create a graph from a multiple alignment of HLA haplotypes (from vg/test directory)
+<blockquote>
+<p><strong>注意</strong>：<code>vg augment</code>、<code>vg pack</code>、<code>vg call</code> 和 <code>vg snarls</code> 可以处理任意格式的图（包括 <code>.gfa</code>、<code>.vg</code>、<code>.xg</code>），也能处理经 <code>vg convert</code> 转换后的图，但不能处理经 <code>augment</code> 处理后的图。<code>.vg</code> 和 <code>.gfa</code> 占用最多的内存，图较大时不建议使用这两种格式。此外，<code>vg pack</code> 输出的结果只能与生成它时所用的同一个图配合使用，因此类似 <code>vg pack x.vg -g aln.gam -o x.pack</code> 与 <code>vg call x.xg -k x.pack</code> 的跨图混用无法正常运行。</p>
+</blockquote>
+<h4 id="3-6-2-Calling-variants-from-paths-in-the-graph"><a class="header-anchor" href="#3-6-2-Calling-variants-from-paths-in-the-graph">¶</a>3.6.2 Calling variants from paths in the graph</h4>
+<p>以下示例展示了如何从多基因组比对构建的图中检测结构变异（SV）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># create a graph from a multiple alignment of HLA haplotypes (from vg/test directory)
 vg msga -f GRCh38_alts/FASTA/HLA/V-352962.fa -t 1 -k 16 | vg mod -U 10 - | vg mod -c - &gt; hla.vg
 
 # index it
@@ -540,25 +521,25 @@ vg index hla.vg -x hla.xg
 
 # generate a VCF using gi|568815592:29791752-29792749 as the reference contig.  The other paths will be considered as haploid samples
 vg deconstruct hla.xg -e -p "gi|568815592:29791752-29792749" &gt; hla_variants.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>基于<code>.gbz</code>或<code>.gbwt</code>索引的Haplotype paths可以分别使用参数<code>-z</code>和<code>-g</code>指定。使用<code>vg call</code>遇到较大的graph推荐将每个snarls分开计算，使用<code>-r</code>参数进行传参。</p>
-<h2 id="3-7-转录组分析"><a class="header-anchor" href="#3-7-转录组分析">¶</a>3.7 转录组分析</h2>
-<p><code>vg</code>有一些工具可以用于转录组分析，需要用到的是剪切过的graph，也就是将带有注释的剪切点以edges的格式添加到graph中，用到的命令是<code>vg rna</code>. 然后可以使用<code>vg mpmap</code>进行比对。针对单倍型比对定量的工具是<code>rpvg</code>. 最简单是反式就是使用<code>vg autoindex</code>为<code>vg mpmap</code>构建索引。</p>
+<p>基于 <code>.gbz</code> 或 <code>.gbwt</code> 索引的 Haplotype paths 可以分别通过参数 <code>-z</code> 和 <code>-g</code> 指定。当使用 <code>vg call</code> 处理较大的图时，建议将各个 <code>snarls</code> 分开计算，并通过 <code>-r</code> 参数传参。</p>
+<h3 id="3-7-转录组分析"><a class="header-anchor" href="#3-7-转录组分析">¶</a>3.7 转录组分析</h3>
+<p><code>vg</code> 提供了一系列用于转录组分析的工具，需要用到剪接图（spliced graph），即通过 <code>vg rna</code> 命令将带有注释的剪接位点以 <code>edges</code> 的形式添加到图中，随后使用 <code>vg mpmap</code> 进行比对，并配合 <code>rpvg</code> 工具对单倍型比对结果进行定量。最简便的方式是使用 <code>vg autoindex</code> 为 <code>vg mpmap</code> 构建剪接图与索引：</p>
 <ul>
-<li>首先构建剪切graph：</li>
+<li>首先构建剪接泛基因组图及索引：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># Create spliced pangenome graph and indexes for vg mpmap
-vg autoindex --workflow mpmap -t 4 --prefix vg_rna --ref-fasta small/x.fa --vcf small/x.vcf.gz --tx-gff small/x.gtf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># Create spliced pangenome graph and indexes for vg mpmap</span>
+vg autoindex <span class="token parameter variable">--workflow</span> mpmap <span class="token parameter variable">-t</span> <span class="token number">4</span> <span class="token parameter variable">--prefix</span> vg_rna --ref-fasta small/x.fa <span class="token parameter variable">--vcf</span> small/x.vcf.gz --tx-gff small/x.gtf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 <ul>
 <li>然后进行比对：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># Map simulated RNA-seq reads using vg mpmap
-vg mpmap -n rna -t 4 -x vg_rna.spliced.xg -g vg_rna.spliced.gcsa -d vg_rna.spliced.dist -f small/x_rna_1.fq -f small/x_rna_2.fq &gt; mpmap.gamp<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="3-8-Alignment"><a class="header-anchor" href="#3-8-Alignment">¶</a>3.8 Alignment</h2>
-<p>如果graph较小，那么可以使用偏序比对将一条序列比对到graph上：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg align -s CTACTGACAGCAGAAGTTTGCTGTGAAGATTAAATTAGGTGATGCTTG x.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>Note that you don’t have to store the graph on disk at all, you can simply pipe it into the local aligner:</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg construct -r small/x.fa -v small/x.vcf.gz | vg align -s CTACTGACAGCAGAAGTTTGCTGTGAAGATTAAATTAGGTGATGCTTG -<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h1 id="4-常用命令">4 常用命令</h1>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># Map simulated RNA-seq reads using vg mpmap</span>
+vg mpmap <span class="token parameter variable">-n</span> rna <span class="token parameter variable">-t</span> <span class="token number">4</span> <span class="token parameter variable">-x</span> vg_rna.spliced.xg <span class="token parameter variable">-g</span> vg_rna.spliced.gcsa <span class="token parameter variable">-d</span> vg_rna.spliced.dist <span class="token parameter variable">-f</span> small/x_rna_1.fq <span class="token parameter variable">-f</span> small/x_rna_2.fq <span class="token operator">&gt;</span> mpmap.gamp<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="3-8-Alignment（局部序列比对）"><a class="header-anchor" href="#3-8-Alignment（局部序列比对）">¶</a>3.8 Alignment（局部序列比对）</h3>
+<p>当图规模较小时，可以使用偏序比对（partial order alignment）将单条序列直接比对到图上：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg align <span class="token parameter variable">-s</span> CTACTGACAGCAGAAGTTTGCTGTGAAGATTAAATTAGGTGATGCTTG x.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>需要注意的是，并不必将图保存到磁盘上，也可以直接通过管道将其传给局部比对器：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg construct <span class="token parameter variable">-r</span> small/x.fa <span class="token parameter variable">-v</span> small/x.vcf.gz <span class="token operator">|</span> vg align <span class="token parameter variable">-s</span> CTACTGACAGCAGAAGTTTGCTGTGAAGATTAAATTAGGTGATGCTTG -<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="4-常用命令"><a class="header-anchor" href="#4-常用命令">¶</a>4 常用命令</h2>
 <ul>
 <li><code>autoindex</code>: construct graphs and indexes for other tools from common interchange file formats</li>
 <li><code>construct</code>: graph construction</li>
@@ -584,7 +565,7 @@ vg mpmap -n rna -t 4 -x vg_rna.spliced.xg -g vg_rna.spliced.gcsa -d vg_rna.splic
 <li><code>stats</code>: metrics describing graph properties</li>
 </ul>
 <hr>
-<h1 id="5-文献引用">5 文献引用</h1>
+<h2 id="5-文献引用"><a class="header-anchor" href="#5-文献引用">¶</a>5 文献引用</h2>
 <ul>
 <li>when using <code>vg</code></li>
 </ul>
@@ -613,170 +594,163 @@ vg mpmap -n rna -t 4 -x vg_rna.spliced.xg -g vg_rna.spliced.gcsa -d vg_rna.splic
 <li>when using <code>vg haplotypes</code> and/or <code>vg giraffe --haplotype-name</code></li>
 </ul>
 <p><a target="_blank" rel="noopener" href="https://doi.org/10.1101/2023.12.13.571553">https://doi.org/10.1101/2023.12.13.571553</a></p>
-<h1 id="6-详细Wiki">6 详细Wiki</h1>
-<h2 id="6-1-安装vg"><a class="header-anchor" href="#6-1-安装vg">¶</a>6.1 安装vg</h2>
-<p>Linux编译的话推荐gcc-4.9及以上的版本。</p>
+<h2 id="6-详细-Wiki"><a class="header-anchor" href="#6-详细-Wiki">¶</a>6 详细 Wiki</h2>
+<h3 id="6-1-安装-vg"><a class="header-anchor" href="#6-1-安装-vg">¶</a>6.1 安装 vg</h3>
+<p>在 Linux 环境下源码编译 <code>vg</code> 时，建议使用 GCC 4.9 及以上版本。</p>
 <ul>
-<li>安装依赖</li>
+<li><strong>安装依赖</strong></li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo apt-get install build-essential git cmake pkg-config libncurses-dev libbz2-dev  \
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">sudo apt-get install build-essential git cmake pkg-config libncurses-dev libbz2-dev  \
                      protobuf-compiler libprotoc-dev libjansson-dev automake libtool \
                      jq bc rs curl unzip redland-utils librdf-dev bison flex gawk \
                      lzma-dev liblzma-dev liblz4-dev libffi-dev<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li>编译vg</li>
+<li><strong>编译 vg</strong></li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">git clone --recursive https://github.com/vgteam/vg
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">git clone --recursive https://github.com/vgteam/vg
 cd vg
 make -j 4<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li>Docker安装</li>
+<li><strong>Docker 安装</strong></li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">docker pull quay.io/vgteam/vg
-docker run -it vgteam/vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="6-2-vg相关的格式"><a class="header-anchor" href="#6-2-vg相关的格式">¶</a>6.2 vg相关的格式</h2>
-<h3 id="6-2-1-格式总览"><a class="header-anchor" href="#6-2-1-格式总览">¶</a>6.2.1 格式总览</h3>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> pull quay.io/vgteam/vg
+<span class="token function">docker</span> run <span class="token parameter variable">-it</span> vgteam/vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="6-2-vg-相关格式"><a class="header-anchor" href="#6-2-vg-相关格式">¶</a>6.2 vg 相关格式</h3>
+<h4 id="6-2-1-格式总览"><a class="header-anchor" href="#6-2-1-格式总览">¶</a>6.2.1 格式总览</h4>
 <div class="hig-table-wrap"><table>
 <thead>
 <tr>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
+<th>名称</th>
+<th>描述</th>
+<th>扩展名</th>
+<th>状态</th>
+<th>备注</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>名称</td>
-<td>描述</td>
-<td>扩展名</td>
-<td>状态</td>
-<td>备注</td>
-</tr>
-<tr>
 <td>VG Protobuf</td>
-<td>原始 vg 图格式</td>
-<td>.vg</td>
+<td>原始 <code>vg</code> 图格式</td>
+<td><code>.vg</code></td>
 <td>有条件使用</td>
-<td>也可用于存储路径（路径不关联节点与边）。vg v1.40.0 中 vg construct 的默认输出格式（支持增量生成）。可通过 cat 拼接。通常为块 GZIP 压缩，但旧文件可能未压缩。格式为计数前缀的组，每组包含长度前缀的 Protobuf 消息，首个消息标记类型。</td>
+<td>也可用于存储路径（路径不关联节点与边）。<code>vg</code> v1.40.0 中 <code>vg construct</code> 的默认输出格式（支持增量生成），可通过 <code>cat</code> 拼接。通常为块 GZIP 压缩，但旧文件可能未压缩。格式为计数前缀的组，每组包含长度前缀的 Protobuf 消息，首个消息标记类型。</td>
 </tr>
 <tr>
 <td>GBZ</td>
-<td>“GBZ”图格式，通过样本单体型路径遍历压缩存储图</td>
-<td>.gbz</td>
+<td>“GBZ” 图格式，通过样本单体型路径遍历压缩存储图</td>
+<td><code>.gbz</code></td>
 <td>推荐</td>
 <td>整合存储图和海量单体型数据（无需额外 GBWT 文件）。内部由 GBWT 和 GBWTGraph 组成。无法存储未被单体型路径覆盖的边。</td>
 </tr>
 <tr>
 <td>GFA</td>
-<td>图形化片段组装（Graphical Fragment Assembly）：基于文本的图及路径存储格式。</td>
-<td>.gfa</td>
+<td>图形化片段组装（Graphical Fragment Assembly）：基于文本的图及路径存储格式</td>
+<td><code>.gfa</code></td>
 <td>推荐（交换用）</td>
-<td>vg 仅支持 GFA 1.x，不兼容 GFA 2。</td>
+<td><code>vg</code> 仅支持 GFA 1.x，不兼容 GFA 2。</td>
 </tr>
 <tr>
 <td>HashGraph</td>
-<td>基于哈希表的图格式（来自 libbdsg）</td>
-<td>.hg, .vg</td>
+<td>基于哈希表的图格式（来自 <code>libbdsg</code>）</td>
+<td><code>.hg</code>, <code>.vg</code></td>
 <td>推荐</td>
-<td>vg v1.40.0 多数子命令的默认输出格式。</td>
+<td><code>vg</code> v1.40.0 多数子命令的默认输出格式。</td>
 </tr>
 <tr>
 <td>PackedGraph</td>
-<td>基于简洁数据结构的图格式（来自 libbdsg）</td>
-<td>.pg, .vg</td>
+<td>基于简洁数据结构的图格式（来自 <code>libbdsg</code>）</td>
+<td><code>.pg</code>, <code>.vg</code></td>
 <td>推荐（大图适用）</td>
-<td>比 HashGraph 更节省空间，但速度较慢且复杂。</td>
+<td>比 HashGraph 更节省空间，但速度较慢且实现更复杂。</td>
 </tr>
 <tr>
 <td>Memory-Mapped PackedGraph</td>
 <td>支持增量磁盘读取的 PackedGraph 版本</td>
-<td>.mpg?</td>
+<td><code>.mpg</code>?</td>
 <td>试验性</td>
-<td>可能未实际采用（GBZ 解决更重要的核心问题）。</td>
+<td>可能未实际采用（GBZ 已解决更核心的需求）。</td>
 </tr>
 <tr>
 <td>ODGI (vg flavor)</td>
-<td>“优化动态基因组/图实现”（ODGI）格式的 vg 兼容版本。</td>
-<td>.odgi</td>
+<td>“优化动态基因组/图实现”（ODGI）格式的 <code>vg</code> 兼容版本</td>
+<td><code>.odgi</code></td>
 <td>已移除</td>
-<td>旧版 libbdsg 实现的格式与 odgi 项目不兼容，故被移除。</td>
+<td>旧版 <code>libbdsg</code> 实现的格式与 <code>odgi</code> 项目不兼容，故被移除。</td>
 </tr>
 <tr>
 <td>XG</td>
-<td>压缩的不可变图格式（名称无实际含义）。</td>
-<td>.xg</td>
+<td>压缩的不可变图格式（名称无实际含义）</td>
+<td><code>.xg</code></td>
 <td>有条件使用</td>
 <td>PackedGraph 更优，但部分工具仍依赖旧版 XG。</td>
 </tr>
 <tr>
 <td>GBWTGraph</td>
-<td>将 GBWT 转译为图的补充文件（需结合 GBWT 文件使用）。</td>
-<td>.gg</td>
+<td>将 GBWT 转译为图的补充文件（需结合 GBWT 文件使用）</td>
+<td><code>.gg</code></td>
 <td>已弃用</td>
 <td>仅存节点序列，需配合单体型 GBWT 文件使用。</td>
 </tr>
 <tr>
 <td>VG JSON</td>
-<td>VG Protobuf 的 JSON 版本（Protobuf 图对象转为 JSON）。</td>
-<td>.json</td>
+<td>VG Protobuf 的 JSON 版本（Protobuf 图对象转为 JSON）</td>
+<td><code>.json</code></td>
 <td>有条件使用</td>
-<td>适合通过 jq 分析小图，或导入不支持 libbdsg/libvgio 的工具。一般推荐用 GFA 替代。</td>
+<td>适合通过 <code>jq</code> 分析小图，或导入不支持 <code>libbdsg</code>/<code>libvgio</code> 的工具。一般推荐用 GFA 替代。</td>
 </tr>
 <tr>
 <td>Indexed VG Protobuf</td>
-<td>带索引的有序 VG Protobuf 格式（支持随机访问）。</td>
-<td>.sorted.vg</td>
+<td>带索引的有序 VG Protobuf 格式（支持随机访问）</td>
+<td><code>.sorted.vg</code></td>
 <td>已弃用</td>
 <td>从未普及，已被 Memory-Mapped PackedGraph 取代。</td>
 </tr>
 <tr>
 <td>FASTA</td>
 <td>存储 DNA 序列的 FASTA 格式</td>
-<td>.fa, .fasta, .fna</td>
+<td><code>.fa</code>, <code>.fasta</code>, <code>.fna</code></td>
 <td>推荐（线性参考）</td>
-<td>vg 可将其构造为线性参考基因组。</td>
+<td><code>vg</code> 可将其构造为线性参考基因组图。</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>vg</code>的很多文件格式都不能直接查看，需要使用<code>vg view</code>等才能查看；还有一些为0或者是没有设置的值夜不会展示。</p>
-<h3 id="6-2-2-格式框架"><a class="header-anchor" href="#6-2-2-格式框架">¶</a>6.2.2 格式框架</h3>
-<p>在<code>vg</code>中，<code>.vg</code>表示graph，<code>.gam</code>表示reads alignment的结果。对graph，每个message是一部分graph；对reads，每一条message是一个alignment.</p>
-<h3 id="6-2-3-vg格式"><a class="header-anchor" href="#6-2-3-vg格式">¶</a>6.2.3 .vg格式</h3>
-<p><code>.vg</code>格式是<code>HashGraph</code>、<code>PackedGraph</code>或<code>Protobuf graph</code> 三种graph的格式。这三种格式的graph都可以被vg调用。现在<code>.vg</code>格式用的较多的是<code>HashGraph</code>或<code>PackedGraph</code>. 可以使用<code>vg view</code>查看GFA格式文件，使用<code>graphviz</code>查看pdf中的graph. 此外，也可以使用<code>vg mod</code>来编辑graph，但是通常的操作是先建立索引再进行操作。</p>
-<h3 id="6-2-4-graph术语"><a class="header-anchor" href="#6-2-4-graph术语">¶</a>6.2.4 graph术语</h3>
+<p><code>vg</code> 的多数二进制文件无法直接阅读，需借助 <code>vg view</code> 等命令查看；此外，值为 <code>0</code> 或未设置的字段通常也不会显示。</p>
+<h4 id="6-2-2-格式框架"><a class="header-anchor" href="#6-2-2-格式框架">¶</a>6.2.2 格式框架</h4>
+<p>在 <code>vg</code> 中，<code>.vg</code> 表示变异图（graph），<code>.gam</code> 表示读段比对（reads alignment）结果。对图文件而言，每条 Protobuf 消息代表图的一部分；对比对文件而言，每条消息代表一条读段的比对结果。</p>
+<h4 id="6-2-3-vg-格式"><a class="header-anchor" href="#6-2-3-vg-格式">¶</a>6.2.3 .vg 格式</h4>
+<p><code>.vg</code> 扩展名可用于表示 <code>HashGraph</code>、<code>PackedGraph</code> 或 <code>Protobuf graph</code> 三种图格式，三者均可被 <code>vg</code> 直接调用，目前较常用的是 <code>HashGraph</code> 和 <code>PackedGraph</code>。可以使用 <code>vg view</code> 将图转换为 GFA 格式查看，或结合 <code>graphviz</code> 渲染输出为 PDF 图形。此外，也可使用 <code>vg mod</code> 编辑图结构，但常规工作流通常先构建索引再进行后续操作。</p>
+<h4 id="6-2-4-图（graph）相关术语"><a class="header-anchor" href="#6-2-4-图（graph）相关术语">¶</a>6.2.4 图（graph）相关术语</h4>
 <ul>
-<li><code>reference graph</code>：表示含有参考基因组和相对于参考基因组的变异信息的graph，一个FASTA文件+VCF文件。</li>
-<li><code>flat graph</code>：只包含参考基因组的graph. 因为没有bubbles，所以叫<code>flat</code>.</li>
-<li><code>augmented graph</code>：一个graph被reads mapping以后得到的graph. <code>augmented graph</code>是<code>vg genotype</code>的基础。</li>
-<li><code>sample graph</code>：含有一个或多个样品的variation的graph. 例如几个组装的基因组构建的graph，或者是单样品的reads augmented的<code>flat graph</code>.</li>
+<li><code>reference graph</code>：同时包含参考基因组以及相对于参考基因组变异信息的图，通常由 FASTA 文件和 VCF 文件共同构建。</li>
+<li><code>flat graph</code>：仅包含参考基因组的图。由于不存在气泡（bubbles）结构，称为 <code>flat</code>。</li>
+<li><code>augmented graph</code>：将读段比对到图上并整合比对信息后得到的增强图。<code>augmented graph</code> 是执行 <code>vg genotype</code> 的基础。</li>
+<li><code>sample graph</code>：包含单个或多个样本变异信息的图。例如由多个组装基因组构建的图，或由单个样本的读段增强 <code>flat graph</code> 后得到的图。</li>
 </ul>
-<h3 id="6-2-5-xg-XG-lightweight-graph-path-index"><a class="header-anchor" href="#6-2-5-xg-XG-lightweight-graph-path-index">¶</a>6.2.5 .xg (XG lightweight graph / path index)</h3>
-<p>XG可以理解为用于构建索引的graph的轻量版。<code>.xg</code>包含graph的paths、nodes和edges，但是不包含对应的序列，也就是说graph的结构被保留下来，但是真实的序列被删除了。这种格式和原始格式之间的转换是很复杂的，但是使用时只需要记住：这种模式是用来查询用的，比如两个nodes之间的距离、获取相邻的两个nodes、计算nodes的degree，而所有的这些仅仅只是用到了原始graph的索引。<code>.xg</code>格式的索引可以用来mapping reads，也可以加速某些功能模块，这样就不用在原始的graph上进行操作。</p>
-<h3 id="6-2-6-gcsa-GCSA-generalized-compressed-suffix-array-index"><a class="header-anchor" href="#6-2-6-gcsa-GCSA-generalized-compressed-suffix-array-index">¶</a>6.2.6 .gcsa (GCSA generalized compressed suffix array index)</h3>
-<p><code>GCSA/GCSA2</code>索引和<code>bwq index</code>生成的<code>.sa</code>文件是一样的。这个文件里面包含一个后缀数组，可以快速查询特定序列在graph中的位置。我们可以使用这种方法将reads mapping到graph上，这时候就可以看到GSCA索引的出现。</p>
-<h3 id="6-2-7-gam（vg的BAM文件）"><a class="header-anchor" href="#6-2-7-gam（vg的BAM文件）">¶</a>6.2.7 .gam（vg的BAM文件）</h3>
-<p><code>.gam</code>就是vg的<code>BAM</code>文件，包含了某个read mapping到graph上的相对位置。这种格式支持双末端的reads. 可以使用<code>vg view</code>查看。这种格式也可以转换为JSON格式：</p>
+<h4 id="6-2-5-xg（XG-轻量级图-路径索引）"><a class="header-anchor" href="#6-2-5-xg（XG-轻量级图-路径索引）">¶</a>6.2.5 .xg（XG 轻量级图 / 路径索引）</h4>
+<p>XG 可理解为用于索引的轻量级图表示。<code>.xg</code> 文件保留了图中的路径（paths）、节点（nodes）和边（edges），但去除了完整的序列信息（保留图拓扑结构而省略原始序列存储）。该格式与原始图格式之间的转换较为复杂，使用上只需把握其核心用途：专为快速图查询而设计，例如计算两个节点间的距离、获取相邻节点或统计节点度（degree），这些操作仅凭 <code>.xg</code> 索引即可完成。<code>.xg</code> 索引既可用于读段比对，也能显著加速各类查询分析模块，避免直接对庞大的原始图进行操作。</p>
+<h4 id="6-2-6-gcsa（GCSA-广义压缩后缀数组索引）"><a class="header-anchor" href="#6-2-6-gcsa（GCSA-广义压缩后缀数组索引）">¶</a>6.2.6 .gcsa（GCSA 广义压缩后缀数组索引）</h4>
+<p><code>GCSA/GCSA2</code> 索引的作用与 <code>bwa index</code> 生成的 <code>.sa</code> 文件类似，内部包含后缀数组结构，能够快速定位特定序列在图中的位置。将读段比对到变异图时，便需要依赖 GCSA 索引进行种子匹配。</p>
+<h4 id="6-2-7-gam（vg-的-BAM-等价格式）"><a class="header-anchor" href="#6-2-7-gam（vg-的-BAM-等价格式）">¶</a>6.2.7 .gam（vg 的 BAM 等价格式）</h4>
+<p><code>.gam</code> 相当于 <code>vg</code> 体系中的 <code>BAM</code> 文件，记录了读段比对到图上的相对位置，并原生支持双端（paired-end）读段。可使用 <code>vg view</code> 查看其内容，也可将其转换为 JSON 格式：</p>
 <ul>
-<li>一行一个记录，可以是一个read，是一个JSON对象；</li>
-<li>当一个值是<code>0/NULL/false</code>时不存储在JSON文件中。</li>
+<li>每行对应一条记录（通常为一条读段），即一个独立的 JSON 对象；</li>
+<li>当字段值为 <code>0</code>、<code>NULL</code> 或 <code>false</code> 时，不会写入 JSON 输出中。</li>
 </ul>
-<h3 id="6-2-8-gam-index-GAM-索引）"><a class="header-anchor" href="#6-2-8-gam-index-GAM-索引）">¶</a>6.2.8 .gam.index (GAM 索引）</h3>
-<p><code>GAM</code>问价有个问题就是没有隐含的序列顺序。可以使用GAM索引来查询reads，这样就不用遍历整个GAM文件。也就是说当我们想提取mapping到特定位置的所有reads或者根据位置来排序reads，那就可以用GAM索引。</p>
-<p>GAM索引的本质是一个RocksDB数据库。这样的好处是不用讲GAM文件放入到内存中，而是存在磁盘上，这样的一个坏处是可能速度较慢。</p>
-<h3 id="6-2-9-dot（DOT-format-for-graphtools-viz）"><a class="header-anchor" href="#6-2-9-dot（DOT-format-for-graphtools-viz）">¶</a>6.2.9 .dot（DOT format for graphtools viz）</h3>
-<p>DOT是graph可视化工具graphtools的标准格式，可以直观地读取，但是这种文件最大的用处是作为<code>vg</code>和PDF或SVG的中间文件。</p>
-<h3 id="6-2-10-GFA（Graph-Fragment-Assembly-format）"><a class="header-anchor" href="#6-2-10-GFA（Graph-Fragment-Assembly-format）">¶</a>6.2.10 GFA（Graph Fragment / Assembly format）</h3>
-<p>GFA可以方便graph数据在不同的程序之间来回交换，包括比对工具、泛基因组工具和可视化工具等。应该说GFA就是构建graph-based工具的关键。另外一个优势是GFA是可读的。</p>
-<h3 id="6-2-11-vg扩展到GFA"><a class="header-anchor" href="#6-2-11-vg扩展到GFA">¶</a>6.2.11 vg扩展到GFA</h3>
-<p>vg能够调用GFA和RGFA文件，vg也能支持一些非标准的GFA标准。其中一个就是GFA头部的<code>RS</code>标签，vg将这个解释为空格分隔的参考样本。</p>
-<h3 id="6-2-12-矢量化"><a class="header-anchor" href="#6-2-12-矢量化">¶</a>6.2.12 矢量化</h3>
-<p>使用<code>vg vectorize</code>构建用于机器学习的向量化输出。</p>
-<h2 id="6-3-基础用法"><a class="header-anchor" href="#6-3-基础用法">¶</a>6.3 基础用法</h2>
-<h3 id="6-3-1-用法总览"><a class="header-anchor" href="#6-3-1-用法总览">¶</a>6.3.1 用法总览</h3>
+<h4 id="6-2-8-gam-index（GAM-索引）"><a class="header-anchor" href="#6-2-8-gam-index（GAM-索引）">¶</a>6.2.8 .gam.index（GAM 索引）</h4>
+<p><code>.gam</code> 文件本身没有隐含的序列位置顺序。为了在不遍历整个 <code>.gam</code> 文件的前提下按图位置检索读段，需要构建 GAM 索引。当需要提取比对到特定区域的所有读段，或按位置对读段进行排序时，即可使用 GAM 索引。</p>
+<p>GAM 索引的底层是一个 RocksDB 数据库，因此无需将整个 <code>.gam</code> 文件全部载入内存，而是直接存储在磁盘上；相应地，其磁盘随机访问速度相对较慢。</p>
+<h4 id="6-2-9-dot（用于-graphtools-可视化的-DOT-格式）"><a class="header-anchor" href="#6-2-9-dot（用于-graphtools-可视化的-DOT-格式）">¶</a>6.2.9 .dot（用于 graphtools 可视化的 DOT 格式）</h4>
+<p>DOT 是图可视化工具 <code>graphtools</code>（Graphviz）的标准文本格式，既可直接阅读，也常作为 <code>vg</code> 导出 PDF 或 SVG 矢量图时的中间格式。</p>
+<h4 id="6-2-10-GFA（Graph-Fragment-Assembly-格式）"><a class="header-anchor" href="#6-2-10-GFA（Graph-Fragment-Assembly-格式）">¶</a>6.2.10 GFA（Graph Fragment / Assembly 格式）</h4>
+<p>GFA 是图基因组领域的通用交换格式，便于在不同工具（包括图比对工具、泛基因组分析工具及可视化工具）之间流转数据，是构建图基因组生态工具链的关键桥梁。同时，GFA 为纯文本格式，具有良好的可读性。</p>
+<h4 id="6-2-11-vg-对-GFA-的扩展支持"><a class="header-anchor" href="#6-2-11-vg-对-GFA-的扩展支持">¶</a>6.2.11 vg 对 GFA 的扩展支持</h4>
+<p><code>vg</code> 支持读取 GFA 与 rGFA 文件，同时兼容部分非标准扩展。例如，对于 GFA 文件头中的 <code>RS</code> 标签，<code>vg</code> 会将其解析为空格分隔的参考样本列表。</p>
+<h4 id="6-2-12-矢量化"><a class="header-anchor" href="#6-2-12-矢量化">¶</a>6.2.12 矢量化</h4>
+<p>可使用 <code>vg vectorize</code> 将比对或图特征转换为向量化输出，以便用于后续机器学习分析。</p>
+<h3 id="6-3-基础用法"><a class="header-anchor" href="#6-3-基础用法">¶</a>6.3 基础用法</h3>
+<h4 id="6-3-1-用法总览"><a class="header-anchor" href="#6-3-1-用法总览">¶</a>6.3.1 用法总览</h4>
 <p><img src="https://cdn.nlark.com/yuque/0/2025/svg/23014278/1740563412069-f6598098-2736-4f30-9cab-c681e653054d.svg" alt="" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 构建
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># 构建
 vg construct -r reference.fa -v variants.vcf.gz &gt; graph.vg 
 
 # 索引
@@ -790,100 +764,100 @@ vg augment -a pileup -Z samp.trans -S samp.support graph.vg mapped.gam &gt; samp
 
 # Calling
 vg call -z samp.trans -s samp.support samp.aug.vg &gt; calls.vcf <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="6-3-2-构建泛基因组"><a class="header-anchor" href="#6-3-2-构建泛基因组">¶</a>6.3.2 构建泛基因组</h3>
-<p>在vg中构建泛基因组通常有两种方法，如果有参考基因组，直接使用<code>vg construct</code>即可。可以只使用一个参考基因组构建graph，这样构建的graph是没有bubbles，因为是自己比对到自己，所以不会产生bubbles.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg construct -r reference.fa &gt; ref.vg # a 'flat' graph, in vg parlance. One that contains no bubbles.<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>但如果只是构建这样的一个graph，那没啥意思，bwa也可以完成这个工作。真正需要的是利用一些先验信息（例如VCF文件中的变异信息）来mapping目的reads，这样做的目的是能够获得更好的mapping结果同时重新发现一些已知的变异。如果有一个使用了这个基因组得到的VCF文件，那么就可以构建这样的graph. 构建之前需要先压缩VCF文件并构建索引：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">bgzip variants.vcf &amp;&amp; tabix variants.vcf.gz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>然后开售构建graph：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg construct -r reference.fa -v var
-iants.vcf.gz &gt; graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>需要注意的是这一步同样需要构建参考基因组的索引，如果没有索引文件的话vg会自动创建。</p>
-<p>可以使用<code>-R</code>参数指定对哪条染色体进行graph构建。理论上来说只要是 <code>samtools-format region specifier</code>都可以，但是通常是针对整条染色体进行构建。下面的代码是对人类基因组的染色体分批进行graph构建：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">ref=hs37d5.fa
+<h4 id="6-3-2-构建泛基因组"><a class="header-anchor" href="#6-3-2-构建泛基因组">¶</a>6.3.2 构建泛基因组</h4>
+<p>在 <code>vg</code> 中构建泛基因组图主要有两种方式。若已有参考基因组，可直接使用 <code>vg construct</code>。如果仅输入单一参考基因组，由于不存在序列分歧，生成的图中将不包含气泡（bubbles）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg construct <span class="token parameter variable">-r</span> reference.fa <span class="token operator">&gt;</span> ref.vg <span class="token comment"># 在 vg 术语中称为 flat graph，即不含气泡的图</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>仅用单一参考基因组构建图并不能体现图基因组的优势，传统线性比对工具（如 BWA）即可胜任此类任务。更常见的做法是结合先验变异信息（如 VCF 文件中的已知变异）构建变异图，从而提升读段比对率并重新检出已知变异。</p>
+<p>若已有基于该参考基因组的 VCF 文件，需先对其进行压缩和建索引：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">bgzip variants.vcf <span class="token operator">&amp;&amp;</span> tabix variants.vcf.gz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>随后开始构建变异图：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg construct <span class="token parameter variable">-r</span> reference.fa <span class="token parameter variable">-v</span> variants.vcf.gz <span class="token operator">&gt;</span> graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>注意，该步骤同样依赖参考基因组的索引（<code>.fai</code>）；若当前目录下缺少索引文件，<code>vg</code> 会自动生成。</p>
+<p>此外，可通过 <code>-R</code> 参数指定仅对某条染色体或特定区间构建图。理论上支持任何符合 <code>samtools</code> 区域格式（region specifier）的坐标写法，但实际中通常按整条染色体分别构建。以下示例展示如何按染色体分批构建人类基因组变异图：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">ref=hs37d5.fa
 vars=ALL.wgs.phase3_shapeit2_mvncall_integrated_v5b.20130502.sites.vcf.gz
 
 echo constructing graph
 (seq 1 22; echo X; echo Y) | parallel -j 24 "time vg construct -C -R {} -r $ref -v $vars -t 1 -m 32 &gt;{}.vg"<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="6-3-3-vg-msga替换vg-construct"><a class="header-anchor" href="#6-3-3-vg-msga替换vg-construct">¶</a>6.3.3 vg msga替换vg construct</h3>
-<p>如果没有参考基因组，但是有polished的long reads，这时可以考虑使用<code>vg msga</code>进行逐步组装并构建graph：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg msga -f polished_contigs.fa &gt; graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>具体实现的步骤如下：</p>
+<h4 id="6-3-3-使用-vg-msga-替代-vg-construct"><a class="header-anchor" href="#6-3-3-使用-vg-msga-替代-vg-construct">¶</a>6.3.3 使用 vg msga 替代 vg construct</h4>
+<p>若没有线性参考基因组，但拥有经过纠错抛光（polished）的长读段或重叠群（contigs），可以使用 <code>vg msga</code> 进行多序列渐进比对来构建图：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg msga <span class="token parameter variable">-f</span> polished_contigs.fa <span class="token operator">&gt;</span> graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>其内部执行流程如下：</p>
 <ul>
-<li>使用第一条read构建一个 <code>flat graph</code></li>
-<li>将第二条read比对到这个graph上</li>
-<li>合并新的paths</li>
-<li>对graph重新构建索引并重复上两步步骤</li>
+<li>使用第一条序列构建初始的 <code>flat graph</code>；</li>
+<li>将下一条序列比对到当前图上；</li>
+<li>将新比对结果合并为图中的新路径；</li>
+<li>重新构建图索引并重复上述比对与合并步骤，直至所有序列处理完毕。</li>
 </ul>
-<h3 id="6-3-4-构建graph索引"><a class="header-anchor" href="#6-3-4-构建graph索引">¶</a>6.3.4 构建graph索引</h3>
-<p>对泛基因组的graph构建索引和线性基因组构建索引类似，之所以构建索引是为了在后续的mapping等过程中更有效地查找泛基因组中的相关序列。</p>
-<h4 id="6-3-4-1-xg索引"><a class="header-anchor" href="#6-3-4-1-xg索引">¶</a>6.3.4.1 xg索引</h4>
-<p><code>xg</code>格式的索引能够存储一个graph中的nodes、edges和paths. 构建完索引后就可以将graph加载到内存中进行mapping等处理，可以使用更少的内存和更少的时间，也可以更有效地查询graph中的paths. 构建的命令如下：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg index -x graph.xg graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h4 id="6-3-4-2-GCSA2索引"><a class="header-anchor" href="#6-3-4-2-GCSA2索引">¶</a>6.3.4.2 GCSA2索引</h4>
-<p>GCSA2是<code>Generalized Compressed Suffix Array</code>的标准，可以理解为graph BWT index，类似于bwa生成的索引。可以很快速地查询特定序列在graph中的位置。例如，如果我们想查看<code>GATTACA</code>这个序列是否存在于所构建的graph中，这时使用GCSA2索引就可以查询到这个序列在graph中的位置。构建GCSA2索引时需要一个基于<code>pruned de Bruijn graph</code>的kmer参数。可以使用下面的命令构建GCSA2索引：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg index -g graph.gcsa graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>运行这个代码会生成两个文件：<code>graph.gcsa</code>和<code>graph.gcsa.lcp</code>. 这两个文件必须都存在，才能保证后续使用时不报错。</p>
-<p>针对大型且复杂的graph，例如1000个基因组构建的全基因组graph，就不可能使用所有的kmers来构建GCSA2索引。这种情况就需要在构建索引前先对graph进行修剪，保证每个复杂区域只有一个<code>non-combinatorially-exploding subgraph</code>.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg prune -r graph.vg &gt; graph.pruned.vg
-vg index -g graph.gcsa graph.pruned.vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>更多的使用方法参考：</p>
-<p><a target="_blank" rel="noopener" href="https://github.com/vgteam/vg/wiki/Working-with-a-whole-genome-variation-graph">https://github.com/vgteam/vg/wiki/Working-with-a-whole-genome-variation-graph</a></p>
-<h4 id="6-3-4-3-GBWT索引"><a class="header-anchor" href="#6-3-4-3-GBWT索引">¶</a>6.3.4.3 GBWT索引</h4>
-<p>如果输入的VCF文件包含单倍型信息，那么可以将单倍型信息加入到GBWT索引中，以获得更多的信息。GBWT能够存储大量的单倍型信息。构建索引的方法类似于XG索引。GBET索引需要XG索引的信息，所以这两中格式的索引必须同步生成。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg index -x graph.xg -G graph.gbwt -v variants.vcf.gz graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>如果有了GBWT索引，那就可以对单倍型进行修剪处理来构建GCSA索引：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg prune -u -g graph.gbwt graph.vg &gt; graph.pruned.vg
-vg index -g graph.gcsa graph.pruned.vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h3 id="6-3-5-Mapping-reads"><a class="header-anchor" href="#6-3-5-Mapping-reads">¶</a>6.3.5 Mapping reads</h3>
-<p>vg的mapping算法是MEM（maximal exact match），对应的模块是<code>vg map</code>. 不同的输入数据使用不同的命令，需要xg和GCSA这两种格式的索引，如果有GBWT索引的话也可以加入到其中，命令为<code>--gbwt-name graph.gbwt</code>.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Single end reads in a single FASTQ
+<h4 id="6-3-4-构建图索引"><a class="header-anchor" href="#6-3-4-构建图索引">¶</a>6.3.4 构建图索引</h4>
+<p>与线性基因组比对前需建立索引类似，泛基因组图在比对和变异检测前也需构建多种索引，以加速图上序列的检索与定位。</p>
+<h4 id="6-3-4-1-XG-索引"><a class="header-anchor" href="#6-3-4-1-XG-索引">¶</a>6.3.4.1 XG 索引</h4>
+<p><code>xg</code> 索引存储了图中的节点、边和路径拓扑信息。构建完成后，比对等模块只需将该轻量级索引加载至内存，即可在更低内存占用下更高效地查询图路径。构建命令如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg index <span class="token parameter variable">-x</span> graph.xg graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="6-3-4-2-GCSA2-索引"><a class="header-anchor" href="#6-3-4-2-GCSA2-索引">¶</a>6.3.4.2 GCSA2 索引</h4>
+<p>GCSA2（Generalized Compressed Suffix Array）可理解为图结构上的 BWT 索引，作用类似于 <code>bwa</code> 生成的后缀数组索引，能够快速查询特定序列（如 <code>GATTACA</code>）在图中的分布位置。构建 GCSA2 索引时，需要基于修剪后的德布鲁因图（pruned de Bruijn graph）提取 <em>k</em>-mer。基本构建命令如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg index <span class="token parameter variable">-g</span> graph.gcsa graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>该命令会同时生成 <code>graph.gcsa</code> 和 <code>graph.gcsa.lcp</code> 两个文件，后续使用时两者必须成对存在，否则会报错。</p>
+<p>对于规模庞大且高度复杂的全基因组图（例如由上千个基因组构建的图），无法直接穷举所有 <em>k</em>-mer 构建 GCSA2 索引。此时需先对图进行修剪（prune），确保每个复杂局部仅保留不引发组合爆炸的子图（non-combinatorially-exploding subgraph）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg prune <span class="token parameter variable">-r</span> graph.vg <span class="token operator">&gt;</span> graph.pruned.vg
+vg index <span class="token parameter variable">-g</span> graph.gcsa graph.pruned.vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>更多全基因组变异图操作细节可参考官方 Wiki：<a target="_blank" rel="noopener" href="https://github.com/vgteam/vg/wiki/Working-with-a-whole-genome-variation-graph">https://github.com/vgteam/vg/wiki/Working-with-a-whole-genome-variation-graph</a></p>
+<h4 id="6-3-4-3-GBWT-索引"><a class="header-anchor" href="#6-3-4-3-GBWT-索引">¶</a>6.3.4.3 GBWT 索引</h4>
+<p>若输入的 VCF 文件包含单倍型（haplotype）分型信息，可将其编码至 GBWT 索引中以保留更丰富的群体单倍型结构，从而提升后续比对与分型效果。GBWT 索引依赖 XG 索引提供的图结构信息，因此通常与 XG 索引同步生成：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg index <span class="token parameter variable">-x</span> graph.xg <span class="token parameter variable">-G</span> graph.gbwt <span class="token parameter variable">-v</span> variants.vcf.gz graph.vg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>在拥有 GBWT 索引后，还可以基于已知单倍型路径对图进行保留单倍型的修剪（unfolding/pruning），再构建 GCSA2 索引：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg prune <span class="token parameter variable">-u</span> <span class="token parameter variable">-g</span> graph.gbwt graph.vg <span class="token operator">&gt;</span> graph.pruned.vg
+vg index <span class="token parameter variable">-g</span> graph.gcsa graph.pruned.vg<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h4 id="6-3-5-读段比对（Mapping-reads）"><a class="header-anchor" href="#6-3-5-读段比对（Mapping-reads）">¶</a>6.3.5 读段比对（Mapping reads）</h4>
+<p><code>vg map</code> 模块基于最大精确匹配（MEM，maximal exact match）算法将读段比对到变异图上。执行比对需要提供 XG 与 GCSA 索引；若已构建 GBWT 单倍型索引，也可通过 <code>--gbwt-name graph.gbwt</code> 一并传入：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">## Single end reads in a single FASTQ
 vg map -x index.xg -g index.gcsa -f reads.fq &gt; mapped.gam
 ## Paired end reads interleaved in a single FASTQ
 vg map -x index.xg -g index.gcsa -f reads.fq -i &gt; mapped.gam
 ## Paired end reads in paired FASTQs
 vg map -x index.xg -g index.gcsa -f reads1.fq -f reads2.fq &gt; mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="6-3-6-Calling-variants"><a class="header-anchor" href="#6-3-6-Calling-variants">¶</a>6.3.6 Calling variants</h3>
+<h4 id="6-3-6-变异检测（Calling-variants）"><a class="header-anchor" href="#6-3-6-变异检测（Calling-variants）">¶</a>6.3.6 变异检测（Calling variants）</h4>
 <h4 id="6-3-6-1-vg-call"><a class="header-anchor" href="#6-3-6-1-vg-call">¶</a>6.3.6.1 vg call</h4>
-<p><code>vg call</code>依赖于<code>samtools pileup</code>格式结构，是vg中推荐的方法。实现这个方法的本质是先对graph进行增强，再使用augmented的graph来生成变异图谱。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg augment -a pileup -Z samp.trans -S samp.support graph.vg mapped.gam &gt; samp.aug.vg
-vg call -z samp.trans -s samp.support samp.aug.vg &gt; calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p><code>vg call</code> 基于类似 <code>samtools pileup</code> 的支持度统计结构，是目前 <code>vg</code> 官方推荐的变异检测方法。其核心思路是先利用比对结果对原始图进行增强（augment），再基于增强后的图进行基因型推断与变异输出：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg augment <span class="token parameter variable">-a</span> pileup <span class="token parameter variable">-Z</span> samp.trans <span class="token parameter variable">-S</span> samp.support graph.vg mapped.gam <span class="token operator">&gt;</span> samp.aug.vg
+vg call <span class="token parameter variable">-z</span> samp.trans <span class="token parameter variable">-s</span> samp.support samp.aug.vg <span class="token operator">&gt;</span> calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 <h4 id="6-3-6-2-vg-genotype"><a class="header-anchor" href="#6-3-6-2-vg-genotype">¶</a>6.3.6.2 vg genotype</h4>
-<p><code>vg genotype</code>使用类似FreeBayes的方法，但是得到的结果并不是很准确。第一步先对GAM文件构建索引，然后再识别鉴定变异。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg index -d mapped.gam.index -N mapped.gam
-vg genotype -v graph.vg mapped.gam.index/ &gt; calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>生成的VCF文件是未排序的，需要使用vcflib对其进行排序。</p>
-<h1 id="7-Mapping-long-reads-with-Giraffe">7 Mapping long reads with Giraffe</h1>
-<p>使用<code>vg giraffe</code>进行长reads比对。</p>
-<h2 id="7-1-构建索引"><a class="header-anchor" href="#7-1-构建索引">¶</a>7.1 构建索引</h2>
-<p>虽然<code>vg giraffe</code>会自动构建索引，但是还是建议预先构建对应的索引文件：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg autoindex --workflow lr-giraffe --prefix hprc-v1.1-mc-chm13.d9 --gbz hprc-v1.1-mc-chm13.d9.gbz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>会生成这样一些文件：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">hprc-v1.1-mc-chm13.d9.dist
+<p><code>vg genotype</code> 采用类似 FreeBayes 的策略，但整体准确度通常不如 <code>vg call</code>。该流程需先对 <code>.gam</code> 文件建立索引，再执行变异识别：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg index <span class="token parameter variable">-d</span> mapped.gam.index <span class="token parameter variable">-N</span> mapped.gam
+vg genotype <span class="token parameter variable">-v</span> graph.vg mapped.gam.index/ <span class="token operator">&gt;</span> calls.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>需要注意，<code>vg genotype</code> 输出的 VCF 文件默认未排序，通常需借助 <code>vcflib</code> 等工具完成排序。</p>
+<h2 id="7-使用-Giraffe-比对长读长（Mapping-long-reads-with-Giraffe）"><a class="header-anchor" href="#7-使用-Giraffe-比对长读长（Mapping-long-reads-with-Giraffe）">¶</a>7 使用 Giraffe 比对长读长（Mapping long reads with Giraffe）</h2>
+<p><code>vg giraffe</code> 支持高效的长读段（long reads）图比对。</p>
+<h3 id="7-1-构建索引"><a class="header-anchor" href="#7-1-构建索引">¶</a>7.1 构建索引</h3>
+<p>尽管 <code>vg giraffe</code> 在运行时能够自动补建缺失索引，但实际分析中仍建议预先构建完整索引，以便复用并控制资源开销：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg autoindex <span class="token parameter variable">--workflow</span> lr-giraffe <span class="token parameter variable">--prefix</span> hprc-v1.1-mc-chm13.d9 <span class="token parameter variable">--gbz</span> hprc-v1.1-mc-chm13.d9.gbz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>上述命令会生成以下索引文件：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">hprc-v1.1-mc-chm13.d9.dist
 hprc-v1.1-mc-chm13.d9.gbz
 hprc-v1.1-mc-chm13.d9.longread.withzip.min
 hprc-v1.1-mc-chm13.d9.longread.zipcodes<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li><code>.dist</code>：距离索引</li>
-<li><code>.gbz</code>：gbz格式的索引</li>
-<li><code>.longread.withzip.min</code>：the "minimizers" used to find seeds, with embedded "zipcodes"</li>
-<li><code>.longread.zipcodes</code>：the zipcodes too large to store in the minimizer file</li>
+<li><code>.dist</code>：图距离索引（distance index）</li>
+<li><code>.gbz</code>：GBZ 格式的图与单倍型索引</li>
+<li><code>.longread.withzip.min</code>：用于查找比对种子的 minimizers 索引（内嵌 zipcodes 信息）</li>
+<li><code>.longread.zipcodes</code>：因体积较大而单独存储于 minimizer 文件之外的 zipcodes 索引文件</li>
 </ul>
-<h2 id="7-2-Mapping"><a class="header-anchor" href="#7-2-Mapping">¶</a>7.2 Mapping</h2>
-<p>针对不同测序方法得到的数据，使用参数<code>-b</code>指定测序数据类型，PacBio HiFi的数据使用<code>hifi</code>，Oxford Nanopore R10 chemistry reads使用<code>r10</code>；<code>-Z</code>参数指定<code>.gbz</code>格式的graph文件；<code>-f</code>参数指定输入的数据类型为<code>FASTQ</code>；使用参数<code>-p</code>来展示运行过程中的信息；使用<code>&gt;</code>将比对的结果输出为<code>.gam</code>格式。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg giraffe -b hifi -Z hprc-v1.1-mc-chm13.d9.gbz -f longread/hifi.fq -p &gt;hifi.mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>Giraffe能够从<code>.gbz</code>格式的graph中准确找到长reads的索引信息，如果没有相关的索引就会自动创建对应的索引。另外一个方法是直接把上一步生成的索引文件以传参的方式传入： <code>--minimizer-name/-m</code>、<code>--zipcode-name/-z</code>和<code>--dist-name/-d</code>.</p>
-<p>Giraffe会自动预测使用多少线程来mapping，当然也可以使用<code>-t</code>参数指定mapping时所用的线程数。</p>
-<h2 id="7-3-Mapping其他格式"><a class="header-anchor" href="#7-3-Mapping其他格式">¶</a>7.3 Mapping其他格式</h2>
-<p>如果想要输出的格式为GAF格式，就使用<code>-o</code>参数进行指定：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg giraffe -b hifi -Z hprc-v1.1-mc-chm13.d9.gbz -f longread/hifi.fq -p -o GAF &gt;hifi.mapped.gaf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>如果想要输出线性的BAM文件，那么可以使用<code>-P</code>进行指定：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg giraffe -b hifi -Z hprc-v1.1-mc-chm13.d9.gbz -f longread/hifi.fq -p -o BAM -P &gt;hifi.mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="7-4-处理Long-Read-Alignments"><a class="header-anchor" href="#7-4-处理Long-Read-Alignments">¶</a>7.4 处理Long Read Alignments</h2>
+<h2 id="7-2-序列比对（Mapping）"><a class="header-anchor" href="#7-2-序列比对（Mapping）">¶</a>7.2 序列比对（Mapping）</h2>
+<p>针对不同测序平台产出的长 reads 数据，需使用 <code>-b</code> 参数指定测序数据类型：PacBio HiFi 数据使用 <code>hifi</code>，Oxford Nanopore R10 chemistry reads 使用 <code>r10</code>；<code>-Z</code> 参数指定 <code>.gbz</code> 格式的图基因组（graph）文件；<code>-f</code> 参数指定输入的 <code>FASTQ</code> 文件；<code>-p</code> 参数用于打印运行过程中的进度信息；最后通过 <code>&gt;</code> 重定向将比对结果输出为 <code>.gam</code> 格式。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg giraffe <span class="token parameter variable">-b</span> hifi <span class="token parameter variable">-Z</span> hprc-v1.1-mc-chm13.d9.gbz <span class="token parameter variable">-f</span> longread/hifi.fq <span class="token parameter variable">-p</span> <span class="token operator">&gt;</span>hifi.mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>Giraffe 能够自动从 <code>.gbz</code> 格式的 graph 文件中提取长 reads 所需的索引信息；如果图中尚未包含对应索引，程序会自动构建。此外，也可以通过参数显式传入前序步骤生成的索引文件：<code>--minimizer-name</code> / <code>-m</code>、<code>--zipcode-name</code> / <code>-z</code> 和 <code>--dist-name</code> / <code>-d</code>。</p>
+<p>在资源调度方面，Giraffe 会自动估算比对所需的线程数，也可以使用 <code>-t</code> 参数手动指定线程数。</p>
+<h2 id="7-3-输出其他比对格式"><a class="header-anchor" href="#7-3-输出其他比对格式">¶</a>7.3 输出其他比对格式</h2>
+<p>若希望直接输出 GAF 格式的比对结果，可通过 <code>-o</code> 参数进行指定：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg giraffe <span class="token parameter variable">-b</span> hifi <span class="token parameter variable">-Z</span> hprc-v1.1-mc-chm13.d9.gbz <span class="token parameter variable">-f</span> longread/hifi.fq <span class="token parameter variable">-p</span> <span class="token parameter variable">-o</span> GAF <span class="token operator">&gt;</span>hifi.mapped.gaf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>若需要输出基于线性坐标的 BAM 文件，则可结合 <code>-o BAM</code> 与 <code>-P</code> 参数进行指定：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg giraffe <span class="token parameter variable">-b</span> hifi <span class="token parameter variable">-Z</span> hprc-v1.1-mc-chm13.d9.gbz <span class="token parameter variable">-f</span> longread/hifi.fq <span class="token parameter variable">-p</span> <span class="token parameter variable">-o</span> BAM <span class="token parameter variable">-P</span> <span class="token operator">&gt;</span>hifi.mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="7-4-处理长-reads-比对结果（Long-Read-Alignments）"><a class="header-anchor" href="#7-4-处理长-reads-比对结果（Long-Read-Alignments）">¶</a>7.4 处理长 reads 比对结果（Long Read Alignments）</h2>
 <h3 id="7-4-1-描述性统计信息"><a class="header-anchor" href="#7-4-1-描述性统计信息">¶</a>7.4.1 描述性统计信息</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg stats -a hifi.mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>类似的输出结果：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">Total alignments: 1
+<p>使用 <code>vg stats</code> 查看比对结果的统计摘要：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg stats <span class="token parameter variable">-a</span> hifi.mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>典型输出结果示例如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Total alignments: 1
 Total primary: 1
 Total secondary: 0
 Total aligned: 1
@@ -899,53 +873,53 @@ Substitutions: 0 bp in 0 read events
 Softclips: 0 bp in 0 read events
 Total time: 0.00598654 seconds
 Speed: 167.041 reads/second<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>如果Mapping quality小于60的序列很多，那么就说明存在问题，需要检查序列质量。</p>
+<p>如果比对质量值（Mapping quality）小于 60 的序列占比过高，通常提示数据或比对过程存在异常，建议进一步检查原始序列质量。</p>
 <h3 id="7-4-2-格式转换"><a class="header-anchor" href="#7-4-2-格式转换">¶</a>7.4.2 格式转换</h3>
-<p>格式转换的时候需要graph文件。</p>
-<h4 id="7-4-2-1-GAM转GAF"><a class="header-anchor" href="#7-4-2-1-GAM转GAF">¶</a>7.4.2.1 GAM转GAF</h4>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg convert --gam-to-gaf hifi.mapped.gam hprc-v1.1-mc-chm13.d9.gbz &gt;hifi.mapped.gaf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h4 id="7-4-2-2-GAF转GAM"><a class="header-anchor" href="#7-4-2-2-GAF转GAM">¶</a>7.4.2.2 GAF转GAM</h4>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg convert --gaf-to-gam hifi.mapped.gaf hprc-v1.1-mc-chm13.d9.gbz &gt;hifi.mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h4 id="7-4-2-3-剥离GAM元数据"><a class="header-anchor" href="#7-4-2-3-剥离GAM元数据">¶</a>7.4.2.3 剥离GAM元数据</h4>
-<p>如果想用旧版本的vg或者是其他的非vg工具查看GAM文件的话，可能会得到下面的信息：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">what(): [vg::io::MessageIterator] obsolete, invalid, or corrupt input at message 12345 group 45678<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>处理方法是将GAM转为GAF再转为GAM，这样就会把这些元数据去掉了。</p>
-<h3 id="7-4-3-将长reads添加到BAM"><a class="header-anchor" href="#7-4-3-将长reads添加到BAM">¶</a>7.4.3 将长reads添加到BAM</h3>
-<p>在有GMA或者是GAF格式文件后，如果想得到线性参考的BAM文件用于DeepVariant等软件，那么可以使用<code>vg surject</code>来surject比对结果并压缩为线性参考。对于长reads，在使用<code>vg surject</code>时需要添加<code>-prune-low-cplx/-p</code>参数，这样能够更好地处理跨越了串联重复等区域的reads.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg surject -b -x hprc-v1.1-mc-chm13.d9.gbz hifi.mapped.gam --prune-low-cplx &gt;hifi.mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>如果是GAF文件，对应的命令为：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg surject -b -x hprc-v1.1-mc-chm13.d9.gbz -G hifi.mapped.gaf --prune-low-cplx &gt;hifi.mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>在 GAM 与 GAF 格式之间进行转换时，必须提供对应的 graph 文件。</p>
+<h4 id="7-4-2-1-GAM-转-GAF"><a class="header-anchor" href="#7-4-2-1-GAM-转-GAF">¶</a>7.4.2.1 GAM 转 GAF</h4>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg convert --gam-to-gaf hifi.mapped.gam hprc-v1.1-mc-chm13.d9.gbz <span class="token operator">&gt;</span>hifi.mapped.gaf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="7-4-2-2-GAF-转-GAM"><a class="header-anchor" href="#7-4-2-2-GAF-转-GAM">¶</a>7.4.2.2 GAF 转 GAM</h4>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg convert --gaf-to-gam hifi.mapped.gaf hprc-v1.1-mc-chm13.d9.gbz <span class="token operator">&gt;</span>hifi.mapped.gam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="7-4-2-3-剥离-GAM-元数据"><a class="header-anchor" href="#7-4-2-3-剥离-GAM-元数据">¶</a>7.4.2.3 剥离 GAM 元数据</h4>
+<p>使用旧版本 <code>vg</code> 或其他非 <code>vg</code> 工具读取新版生成的 GAM 文件时，可能会遇到如下报错信息：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">what(): [vg::io::MessageIterator] obsolete, invalid, or corrupt input at message 12345 group 45678<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>解决方法是先将 GAM 文件转换为 GAF，再转换回 GAM，即可剥离这些不兼容的元数据。</p>
+<h3 id="7-4-3-将长-reads-比对结果投射到线性-BAM"><a class="header-anchor" href="#7-4-3-将长-reads-比对结果投射到线性-BAM">¶</a>7.4.3 将长 reads 比对结果投射到线性 BAM</h3>
+<p>在获得 GAM 或 GAF 格式的比对文件后，若下游分析（如 DeepVariant 等变异检测软件）需要基于线性参考坐标的 BAM 文件，可以使用 <code>vg surject</code> 将图比对结果投射（surject）并压缩到线性参考基因组上。对于长 reads 数据，运行 <code>vg surject</code> 时建议添加 <code>--prune-low-cplx</code> / <code>-p</code> 参数，以更稳妥地处理跨越串联重复等低复杂度区域的 reads：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg surject <span class="token parameter variable">-b</span> <span class="token parameter variable">-x</span> hprc-v1.1-mc-chm13.d9.gbz hifi.mapped.gam --prune-low-cplx <span class="token operator">&gt;</span>hifi.mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>若输入为 GAF 格式文件，对应的命令如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg surject <span class="token parameter variable">-b</span> <span class="token parameter variable">-x</span> hprc-v1.1-mc-chm13.d9.gbz <span class="token parameter variable">-G</span> hifi.mapped.gaf --prune-low-cplx <span class="token operator">&gt;</span>hifi.mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <h2 id="7-5-最佳实践操作"><a class="header-anchor" href="#7-5-最佳实践操作">¶</a>7.5 最佳实践操作</h2>
-<p>短reads同样适用。</p>
+<p>以下推荐命令组合同样适用于短 reads 比对场景：</p>
 <ul>
-<li>双末端mapping（合二为一）</li>
+<li>双末端比对（交错合并的单个 FASTQ 文件）：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg giraffe -p -t 32 -Z graph.gbz -d graph.dist -m graph.min \
-    -i -f reads.fq.gz &gt; output.gam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg giraffe <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> <span class="token number">32</span> <span class="token parameter variable">-Z</span> graph.gbz <span class="token parameter variable">-d</span> graph.dist <span class="token parameter variable">-m</span> graph.min <span class="token punctuation">\</span>
+    <span class="token parameter variable">-i</span> <span class="token parameter variable">-f</span> reads.fq.gz <span class="token operator">&gt;</span> output.gam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 <ul>
-<li>双末端mapping</li>
+<li>双末端比对（分别输入 R1 与 R2 文件）：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg giraffe -p -t 32 -Z graph.gbz -d graph.dist -m graph.min \
-    -f reads.R1.fq.gz -f reads.R2.fq.gz &gt; output.gam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg giraffe <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> <span class="token number">32</span> <span class="token parameter variable">-Z</span> graph.gbz <span class="token parameter variable">-d</span> graph.dist <span class="token parameter variable">-m</span> graph.min <span class="token punctuation">\</span>
+    <span class="token parameter variable">-f</span> reads.R1.fq.gz <span class="token parameter variable">-f</span> reads.R2.fq.gz <span class="token operator">&gt;</span> output.gam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 <ul>
-<li>双末端mapping后输出BAM文件</li>
+<li>双末端比对并直接输出 BAM 文件：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg giraffe -p -t 32 -Z graph.gbz -d graph.dist -m graph.min -x graph.xg \
-    -i -f reads.fq.gz -o BAM &gt; output.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h1 id="8-单倍型sampling">8 单倍型sampling</h1>
-<p>泛基因组graph作为参考进行比对时，嵌入到graph中的variation会影响mapping的结果。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vg giraffe <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> <span class="token number">32</span> <span class="token parameter variable">-Z</span> graph.gbz <span class="token parameter variable">-d</span> graph.dist <span class="token parameter variable">-m</span> graph.min <span class="token parameter variable">-x</span> graph.xg <span class="token punctuation">\</span>
+    <span class="token parameter variable">-i</span> <span class="token parameter variable">-f</span> reads.fq.gz <span class="token parameter variable">-o</span> BAM <span class="token operator">&gt;</span> output.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="8-单倍型采样（Sampling）"><a class="header-anchor" href="#8-单倍型采样（Sampling）">¶</a>8 单倍型采样（Sampling）</h2>
+<p>以泛基因组 graph 作为参考进行比对时，嵌入图中的变异（variation）会显著影响最终的比对效果：</p>
 <ul>
-<li>在graph和reads中都存在的variant会使mapping更准；</li>
-<li>variant只存在于graph中但是不存在于reads中的话，mapping会很慢，准确度也不高。</li>
+<li>同时存在于 graph 和 reads 中的变异，有助于提升比对的准确性；</li>
+<li>仅存在于 graph 中而不存在于 reads 中的变异，不仅会拖慢比对速度，还会降低比对准确度。</li>
 </ul>
-<p>常见的是只使用共有的/常见的variant，但是后面开发出一个新的方法：对每个样品都构建一个个性化的reference. 这种方法是通过计算reads中的kmers，并根据kmer的数量来生成一个小的合成的单倍型。</p>
-<h2 id="8-1-文献"><a class="header-anchor" href="#8-1-文献">¶</a>8.1 文献</h2>
+<p>常规做法通常是仅保留人群中的共有或常见变异，而近期发展出的一种新策略则是为每个待测样本构建个性化参考图（personalized reference）。该方法通过统计测序 reads 中的 <em>k</em>-mers 频次，并依据 <em>k</em>-mer 数量筛选路径，从而生成一个精简的合成单倍型图。</p>
+<h3 id="8-1-参考文献"><a class="header-anchor" href="#8-1-参考文献">¶</a>8.1 参考文献</h3>
 <p><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41592-024-02407-2">https://www.nature.com/articles/s41592-024-02407-2</a></p>
-<h2 id="8-2-处理graph"><a class="header-anchor" href="#8-2-处理graph">¶</a>8.2 处理graph</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">vg index -j graph.dist --no-nested-distance graph.gbz
+<h3 id="8-2-处理-graph"><a class="header-anchor" href="#8-2-处理-graph">¶</a>8.2 处理 graph</h3>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vg index -j graph.dist --no-nested-distance graph.gbz
 vg gbwt -p --num-threads 16 -r graph.ri -Z graph.gbz
 vg haplotypes -v 2 -t 16 -H graph.hapl graph.gbz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>假设graph是由多个样本alignment后构建的，有着很高水平的线性结构，例如<code>Minigraph-Cactus pipeline</code>构建的graph。graph和单倍型必须是GBZ格式。预处理方法是将每条染色体切成长度为10 kbp的短序列，然后在其中选择最相关的单倍型，并将这些单倍型连接形成临时的合成单倍型；同时需要选择一些特定的kmers，通过这些kmers的存在和缺失来表示单倍型。</p>
+<p>该流程假设输入的 graph 由多样本比对构建而成，并保持较高水平的线性共线性结构（例如由 <code>Minigraph-Cactus pipeline</code> 构建的 graph），且 graph 与单倍型均须为 GBZ 格式。预处理时，程序会将每条染色体切分为长度为 10 kbp 的短片段区间，在各个区间内筛选最相关的单倍型并将其拼接为临时的合成单倍型；与此同时，还会选取一组具有区分度的特定 <em>k</em>-mers，借助这些 <em>k</em>-mers 的存在与缺失状态来表征不同的单倍型。</p>
 
     </div>
 
@@ -971,14 +945,14 @@ vg haplotypes -v 2 -t 16 -H graph.hapl graph.gbz<span aria-hidden="true" class="
       
       <a class="hig-nav-card" href="/article/svbyeye/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">结构变异可视化工具SVbyEye</span>
+        <span class="hig-nav-card-title">结构变异可视化工具 SVbyEye</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/pggb/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">PGGB学习笔记</span>
+        <span class="hig-nav-card-title">泛基因组构建工具 PGGB 原理与完整操作笔记</span>
       </a>
       
     </nav>
@@ -988,7 +962,7 @@ vg haplotypes -v 2 -t 16 -H graph.hapl graph.gbz<span aria-hidden="true" class="
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-text">1 基础知识</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-1-Node-%EF%BC%88%E8%8A%82%E7%82%B9%EF%BC%89"><span class="toc-text">1.1 **Node**（节点）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-2-Edge-%EF%BC%88%E8%BE%B9%EF%BC%89"><span class="toc-text">1.2 **Edge**（边）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-3-Path-%EF%BC%88%E8%B7%AF%E5%BE%84%EF%BC%89"><span class="toc-text">1.3 **Path**（路径）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-4-%E4%B8%89%E8%80%85%E5%85%B3%E7%B3%BB%E4%B8%8E%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-text">1.4 三者关系与泛基因组的意义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-5-%E7%B1%BB%E6%AF%94%E8%A7%A3%E9%87%8A"><span class="toc-text">1.5 类比解释</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-6-vg%E7%9A%84%E4%BC%98%E5%8A%BF"><span class="toc-text">1.6 vg的优势</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85%E6%96%B9%E6%B3%95"><span class="toc-text">2 安装方法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B"><span class="toc-text">3 快速上手</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-vg%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1 vg构建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-1-%E4%BB%8EVCF%E6%96%87%E4%BB%B6%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1.1 从VCF文件构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-2-%E4%BB%8E%E7%BB%84%E8%A3%85%E7%BB%93%E6%9E%9C%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.1.2 从组装结果构建泛基因组</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-%E5%AF%BC%E5%85%A5%E5%92%8C%E5%AF%BC%E5%87%BA%E4%B8%8D%E5%90%8C%E6%A0%BC%E5%BC%8F%E7%9A%84graph"><span class="toc-text">3.2 导入和导出不同格式的graph</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-1-vg%E6%94%AF%E6%8C%81%E7%9A%84%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%A0%BC%E5%BC%8F"><span class="toc-text">3.2.1 vg支持的泛基因组格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-2-%E5%AF%BC%E5%85%A5%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.2 导入泛基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-3-%E5%AF%BC%E5%87%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.3 导出泛基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-4-Path%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.2.4 Path类型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E6%9F%A5%E7%9C%8Bgraph"><span class="toc-text">3.3 查看graph</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-4-Mapping"><span class="toc-text">3.4 Mapping</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-1-vg-giraffe"><span class="toc-text">3.4.1 vg giraffe</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-2-vg-map"><span class="toc-text">3.4.2 vg map</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-5-Graph-augmentation"><span class="toc-text">3.5 Graph augmentation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-6-Variant-Calling"><span class="toc-text">3.6 Variant Calling</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-1-read-support"><span class="toc-text">3.6.1 read support</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-2-Calling-variants-from-paths-in-the-graph"><span class="toc-text">3.6.2 Calling variants from paths in the graph</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-7-%E8%BD%AC%E5%BD%95%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">3.7 转录组分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-8-Alignment"><span class="toc-text">3.8 Alignment</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4"><span class="toc-text">4 常用命令</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-%E6%96%87%E7%8C%AE%E5%BC%95%E7%94%A8"><span class="toc-text">5 文献引用</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E8%AF%A6%E7%BB%86Wiki"><span class="toc-text">6 详细Wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#6-1-%E5%AE%89%E8%A3%85vg"><span class="toc-text">6.1 安装vg</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-2-vg%E7%9B%B8%E5%85%B3%E7%9A%84%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2 vg相关的格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-1-%E6%A0%BC%E5%BC%8F%E6%80%BB%E8%A7%88"><span class="toc-text">6.2.1 格式总览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-2-%E6%A0%BC%E5%BC%8F%E6%A1%86%E6%9E%B6"><span class="toc-text">6.2.2 格式框架</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-3-vg%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2.3 .vg格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-4-graph%E6%9C%AF%E8%AF%AD"><span class="toc-text">6.2.4 graph术语</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-5-xg-XG-lightweight-graph-path-index"><span class="toc-text">6.2.5 .xg (XG lightweight graph &#x2F; path index)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-6-gcsa-GCSA-generalized-compressed-suffix-array-index"><span class="toc-text">6.2.6 .gcsa (GCSA generalized compressed suffix array index)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-7-gam%EF%BC%88vg%E7%9A%84BAM%E6%96%87%E4%BB%B6%EF%BC%89"><span class="toc-text">6.2.7 .gam（vg的BAM文件）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-8-gam-index-GAM-%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.8 .gam.index (GAM 索引）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-9-dot%EF%BC%88DOT-format-for-graphtools-viz%EF%BC%89"><span class="toc-text">6.2.9 .dot（DOT format for graphtools viz）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-10-GFA%EF%BC%88Graph-Fragment-Assembly-format%EF%BC%89"><span class="toc-text">6.2.10 GFA（Graph Fragment &#x2F; Assembly format）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-11-vg%E6%89%A9%E5%B1%95%E5%88%B0GFA"><span class="toc-text">6.2.11 vg扩展到GFA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-12-%E7%9F%A2%E9%87%8F%E5%8C%96"><span class="toc-text">6.2.12 矢量化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-3-%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95"><span class="toc-text">6.3 基础用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-1-%E7%94%A8%E6%B3%95%E6%80%BB%E8%A7%88"><span class="toc-text">6.3.1 用法总览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-2-%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">6.3.2 构建泛基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-3-vg-msga%E6%9B%BF%E6%8D%A2vg-construct"><span class="toc-text">6.3.3 vg msga替换vg construct</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-4-%E6%9E%84%E5%BB%BAgraph%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4 构建graph索引</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-1-xg%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.1 xg索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-2-GCSA2%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.2 GCSA2索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-3-GBWT%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.3 GBWT索引</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-5-Mapping-reads"><span class="toc-text">6.3.5 Mapping reads</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-6-Calling-variants"><span class="toc-text">6.3.6 Calling variants</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-1-vg-call"><span class="toc-text">6.3.6.1 vg call</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-2-vg-genotype"><span class="toc-text">6.3.6.2 vg genotype</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-Mapping-long-reads-with-Giraffe"><span class="toc-text">7 Mapping long reads with Giraffe</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#7-1-%E6%9E%84%E5%BB%BA%E7%B4%A2%E5%BC%95"><span class="toc-text">7.1 构建索引</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-Mapping"><span class="toc-text">7.2 Mapping</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-3-Mapping%E5%85%B6%E4%BB%96%E6%A0%BC%E5%BC%8F"><span class="toc-text">7.3 Mapping其他格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-4-%E5%A4%84%E7%90%86Long-Read-Alignments"><span class="toc-text">7.4 处理Long Read Alignments</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-1-%E6%8F%8F%E8%BF%B0%E6%80%A7%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="toc-text">7.4.1 描述性统计信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-2-%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2"><span class="toc-text">7.4.2 格式转换</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-1-GAM%E8%BD%ACGAF"><span class="toc-text">7.4.2.1 GAM转GAF</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-2-GAF%E8%BD%ACGAM"><span class="toc-text">7.4.2.2 GAF转GAM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-3-%E5%89%A5%E7%A6%BBGAM%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">7.4.2.3 剥离GAM元数据</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-3-%E5%B0%86%E9%95%BFreads%E6%B7%BB%E5%8A%A0%E5%88%B0BAM"><span class="toc-text">7.4.3 将长reads添加到BAM</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-5-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E6%93%8D%E4%BD%9C"><span class="toc-text">7.5 最佳实践操作</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#8-%E5%8D%95%E5%80%8D%E5%9E%8Bsampling"><span class="toc-text">8 单倍型sampling</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#8-1-%E6%96%87%E7%8C%AE"><span class="toc-text">8.1 文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-2-%E5%A4%84%E7%90%86graph"><span class="toc-text">8.2 处理graph</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="toc-text">1 基础知识</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-Node%EF%BC%88%E8%8A%82%E7%82%B9%EF%BC%89"><span class="toc-text">1.1 Node（节点）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-Edge%EF%BC%88%E8%BE%B9%EF%BC%89"><span class="toc-text">1.2 Edge（边）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-Path%EF%BC%88%E8%B7%AF%E5%BE%84%EF%BC%89"><span class="toc-text">1.3 Path（路径）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E4%B8%89%E8%80%85%E5%85%B3%E7%B3%BB%E4%B8%8E%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-text">1.4 三者关系与泛基因组的意义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-5-%E7%B1%BB%E6%AF%94%E8%A7%A3%E9%87%8A"><span class="toc-text">1.5 类比解释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-6-vg-%E7%9A%84%E4%BC%98%E5%8A%BF"><span class="toc-text">1.6 vg 的优势</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85%E6%96%B9%E6%B3%95"><span class="toc-text">2 安装方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%BF%AB%E9%80%9F%E4%B8%8A%E6%89%8B"><span class="toc-text">3 快速上手</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-vg-%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1 vg 构建</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-1-%E4%BB%8E-VCF-%E6%96%87%E4%BB%B6%E6%9E%84%E5%BB%BA"><span class="toc-text">3.1.1 从 VCF 文件构建</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-2-%E4%BB%8E%E7%BB%84%E8%A3%85%E7%BB%93%E6%9E%9C%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.1.2 从组装结果构建泛基因组</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%AF%BC%E5%85%A5%E5%92%8C%E5%AF%BC%E5%87%BA%E4%B8%8D%E5%90%8C%E6%A0%BC%E5%BC%8F%E7%9A%84-graph"><span class="toc-text">3.2 导入和导出不同格式的 graph</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-1-vg-%E6%94%AF%E6%8C%81%E7%9A%84%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%A0%BC%E5%BC%8F"><span class="toc-text">3.2.1 vg 支持的泛基因组格式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-2-%E5%AF%BC%E5%85%A5%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.2 导入泛基因组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-3-%E5%AF%BC%E5%87%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.2.3 导出泛基因组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-4-Path-%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.2.4 Path 类型</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%9F%A5%E7%9C%8B-graph"><span class="toc-text">3.3 查看 graph</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-Mapping%EF%BC%88%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%89"><span class="toc-text">3.4 Mapping（序列比对）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-1-vg-giraffe"><span class="toc-text">3.4.1 vg giraffe</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-2-vg-map"><span class="toc-text">3.4.2 vg map</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-Graph-augmentation%EF%BC%88%E5%9B%BE%E5%A2%9E%E5%BC%BA%EF%BC%89"><span class="toc-text">3.5 Graph augmentation（图增强）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-Variant-Calling%EF%BC%88%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%EF%BC%89"><span class="toc-text">3.6 Variant Calling（变异检测）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-6-1-Read-support"><span class="toc-text">3.6.1 Read support</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-6-2-Calling-variants-from-paths-in-the-graph"><span class="toc-text">3.6.2 Calling variants from paths in the graph</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-7-%E8%BD%AC%E5%BD%95%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">3.7 转录组分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-8-Alignment%EF%BC%88%E5%B1%80%E9%83%A8%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%89"><span class="toc-text">3.8 Alignment（局部序列比对）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4"><span class="toc-text">4 常用命令</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%96%87%E7%8C%AE%E5%BC%95%E7%94%A8"><span class="toc-text">5 文献引用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E8%AF%A6%E7%BB%86-Wiki"><span class="toc-text">6 详细 Wiki</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%AE%89%E8%A3%85-vg"><span class="toc-text">6.1 安装 vg</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-vg-%E7%9B%B8%E5%85%B3%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2 vg 相关格式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-1-%E6%A0%BC%E5%BC%8F%E6%80%BB%E8%A7%88"><span class="toc-text">6.2.1 格式总览</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-2-%E6%A0%BC%E5%BC%8F%E6%A1%86%E6%9E%B6"><span class="toc-text">6.2.2 格式框架</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-3-vg-%E6%A0%BC%E5%BC%8F"><span class="toc-text">6.2.3 .vg 格式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-4-%E5%9B%BE%EF%BC%88graph%EF%BC%89%E7%9B%B8%E5%85%B3%E6%9C%AF%E8%AF%AD"><span class="toc-text">6.2.4 图（graph）相关术语</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-5-xg%EF%BC%88XG-%E8%BD%BB%E9%87%8F%E7%BA%A7%E5%9B%BE-%E8%B7%AF%E5%BE%84%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.5 .xg（XG 轻量级图 &#x2F; 路径索引）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-6-gcsa%EF%BC%88GCSA-%E5%B9%BF%E4%B9%89%E5%8E%8B%E7%BC%A9%E5%90%8E%E7%BC%80%E6%95%B0%E7%BB%84%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.6 .gcsa（GCSA 广义压缩后缀数组索引）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-7-gam%EF%BC%88vg-%E7%9A%84-BAM-%E7%AD%89%E4%BB%B7%E6%A0%BC%E5%BC%8F%EF%BC%89"><span class="toc-text">6.2.7 .gam（vg 的 BAM 等价格式）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-8-gam-index%EF%BC%88GAM-%E7%B4%A2%E5%BC%95%EF%BC%89"><span class="toc-text">6.2.8 .gam.index（GAM 索引）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-9-dot%EF%BC%88%E7%94%A8%E4%BA%8E-graphtools-%E5%8F%AF%E8%A7%86%E5%8C%96%E7%9A%84-DOT-%E6%A0%BC%E5%BC%8F%EF%BC%89"><span class="toc-text">6.2.9 .dot（用于 graphtools 可视化的 DOT 格式）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-10-GFA%EF%BC%88Graph-Fragment-Assembly-%E6%A0%BC%E5%BC%8F%EF%BC%89"><span class="toc-text">6.2.10 GFA（Graph Fragment &#x2F; Assembly 格式）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-11-vg-%E5%AF%B9-GFA-%E7%9A%84%E6%89%A9%E5%B1%95%E6%94%AF%E6%8C%81"><span class="toc-text">6.2.11 vg 对 GFA 的扩展支持</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-2-12-%E7%9F%A2%E9%87%8F%E5%8C%96"><span class="toc-text">6.2.12 矢量化</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95"><span class="toc-text">6.3 基础用法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-1-%E7%94%A8%E6%B3%95%E6%80%BB%E8%A7%88"><span class="toc-text">6.3.1 用法总览</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-2-%E6%9E%84%E5%BB%BA%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">6.3.2 构建泛基因组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-3-%E4%BD%BF%E7%94%A8-vg-msga-%E6%9B%BF%E4%BB%A3-vg-construct"><span class="toc-text">6.3.3 使用 vg msga 替代 vg construct</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-%E6%9E%84%E5%BB%BA%E5%9B%BE%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4 构建图索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-1-XG-%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.1 XG 索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-2-GCSA2-%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.2 GCSA2 索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-4-3-GBWT-%E7%B4%A2%E5%BC%95"><span class="toc-text">6.3.4.3 GBWT 索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-5-%E8%AF%BB%E6%AE%B5%E6%AF%94%E5%AF%B9%EF%BC%88Mapping-reads%EF%BC%89"><span class="toc-text">6.3.5 读段比对（Mapping reads）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-%E5%8F%98%E5%BC%82%E6%A3%80%E6%B5%8B%EF%BC%88Calling-variants%EF%BC%89"><span class="toc-text">6.3.6 变异检测（Calling variants）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-1-vg-call"><span class="toc-text">6.3.6.1 vg call</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-6-2-vg-genotype"><span class="toc-text">6.3.6.2 vg genotype</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E4%BD%BF%E7%94%A8-Giraffe-%E6%AF%94%E5%AF%B9%E9%95%BF%E8%AF%BB%E9%95%BF%EF%BC%88Mapping-long-reads-with-Giraffe%EF%BC%89"><span class="toc-text">7 使用 Giraffe 比对长读长（Mapping long reads with Giraffe）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E6%9E%84%E5%BB%BA%E7%B4%A2%E5%BC%95"><span class="toc-text">7.1 构建索引</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%88Mapping%EF%BC%89"><span class="toc-text">7.2 序列比对（Mapping）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-3-%E8%BE%93%E5%87%BA%E5%85%B6%E4%BB%96%E6%AF%94%E5%AF%B9%E6%A0%BC%E5%BC%8F"><span class="toc-text">7.3 输出其他比对格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-4-%E5%A4%84%E7%90%86%E9%95%BF-reads-%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%EF%BC%88Long-Read-Alignments%EF%BC%89"><span class="toc-text">7.4 处理长 reads 比对结果（Long Read Alignments）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-1-%E6%8F%8F%E8%BF%B0%E6%80%A7%E7%BB%9F%E8%AE%A1%E4%BF%A1%E6%81%AF"><span class="toc-text">7.4.1 描述性统计信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-2-%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2"><span class="toc-text">7.4.2 格式转换</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-1-GAM-%E8%BD%AC-GAF"><span class="toc-text">7.4.2.1 GAM 转 GAF</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-2-GAF-%E8%BD%AC-GAM"><span class="toc-text">7.4.2.2 GAF 转 GAM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-4-2-3-%E5%89%A5%E7%A6%BB-GAM-%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">7.4.2.3 剥离 GAM 元数据</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-3-%E5%B0%86%E9%95%BF-reads-%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E6%8A%95%E5%B0%84%E5%88%B0%E7%BA%BF%E6%80%A7-BAM"><span class="toc-text">7.4.3 将长 reads 比对结果投射到线性 BAM</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-5-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%E6%93%8D%E4%BD%9C"><span class="toc-text">7.5 最佳实践操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%8D%95%E5%80%8D%E5%9E%8B%E9%87%87%E6%A0%B7%EF%BC%88Sampling%EF%BC%89"><span class="toc-text">8 单倍型采样（Sampling）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">8.1 参考文献</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E5%A4%84%E7%90%86-graph"><span class="toc-text">8.2 处理 graph</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -1046,7 +1020,7 @@ vg haplotypes -v 2 -t 16 -H graph.hapl graph.gbz<span aria-hidden="true" class="
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

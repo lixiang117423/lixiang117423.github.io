@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>clusterProfiler做富集分析 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="最近在分析水稻的转录组数据，用的参考基因组是我们小组自己组装的，没有用常见的那几个参考基因组做比对，这就导致一个问题，">
+  <title>使用 clusterProfiler 进行自定义背景富集分析 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对自组装基因组缺少 Entrez ID 的问题，介绍如何提取注释表构建 GO 背景文件，并结合 clusterProfiler 的 enricher 函数与 ggplot2 完成富集分析及可视化。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">clusterProfiler做富集分析</h1>
+    <h1 class="hig-article-title">使用 clusterProfiler 进行自定义背景富集分析</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        421 字
+        751 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84/">#转录组</a>
+      
+      <a class="hig-tag-mini" href="/tags/clusterProfiler/">#clusterProfiler</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90/">#富集分析</a>
       
     </div>
     
@@ -210,47 +216,49 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E7%9A%84%E8%83%8C%E6%99%AF%E6%96%87%E4%BB%B6"><span class="toc-text">构建富集分析的背景文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90"><span class="toc-text">开始富集分析</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">富集分析结果可视化</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE%EF%BC%9A"><span class="toc-text">参考文献：</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E8%83%8C%E6%99%AF%E6%96%87%E4%BB%B6"><span class="toc-text">构建富集分析背景文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C-enricher-%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90"><span class="toc-text">运行 enricher 富集分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-ggplot2-%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BB%93%E6%9E%9C"><span class="toc-text">使用 ggplot2 可视化结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>最近在分析水稻的转录组数据，用的参考基因组是我们小组自己组装的，没有用常见的那几个参考基因组做比对，这就导致一个问题，<span id="more"></span>得到的基因ID是我们参考基因组上的，而不是常见的水稻基因ID，也就无法转换成ENTREZID，想要用<code>clusterProfiler</code>$^{[1]}做$<code>GO</code>或者<code>KEGG</code>富集分析就很困难。难道就用公司返回的数据么？肯定不行啊，想要自己探索数据都不方便。怎么办呢？</p>
-<p>仔细观察公司返回的数据，发现他们注释的信息里面是有GO和KEGG信息的：</p>
-
-<p>那我把这些信息整合一下就可以用<code>clusterProfiler</code>包的函数<code>enricher</code>进行富集分析。</p>
-<h1 id="构建富集分析的背景文件">构建富集分析的背景文件</h1>
-<p>通过一些列的代码将公司返回的数据里面的相关信息进行整理：</p>
-
-<p>第一列是基因ID，第二列是GO term的ID，第三列是GO term的描述，第四列是GO term的分类。</p>
-<p>这个文件就是富集分析里面用到背景文件，背景文件里面的基因数量越多，后面富集到的也就越多。</p>
-<h1 id="开始富集分析">开始富集分析</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">go.rich.1 = enricher(gene = df.1$id, # 输入的差异基因的ID
-                     TERM2GENE = go.anno[c('ID','gene.id')], # 指定背景文件中的基因ID
-                     TERM2NAME = go.anno[c('ID','Description')], # 指定背景文件中的GO term的描述
-                     pvalueCutoff = 1, # p值阈值
-                     pAdjustMethod = 'BH', # p值校正方法
-                     maxGSSize = length(df.1$id)) # 最大基因数量<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>运行完了以后，就得到对应的富集分析结果。</p>
-<h1 id="富集分析结果可视化">富集分析结果可视化</h1>
-<p>可视化我没有选择<code>clusterProfiler</code>默认的绘图函数，而是先把数据稍加整理，然后用<code>ggplot2</code>进行可视化。</p>
-
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">ggplot(df.plot, aes(GeneRatio,Description)) +
-  geom_point(aes(size = Count, shape = Ontology, color = pvalue)) +
-  scale_color_gradient(low = 'navy',high = 'firebrick3') +
-  labs(y = 'GO term', title = '15(15||15) VS 87(87||87)') +
-  theme_bw() +
-  theme(axis.text = element_text(color = 'black',size = 12))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<h1 id="参考文献：">参考文献：</h1>
-<blockquote>
+      <p>在分析基于课题组自组装参考基因组比对的水稻转录组数据时，由于所得基因 ID 并非公开数据库中的标准水稻基因编号，无法直接转换为 Entrez ID，因而难以调用常规物种注释库通过 <code>clusterProfiler</code> [1] 开展 GO 或 KEGG 富集分析。借助测序分析结果中附带的功能注释表，提取其中的 GO 与 KEGG 注释关系并整理为自定义背景文件，即可使用 <code>clusterProfiler</code> 的通用富集函数 <code>enricher()</code> 灵活完成下游富集分析与自主探索。</p>
+<p>查看测序公司返回的基因注释文件，通常已包含每个基因对应的 GO 和 KEGG 注释信息：</p>
+<p><img src="/img/posts/97c73a9e/1.png" alt="基因功能注释表中的 GO 与 KEGG 注释信息" loading="lazy" decoding="async"></p>
+<h2 id="构建富集分析背景文件"><a class="header-anchor" href="#构建富集分析背景文件">¶</a>构建富集分析背景文件</h2>
+<p>将注释表中的基因与功能条目对应关系提取并整理为标准化的背景注释表（<code>go.anno</code>），即可作为 <code>enricher()</code> 的输入：</p>
+<p><img src="/img/posts/97c73a9e/2.png" alt="整理后的 GO 富集背景文件格式示例" loading="lazy" decoding="async"></p>
+<p>整理后的背景表包含四列信息：</p>
+<ul>
+<li>第 1 列（<code>gene.id</code>）：参考基因组中的基因 ID。</li>
+<li>第 2 列（<code>ID</code>）：GO term 编号。</li>
+<li>第 3 列（<code>Description</code>）：GO term 的功能描述。</li>
+<li>第 4 列（<code>Ontology</code>）：GO 分类（如 BP、CC、MF），可用于后续分组可视化。</li>
+</ul>
+<p>该注释表即富集分析所依赖的背景基因集；背景注释中涵盖的基因与条目越完整，分析时能够检验到的候选功能条目也越全面。</p>
+<h2 id="运行-enricher-富集分析"><a class="header-anchor" href="#运行-enricher-富集分析">¶</a>运行 enricher 富集分析</h2>
+<p>构建好背景注释表 <code>go.anno</code> 后，将目标差异基因列表（如 <code>df.1$id</code>）传入 <code>enricher()</code> 函数即可执行超几何分布检验。其中 <code>TERM2GENE</code> 需传入「条目 ID–基因 ID」两列数据框，<code>TERM2NAME</code> 则传入「条目 ID–条目描述」两列数据框：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">go.rich.<span class="token number">1</span> <span class="token operator">=</span> enricher<span class="token punctuation">(</span>gene <span class="token operator">=</span> df.<span class="token number">1</span><span class="token operator">$</span>id<span class="token punctuation">,</span> <span class="token comment"># 输入的差异基因的ID</span>
+                     TERM2GENE <span class="token operator">=</span> go.anno<span class="token punctuation">[</span>c<span class="token punctuation">(</span><span class="token string">'ID'</span><span class="token punctuation">,</span><span class="token string">'gene.id'</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token comment"># 指定背景文件中的基因ID</span>
+                     TERM2NAME <span class="token operator">=</span> go.anno<span class="token punctuation">[</span>c<span class="token punctuation">(</span><span class="token string">'ID'</span><span class="token punctuation">,</span><span class="token string">'Description'</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token comment"># 指定背景文件中的GO term的描述</span>
+                     pvalueCutoff <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token comment"># p值阈值</span>
+                     pAdjustMethod <span class="token operator">=</span> <span class="token string">'BH'</span><span class="token punctuation">,</span> <span class="token comment"># p值校正方法</span>
+                     maxGSSize <span class="token operator">=</span> length<span class="token punctuation">(</span>df.<span class="token number">1</span><span class="token operator">$</span>id<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment"># 最大基因数量</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>这里将 <code>pvalueCutoff</code> 设为 <code>1</code> 可先保留全部富集结果，方便后续根据校正后的 <em>P</em> 值（如 <code>BH</code> 法）或业务需要自行筛选条目；<code>maxGSSize</code> 用于限制单个功能集合允许纳入的最大基因数。运行完成后，即可从返回对象中提取富集结果表用于筛选或绘图。</p>
+<h2 id="使用-ggplot2-可视化结果"><a class="header-anchor" href="#使用-ggplot2-可视化结果">¶</a>使用 ggplot2 可视化结果</h2>
+<p>在结果展示上，相比直接调用 <code>clusterProfiler</code> 内置绘图函数，先将富集结果表与 <code>go.anno</code> 中的 <code>Ontology</code> 分类等信息合并整理为绘图数据框 <code>df.plot</code>，再使用 <code>ggplot2</code> 绘制气泡图，在图形样式和维度映射上更加灵活。</p>
+<p><img src="/img/posts/97c73a9e/3.png" alt="整理后的富集绘图数据表 df.plot 示例" loading="lazy" decoding="async"></p>
+<p>绘图时以 <code>GeneRatio</code> 为横坐标、<code>Description</code> 为纵坐标，并将富集基因数 <code>Count</code>、GO 分类 <code>Ontology</code> 和显著性水平 <code>pvalue</code> 分别映射到散点大小、形状和颜色：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">ggplot<span class="token punctuation">(</span>df.plot<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>GeneRatio<span class="token punctuation">,</span>Description<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>size <span class="token operator">=</span> Count<span class="token punctuation">,</span> shape <span class="token operator">=</span> Ontology<span class="token punctuation">,</span> color <span class="token operator">=</span> pvalue<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_gradient<span class="token punctuation">(</span>low <span class="token operator">=</span> <span class="token string">'navy'</span><span class="token punctuation">,</span>high <span class="token operator">=</span> <span class="token string">'firebrick3'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>y <span class="token operator">=</span> <span class="token string">'GO term'</span><span class="token punctuation">,</span> title <span class="token operator">=</span> <span class="token string">'15(15||15) VS 87(87||87)'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/97c73a9e/4.png" alt="基于 ggplot2 绘制的自定义 GO 富集分析气泡图" loading="lazy" decoding="async"></p>
+<p>通过该方式，即使面对自组装基因组或缺少现成 <code>OrgDb</code> 注释包的非模式物种，也能在 R 中建立可复现的自定义富集分析与可视化流程。</p>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
 <p>[1] Yu G, Wang L G, Han Y, et al. clusterProfiler: an R package for comparing biological themes among gene clusters[J]. Omics: a journal of integrative biology, 2012, 16(5): 284-287.</p>
-</blockquote>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
 
     </div>
 
@@ -276,14 +284,14 @@
       
       <a class="hig-nav-card" href="/article/2f176420/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Linux Tips</span>
+        <span class="hig-nav-card-title">Linux Tips：生信文本处理与服务器运维常用命令</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/61374b33/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Python爬取水稻基因的Entrez ID</span>
+        <span class="hig-nav-card-title">Python 批量爬取水稻基因的 Entrez ID</span>
       </a>
       
     </nav>
@@ -293,7 +301,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E7%9A%84%E8%83%8C%E6%99%AF%E6%96%87%E4%BB%B6"><span class="toc-text">构建富集分析的背景文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90"><span class="toc-text">开始富集分析</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">富集分析结果可视化</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE%EF%BC%9A"><span class="toc-text">参考文献：</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90%E8%83%8C%E6%99%AF%E6%96%87%E4%BB%B6"><span class="toc-text">构建富集分析背景文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C-enricher-%E5%AF%8C%E9%9B%86%E5%88%86%E6%9E%90"><span class="toc-text">运行 enricher 富集分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-ggplot2-%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BB%93%E6%9E%9C"><span class="toc-text">使用 ggplot2 可视化结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -351,7 +359,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

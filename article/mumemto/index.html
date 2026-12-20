@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Mumemto给的构建线性泛基因组的方法 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="完整工作流程 步骤1：找到所有基因组共有的序列（核心序列） 参数说明： 默认：匹配必须在所有序列中出现，且每个序列中只出现一次 -l 100 ：设置最小匹配长度为100bp 步骤2：找到每个基因组特有的序列 参数说明： -k 1 ：匹配只需要在1个序列中出现 -f 1 ：每个序列…">
+  <title>基于 Mumemto 构建线性泛基因组的方法 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍使用 Mumemto 识别多基因组核心序列、特有序列与共享序列以构建线性泛基因组的实用流程，涵盖水稻基因组参数配置策略与主要输出文件格式解析。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Mumemto给的构建线性泛基因组的方法</h1>
+    <h1 class="hig-article-title">基于 Mumemto 构建线性泛基因组的方法</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        769 字
+        1.7k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 5 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E6%AF%94%E8%BE%83%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AD%A6/">#比较基因组学</a>
+      
+      <a class="hig-tag-mini" href="/tags/Mumemto/">#Mumemto</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BA%BF%E6%80%A7%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84/">#线性泛基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/multi-MUM/">#multi-MUM</a>
       
     </div>
     
@@ -210,55 +216,53 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">完整工作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A41%EF%BC%9A%E6%89%BE%E5%88%B0%E6%89%80%E6%9C%89%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E6%9C%89%E7%9A%84%E5%BA%8F%E5%88%97%EF%BC%88%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97%EF%BC%89"><span class="toc-text">步骤1：找到所有基因组共有的序列（核心序列）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A42%EF%BC%9A%E6%89%BE%E5%88%B0%E6%AF%8F%E4%B8%AA%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%89%B9%E6%9C%89%E7%9A%84%E5%BA%8F%E5%88%97"><span class="toc-text">步骤2：找到每个基因组特有的序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A43%EF%BC%9A%E5%90%88%E5%B9%B6%E5%BA%8F%E5%88%97%E6%9E%84%E5%BB%BA%E4%BB%A3%E8%A1%A8%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">步骤3：合并序列构建代表基因组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95A%EF%BC%9A%E7%9B%B4%E6%8E%A5%E6%8B%BC%E6%8E%A5%EF%BC%88%E7%AE%80%E5%8D%95%E6%96%B9%E6%B3%95%EF%BC%89"><span class="toc-text">方法A：直接拼接（简单方法）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95B%EF%BC%9A%E6%9B%B4%E7%B2%BE%E7%BB%86%E7%9A%84%E5%90%88%E5%B9%B6%E7%AD%96%E7%95%A5"><span class="toc-text">方法B：更精细的合并策略</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8C%96%E7%9A%84%E5%AE%8C%E6%95%B4%E5%91%BD%E4%BB%A4%E5%BA%8F%E5%88%97"><span class="toc-text">优化的完整命令序列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%87%86%E5%A4%87%E5%92%8C%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第一步：准备和核心序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E7%89%B9%E6%9C%89%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第二步：特有序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E5%8F%AF%E9%80%89%E7%9A%84%E4%B8%AD%E9%97%B4%E5%88%86%E6%9E%90"><span class="toc-text">第三步：可选的中间分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E5%A4%84%E7%90%86%E5%BB%BA%E8%AE%AE"><span class="toc-text">后续处理建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%BA%8F%E5%88%97%E6%8F%90%E5%8F%96%E5%92%8C%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-text">1. 序列提取和质量控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9E%84%E5%BB%BA%E6%9C%80%E7%BB%88%E4%BB%A3%E8%A1%A8%E5%BA%8F%E5%88%97%E7%9A%84%E7%AD%96%E7%95%A5"><span class="toc-text">2. 构建最终代表序列的策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8F%82%E6%95%B0%E8%B0%83%E6%95%B4%E5%BB%BA%E8%AE%AE"><span class="toc-text">3. 参数调整建议</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E5%92%8C%E8%B4%A8%E9%87%8F%E6%A3%80%E6%9F%A5"><span class="toc-text">验证和质量检查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B"><span class="toc-text">主要输出文件类型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-mums-%E6%96%87%E4%BB%B6"><span class="toc-text">1. *.mums 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-lengths-%E6%96%87%E4%BB%B6"><span class="toc-text">2. *.lengths 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-bumbl-%E6%96%87%E4%BB%B6%EF%BC%88v1-2%E6%96%B0%E5%A2%9E%EF%BC%89"><span class="toc-text">3. *.bumbl 文件（v1.2新增）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-mems-%E6%96%87%E4%BB%B6"><span class="toc-text">4. *.mems 文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E8%A6%81%E8%AF%B4%E6%98%8E"><span class="toc-text">重要说明</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">基础工作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A4-1%EF%BC%9A%E8%AF%86%E5%88%AB%E6%89%80%E6%9C%89%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E6%9C%89%E7%9A%84%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97"><span class="toc-text">步骤 1：识别所有基因组共有的核心序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A4-2%EF%BC%9A%E8%AF%86%E5%88%AB%E5%8D%95%E4%B8%AA%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%89%B9%E6%9C%89%E7%9A%84%E5%BA%8F%E5%88%97"><span class="toc-text">步骤 2：识别单个基因组特有的序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A4-3%EF%BC%9A%E5%90%88%E5%B9%B6%E5%BA%8F%E5%88%97%E6%9E%84%E5%BB%BA%E4%BB%A3%E8%A1%A8%E6%80%A7%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">步骤 3：合并序列构建代表性泛基因组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-A%EF%BC%9A%E5%9F%BA%E4%BA%8E%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E7%9A%84%E7%9B%B4%E6%8E%A5%E6%8B%BC%E6%8E%A5"><span class="toc-text">方法 A：基于提取结果的直接拼接</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-B%EF%BC%9A%E8%BE%93%E5%87%BA%E8%AF%A6%E7%BB%86%E6%8A%A5%E5%91%8A%E4%B8%8E%E4%B8%AD%E9%97%B4%E6%95%B0%E7%BB%84"><span class="toc-text">方法 B：输出详细报告与中间数组</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8C%96%E7%9A%84%E6%89%B9%E5%A4%84%E7%90%86%E5%91%BD%E4%BB%A4%E5%BA%8F%E5%88%97"><span class="toc-text">优化的批处理命令序列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E7%9B%AE%E5%BD%95%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第一步：目录初始化与核心序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E7%89%B9%E6%9C%89%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第二步：特有序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E9%9D%9E%E6%A0%B8%E5%BF%83%E5%85%B1%E4%BA%AB%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">第三步：非核心共享序列分析（可选）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E5%A4%84%E7%90%86%E4%B8%8E%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98%E5%BB%BA%E8%AE%AE"><span class="toc-text">后续处理与参数调优建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%BA%8F%E5%88%97%E6%8F%90%E5%8F%96%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-text">1. 序列提取与质量控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BB%A3%E8%A1%A8%E5%BA%8F%E5%88%97%E7%BB%84%E7%BB%87%E7%AD%96%E7%95%A5"><span class="toc-text">2. 代表序列组织策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%92%88%E5%AF%B9%E6%B0%B4%E7%A8%BB%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%9A%84%E5%8F%82%E6%95%B0%E8%B0%83%E6%95%B4"><span class="toc-text">3. 针对水稻基因组的参数调整</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%A3%80%E6%9F%A5"><span class="toc-text">验证与质量检查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F%E8%A7%A3%E6%9E%90"><span class="toc-text">输出文件格式解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B"><span class="toc-text">主要输出文件类型</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-mums-%E6%96%87%E4%BB%B6"><span class="toc-text">1. *.mums 文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-lengths-%E6%96%87%E4%BB%B6"><span class="toc-text">2. *.lengths 文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-bumbl-%E6%96%87%E4%BB%B6%EF%BC%88v1-2-%E6%96%B0%E5%A2%9E%EF%BC%89"><span class="toc-text">3. *.bumbl 文件（v1.2 新增）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-mems-%E6%96%87%E4%BB%B6"><span class="toc-text">4. *.mems 文件</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用注意事项</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="完整工作流程"><a class="header-anchor" href="#完整工作流程">¶</a>完整工作流程</h2>
-<h3 id="步骤1：找到所有基因组共有的序列（核心序列）"><a class="header-anchor" href="#步骤1：找到所有基因组共有的序列（核心序列）">¶</a>步骤1：找到所有基因组共有的序列（核心序列）</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 找所有30个基因组都有的唯一匹配序列</span>
+      <p>在多基因组比较与泛基因组研究中，可以利用 <code>Mumemto</code> 在多条参考或组装基因组（如多个水稻品系 FASTA 文件 <code>rice_genome_*.fa</code>）之间快速定位多重最大唯一匹配（multi-MUM）与最大精确匹配（MEM）。通过调整最小匹配长度、出现基因组数量及拷贝数阈值，可将多基因组序列划分为所有材料共有的核心序列（Core）、仅存于单个材料的特有序列（Unique）以及部分共享的非核心序列（Accessory），进而提取并整合为线性代表泛基因组。</p>
+<h2 id="基础工作流程"><a class="header-anchor" href="#基础工作流程">¶</a>基础工作流程</h2>
+<p>以 30 个水稻基因组（<code>rice_genome_*.fa</code>）为例，构建线性泛基因组的基本过程分为核心序列识别、特有序列识别和序列合并三个步骤。</p>
+<h3 id="步骤-1：识别所有基因组共有的核心序列"><a class="header-anchor" href="#步骤-1：识别所有基因组共有的核心序列">¶</a>步骤 1：识别所有基因组共有的核心序列</h3>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 查找所有 30 个基因组均包含的唯一匹配序列</span>
 mumemto mum <span class="token parameter variable">-o</span> core_sequences <span class="token parameter variable">-l</span> <span class="token number">100</span> rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><strong>参数说明：</strong></p>
 <ul>
-<li>默认：匹配必须在所有序列中出现，且每个序列中只出现一次</li>
-<li><code>-l 100</code>：设置最小匹配长度为100bp</li>
+<li><strong>默认匹配策略</strong>：要求匹配片段在所有输入序列中均出现，且在每个序列中仅出现 1 次。</li>
+<li><code>-l 100</code>：设置最小匹配长度为 100 bp。</li>
 </ul>
-<h3 id="步骤2：找到每个基因组特有的序列"><a class="header-anchor" href="#步骤2：找到每个基因组特有的序列">¶</a>步骤2：找到每个基因组特有的序列</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 找每个基因组独有的序列（只在1个基因组中存在）</span>
+<h3 id="步骤-2：识别单个基因组特有的序列"><a class="header-anchor" href="#步骤-2：识别单个基因组特有的序列">¶</a>步骤 2：识别单个基因组特有的序列</h3>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 查找仅在 1 个基因组中存在的特有序列</span>
 mumemto mum <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token parameter variable">-f</span> <span class="token number">1</span> <span class="token parameter variable">-o</span> unique_sequences <span class="token parameter variable">-l</span> <span class="token number">100</span> rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><strong>参数说明：</strong></p>
 <ul>
-<li><code>-k 1</code>：匹配只需要在1个序列中出现</li>
-<li><code>-f 1</code>：每个序列中最多出现1次</li>
-<li><code>-l 100</code>：保持相同的最小长度标准</li>
+<li><code>-k 1</code>：匹配片段仅需在 1 个序列中出现。</li>
+<li><code>-f 1</code>：在每个序列中最多出现 1 次。</li>
+<li><code>-l 100</code>：与核心序列保持一致的最小匹配长度阈值（100 bp）。</li>
 </ul>
-<h3 id="步骤3：合并序列构建代表基因组"><a class="header-anchor" href="#步骤3：合并序列构建代表基因组">¶</a>步骤3：合并序列构建代表基因组</h3>
-<h4 id="方法A：直接拼接（简单方法）"><a class="header-anchor" href="#方法A：直接拼接（简单方法）">¶</a>方法A：直接拼接（简单方法）</h4>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 提取核心序列</span>
-<span class="token comment"># （需要根据mumemto输出格式编写脚本提取实际序列）</span>
+<h3 id="步骤-3：合并序列构建代表性泛基因组"><a class="header-anchor" href="#步骤-3：合并序列构建代表性泛基因组">¶</a>步骤 3：合并序列构建代表性泛基因组</h3>
+<h4 id="方法-A：基于提取结果的直接拼接"><a class="header-anchor" href="#方法-A：基于提取结果的直接拼接">¶</a>方法 A：基于提取结果的直接拼接</h4>
+<p><code>mumemto mum</code> 默认输出匹配坐标索引而非直接输出 FASTA，需先根据输出文件格式编写脚本，从对应基因组中分别提取核心序列与特有序列的 DNA 片段，再进行合并：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 提取核心序列（需根据 Mumemto 输出格式编写脚本提取实际序列）</span>
+<span class="token comment"># 提取特有序列（需根据 Mumemto 输出格式编写脚本提取实际序列）</span>
 
-<span class="token comment"># 提取特有序列</span>
-<span class="token comment"># （需要根据mumemto输出格式编写脚本提取实际序列）</span>
-
-<span class="token comment"># 合并序列</span>
-<span class="token function">cat</span> core_sequences.fa unique_sequences.fa <span class="token operator">&gt;</span> pangenome_representative.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h4 id="方法B：更精细的合并策略"><a class="header-anchor" href="#方法B：更精细的合并策略">¶</a>方法B：更精细的合并策略</h4>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 创建一个更完整的分析流程</span>
-
-<span class="token comment"># 1. 生成详细的匹配报告</span>
+<span class="token comment"># 合并为代表性泛基因组序列</span>
+<span class="token function">cat</span> core_sequences.fa unique_sequences.fa <span class="token operator">&gt;</span> pangenome_representative.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="方法-B：输出详细报告与中间数组"><a class="header-anchor" href="#方法-B：输出详细报告与中间数组">¶</a>方法 B：输出详细报告与中间数组</h4>
+<p>若需要进一步分析共线性、拷贝分布或重复调用中间数据结构，可在运行时开启详细报告（<code>-M</code>）并保存中间数组（<code>-A</code>、<code>-K</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 1. 生成详细的匹配报告</span>
 mumemto mum <span class="token parameter variable">-M</span> <span class="token parameter variable">-o</span> core_detailed <span class="token parameter variable">-l</span> <span class="token number">100</span> rice_genome_*.fa
 mumemto mum <span class="token parameter variable">-M</span> <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token parameter variable">-f</span> <span class="token number">1</span> <span class="token parameter variable">-o</span> unique_detailed <span class="token parameter variable">-l</span> <span class="token number">100</span> rice_genome_*.fa
 
 <span class="token comment"># 2. 保存中间数组以便后续分析</span>
-mumemto mum <span class="token parameter variable">-A</span> <span class="token parameter variable">-K</span> <span class="token parameter variable">-o</span> rice_analysis <span class="token parameter variable">-l</span> <span class="token number">100</span> rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="优化的完整命令序列"><a class="header-anchor" href="#优化的完整命令序列">¶</a>优化的完整命令序列</h2>
-<h3 id="第一步：准备和核心序列分析"><a class="header-anchor" href="#第一步：准备和核心序列分析">¶</a>第一步：准备和核心序列分析</h3>
+mumemto mum <span class="token parameter variable">-A</span> <span class="token parameter variable">-K</span> <span class="token parameter variable">-o</span> rice_analysis <span class="token parameter variable">-l</span> <span class="token number">100</span> rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="优化的批处理命令序列"><a class="header-anchor" href="#优化的批处理命令序列">¶</a>优化的批处理命令序列</h2>
+<p>在实际分析中，建议先划分独立目录分别存放核心、特有、非核心及合并结果，并将最小匹配长度提高至 200 bp 以减少短随机匹配带来的干扰。</p>
+<h3 id="第一步：目录初始化与核心序列分析"><a class="header-anchor" href="#第一步：目录初始化与核心序列分析">¶</a>第一步：目录初始化与核心序列分析</h3>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 创建输出目录</span>
 <span class="token function">mkdir</span> <span class="token parameter variable">-p</span> rice_pangenome_analysis/<span class="token punctuation">{</span>core,unique,merged<span class="token punctuation">}</span>
 
-<span class="token comment"># 找核心序列（所有基因组共有）</span>
+<span class="token comment"># 查找所有基因组共有的核心序列</span>
 mumemto mum <span class="token punctuation">\</span>
   <span class="token parameter variable">-o</span> rice_pangenome_analysis/core/core_seqs <span class="token punctuation">\</span>
   <span class="token parameter variable">-l</span> <span class="token number">200</span> <span class="token punctuation">\</span>
@@ -266,7 +270,7 @@ mumemto mum <span class="token punctuation">\</span>
   <span class="token parameter variable">-A</span> <span class="token punctuation">\</span>
   rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="第二步：特有序列分析"><a class="header-anchor" href="#第二步：特有序列分析">¶</a>第二步：特有序列分析</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 找每个基因组特有序列</span>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 查找每个基因组的特有序列</span>
 mumemto mum <span class="token punctuation">\</span>
   <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-f</span> <span class="token number">1</span> <span class="token punctuation">\</span>
@@ -274,119 +278,86 @@ mumemto mum <span class="token punctuation">\</span>
   <span class="token parameter variable">-l</span> <span class="token number">200</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-M</span> <span class="token punctuation">\</span>
   rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="第三步：可选的中间分析"><a class="header-anchor" href="#第三步：可选的中间分析">¶</a>第三步：可选的中间分析</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 可选：找在少数基因组中共享的序列（2-5个基因组）</span>
+<h3 id="第三步：非核心共享序列分析（可选）"><a class="header-anchor" href="#第三步：非核心共享序列分析（可选）">¶</a>第三步：非核心共享序列分析（可选）</h3>
+<p>若需进一步区分在少数品系间保守的 Accessory 成分（例如在 2 到 5 个基因组中共享的序列），可增设 <code>-k</code> 与 <code>-F</code> 约束（需预先准备对应的 <code>rice_pangenome_analysis/accessory</code> 输出目录）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 查找在 2-5 个基因组中共享的序列</span>
 mumemto mum <span class="token punctuation">\</span>
   <span class="token parameter variable">-k</span> <span class="token number">2</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-F</span> <span class="token number">5</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-o</span> rice_pangenome_analysis/accessory/accessory_seqs <span class="token punctuation">\</span>
   <span class="token parameter variable">-l</span> <span class="token number">200</span> <span class="token punctuation">\</span>
   rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="后续处理建议"><a class="header-anchor" href="#后续处理建议">¶</a>后续处理建议</h2>
-<h3 id="1-序列提取和质量控制"><a class="header-anchor" href="#1-序列提取和质量控制">¶</a>1. 序列提取和质量控制</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 建议编写脚本来：</span>
-<span class="token comment"># - 解析mumemto输出格式</span>
-<span class="token comment"># - 提取实际的DNA序列</span>
-<span class="token comment"># - 去除重复和重叠</span>
-<span class="token comment"># - 按基因组来源标注序列</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="2-构建最终代表序列的策略"><a class="header-anchor" href="#2-构建最终代表序列的策略">¶</a>2. 构建最终代表序列的策略</h3>
-<p><strong>方案A：简单拼接</strong></p>
+<h2 id="后续处理与参数调优建议"><a class="header-anchor" href="#后续处理与参数调优建议">¶</a>后续处理与参数调优建议</h2>
+<h3 id="1-序列提取与质量控制"><a class="header-anchor" href="#1-序列提取与质量控制">¶</a>1. 序列提取与质量控制</h3>
+<p>在将坐标转换为 FASTA 序列的过程中，建议通过自定义脚本完成以下清洗工作：</p>
 <ul>
-<li>核心序列 + 所有特有序列</li>
+<li>解析 Mumemto 的 <code>*.mums</code>、<code>*.mems</code> 及 <code>*.lengths</code> 输出文件；</li>
+<li>从原始基因组 FASTA 中提取对应的实际 DNA 序列；</li>
+<li>去除冗余重复序列并处理相邻或重叠区间；</li>
+<li>在序列 ID 中标注来源基因组及分类标签（Core / Accessory / Unique）。</li>
 </ul>
-<p><strong>方案B：分层组织</strong></p>
+<h3 id="2-代表序列组织策略"><a class="header-anchor" href="#2-代表序列组织策略">¶</a>2. 代表序列组织策略</h3>
+<p>根据下游比对或注释需求，可采用三种方式组织最终的线性泛基因组：</p>
 <ul>
-<li>主体：核心序列</li>
-<li>附录：按基因组分组的特有序列</li>
+<li><strong>方案 A（简单拼接）</strong>：直接串联核心序列与所有特有序列。</li>
+<li><strong>方案 B（分层组织）</strong>：以核心序列作为主体骨架，将各基因组的特有序列按品系分组附加于后。</li>
+<li><strong>方案 C（基于参考基因组的插入）</strong>：选定一个高质量参考基因组作为主骨架，在对应共线性位置插入其他基因组的特有序列。</li>
 </ul>
-<p><strong>方案C：基于参考基因组的插入</strong></p>
-<ul>
-<li>选择一个参考基因组作为骨架</li>
-<li>在适当位置插入其他基因组的特有序列</li>
-</ul>
-<h3 id="3-参数调整建议"><a class="header-anchor" href="#3-参数调整建议">¶</a>3. 参数调整建议</h3>
-<p>针对水稻基因组的特点：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 对于较大的基因组，可能需要调整参数</span>
+<h3 id="3-针对水稻基因组的参数调整"><a class="header-anchor" href="#3-针对水稻基因组的参数调整">¶</a>3. 针对水稻基因组的参数调整</h3>
+<p>对于基因组较大或重复序列较多的材料，可提高核心序列的最小匹配长度并调整窗口与哈希参数；特有序列则可适当放宽长度阈值：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 针对较大基因组调整核心序列参数（更长的匹配长度、窗口大小与哈希参数）</span>
 mumemto mum <span class="token punctuation">\</span>
   <span class="token parameter variable">-o</span> core_sequences <span class="token punctuation">\</span>
-  <span class="token parameter variable">-l</span> <span class="token number">500</span> <span class="token punctuation">\</span>          <span class="token comment"># 更长的匹配长度</span>
-  <span class="token parameter variable">-w</span> <span class="token number">20</span> <span class="token punctuation">\</span>           <span class="token comment"># 增加窗口大小</span>
-  <span class="token parameter variable">-m</span> <span class="token number">200</span> <span class="token punctuation">\</span>          <span class="token comment"># 调整哈希参数</span>
+  <span class="token parameter variable">-l</span> <span class="token number">500</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-w</span> <span class="token number">20</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-m</span> <span class="token number">200</span> <span class="token punctuation">\</span>
   rice_genome_*.fa
 
+<span class="token comment"># 特有序列长度阈值可适当低于核心序列</span>
 mumemto mum <span class="token punctuation">\</span>
-  <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token parameter variable">-f</span> <span class="token number">1</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-k</span> <span class="token number">1</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">-f</span> <span class="token number">1</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">-o</span> unique_sequences <span class="token punctuation">\</span>
-  <span class="token parameter variable">-l</span> <span class="token number">300</span> <span class="token punctuation">\</span>          <span class="token comment"># 特有序列可以稍短</span>
-  rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="验证和质量检查"><a class="header-anchor" href="#验证和质量检查">¶</a>验证和质量检查</h2>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 验证结果的一致性</span>
-<span class="token comment"># 1. 检查核心序列确实在所有基因组中存在</span>
-<span class="token comment"># 2. 检查特有序列确实只在对应基因组中存在</span>
-<span class="token comment"># 3. 统计各类序列的数量和长度分布</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>这样您就能获得一个包含所有30个水稻基因组信息的代表性序列集，既包含保守的核心成分，也包含每个基因组的独特贡献。</p>
-<hr>
-<p>输出文件：</p>
-<p>Mumemto软件的输出文件格式总结如下：</p>
-<h2 id="主要输出文件类型"><a class="header-anchor" href="#主要输出文件类型">¶</a>主要输出文件类型</h2>
-<h3 id="1-mums-文件"><a class="header-anchor" href="#1-mums-文件">¶</a>1. <code>*.mums</code> 文件</h3>
+  <span class="token parameter variable">-l</span> <span class="token number">300</span> <span class="token punctuation">\</span>
+  rice_genome_*.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li>
-<p><strong>生成条件</strong>：当最大出现次数参数（<code>-f</code>）设置为1时生成（默认）</p>
-</li>
-<li>
-<p>格式：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">[MUM长度] [各序列中偏移量的逗号分隔列表] [链方向指示符的逗号分隔列表(+/-)]<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>特点：</p>
-<ul>
-<li>每行代表一个multi-MUM（多重最大唯一匹配）</li>
-<li>在每个序列中最多出现一次</li>
-<li>偏移量和链信息按<code>*.lengths</code>文件中的序列顺序排列</li>
-<li>如果某个序列中不存在该MUM，对应字段留空</li>
-<li>按匹配序列的字典序排序</li>
+<li><code>-l 500</code> / <code>-l 300</code>：分别设置更严格的核心匹配长度（500 bp）与相对宽松的特有序列匹配长度（300 bp）。</li>
+<li><code>-w 20</code>：增大窗口大小以提升长序列检索效率。</li>
+<li><code>-m 200</code>：调整哈希相关参数以适配基因组规模。</li>
 </ul>
-</li>
-</ul>
-<h3 id="2-lengths-文件"><a class="header-anchor" href="#2-lengths-文件">¶</a>2. <code>*.lengths</code> 文件</h3>
+<h2 id="验证与质量检查"><a class="header-anchor" href="#验证与质量检查">¶</a>验证与质量检查</h2>
+<p>完成序列提取与拼接后，建议执行三项一致性核查，确保构建出的代表性序列集同时保留保守核心成分与各品系的独特贡献：</p>
 <ul>
-<li><strong>功能</strong>：定义输出中序列的顺序，包含每个输入序列的长度信息</li>
+<li>核查核心序列是否确实在所有输入基因组中均存在对应区间；</li>
+<li>核查特有序列是否仅存在于目标来源基因组而未出现在其余基因组中；</li>
+<li>统计核心、非核心共享及特有序列的数量分布与长度分布。</li>
 </ul>
-<h3 id="3-bumbl-文件（v1-2新增）"><a class="header-anchor" href="#3-bumbl-文件（v1-2新增）">¶</a>3. <code>*.bumbl</code> 文件（v1.2新增）</h3>
+<h2 id="输出文件格式解析"><a class="header-anchor" href="#输出文件格式解析">¶</a>输出文件格式解析</h2>
+<p>Mumemto 根据匹配唯一性约束的设置生成不同格式的索引与长度文件。</p>
+<h3 id="主要输出文件类型"><a class="header-anchor" href="#主要输出文件类型">¶</a>主要输出文件类型</h3>
+<h4 id="1-mums-文件"><a class="header-anchor" href="#1-mums-文件">¶</a>1. <code>*.mums</code> 文件</h4>
+<p>当每个序列中的最大允许出现次数 <code>-f</code> 设为 1 时默认生成，按匹配序列的字典序排列，每行记录一个 multi-MUM（多重最大唯一匹配）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[MUM长度] [各序列中偏移量的逗号分隔列表] [链方向指示符的逗号分隔列表(+/-)]<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <ul>
-<li><strong>性质</strong>：<code>*.mum</code>文件的二进制版本</li>
-<li>优势：
-<ul>
-<li>文件更小</li>
-<li>处理速度显著更快（对于大型数据集可快几个数量级）</li>
-<li>特别适用于包含数百万个multi-MUM的大数据集</li>
+<li>每个匹配在单个输入序列中最多出现 1 次。</li>
+<li>偏移量与链方向列表的列顺序严格对应 <code>*.lengths</code> 文件中的序列顺序；若某序列缺失该 MUM，则对应逗号分隔字段留空。</li>
 </ul>
-</li>
-<li><strong>转换</strong>：可通过<code>mumemto convert -b &lt;prefix&gt;.bumbl &gt; out.mums</code>转换为人类可读格式</li>
-</ul>
-<h3 id="4-mems-文件"><a class="header-anchor" href="#4-mems-文件">¶</a>4. <code>*.mems</code> 文件</h3>
+<h4 id="2-lengths-文件"><a class="header-anchor" href="#2-lengths-文件">¶</a>2. <code>*.lengths</code> 文件</h4>
+<p>记录每个输入序列的标识与碱基长度，同时定义了所有输出文件中序列字段的排列顺序。</p>
+<h4 id="3-bumbl-文件（v1-2-新增）"><a class="header-anchor" href="#3-bumbl-文件（v1-2-新增）">¶</a>3. <code>*.bumbl</code> 文件（v1.2 新增）</h4>
+<p><code>*.mums</code> 的二进制压缩格式，文件体积更小，处理速度较文本格式快数个数量级，适合包含数百万条 multi-MUM 的大型泛基因组数据集。可通过以下命令将其转换为可读文本格式：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mumemto convert <span class="token parameter variable">-b</span> <span class="token operator">&lt;</span>prefix<span class="token operator">&gt;</span>.bumbl <span class="token operator">&gt;</span> out.mums<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="4-mems-文件"><a class="header-anchor" href="#4-mems-文件">¶</a>4. <code>*.mems</code> 文件</h4>
+<p>当允许同一序列中出现多次匹配（<code>-f &gt; 1</code>）时生成，同样按匹配序列的字典序排列：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[MEM长度] [每次出现的偏移量逗号分隔列表] [序列ID逗号分隔列表] [链方向指示符逗号分隔列表(+/-)]<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <ul>
-<li>
-<p><strong>生成条件</strong>：当允许每个序列中出现多于一次匹配时（<code>-f</code> &gt; 1）</p>
-</li>
-<li>
-<p>格式：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">[MEM长度] [每次出现的偏移量逗号分隔列表] [序列ID逗号分隔列表] [链方向指示符逗号分隔列表(+/-)]<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>特点：</p>
-<ul>
-<li>偏移量顺序不固定</li>
-<li>增加了序列ID字段来标识每个偏移量的来源序列</li>
-<li>同样按字典序排序</li>
+<li>由于单条序列可能包含多个匹配位点，偏移量的顺序不再固定对齐到所有输入序列。</li>
+<li>额外增加了 <code>序列ID逗号分隔列表</code> 字段，用于显式标识每个偏移量所属的来源序列。</li>
 </ul>
-</li>
-</ul>
-<h2 id="重要说明"><a class="header-anchor" href="#重要说明">¶</a>重要说明</h2>
+<h3 id="使用注意事项"><a class="header-anchor" href="#使用注意事项">¶</a>使用注意事项</h3>
 <ul>
-<li>所有输出文件中的序列顺序都遵循<code>*.lengths</code>文件中定义的顺序</li>
-<li>使用<code>convert</code>模块转换时，multi-MUM会按第一个序列中的位置排序，这对共线性分析很有用</li>
+<li>所有文本与二进制输出中的序列索引顺序均以 <code>*.lengths</code> 文件为准。</li>
+<li>使用 <code>mumemto convert</code> 进行格式转换时，multi-MUM 会按第一个序列中的坐标位置重新排序，可直接用于后续的共线性分析。</li>
 </ul>
 
     </div>
@@ -420,7 +391,7 @@ mumemto mum <span class="token punctuation">\</span>
       
       <a class="hig-nav-card is-next" href="/article/paper_reading_postdoc/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">博后期间文献阅读记录</span>
+        <span class="hig-nav-card-title">博后期间文献阅读记录：k-mer 原理与 GWAS 应用</span>
       </a>
       
     </nav>
@@ -430,7 +401,7 @@ mumemto mum <span class="token punctuation">\</span>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">完整工作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A41%EF%BC%9A%E6%89%BE%E5%88%B0%E6%89%80%E6%9C%89%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E6%9C%89%E7%9A%84%E5%BA%8F%E5%88%97%EF%BC%88%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97%EF%BC%89"><span class="toc-text">步骤1：找到所有基因组共有的序列（核心序列）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A42%EF%BC%9A%E6%89%BE%E5%88%B0%E6%AF%8F%E4%B8%AA%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%89%B9%E6%9C%89%E7%9A%84%E5%BA%8F%E5%88%97"><span class="toc-text">步骤2：找到每个基因组特有的序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A43%EF%BC%9A%E5%90%88%E5%B9%B6%E5%BA%8F%E5%88%97%E6%9E%84%E5%BB%BA%E4%BB%A3%E8%A1%A8%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">步骤3：合并序列构建代表基因组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95A%EF%BC%9A%E7%9B%B4%E6%8E%A5%E6%8B%BC%E6%8E%A5%EF%BC%88%E7%AE%80%E5%8D%95%E6%96%B9%E6%B3%95%EF%BC%89"><span class="toc-text">方法A：直接拼接（简单方法）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95B%EF%BC%9A%E6%9B%B4%E7%B2%BE%E7%BB%86%E7%9A%84%E5%90%88%E5%B9%B6%E7%AD%96%E7%95%A5"><span class="toc-text">方法B：更精细的合并策略</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8C%96%E7%9A%84%E5%AE%8C%E6%95%B4%E5%91%BD%E4%BB%A4%E5%BA%8F%E5%88%97"><span class="toc-text">优化的完整命令序列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%87%86%E5%A4%87%E5%92%8C%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第一步：准备和核心序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E7%89%B9%E6%9C%89%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第二步：特有序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E5%8F%AF%E9%80%89%E7%9A%84%E4%B8%AD%E9%97%B4%E5%88%86%E6%9E%90"><span class="toc-text">第三步：可选的中间分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E5%A4%84%E7%90%86%E5%BB%BA%E8%AE%AE"><span class="toc-text">后续处理建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%BA%8F%E5%88%97%E6%8F%90%E5%8F%96%E5%92%8C%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-text">1. 序列提取和质量控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9E%84%E5%BB%BA%E6%9C%80%E7%BB%88%E4%BB%A3%E8%A1%A8%E5%BA%8F%E5%88%97%E7%9A%84%E7%AD%96%E7%95%A5"><span class="toc-text">2. 构建最终代表序列的策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8F%82%E6%95%B0%E8%B0%83%E6%95%B4%E5%BB%BA%E8%AE%AE"><span class="toc-text">3. 参数调整建议</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E5%92%8C%E8%B4%A8%E9%87%8F%E6%A3%80%E6%9F%A5"><span class="toc-text">验证和质量检查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B"><span class="toc-text">主要输出文件类型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-mums-%E6%96%87%E4%BB%B6"><span class="toc-text">1. *.mums 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-lengths-%E6%96%87%E4%BB%B6"><span class="toc-text">2. *.lengths 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-bumbl-%E6%96%87%E4%BB%B6%EF%BC%88v1-2%E6%96%B0%E5%A2%9E%EF%BC%89"><span class="toc-text">3. *.bumbl 文件（v1.2新增）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-mems-%E6%96%87%E4%BB%B6"><span class="toc-text">4. *.mems 文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E8%A6%81%E8%AF%B4%E6%98%8E"><span class="toc-text">重要说明</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">基础工作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A4-1%EF%BC%9A%E8%AF%86%E5%88%AB%E6%89%80%E6%9C%89%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E6%9C%89%E7%9A%84%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97"><span class="toc-text">步骤 1：识别所有基因组共有的核心序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A4-2%EF%BC%9A%E8%AF%86%E5%88%AB%E5%8D%95%E4%B8%AA%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%89%B9%E6%9C%89%E7%9A%84%E5%BA%8F%E5%88%97"><span class="toc-text">步骤 2：识别单个基因组特有的序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A5%E9%AA%A4-3%EF%BC%9A%E5%90%88%E5%B9%B6%E5%BA%8F%E5%88%97%E6%9E%84%E5%BB%BA%E4%BB%A3%E8%A1%A8%E6%80%A7%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">步骤 3：合并序列构建代表性泛基因组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-A%EF%BC%9A%E5%9F%BA%E4%BA%8E%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E7%9A%84%E7%9B%B4%E6%8E%A5%E6%8B%BC%E6%8E%A5"><span class="toc-text">方法 A：基于提取结果的直接拼接</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%B3%95-B%EF%BC%9A%E8%BE%93%E5%87%BA%E8%AF%A6%E7%BB%86%E6%8A%A5%E5%91%8A%E4%B8%8E%E4%B8%AD%E9%97%B4%E6%95%B0%E7%BB%84"><span class="toc-text">方法 B：输出详细报告与中间数组</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8C%96%E7%9A%84%E6%89%B9%E5%A4%84%E7%90%86%E5%91%BD%E4%BB%A4%E5%BA%8F%E5%88%97"><span class="toc-text">优化的批处理命令序列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E7%9B%AE%E5%BD%95%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E6%A0%B8%E5%BF%83%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第一步：目录初始化与核心序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E7%89%B9%E6%9C%89%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90"><span class="toc-text">第二步：特有序列分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E9%9D%9E%E6%A0%B8%E5%BF%83%E5%85%B1%E4%BA%AB%E5%BA%8F%E5%88%97%E5%88%86%E6%9E%90%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">第三步：非核心共享序列分析（可选）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E5%A4%84%E7%90%86%E4%B8%8E%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98%E5%BB%BA%E8%AE%AE"><span class="toc-text">后续处理与参数调优建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%BA%8F%E5%88%97%E6%8F%90%E5%8F%96%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-text">1. 序列提取与质量控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BB%A3%E8%A1%A8%E5%BA%8F%E5%88%97%E7%BB%84%E7%BB%87%E7%AD%96%E7%95%A5"><span class="toc-text">2. 代表序列组织策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%92%88%E5%AF%B9%E6%B0%B4%E7%A8%BB%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%9A%84%E5%8F%82%E6%95%B0%E8%B0%83%E6%95%B4"><span class="toc-text">3. 针对水稻基因组的参数调整</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E4%B8%8E%E8%B4%A8%E9%87%8F%E6%A3%80%E6%9F%A5"><span class="toc-text">验证与质量检查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F%E8%A7%A3%E6%9E%90"><span class="toc-text">输出文件格式解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B"><span class="toc-text">主要输出文件类型</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-mums-%E6%96%87%E4%BB%B6"><span class="toc-text">1. *.mums 文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-lengths-%E6%96%87%E4%BB%B6"><span class="toc-text">2. *.lengths 文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-bumbl-%E6%96%87%E4%BB%B6%EF%BC%88v1-2-%E6%96%B0%E5%A2%9E%EF%BC%89"><span class="toc-text">3. *.bumbl 文件（v1.2 新增）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-mems-%E6%96%87%E4%BB%B6"><span class="toc-text">4. *.mems 文件</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用注意事项</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -488,7 +459,7 @@ mumemto mum <span class="token punctuation">\</span>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>关于FPKM和TPM · 小蓝哥的知识荒原</title>
-  <meta name="description" content="FPKM（Fragments Per Kilobase of transcript per Million mapped reads）和TPM（Transcripts Per Million）都是RNA-seq数据中用于标准化基因表达量的指标，它们有以下区别和联系： 主要区别 计…">
+  <title>关于 FPKM 和 TPM：原理、差异与适用场景 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理 RNA-seq 转录组分析中 FPKM 与 TPM 两种表达量标准化指标的计算逻辑、核心差异与数学换算关系，说明各自在样本内比较、样本间对比及差异表达分析中的适用边界与选用建议。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">关于FPKM和TPM</h1>
+    <h1 class="hig-article-title">关于 FPKM 和 TPM：原理、差异与适用场景</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        362 字
+        1.5k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 5 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/RNA-seq/">#RNA-seq</a>
+      
+      <a class="hig-tag-mini" href="/tags/FPKM/">#FPKM</a>
+      
+      <a class="hig-tag-mini" href="/tags/TPM/">#TPM</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%A1%A8%E8%BE%BE%E9%87%8F%E6%A0%87%E5%87%86%E5%8C%96/">#表达量标准化</a>
       
     </div>
     
@@ -210,44 +216,86 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%8C%BA%E5%88%AB"><span class="toc-text">主要区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E8%81%94%E7%B3%BB"><span class="toc-text">主要联系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%BB%BA%E8%AE%AE"><span class="toc-text">应用建议</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8C%BA%E5%88%AB"><span class="toc-text">核心区别</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%87%E5%87%86%E5%8C%96%E9%A1%BA%E5%BA%8F%E4%B8%8E%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE"><span class="toc-text">1. 标准化顺序与数学表达</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%A0%B7%E6%9C%AC%E9%97%B4%E5%8F%AF%E6%AF%94%E6%80%A7"><span class="toc-text">2. 样本间可比性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E8%80%85%E7%9A%84%E8%81%94%E7%B3%BB%E4%B8%8E%E7%9B%B8%E4%BA%92%E8%BD%AC%E6%8D%A2"><span class="toc-text">二者的联系与相互转换</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E5%88%86%E6%9E%90%E4%B8%AD%E7%9A%84%E9%80%89%E7%94%A8%E5%BB%BA%E8%AE%AE"><span class="toc-text">实际分析中的选用建议</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>FPKM（Fragments Per Kilobase of transcript per Million mapped reads）和TPM（Transcripts Per Million）都是RNA-seq数据中用于标准化基因表达量的指标，它们有以下区别和联系：</p>
-<h2 id="主要区别"><a class="header-anchor" href="#主要区别">¶</a>主要区别</h2>
-<p><strong>计算顺序不同：</strong></p>
+      <p>在转录组测序（RNA-seq）分析中，原始比对计数（raw counts）同时受到<strong>基因或转录本长度</strong>和<strong>样本测序深度</strong>的影响：较长的基因在相同表达丰度下会捕获更多测序片段，测序更深的样本整体计数也会更高。FPKM（Fragments Per Kilobase of transcript per Million mapped reads，每千碱基转录本每百万比对片段数）与 TPM（Transcripts Per Million，每百万转录本数）是两种最常用的表达量标准化指标，均以定量工具输出的片段计数与转录本有效长度为输入，用于消除上述两项技术偏差。</p>
+<h2 id="核心区别"><a class="header-anchor" href="#核心区别">¶</a>核心区别</h2>
+<h3 id="1-标准化顺序与数学表达"><a class="header-anchor" href="#1-标准化顺序与数学表达">¶</a>1. 标准化顺序与数学表达</h3>
+<p>设样本中共有 $M$ 个基因（或转录本），$C_i$ 为比对到基因 $i$ 的片段数（fragment count；在双端测序中，来自同一 cDNA 片段的一对读段记为 1 个 fragment，避免重复计数），$L_i$ 为基因 $i$ 的外显子或转录本长度（单位：bp），$N = \sum_{j=1}^{M} C_j$ 为样本中成功比对的总片段数。FPKM 与 TPM 的根本差异在于<strong>长度标准化与深度标准化的先后顺序不同</strong>：</p>
 <ul>
-<li><strong>FPKM</strong>：先按测序深度标准化，再按基因长度标准化</li>
-<li><strong>TPM</strong>：先按基因长度标准化，再按测序深度标准化</li>
+<li><strong>FPKM：先按测序深度标准化，再按基因长度标准化</strong></li>
 </ul>
-<p><strong>数学表达：</strong></p>
+<p>将基因片段数除以百万总比对片段数（$N / 10^6$）和千碱基长度（$L_i / 10^3$），整理后得到：</p>
+<p>$$<br>
+\text{FPKM}_i = \frac{C_i}{\left(\frac{L_i}{10^3}\right) \times \left(\frac{N}{10^6}\right)} = \frac{C_i \times 10^9}{L_i \times N}<br>
+$$</p>
 <ul>
-<li><strong>FPKM</strong> = (Fragment count × 10⁹) / (基因长度 × 总mapped reads数)</li>
-<li><strong>TPM</strong> = (Fragment count / 基因长度) × 10⁶ / (所有基因的 Fragment count/基因长度 之和)</li>
+<li><strong>TPM：先按基因长度标准化，再按测序深度标准化</strong></li>
 </ul>
-<p><strong>样本间比较性：</strong></p>
+<p>先计算每个基因单位长度上的片段数（$C_i / L_i$，即消除长度差异后的相对转录本丰度），再将其占全样本总丰度之和的比例缩放到一百万（$10^6$）：</p>
+<p>$$<br>
+\text{TPM}<em>i = \frac{C_i / L_i}{\sum</em>{j=1}^{M} (C_j / L_j)} \times 10^6<br>
+$$</p>
+<h3 id="2-样本间可比性"><a class="header-anchor" href="#2-样本间可比性">¶</a>2. 样本间可比性</h3>
+<p>由于标准化顺序不同，两者的样本总和表现截然不同：</p>
 <ul>
-<li><strong>FPKM</strong>：不同样本的FPKM总和可能不同，样本间比较存在偏差</li>
-<li><strong>TPM</strong>：每个样本的TPM总和都等于1,000,000，样本间更具可比性</li>
+<li><strong>FPKM 的样本总和不固定</strong>：由于先除总比对片段数 $N$、再各自除以长度 $L_i$，若某样本中高表达的短基因占比较高，或不同样本的表达长度分布存在差异，各样本的 $\sum_i \text{FPKM}_i$ 并不相等，直接横向比较不同样本中同一基因的 FPKM 值容易引入系统偏差。</li>
+<li><strong>TPM 的样本总和恒定为 $10^6$</strong>：TPM 先消除长度影响后再做全局比例归一化，因此每个样本中所有基因的 TPM 之和恒等于 $1{,}000{,}000$，相当于将各样本置于同一相对丰度尺度下，更适合多样本间的表达水平直观对比。</li>
 </ul>
-<h2 id="主要联系"><a class="header-anchor" href="#主要联系">¶</a>主要联系</h2>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">对比维度</th>
+<th style="text-align:left">FPKM</th>
+<th style="text-align:left">TPM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>标准化顺序</strong></td>
+<td style="text-align:left">先测序深度，后基因长度</td>
+<td style="text-align:left">先基因长度，后测序深度</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>分母基准</strong></td>
+<td style="text-align:left">样本总比对片段数 $N$ 与自身长度 $L_i$</td>
+<td style="text-align:left">全样本长度校正丰度之和 $\sum_j (C_j / L_j)$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>全基因之和</strong></td>
+<td style="text-align:left">因样本长度分布而异，不恒定</td>
+<td style="text-align:left">恒等于 $1{,}000{,}000$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>样本间可比性</strong></td>
+<td style="text-align:left">较弱，易受高表达基因长度分布影响</td>
+<td style="text-align:left">较强，处于同一相对比例尺度</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="二者的联系与相互转换"><a class="header-anchor" href="#二者的联系与相互转换">¶</a>二者的联系与相互转换</h2>
+<p>尽管计算顺序不同，FPKM 与 TPM 在转录组分析中仍存在紧密联系：</p>
 <ol>
-<li><strong>相同目的</strong>：都是为了消除基因长度和测序深度对表达量的影响</li>
-<li><strong>相关性强</strong>：同一样本内，FPKM和TPM高度相关</li>
-<li><strong>适用场景</strong>：都适用于转录组测序数据分析</li>
-<li><strong>转换关系</strong>：可以通过公式相互转换</li>
+<li><strong>核心目的相同</strong>：均旨在同时校正基因长度与测序深度对计数结果的影响，适用于常规转录组测序的定量表达。</li>
+<li><strong>同一样本内高度相关</strong>：在单一样本内部，$N$ 与 $\sum_j (C_j / L_j)$ 对所有基因而言均为常数，因此 FPKM 与 TPM 在同一样本内呈严格的线性比例关系，排序结果完全一致。</li>
+<li><strong>适用场景重合</strong>：均可用于表达量展示、相关性分析及下游功能分析的表达矩阵构建。</li>
+<li><strong>数学换算关系</strong>：当基于同一套基因注释与长度定义时，将 $\frac{C_i}{L_i} = \text{FPKM}_i \times \frac{N}{10^9}$ 代入 TPM 定义式，总比对片段数 $N$ 在分子分母中互相抵消，即可直接由 FPKM 换算为 TPM：</li>
 </ol>
-<h2 id="应用建议"><a class="header-anchor" href="#应用建议">¶</a>应用建议</h2>
+<p>$$<br>
+\text{TPM}_i = \frac{\text{FPKM}<em>i}{\sum</em>{j=1}^{M} \text{FPKM}_j} \times 10^6<br>
+$$</p>
+<p>需要留意的是，该换算要求获取<strong>单一样本内全部基因的 FPKM 值</strong>以计算分母总和；若仅知道单个或少数几个基因的 TPM，则无法反推出对应的 FPKM。</p>
+<h2 id="实际分析中的选用建议"><a class="header-anchor" href="#实际分析中的选用建议">¶</a>实际分析中的选用建议</h2>
 <ul>
-<li><strong>样本内比较</strong>：FPKM和TPM都可以使用</li>
-<li><strong>样本间比较</strong>：推荐使用TPM，因为其标准化特性更好</li>
-<li><strong>差异表达分析</strong>：通常使用原始counts数据配合DESeq2等工具</li>
-<li><strong>功能富集分析</strong>：可以使用TPM作为表达量指标</li>
+<li><strong>样本内不同基因比较</strong>：FPKM 与 TPM 均已消除基因长度差异，在同一样本内部比较不同基因的表达高低时二者等价，均可使用。</li>
+<li><strong>跨样本表达量对比与可视化</strong>：优先选用 <strong>TPM</strong>（如绘制热图、样本相关性聚类或展示跨样本基因表达趋势），因为其固定总和的特性使多样本间的相对丰度尺度更加一致。</li>
+<li><strong>差异表达分析（DE）</strong>：<strong>不要直接使用 FPKM 或 TPM</strong>。主流差异表达工具（如 DESeq2、edgeR）需要输入<strong>未经长度和深度标准化的原始 counts 矩阵</strong>，因为这类工具基于负二项分布等离散计数模型建模方差与均值关系，并内置了针对文库组成偏差的标准化策略（如 DESeq2 的中位数比率法或 edgeR 的 TMM 算法），比直接按总和缩放到 $10^6$ 的 TPM 更能抵抗少数极高表达基因带来的组成偏差。</li>
+<li><strong>功能富集与关联分析</strong>：在已完成差异筛选或构建共表达网络、表达量过滤（如剔除低表达基因）及 GSEA 等分析场景中，可根据流程要求使用 TPM 作为基因表达水平的参考指标。</li>
 </ul>
-<p>总的来说，TPM在多样本比较中更具优势，是目前更推荐的标准化方法。</p>
 
     </div>
 
@@ -273,14 +321,14 @@
       
       <a class="hig-nav-card" href="/article/backup_conda/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">自动备份conda环境信息和配置文件</span>
+        <span class="hig-nav-card-title">自动备份 Conda 环境信息与 Shell 配置文件</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/xiaodou/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">小豆的单起源与进化</span>
+        <span class="hig-nav-card-title">小豆的单一驯化起源与进化</span>
       </a>
       
     </nav>
@@ -290,7 +338,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%8C%BA%E5%88%AB"><span class="toc-text">主要区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E8%81%94%E7%B3%BB"><span class="toc-text">主要联系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E5%BB%BA%E8%AE%AE"><span class="toc-text">应用建议</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8C%BA%E5%88%AB"><span class="toc-text">核心区别</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%87%E5%87%86%E5%8C%96%E9%A1%BA%E5%BA%8F%E4%B8%8E%E6%95%B0%E5%AD%A6%E8%A1%A8%E8%BE%BE"><span class="toc-text">1. 标准化顺序与数学表达</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%A0%B7%E6%9C%AC%E9%97%B4%E5%8F%AF%E6%AF%94%E6%80%A7"><span class="toc-text">2. 样本间可比性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E8%80%85%E7%9A%84%E8%81%94%E7%B3%BB%E4%B8%8E%E7%9B%B8%E4%BA%92%E8%BD%AC%E6%8D%A2"><span class="toc-text">二者的联系与相互转换</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%99%85%E5%88%86%E6%9E%90%E4%B8%AD%E7%9A%84%E9%80%89%E7%94%A8%E5%BB%BA%E8%AE%AE"><span class="toc-text">实际分析中的选用建议</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -348,7 +396,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>
@@ -371,6 +419,21 @@
 
   <script defer src="/js/apple-hig.js"></script>
 
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   
 
   

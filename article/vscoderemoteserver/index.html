@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>VScode远程连接服务器并使用R · 小蓝哥的知识荒原</title>
-  <meta name="description" content="实验室服务器重装系统后 RStudio 无法登录，没法解决，索性使用 VScode 解决。 服务器端 使用 mamba 管理R包。只需要安装如下几个包即可： 本地操作 安装VScode 根据电脑系统下载安装 VScode （ 点击下载 ），一路默认安装即可。 安装插件 第一个需要…">
+  <title>VS Code 远程连接服务器并使用 R 语言 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍通过 VS Code Remote-SSH 远程连接 Linux 服务器并配置 Mamba 环境运行 R 语言的完整流程，涵盖插件安装、路径设置、交互式绘图支持及 ICU 共享库缺失等常见报错排查。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%A7%91%E7%A0%94%E5%B7%A5%E5%85%B7/">科研工具</a>
       
     </nav>
 
-    <h1 class="hig-article-title">VScode远程连接服务器并使用R</h1>
+    <h1 class="hig-article-title">VS Code 远程连接服务器并使用 R 语言</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        306 字
+        973 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/R/">#R</a>
+      
+      <a class="hig-tag-mini" href="/tags/VS-Code/">#VS Code</a>
+      
+      <a class="hig-tag-mini" href="/tags/Remote-SSH/">#Remote-SSH</a>
+      
+      <a class="hig-tag-mini" href="/tags/Mamba/">#Mamba</a>
       
     </div>
     
@@ -210,59 +216,60 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF"><span class="toc-text">服务器端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E6%93%8D%E4%BD%9C"><span class="toc-text">本地操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85VScode"><span class="toc-text">安装VScode</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E6%8F%92%E4%BB%B6"><span class="toc-text">安装插件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E8%BF%9C%E7%A8%8B%E8%AE%BF%E9%97%AE"><span class="toc-text">配置远程访问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E8%AE%BE%E7%BD%AE"><span class="toc-text">关键设置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8R"><span class="toc-text">使用R</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BAR%E8%84%9A%E6%9C%AC"><span class="toc-text">创建R脚本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%84%9A%E6%9C%AC"><span class="toc-text">运行脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E9%97%AE%E9%A2%98"><span class="toc-text">报错问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%93%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-text">库的问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AA%E9%80%80%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-text">闪退的问题</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">服务器端环境配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0-VS-Code-%E9%85%8D%E7%BD%AE"><span class="toc-text">本地 VS Code 配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-VS-Code"><span class="toc-text">安装 VS Code</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%BF%85%E8%A6%81%E6%89%A9%E5%B1%95"><span class="toc-text">安装必要扩展</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-SSH-%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5"><span class="toc-text">配置 SSH 远程连接</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%87%E5%AE%9A%E8%BF%9C%E7%AB%AF-R-%E8%A7%A3%E9%87%8A%E5%99%A8%E8%B7%AF%E5%BE%84"><span class="toc-text">指定远端 R 解释器路径</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C-R-%E8%84%9A%E6%9C%AC"><span class="toc-text">运行 R 脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E4%B8%8E%E6%8E%92%E6%9F%A5"><span class="toc-text">常见报错与排查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%BA%E5%B0%91-ICU-%E5%85%B1%E4%BA%AB%E5%BA%93%E5%AF%BC%E8%87%B4%E5%90%AF%E5%8A%A8%E5%A4%B1%E8%B4%A5"><span class="toc-text">缺少 ICU 共享库导致启动失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R-%E8%AF%AD%E8%A8%80%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%84%8F%E5%A4%96%E9%80%80%E5%87%BA"><span class="toc-text">R 语言服务器意外退出</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>实验室服务器重装系统后<code>RStudio</code>无法登录，没法解决，索性使用<code>VScode</code>解决。</p>
-<h2 id="服务器端"><a class="header-anchor" href="#服务器端">¶</a>服务器端</h2>
-<p>使用<code>mamba</code>管理R包。只需要安装如下几个包即可：</p>
+      <p>当服务器重装系统后 RStudio Server 无法正常登录时，通过本地 VS Code 配合 Remote-SSH 插件连接远端 R 环境是一种轻量且稳定的替代方案。本文记录服务器端 Mamba 环境配置、本地 VS Code 插件与 SSH 连接设置，以及实际使用中遇到的共享库缺失与语言服务器闪退问题的排查方法。</p>
+<h2 id="服务器端环境配置"><a class="header-anchor" href="#服务器端环境配置">¶</a>服务器端环境配置</h2>
+<p>在 Linux 服务器端使用 <code>mamba</code> 创建独立的 R 运行环境，避免与系统全局依赖冲突。除基础的 <code>r-base</code> 外，还需安装 <code>r-languageserver</code> 以提供代码补全、语法检查与跳转支持，并安装 <code>r-httpgd</code> 以在远端会话中通过 HTTP 图形设备实时预览绘图结果：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mamba create <span class="token parameter variable">--name</span> r <span class="token comment"># 新建环境</span>
 mamba <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge r-base <span class="token comment"># 安装R</span>
 mamba <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge r-languageserver <span class="token comment"># 安装languageserver包</span>
 mamba <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge r-httpgd <span class="token comment"># 展示图片</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="本地操作"><a class="header-anchor" href="#本地操作">¶</a>本地操作</h2>
-<h3 id="安装VScode"><a class="header-anchor" href="#安装VScode">¶</a>安装VScode</h3>
-<p>根据电脑系统下载安装<code>VScode</code>（<a target="_blank" rel="noopener" href="https://code.visualstudio.com/download">点击下载</a>），一路默认安装即可。</p>
-<h3 id="安装插件"><a class="header-anchor" href="#安装插件">¶</a>安装插件</h3>
-<p>第一个需要安装的插件是<code>R</code>：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131921225.png" alt="image-20230313192143592" loading="lazy" decoding="async"></p>
-<p>第二个需要安装的插件是<code>Remote-SSH</code>:</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131922752.png" alt="image-20230313192225615" loading="lazy" decoding="async"></p>
-<h3 id="配置远程访问"><a class="header-anchor" href="#配置远程访问">¶</a>配置远程访问</h3>
-<p>首次使用需要先配置<code>ssh</code>访问：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131924048.png" alt="image-20230313192422314" loading="lazy" decoding="async"></p>
-<p>具体配置信息如下：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131925803.png" alt="image-20230313192553415" loading="lazy" decoding="async"></p>
-<p>点击连接：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131926856.png" alt="image-20230313192653264" loading="lazy" decoding="async"></p>
-<p>首次登录会询问服务器操作系统类型，选择操作系统后输入密码即可。</p>
-<h3 id="关键设置"><a class="header-anchor" href="#关键设置">¶</a>关键设置</h3>
-<p>需要指定服务器上<code>R</code>的路径：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131939899.png" alt="image-20230313193953973" loading="lazy" decoding="async"></p>
-<h2 id="使用R"><a class="header-anchor" href="#使用R">¶</a>使用R</h2>
-<h3 id="创建R脚本"><a class="header-anchor" href="#创建R脚本">¶</a>创建R脚本</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131929729.png" alt="image-20230313192911142" loading="lazy" decoding="async"></p>
-<h3 id="运行脚本"><a class="header-anchor" href="#运行脚本">¶</a>运行脚本</h3>
-<p>直接点击打开脚本即可。</p>
-<h2 id="报错问题"><a class="header-anchor" href="#报错问题">¶</a>报错问题</h2>
-<h3 id="库的问题"><a class="header-anchor" href="#库的问题">¶</a>库的问题</h3>
-<p>遇到这个报错：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">libicui18n.so.58: 无法打开共享对象文件: 没有那个文件或目录<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>一开始始终无法解决这个问题，后来是这样解决的（<a target="_blank" rel="noopener" href="https://github.com/igraph/rigraph/issues/274#issuecomment-726552461">参考连接</a>）：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">wget https://github.com/unicode-org/icu/archive/release-58-3.tar.gz
-tar xvzf release-58-3.tar.gz
-cd icu-release-58-3/icu4c/source
+<p>安装完成后，建议在目标环境中确认 <code>R</code> 可执行文件的绝对路径（如通过 <code>which R</code> 查看），以便后续在 VS Code 中精确指定解释器位置。</p>
+<h2 id="本地-VS-Code-配置"><a class="header-anchor" href="#本地-VS-Code-配置">¶</a>本地 VS Code 配置</h2>
+<h3 id="安装-VS-Code"><a class="header-anchor" href="#安装-VS-Code">¶</a>安装 VS Code</h3>
+<p>根据本地操作系统前往 <a target="_blank" rel="noopener" href="https://code.visualstudio.com/download">VS Code 官方下载页面</a> 获取安装包，按默认向导完成安装即可。</p>
+<h3 id="安装必要扩展"><a class="header-anchor" href="#安装必要扩展">¶</a>安装必要扩展</h3>
+<p>在 VS Code 扩展商店中依次搜索并安装以下两个扩展：</p>
+<p>第一个为官方生态的 <code>R</code> 扩展，用于提供 R 语言交互式终端、变量工作区视图与语法支持：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131921225.png" alt="VS Code 安装 R 扩展" loading="lazy" decoding="async"></p>
+<p>第二个为 <code>Remote-SSH</code> 扩展，用于将本地 VS Code 编辑器直接挂载到远程服务器文件系统与终端：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131922752.png" alt="VS Code 安装 Remote-SSH 扩展" loading="lazy" decoding="async"></p>
+<h3 id="配置-SSH-远程连接"><a class="header-anchor" href="#配置-SSH-远程连接">¶</a>配置 SSH 远程连接</h3>
+<p>首次使用需在 <code>Remote-SSH</code> 面板中打开 SSH 配置文件，添加目标服务器的连接信息：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131924048.png" alt="打开 Remote-SSH 配置入口" loading="lazy" decoding="async"></p>
+<p>在配置文件中填写主机别名（<code>Host</code>）、服务器 IP 或域名（<code>HostName</code>）及登录用户名（<code>User</code>），如有非默认端口可一并指定 <code>Port</code>：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131925803.png" alt="SSH 配置文件示例" loading="lazy" decoding="async"></p>
+<p>保存配置后，在侧边栏选中对应主机并点击连接：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131926856.png" alt="连接已配置的远程服务器" loading="lazy" decoding="async"></p>
+<p>首次登录时，VS Code 会提示选择远程服务器的操作系统类型（通常为 Linux），随后输入登录密码或验证 SSH 密钥即可完成连接，并在远端自动部署 VS Code Server。</p>
+<h3 id="指定远端-R-解释器路径"><a class="header-anchor" href="#指定远端-R-解释器路径">¶</a>指定远端 R 解释器路径</h3>
+<p>连接至服务器后，打开远程扩展设置，将 <code>R</code> 扩展的 R 可执行文件路径（如 <code>r.rpath.linux</code> 或终端路径设置）指向前一步在服务器 <code>mamba</code> 环境中安装的 <code>R</code> 绝对路径，确保新建终端与语言服务器调用同一套环境：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131939899.png" alt="在远程设置中指定服务器上 R 的路径" loading="lazy" decoding="async"></p>
+<h2 id="运行-R-脚本"><a class="header-anchor" href="#运行-R-脚本">¶</a>运行 R 脚本</h2>
+<p>完成环境绑定后，在远程工作区目录中新建后缀为 <code>.R</code> 的脚本文件：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202303131929729.png" alt="在远程工作区创建 R 脚本" loading="lazy" decoding="async"></p>
+<p>直接在编辑器中打开 <code>.R</code> 文件即可激活 R 语言服务器与交互式运行快捷键，结合 <code>httpgd</code> 能够在侧边栏直接查看生成的统计图表。</p>
+<h2 id="常见报错与排查"><a class="header-anchor" href="#常见报错与排查">¶</a>常见报错与排查</h2>
+<h3 id="缺少-ICU-共享库导致启动失败"><a class="header-anchor" href="#缺少-ICU-共享库导致启动失败">¶</a>缺少 ICU 共享库导致启动失败</h3>
+<p>部分环境下运行 R 或加载相关包时可能遇到如下动态链接库缺失报错：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">libicui18n.so.58: 无法打开共享对象文件: 没有那个文件或目录<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>该问题通常由系统中缺少对应版本的 ICU（International Components for Unicode）共享库或环境内二进制包与系统库版本不匹配引起。可以参考 <a target="_blank" rel="noopener" href="https://github.com/igraph/rigraph/issues/274#issuecomment-726552461">rigraph Issue #274 中的处理方式</a>，从源码编译安装 ICU 58.3 版本：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> https://github.com/unicode-org/icu/archive/release-58-3.tar.gz
+<span class="token function">tar</span> xvzf release-58-3.tar.gz
+<span class="token builtin class-name">cd</span> icu-release-58-3/icu4c/source
 ./configure
-make
-make install<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>然后再重新创建环境，再安装<code>R</code>和相关的包材解决这个问题。</p>
-<h3 id="闪退的问题"><a class="header-anchor" href="#闪退的问题">¶</a>闪退的问题</h3>
-<p>报错如下：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">R Language Server (3829732) exited with exit code 10<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>忘记是怎么解决的了，好像是重新创建环境和安装R包解决的的。</p>
+<span class="token function">make</span>
+<span class="token function">make</span> <span class="token function">install</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>完成库安装后，建议重新创建 <code>mamba</code> 环境并重装 <code>R</code> 及相关依赖包，即可彻底解决链接报错。</p>
+<h3 id="R-语言服务器意外退出"><a class="header-anchor" href="#R-语言服务器意外退出">¶</a>R 语言服务器意外退出</h3>
+<p>在编辑脚本过程中偶尔会遇到语言服务器进程闪退，输出类似如下日志：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">R Language Server (3829732) exited with exit code 10<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>这类异常多与 <code>r-languageserver</code> 及其依赖包在当前环境中损坏或版本不兼容有关。实际排查中，通过新建纯净的 <code>mamba</code> 环境并重新安装 <code>r-base</code> 与 <code>r-languageserver</code> 后即可恢复正常。</p>
 
     </div>
 
@@ -286,16 +293,16 @@ make install<span aria-hidden="true" class="line-numbers-rows"><span></span><spa
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/ubuntufrpc/">
+      <a class="hig-nav-card" href="/article/ncbicdd/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Ubuntu上设置frp内网穿透自动启动</span>
+        <span class="hig-nav-card-title">NCBI-CDD 本地数据库搭建与批量结构域检索</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/ubuntuzsh/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu配置zsh和主题</span>
+        <span class="hig-nav-card-title">全平台终端美化指南：Zsh、Oh My Zsh 与 Starship 配置</span>
       </a>
       
     </nav>
@@ -305,7 +312,7 @@ make install<span aria-hidden="true" class="line-numbers-rows"><span></span><spa
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF"><span class="toc-text">服务器端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E6%93%8D%E4%BD%9C"><span class="toc-text">本地操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85VScode"><span class="toc-text">安装VScode</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E6%8F%92%E4%BB%B6"><span class="toc-text">安装插件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E8%BF%9C%E7%A8%8B%E8%AE%BF%E9%97%AE"><span class="toc-text">配置远程访问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E8%AE%BE%E7%BD%AE"><span class="toc-text">关键设置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8R"><span class="toc-text">使用R</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BAR%E8%84%9A%E6%9C%AC"><span class="toc-text">创建R脚本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%84%9A%E6%9C%AC"><span class="toc-text">运行脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%A5%E9%94%99%E9%97%AE%E9%A2%98"><span class="toc-text">报错问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%93%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-text">库的问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AA%E9%80%80%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-text">闪退的问题</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">服务器端环境配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0-VS-Code-%E9%85%8D%E7%BD%AE"><span class="toc-text">本地 VS Code 配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-VS-Code"><span class="toc-text">安装 VS Code</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%BF%85%E8%A6%81%E6%89%A9%E5%B1%95"><span class="toc-text">安装必要扩展</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-SSH-%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5"><span class="toc-text">配置 SSH 远程连接</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%87%E5%AE%9A%E8%BF%9C%E7%AB%AF-R-%E8%A7%A3%E9%87%8A%E5%99%A8%E8%B7%AF%E5%BE%84"><span class="toc-text">指定远端 R 解释器路径</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C-R-%E8%84%9A%E6%9C%AC"><span class="toc-text">运行 R 脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E4%B8%8E%E6%8E%92%E6%9F%A5"><span class="toc-text">常见报错与排查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%BA%E5%B0%91-ICU-%E5%85%B1%E4%BA%AB%E5%BA%93%E5%AF%BC%E8%87%B4%E5%90%AF%E5%8A%A8%E5%A4%B1%E8%B4%A5"><span class="toc-text">缺少 ICU 共享库导致启动失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R-%E8%AF%AD%E8%A8%80%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%84%8F%E5%A4%96%E9%80%80%E5%87%BA"><span class="toc-text">R 语言服务器意外退出</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -363,7 +370,7 @@ make install<span aria-hidden="true" class="line-numbers-rows"><span></span><spa
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

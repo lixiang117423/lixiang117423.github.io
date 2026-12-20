@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>真菌分泌蛋白预测流程 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="软件配置 DeepLoc 2.0 参考文献： Thumuluri V, Almagro Armenteros J J, Johansen A R, et al. DeepLoc 2.0: multi-label subcellular localization predictio…">
+  <meta name="description" content="记录真菌分泌蛋白（Secretome）预测常用工具的环境配置与命令行运行流程，涵盖 DeepLoc 2.0、SignalP 6.0、TargetP 2.0 与 TMHMM 2.0 的申请注册、依赖排错及模型下载方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        435 字
+        950 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%88%86%E6%B3%8C%E8%9B%8B%E7%99%BD/">#分泌蛋白</a>
+      
+      <a class="hig-tag-mini" href="/tags/SignalP/">#SignalP</a>
+      
+      <a class="hig-tag-mini" href="/tags/DeepLoc/">#DeepLoc</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%9C%9F%E8%8F%8C%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AD%A6/">#真菌基因组学</a>
       
     </div>
     
@@ -210,30 +218,30 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE"><span class="toc-text">软件配置</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#DeepLoc-2-0"><span class="toc-text">DeepLoc 2.0</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SignalP-v6-0"><span class="toc-text">SignalP v6.0</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TargetP-v2-0"><span class="toc-text">TargetP v2.0</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TMHMM-v2-0"><span class="toc-text">TMHMM v2.0</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#SignalP%E7%BB%93%E6%9E%9C%E5%A4%84%E7%90%86"><span class="toc-text">SignalP结果处理</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE"><span class="toc-text">软件配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#DeepLoc-2-0"><span class="toc-text">DeepLoc 2.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SignalP-v6-0"><span class="toc-text">SignalP v6.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TargetP-v2-0"><span class="toc-text">TargetP v2.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TMHMM-v2-0"><span class="toc-text">TMHMM v2.0</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SignalP-%E7%BB%93%E6%9E%9C%E5%A4%84%E7%90%86"><span class="toc-text">SignalP 结果处理</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="软件配置">软件配置</h1>
-<h2 id="DeepLoc-2-0"><a class="header-anchor" href="#DeepLoc-2-0">¶</a>DeepLoc 2.0</h2>
+      <p>真菌分泌蛋白（Secretome）在病原真菌致病机制与宿主互作研究中具有重要作用，常规生物信息学预测通常综合亚细胞定位、信号肽与跨膜结构域等多款工具的结果进行筛选。本文记录了 DeepLoc 2.0、SignalP v6.0、TargetP v2.0 与 TMHMM v2.0 的申请注册、环境配置排错以及针对蛋白质 FASTA 序列的命令行运行方法。</p>
+<h2 id="软件配置"><a class="header-anchor" href="#软件配置">¶</a>软件配置</h2>
+<h3 id="DeepLoc-2-0"><a class="header-anchor" href="#DeepLoc-2-0">¶</a>DeepLoc 2.0</h3>
 <p>参考文献：</p>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://academic.oup.com/nar/article/50/W1/W228/6576357?login=false">Thumuluri V, Almagro Armenteros J J, Johansen A R, et al. DeepLoc 2.0: multi-label subcellular localization prediction using protein language models[J]. Nucleic acids research, 2022, 50(W1): W228-W234.</a></p>
 </blockquote>
-<p>首先需要使用教育邮箱申请后才能进行下载，申请网址为：<a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/cgi-bin/sw_request?software=deeploc&amp;version=2.0&amp;packageversion=2.0&amp;platform=All">https://services.healthtech.dtu.dk/cgi-bin/sw_request?software=deeploc&amp;version=2.0&amp;packageversion=2.0&amp;platform=All</a></p>
-<p>解压后可以直接进行安装，官方建议的安装方式为：</p>
-<div class="hig-codeblock" data-lang="Markdown"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Markdown</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-markdown" data-language="markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> 第一种方式：</span>
-pip install deeploc2.tar.gz
+<p>DeepLoc 2.0 需使用教育邮箱在官网提交申请后方可获取下载链接：<a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/cgi-bin/sw_request?software=deeploc&amp;version=2.0&amp;packageversion=2.0&amp;platform=All">DTU DeepLoc 2.0 下载申请页面</a>。</p>
+<p>下载压缩包并解压后，官方推荐的安装方式如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 第一种方式：</span>
+pip <span class="token function">install</span> deeploc2.tar.gz
 
-<span class="token title important"><span class="token punctuation">#</span> 第二种方式</span>
-<span class="token title important"><span class="token punctuation">#</span>or within the deeploc2_package directory:</span>
-pip install .<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>但是我尝试了很多次都安装失败了，报错信息为：</p>
+<span class="token comment"># 第二种方式</span>
+<span class="token comment">#or within the deeploc2_package directory:</span>
+pip <span class="token function">install</span> <span class="token builtin class-name">.</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>在现有环境中直接执行上述安装命令时可能会触发编译/环境配置报错：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">modulenotfounderror: no module named <span class="token string">'_sysconfigdata_x86_64_conda_cos7_linux_gnu'</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>索性直接重新建立一个单独的环境安装<code>DeepLoc</code>.</p>
-<p>由于需要安装一些机器学习框架，所以呢我选择单个安装，不然一直报错。<code>setup.py</code>文件如下：</p>
+<p>为避免与已有环境冲突，建议新建一个独立的 Conda 环境用于安装 <code>DeepLoc</code>。由于其依赖多个深度学习与科学计算框架，统一打包安装容易失败，可参照软件包内的 <code>setup.py</code> 依赖清单逐个手动安装依赖后再执行安装：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> setuptools
 <span class="token keyword">import</span> atexit
 <span class="token keyword">from</span> setuptools<span class="token punctuation">.</span>command<span class="token punctuation">.</span>develop <span class="token keyword">import</span> develop
@@ -298,45 +306,45 @@ setuptools<span class="token punctuation">.</span>setup<span class="token punctu
                   <span class="token string">'models/models_esm1b/signaltype/*'</span><span class="token punctuation">,</span><span class="token string">'models/models_prott5/signaltype/*'</span><span class="token punctuation">]</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
     python_requires<span class="token operator">=</span><span class="token string">"&gt;=3.6"</span><span class="token punctuation">,</span>
 <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>需要下载一些模型文件：<a target="_blank" rel="noopener" href="https://huggingface.co/Rostlab/prot_t5_xl_uniref50/tree/main">点击访问下载地址</a></p>
+<p>此外，运行 DeepLoc 2.0 还需要下载预训练蛋白质语言模型文件：<a target="_blank" rel="noopener" href="https://huggingface.co/Rostlab/prot_t5_xl_uniref50/tree/main">Rostlab/prot_t5_xl_uniref50 模型下载地址</a>。</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408291039068.png" alt="image-20240829103915476" loading="lazy" decoding="async"></p>
-<p>这些模型文件只有科学上网才能下载，索性选择开一个新加坡的云服务器下载了再传回到实验室服务器上。传输文件的时候遇到一个报错：</p>
+<p>如果实验室服务器无法直接访问外部模型仓库，可先在可联网的云服务器上拉取模型文件，再通过 SSH 传输回本地分析服务器。跨服务器传输过程中若遇到以下 OpenSSL 版本不匹配报错：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">OpenSSL version mismatch. Built against <span class="token number">30000020</span>, you have <span class="token number">30200000</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>解决方法是更新<code>ssh</code>版本。</p>
+<p>可通过卸载并重装 <code>openssh-client</code> 更新客户端版本以解决该问题：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> remove <span class="token parameter variable">--purge</span> openssh-client
 <span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> openssh-client<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>把这些文件下载好几本上就可以开始使用了。</p>
-<h2 id="SignalP-v6-0"><a class="header-anchor" href="#SignalP-v6-0">¶</a>SignalP v6.0</h2>
-<p>真的是太难配置了啊。。。。。。</p>
+<p>待上述依赖与模型文件全部就绪后，即可正常调用 DeepLoc 2.0 进行亚细胞定位预测。</p>
+<h3 id="SignalP-v6-0"><a class="header-anchor" href="#SignalP-v6-0">¶</a>SignalP v6.0</h3>
+<p>SignalP v6.0 的环境依赖较为复杂，建议创建独立环境并通过 <code>predector</code> 通道安装包装器（以下命令中的 <code>mm</code> 为 <code>micromamba</code> 别名）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mamba create <span class="token parameter variable">-n</span> signalp.6
 mamba activate signalp.6
 
 mm <span class="token function">install</span> predector::signalp6<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>这样并没有安装完成，需要去<a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/services/SignalP-6.0/">https://services.healthtech.dtu.dk/services/SignalP-6.0/</a>申请下载软件，需要用到教育邮箱。然后再注册：</p>
+<p>完成上述步骤后软件尚不能直接运行，还需前往 <a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/services/SignalP-6.0/">DTU SignalP 6.0 官网</a> 使用教育邮箱申请并下载授权压缩包，随后执行注册命令：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">signalp6-register signalp-6.0h.fast.tar.gz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>然后就可以开始使用了：</p>
+<p>注册完成后即可输入蛋白质序列 FASTA 文件运行信号肽预测（真核生物设为 <code>--organism eukarya</code>，此处以快速模式 <code>--mode fast</code> 在后台运行为例）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> signalp6 <span class="token parameter variable">--fastafile</span> rice_brownspot.pep.fa <span class="token parameter variable">--output_dir</span> ./ <span class="token parameter variable">--organism</span> eukarya <span class="token parameter variable">--mode</span> fast <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="TargetP-v2-0"><a class="header-anchor" href="#TargetP-v2-0">¶</a>TargetP v2.0</h2>
-<p>同样需要去<a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/services/TargetP-2.0/">https://services.healthtech.dtu.dk/services/TargetP-2.0/</a>申请下载，然后安装注册：</p>
+<h3 id="TargetP-v2-0"><a class="header-anchor" href="#TargetP-v2-0">¶</a>TargetP v2.0</h3>
+<p>TargetP v2.0 同样需要前往 <a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/services/TargetP-2.0/">DTU TargetP 2.0 官网</a> 申请并下载安装包，安装与注册命令如下：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mm <span class="token function">install</span> predector::targetp2
 targetp2-register targetp-2.0.Linux.tar.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>然后开始运行：</p>
+<p>对于真菌等非植物真核生物蛋白序列，可指定 <code>-org non-pl</code> 参数并以 GFF3 格式输出预测结果：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> targetp2 <span class="token parameter variable">-batch</span> <span class="token number">1000</span> <span class="token parameter variable">-fasta</span> rice_brownspot.pep.fa <span class="token parameter variable">-gff3</span> <span class="token parameter variable">-org</span> non-pl  <span class="token parameter variable">-prefix</span> heban <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="TMHMM-v2-0"><a class="header-anchor" href="#TMHMM-v2-0">¶</a>TMHMM v2.0</h2>
-<p>同样要申请下载，然后安装：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">https://services.healthtech.dtu.dk/services/TMHMM-2.0/<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>需要注意的是，要将<code>bin</code>目录下的<code>tmhmm</code>和<code>tmhmmformat.pl</code>两个文件的第一行修改为<code>perl</code>的绝对路径。我的：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">/home/xxx/mambaforge/envs/tools4bioinf/bin/perl
+<h3 id="TMHMM-v2-0"><a class="header-anchor" href="#TMHMM-v2-0">¶</a>TMHMM v2.0</h3>
+<p>TMHMM v2.0 用于预测蛋白序列中的跨膜螺旋结构域，需先通过 <a target="_blank" rel="noopener" href="https://services.healthtech.dtu.dk/services/TMHMM-2.0/">DTU TMHMM 2.0 官网</a> 申请下载。</p>
+<p>下载解压后，需要将软件 <code>bin</code> 目录下 <code>tmhmm</code> 与 <code>tmhmmformat.pl</code> 两个脚本文件的第一行修改为当前环境 <code>perl</code> 可执行文件的绝对路径，例如：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">/home/xxx/mambaforge/envs/tools4bioinf/bin/perl
 
-<span class="token comment"># This is version 2.0c of tmhmm</span>
+# This is version 2.0c of tmhmm
 
 
-<span class="token comment"># Give ONE fasta file on cmdline OR use stdin</span>
-<span class="token comment"># A single sequence can be given WITHOUT the ID line ("&gt;ID")</span>
-<span class="token comment"># Such a sequence will be called "WEBSEQUENCE"</span>
+# Give ONE fasta file on cmdline OR use stdin
+# A single sequence can be given WITHOUT the ID line ("&gt;ID")
+# Such a sequence will be called "WEBSEQUENCE"
 
-<span class="token comment"># OPTION PARSING ##########################################</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="SignalP结果处理">SignalP结果处理</h1>
+# OPTION PARSING ##########################################<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="SignalP-结果处理"><a class="header-anchor" href="#SignalP-结果处理">¶</a>SignalP 结果处理</h2>
+<p>在常规真菌分泌蛋白筛选流程中，获取 SignalP 的信号肽预测结果后，通常需要解析其输出表并结合 TargetP 的细胞器靶向定位（排除线粒体等非分泌去向）以及 TMHMM 的跨膜结构域预测（过滤存在跨膜螺旋的膜蛋白，或区分仅在 N 端信号肽区存在跨膜信号的序列），从而得到高置信度的候选分泌蛋白集合。本文原稿此节尚未补充具体的过滤脚本与统计记录，后续可结合实际项目数据进一步完善。</p>
 
     </div>
 
@@ -360,16 +368,16 @@ targetp2-register targetp-2.0.Linux.tar.gz<span aria-hidden="true" class="line-n
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/bismarkbug/">
+      <a class="hig-nav-card" href="/article/dnamethylation/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">bismark过程中的一个小细节</span>
+        <span class="hig-nav-card-title">全基因组 DNA 甲基化分析流程与 Bismark/methylKit 实战指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/heritability01/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">遗传力的概念和计算</span>
+        <span class="hig-nav-card-title">广义与狭义遗传力的概念辨析及 R 语言计算方法</span>
       </a>
       
     </nav>
@@ -379,7 +387,7 @@ targetp2-register targetp-2.0.Linux.tar.gz<span aria-hidden="true" class="line-n
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE"><span class="toc-text">软件配置</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#DeepLoc-2-0"><span class="toc-text">DeepLoc 2.0</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SignalP-v6-0"><span class="toc-text">SignalP v6.0</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TargetP-v2-0"><span class="toc-text">TargetP v2.0</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TMHMM-v2-0"><span class="toc-text">TMHMM v2.0</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#SignalP%E7%BB%93%E6%9E%9C%E5%A4%84%E7%90%86"><span class="toc-text">SignalP结果处理</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE"><span class="toc-text">软件配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#DeepLoc-2-0"><span class="toc-text">DeepLoc 2.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#SignalP-v6-0"><span class="toc-text">SignalP v6.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TargetP-v2-0"><span class="toc-text">TargetP v2.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TMHMM-v2-0"><span class="toc-text">TMHMM v2.0</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SignalP-%E7%BB%93%E6%9E%9C%E5%A4%84%E7%90%86"><span class="toc-text">SignalP 结果处理</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -437,7 +445,7 @@ targetp2-register targetp-2.0.Linux.tar.gz<span aria-hidden="true" class="line-n
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

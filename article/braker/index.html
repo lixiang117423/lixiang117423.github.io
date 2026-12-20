@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>基因注释软件BRAKER学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="1 BRAKER3的优势 可以使用转录组和蛋白数据 2 基因预测成功的关键 高质量的基因组： short scaffolds 太多的话不会得到很准确的结果。 简单的序列名称：如 Chr1 这种是最好的。 要标记重复序列： the genome should be masked f…">
+  <title>真核基因组注释工具 BRAKER3 原理与实战指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理真核基因组注释工具 BRAKER3 的核心运行模式、Docker 与 Conda 部署方法、短/长读长转录组与同源蛋白联合注释参数、输出文件结构、水稻泛基因组实战排错及注释质量评估。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">基因注释软件BRAKER学习笔记</h1>
+    <h1 class="hig-article-title">真核基因组注释工具 BRAKER3 原理与实战指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        2.8k 字
+        3.9k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 9 分钟
+        约 12 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E6%B3%A8%E9%87%8A/">#基因注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84/">#转录组</a>
+      
+      <a class="hig-tag-mini" href="/tags/BRAKER3/">#BRAKER3</a>
       
     </div>
     
@@ -210,51 +216,51 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-BRAKER3%E7%9A%84%E4%BC%98%E5%8A%BF"><span class="toc-text">1 BRAKER3的优势</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-%E5%9F%BA%E5%9B%A0%E9%A2%84%E6%B5%8B%E6%88%90%E5%8A%9F%E7%9A%84%E5%85%B3%E9%94%AE"><span class="toc-text">2 基因预测成功的关键</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-BRAKER%E8%BF%90%E8%A1%8C%E6%A8%A1%E5%BC%8F"><span class="toc-text">3 BRAKER运行模式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-%E5%8F%AA%E6%9C%89%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.1 只有基因组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">3.2 基因组+转录组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">3.3 基因组+蛋白序列</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-4-%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84-%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">3.4 基因组+转录组+蛋白序列</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">4 软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-Docker%E5%AE%89%E8%A3%85"><span class="toc-text">4.1 Docker安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-Conda%E5%AE%89%E8%A3%85"><span class="toc-text">4.2 Conda安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-%E8%BD%AF%E4%BB%B6%E4%BE%9D%E8%B5%96"><span class="toc-text">4.3 软件依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-4-%E8%84%9A%E6%9C%AC%E4%BE%9D%E8%B5%96"><span class="toc-text">4.4 脚本依赖</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-%E8%BF%90%E8%A1%8CBRAKER"><span class="toc-text">5 运行BRAKER</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5-1-%E6%A8%A1%E5%BC%8F%E9%80%89%E6%8B%A9"><span class="toc-text">5.1 模式选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-1-%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">5.1.1 转录组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-2-%E8%9B%8B%E7%99%BD%E7%BB%84"><span class="toc-text">5.1.2 蛋白组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-2-1-%E8%AE%AD%E7%BB%83%E5%92%8C%E9%A2%84%E6%B5%8BUTRs"><span class="toc-text">5.1.2.1 训练和预测UTRs</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-2-2-%E9%93%BE%E7%89%B9%E5%BC%82%E6%80%A7%E7%9A%84%E8%BD%AC%E5%BD%95%E7%BB%84%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C"><span class="toc-text">5.1.2.2 链特异性的转录组比对结果</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-3-%E8%BD%AC%E5%BD%95%E7%BB%84-%E8%9B%8B%E7%99%BD%E7%BB%84"><span class="toc-text">5.1.3 转录组+蛋白组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-3-1-%E8%BD%AC%E5%BD%95%E7%BB%84%E6%AF%94%E5%AF%B9"><span class="toc-text">5.1.3.1 转录组比对</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-2-%E9%95%BF-%E7%9F%AD%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">5.2 长&#x2F;短读长转录组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-3-%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84-%E8%9B%8B%E7%99%BD%E7%BB%84"><span class="toc-text">5.3 长读长转录组+蛋白组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-4-%E5%8F%82%E6%95%B0%E9%80%89%E6%8B%A9"><span class="toc-text">5.4 参数选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-1-ab-initio"><span class="toc-text">5.4.1 --ab_initio</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-2-augustus-args-%E2%80%93some-arg-bla"><span class="toc-text">5.4.2 --augustus_args&#x3D;&quot;–some_arg&#x3D;bla&quot;</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-3-threads-INT"><span class="toc-text">5.4.3 --threads&#x3D;INT</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-4-fungus"><span class="toc-text">5.4.4 --fungus</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-5-useexisting"><span class="toc-text">5.4.5 --useexisting</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-6-crf"><span class="toc-text">5.4.6 --crf</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-7-lambda-int"><span class="toc-text">5.4.7 --lambda&#x3D;int</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-8-UTR-on"><span class="toc-text">5.4.8 --UTR&#x3D;on</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-9-addUTR-on"><span class="toc-text">5.4.9 --addUTR&#x3D;on</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-10-stranded-%E2%80%A6"><span class="toc-text">5.4.10 --stranded&#x3D;+,-,.,…</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C"><span class="toc-text">6 输出结果</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-%E6%B5%8B%E8%AF%95%E7%BB%83%E4%B9%A0"><span class="toc-text">7 测试练习</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#7-1-%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD"><span class="toc-text">7.1 数据下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-%E8%BF%90%E8%A1%8CBRAKER"><span class="toc-text">7.2 运行BRAKER</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-1-%E4%B8%8B%E8%BD%BDDocker%E9%95%9C%E5%83%8F"><span class="toc-text">7.2.1 下载Docker镜像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-2-%E8%BF%9B%E5%85%A5%E5%AE%B9%E5%99%A8"><span class="toc-text">7.2.2 进入容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-3-%E8%BF%90%E8%A1%8CBRAKER"><span class="toc-text">7.2.3 运行BRAKER</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-4-%E5%90%8E%E5%8F%B0%E8%BF%90%E8%A1%8C%E5%AE%B9%E5%99%A8"><span class="toc-text">7.2.4 后台运行容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-5-%E6%8A%A5%E9%94%99%E5%A4%84%E7%90%86"><span class="toc-text">7.2.5 报错处理</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#8-%E6%AF%94%E8%BE%83%E6%B3%A8%E9%87%8A%E7%BB%93%E6%9E%9C"><span class="toc-text">8 比较注释结果</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">9 长读长转录组</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#9-1-%E5%AE%9E%E9%AA%8C%E5%92%8C%E6%B5%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1"><span class="toc-text">9.1 实验和测序设计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-1-%E6%B5%8B%E5%BA%8F%E5%B9%B3%E5%8F%B0%E5%92%8C%E6%96%87%E5%BA%93%E6%9E%84%E5%BB%BA"><span class="toc-text">9.1.1 测序平台和文库构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-2-%E6%B5%8B%E5%BA%8F%E6%B7%B1%E5%BA%A6"><span class="toc-text">9.1.2 测序深度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-3-%E6%A0%B7%E5%93%81%E9%87%8D%E5%A4%8D"><span class="toc-text">9.1.3 样品重复</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-2-%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86"><span class="toc-text">9.2 数据处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-1-Mapping"><span class="toc-text">9.2.1 Mapping</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-2-%E8%BD%AC%E5%BD%95%E6%9C%AC%E9%89%B4%E5%AE%9A%E5%92%8C%E5%AE%9A%E9%87%8F"><span class="toc-text">9.2.2 转录本鉴定和定量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-3-%E4%B8%8B%E6%B8%B8%E5%88%86%E6%9E%90"><span class="toc-text">9.3 下游分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-1-%E5%B7%AE%E5%BC%82%E8%A1%A8%E8%BE%BE%E5%92%8C%E5%8F%AF%E5%8F%98%E5%89%AA%E5%88%87"><span class="toc-text">9.3.1 差异表达和可变剪切</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-2-%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%B3%A8%E9%87%8A"><span class="toc-text">9.3.2 基因组注释</span></a></li></ol></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E9%A2%84%E6%B5%8B%E6%88%90%E5%8A%9F%E7%9A%84%E5%85%B3%E9%94%AE%E5%89%8D%E6%8F%90"><span class="toc-text">基因预测成功的关键前提</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86"><span class="toc-text">运行模式与技术原理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%85%E5%9F%BA%E5%9B%A0%E7%BB%84%E4%BB%8E%E5%A4%B4%E9%A2%84%E6%B5%8B%EF%BC%88GeneMark-ES-AUGUSTUS%EF%BC%89"><span class="toc-text">仅基因组从头预测（GeneMark-ES + AUGUSTUS）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84%EF%BC%88RNA-seq%EF%BC%89"><span class="toc-text">基因组 + 转录组（RNA-seq）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84-%E5%90%8C%E6%BA%90%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">基因组 + 同源蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84-%E5%90%8C%E6%BA%90%E8%9B%8B%E7%99%BD%EF%BC%88BRAKER3-%E4%B8%BB%E5%8A%9B%E6%A8%A1%E5%BC%8F%EF%BC%89"><span class="toc-text">基因组 + 转录组 + 同源蛋白（BRAKER3 主力模式）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BD%AF%E4%BB%B6%E4%BE%9D%E8%B5%96"><span class="toc-text">环境部署与软件依赖</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Docker-%E5%AE%B9%E5%99%A8%E9%83%A8%E7%BD%B2"><span class="toc-text">Docker 容器部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Conda-Miniforge-%E9%83%A8%E7%BD%B2"><span class="toc-text">Conda &#x2F; Miniforge 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%BD%AF%E4%BB%B6%E4%BE%9D%E8%B5%96%E6%B8%85%E5%8D%95"><span class="toc-text">核心软件依赖清单</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%85%E5%8A%A9%E8%84%9A%E6%9C%AC%E4%B8%8E%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%9D%83%E9%99%90%E6%A3%80%E6%9F%A5"><span class="toc-text">辅助脚本与可执行权限检查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%8F%82%E6%95%B0%E5%AE%9E%E6%88%98"><span class="toc-text">运行配置与参数实战</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E7%BB%84%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">转录组驱动模式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E4%B8%8E%E9%A2%84%E6%B5%8B-UTR%EF%BC%88-UTR-on%EF%BC%89"><span class="toc-text">训练与预测 UTR（--UTR&#x3D;on）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%93%BE%E7%89%B9%E5%BC%82%E6%80%A7-RNA-seq-%E6%AF%94%E5%AF%B9%E8%BE%93%E5%85%A5%EF%BC%88-stranded%EF%BC%89"><span class="toc-text">链特异性 RNA-seq 比对输入（--stranded）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%BA%90%E8%9B%8B%E7%99%BD%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">同源蛋白驱动模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E7%BB%84%E4%B8%8E%E8%9B%8B%E7%99%BD%E7%BB%84%E8%81%94%E5%90%88%E6%A8%A1%E5%BC%8F%EF%BC%88ETP%EF%BC%89"><span class="toc-text">转录组与蛋白组联合模式（ETP）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84%E4%B8%8E%E8%9B%8B%E7%99%BD%E7%BB%84%E6%A8%A1%E5%BC%8F%EF%BC%88Iso-Seq%EF%BC%89"><span class="toc-text">长读长转录组与蛋白组模式（Iso-Seq）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0%E9%80%9F%E6%9F%A5"><span class="toc-text">常用核心参数速查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%9B%AE%E5%BD%95%E4%B8%8E%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6"><span class="toc-text">输出目录与核心结果文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B0%B4%E7%A8%BB%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AE%9E%E6%88%98%E4%B8%8E%E6%8E%92%E9%94%99%E8%AE%B0%E5%BD%95"><span class="toc-text">水稻泛基因组实战与排错记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B%E4%B8%80%EF%BC%9AGP119-%E6%95%B0%E6%8D%AE%E6%A3%80%E7%B4%A2%E4%B8%8E%E5%87%86%E5%A4%87%EF%BC%88biohelpers%EF%BC%89"><span class="toc-text">案例一：GP119 数据检索与准备（biohelpers）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B%E4%BA%8C%EF%BC%9AR527-Docker-%E5%AE%9E%E6%88%98%E8%BF%90%E8%A1%8C"><span class="toc-text">案例二：R527 Docker 实战运行</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E6%8E%92%E6%9F%A5%EF%BC%9Ahisat2-align-%E9%80%80%E5%87%BA%E7%A0%81-134"><span class="toc-text">常见报错排查：hisat2-align 退出码 134</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E9%87%8A%E7%BB%93%E6%9E%9C%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-text">注释结果质量评估</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E9%98%85%E8%AF%BB%EF%BC%9A%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84%E5%9C%A8%E5%9F%BA%E5%9B%A0%E6%B3%A8%E9%87%8A%E4%B8%AD%E7%9A%84%E5%BA%94%E7%94%A8"><span class="toc-text">延伸阅读：长读长转录组在基因注释中的应用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%B8%8E%E6%B5%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1"><span class="toc-text">实验与测序设计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9%E4%B8%8E%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%AE%9A%E9%87%8F%E7%AD%96%E7%95%A5"><span class="toc-text">比对与转录本定量策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E6%B8%B8%E7%BB%93%E6%9E%84%E6%B3%A8%E9%87%8A%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7"><span class="toc-text">下游结构注释与相关工具</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="1-BRAKER3的优势">1 BRAKER3的优势</h1>
+      <p>BRAKER3 是一套面向真核生物的全自动基因结构注释流程，能够将基因组序列、转录组比对信号与同源蛋白证据整合进 <code>GeneMark-ETP</code> 与 <code>AUGUSTUS</code> 的联合训练和预测体系中。本文基于实际学习与测试记录，系统整理 BRAKER3 的建模前提、四大运行模式、容器与 Conda 部署细节、命令行参数、水稻泛基因组实战排错以及长读长转录组注释策略。</p>
+<h2 id="基因预测成功的关键前提"><a class="header-anchor" href="#基因预测成功的关键前提">¶</a>基因预测成功的关键前提</h2>
+<p>在启动 BRAKER 流程前，输入基因组与数据预处理的质量直接决定最终基因集的完整度与假阳性率：</p>
 <ul>
-<li>可以使用转录组和蛋白数据</li>
-</ul>
-<h1 id="2-基因预测成功的关键">2 基因预测成功的关键</h1>
+<li><strong>高质量基因组组装</strong>：如果组装结果包含大量短片段（<code>short scaffolds</code>），会破坏基因结构完整度并降低模型训练准确性。</li>
+<li><strong>规范精简的序列名称</strong>：FASTA 序列标识符应尽量简洁（例如 <code>Chr1</code>），避免空格或复杂特殊字符引起下游脚本解析异常。</li>
+<li><strong>重复序列屏蔽（Repeat Masking）</strong>：基因组必须预先进行重复序列标记（the genome should be masked for repeats），以防止在转座子或低复杂度区域误预测出编码基因，同时减少转录组比对时的多映射干扰。在 <code>GeneMark-ES/ET/EP/ETP</code> 和 <code>AUGUSTUS</code> 流程中，<strong><code>softmasking</code> 的整体表现优于 <code>hardmasking</code></strong>：
 <ul>
-<li>高质量的基因组：<code>short scaffolds</code>太多的话不会得到很准确的结果。</li>
-<li>简单的序列名称：如<code>Chr1</code>这种是最好的。</li>
-<li>要标记重复序列：<code>the genome should be masked for repeats</code>，避免对重复序列和低复杂度区域预测到基因结构；转录组数据比对是重复序列也会影响；在<code>GeneMark-ES/ET/EP/ETP</code>和<code>AUGUSTUS</code>流程中，<code>softmasking</code>比<code>hardmasking</code>表现更好。
-<ul>
-<li><code>softmasking</code>：重复区域的核苷酸用小写字母，其他区域的用大写字母。</li>
-<li><code>hardmasking</code>：重复区域的核苷酸序列用<code>N</code>表示。</li>
+<li><code>softmasking</code>：将重复区域的核苷酸表示为小写字母，非重复区域保持大写字母。</li>
+<li><code>hardmasking</code>：将重复区域的核苷酸直接替换为 <code>N</code>。</li>
 </ul>
 </li>
-<li>注意分支特异性：例如部分真菌会有特殊的分支点等，需要根据物种信息选择合适的参数。</li>
-<li>进一步使用预测结果之前需要确定预测的准确性。</li>
+<li><strong>关注物种演化分支特性</strong>：部分类群具有特殊的剪接或分支点信号（例如部分真菌），需结合物种分类信息选择专用参数（如 <code>--fungus</code>）。</li>
+<li><strong>下游使用前的准确性验证</strong>：在将注释结果用于功能基因组或比较基因组分析前，务必结合保守基因集或独立转录组数据进行准确率评估。</li>
 </ul>
-<h1 id="3-BRAKER运行模式">3 BRAKER运行模式</h1>
-<h2 id="3-1-只有基因组"><a class="header-anchor" href="#3-1-只有基因组">¶</a>3.1 只有基因组</h2>
-<p>在这种模式下，<code>GeneMark-ES</code>使用基因组进行训练，<code>GeneMark-ES</code>预测的长基因用于训练后续的<code>AUGUSTUS</code>；最终使用<code>AUGUSTUS</code>进行预测。这种模式得到的结果的准确性是最低的。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250940197.png" alt="Pasted image 20250424204809" loading="lazy" decoding="async"></p>
-<h2 id="3-2-基因组-转录组"><a class="header-anchor" href="#3-2-基因组-转录组">¶</a>3.2 基因组+转录组</h2>
-<p>短读长的RNA-seq数据适合这种预测方法。这种方法要求每个<code>intro</code>被很多的<code>alignments</code>覆盖，<strong>但是组装过的转录组比对不适用于这种方法</strong>。长读长的RNA-seq数据也是可以的，但是需要注意的是每个进行训练的转录本都需要多次测序并与基因组进行比对。<strong>现在BRAKER还不支持短读长和长读长的RNA-seq数据的混合使用</strong>。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250940198.png" alt="Pasted image 20250424205041" loading="lazy" decoding="async"></p>
-<h2 id="3-3-基因组-蛋白序列"><a class="header-anchor" href="#3-3-基因组-蛋白序列">¶</a>3.3 基因组+蛋白序列</h2>
-<p>这种方法尤其适用于没有RNA-seq数据的情况，而且使用的蛋白序列可以是来自和目标物种遗传距离未知的物种，当然，使用近缘物种肯定预测得更准确些。<strong>这个方法需要蛋白家族，也就是每个蛋白家族具有代表性的序列应该在数据库中</strong>。<code>OrthoDB</code>这个数据库是测试过的。官方提供了<a target="_blank" rel="noopener" href="https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/">OrthoDB v.11</a>和<a target="_blank" rel="noopener" href="https://bioinf.uni-greifswald.de/bioinf/partitioned_odb12/">OrthoDB v.12</a>.</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250940199.png" alt="Pasted image 20250424205550" loading="lazy" decoding="async"></p>
-<h2 id="3-4-基因组-转录组-蛋白序列"><a class="header-anchor" href="#3-4-基因组-转录组-蛋白序列">¶</a>3.4 基因组+转录组+蛋白序列</h2>
-<p>从头预测+转录本+同源蛋白预测。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250939135.png" alt="image.png" loading="lazy" decoding="async"></p>
-<h1 id="4-软件安装">4 软件安装</h1>
-<h2 id="4-1-Docker安装"><a class="header-anchor" href="#4-1-Docker安装">¶</a>4.1 Docker安装</h2>
-<p>推荐使用docekr进行安装：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">docker pull teambraker/braker3<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>进入容器：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">docker run --rm -it -v $(pwd):/work teambraker/braker3:latest /bin/bash<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="4-2-Conda安装"><a class="header-anchor" href="#4-2-Conda安装">¶</a>4.2 Conda安装</h2>
-<p>如果没有docker权限，可以尝试使用conda进行安装：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">wget https://repo.anaconda.com/archive/Anaconda3-2018.12-Linux-x86_64.sh
+<h2 id="运行模式与技术原理"><a class="header-anchor" href="#运行模式与技术原理">¶</a>运行模式与技术原理</h2>
+<p>BRAKER 支持根据现有证据类型选择不同的预测架构。随着转录组与同源蛋白证据的加入，基因结构训练与集成的准确度逐步提升。</p>
+<h3 id="仅基因组从头预测（GeneMark-ES-AUGUSTUS）"><a class="header-anchor" href="#仅基因组从头预测（GeneMark-ES-AUGUSTUS）">¶</a>仅基因组从头预测（GeneMark-ES + AUGUSTUS）</h3>
+<p>当仅有组装好的基因组序列、缺乏任何外部转录组或蛋白证据时，流程首先使用 <code>GeneMark-ES</code> 在基因组上进行无监督自训练；随后从 <code>GeneMark-ES</code> 预测出的长基因中筛选训练集，用于训练 <code>AUGUSTUS</code> 参数，最终由 <code>AUGUSTUS</code> 输出预测基因集。该模式仅依赖序列统计特征，<strong>预测准确性在所有模式中最低</strong>。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250940197.png" alt="仅基因组模式的 BRAKER 运行流程" loading="lazy" decoding="async"></p>
+<h3 id="基因组-转录组（RNA-seq）"><a class="header-anchor" href="#基因组-转录组（RNA-seq）">¶</a>基因组 + 转录组（RNA-seq）</h3>
+<p>短读长 RNA-seq 数据非常适合该模式。其核心要求是每个内含子（intron）都应被足够多的比对（alignments）所覆盖；<strong>组装后的转录本序列比对不适用于此模式</strong>。长读长 RNA-seq 也可作为输入，但用于训练的每条转录本同样需要具备足够高的测序深度并完成基因组比对。需要注意的是，<strong>当前 BRAKER 尚不支持在同一任务中混合输入短读长和长读长 RNA-seq 数据</strong>。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250940198.png" alt="基因组与转录组联合模式的 BRAKER 运行流程" loading="lazy" decoding="async"></p>
+<h3 id="基因组-同源蛋白序列"><a class="header-anchor" href="#基因组-同源蛋白序列">¶</a>基因组 + 同源蛋白序列</h3>
+<p>在缺乏 RNA-seq 数据时，引入外部蛋白质序列是有效的替代方案。蛋白序列可以来自与目标物种演化距离较远或未知的物种，不过选用近缘物种通常能获得更高的预测精度。<strong>该方法依赖蛋白家族的覆盖度，即各个蛋白家族应有代表性序列存在于输入蛋白库中</strong>。官方经过充分测试的数据库为 <code>OrthoDB</code>，并提供预划分好的分区下载入口：<a target="_blank" rel="noopener" href="https://bioinf.uni-greifswald.de/bioinf/partitioned_odb11/">OrthoDB v.11</a> 与 <a target="_blank" rel="noopener" href="https://bioinf.uni-greifswald.de/bioinf/partitioned_odb12/">OrthoDB v.12</a>。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250940199.png" alt="基因组与同源蛋白联合模式的 BRAKER 运行流程" loading="lazy" decoding="async"></p>
+<h3 id="基因组-转录组-同源蛋白（BRAKER3-主力模式）"><a class="header-anchor" href="#基因组-转录组-同源蛋白（BRAKER3-主力模式）">¶</a>基因组 + 转录组 + 同源蛋白（BRAKER3 主力模式）</h3>
+<p>同时结合从头预测、转录本证据与同源蛋白证据，也是 BRAKER3 的核心优势所在。流程首先联合转录组和蛋白证据训练 <code>GeneMark-ETP</code>，从中筛选高置信度（high-confident）基因用于训练 <code>AUGUSTUS</code>，最后借助 <code>TSEBRA</code> 对两套预测结果进行证据加权整合。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504250939135.png" alt="基因组、转录组与同源蛋白三方联合的 BRAKER3 架构" loading="lazy" decoding="async"></p>
+<h2 id="环境部署与软件依赖"><a class="header-anchor" href="#环境部署与软件依赖">¶</a>环境部署与软件依赖</h2>
+<p>BRAKER3 涉及 Perl、Python 及十余个底层生信二进制工具的协同调用，优先推荐使用官方容器镜像以规避依赖冲突。</p>
+<h3 id="Docker-容器部署"><a class="header-anchor" href="#Docker-容器部署">¶</a>Docker 容器部署</h3>
+<p>官方推荐通过 Docker 拉取并运行封装好全部依赖的镜像：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> pull teambraker/braker3<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>交互式进入容器并将当前工作目录挂载至 <code>/work</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> run <span class="token parameter variable">--rm</span> <span class="token parameter variable">-it</span> <span class="token parameter variable">-v</span> <span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">pwd</span><span class="token variable">)</span></span>:/work teambraker/braker3:latest /bin/bash<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="Conda-Miniforge-部署"><a class="header-anchor" href="#Conda-Miniforge-部署">¶</a>Conda / Miniforge 部署</h3>
+<p>如果计算环境没有 Docker 权限，可通过 Conda 配置所需的 Perl 及基础依赖环境（建议使用解析速度更快的 <code>Miniforge</code> 替代原生 Anaconda/Conda）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">wget https://repo.anaconda.com/archive/Anaconda3-2018.12-Linux-x86_64.sh
 bash bin/Anaconda3-2018.12-Linux-x86_64.sh # do not install VS (needs root privileges)
 conda install -c anaconda perl
 conda install -c anaconda biopython
@@ -279,210 +285,253 @@ conda install -c bioconda perl-math-utils
 conda install -c bioconda cdbtools
 conda install -c eumetsat perl-yaml-xs
 conda install -c bioconda perl-data-dumper<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><code>BRAKER</code>和<code>AUGUSTUS</code>在conda上也是有的。<br>
-<strong>个人推荐速度更快的Miniforge替代原生conda</strong>。</p>
-<h2 id="4-3-软件依赖"><a class="header-anchor" href="#4-3-软件依赖">¶</a>4.3 软件依赖</h2>
+<p><code>BRAKER</code> 与 <code>AUGUSTUS</code> 也可通过 Bioconda 通道进行安装。</p>
+<h3 id="核心软件依赖清单"><a class="header-anchor" href="#核心软件依赖清单">¶</a>核心软件依赖清单</h3>
+<p>BRAKER3 正常运行依赖以下核心组件及版本（参考官方 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md">BRAKER README</a>）：</p>
 <ul>
-<li>AUGUSTUS 3.5.0 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#g2">F2</a></li>
-<li>GeneMark-ETP (source see Dockerfile)</li>
-<li>BAMTOOLS 2.5.1<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f5">R5</a></li>
-<li>SAMTOOLS 1.7-4-g93586ed<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f6">R6</a></li>
-<li>Spaln 2.3.3d <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f8">R8,</a> <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f9">R9,</a> <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f10">R10</a></li>
-<li>NCBI BLAST+ 2.2.31+ <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f12">R12,</a> <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f13">R13</a></li>
+<li>AUGUSTUS 3.5.0（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#g2">F2</a>）</li>
+<li>GeneMark-ETP（源码构建方式见官方 Dockerfile）</li>
+<li>BAMTOOLS 2.5.1（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f5">R5</a>）</li>
+<li>SAMTOOLS 1.7-4-g93586ed（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f6">R6</a>）</li>
+<li>Spaln 2.3.3d（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f8">R8</a>、<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f9">R9</a>、<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f10">R10</a>）</li>
+<li>NCBI BLAST+ 2.2.31+（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f12">R12</a>、<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f13">R13</a>）</li>
 <li>DIAMOND 0.9.24</li>
-<li>cdbfasta 0.99</li>
-<li>cdbyank 0.981</li>
+<li>cdbfasta 0.99 / cdbyank 0.981</li>
 <li>GUSHR 1.0.0</li>
-<li>SRA Toolkit 3.00 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f14">R14</a></li>
-<li>HISAT2 2.2.1 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f15">R15</a></li>
-<li>BEDTOOLS 2.30 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f16">R16</a></li>
-<li>StringTie2 2.2.1 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f17">R17</a></li>
-<li>GFFRead 0.12.7 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f18">R18</a></li>
-<li>compleasm 0.2.5 <a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f27">R27</a></li>
+<li>SRA Toolkit 3.00（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f14">R14</a>）</li>
+<li>HISAT2 2.2.1（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f15">R15</a>）</li>
+<li>BEDTOOLS 2.30（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f16">R16</a>）</li>
+<li>StringTie2 2.2.1（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f17">R17</a>）</li>
+<li>GFFRead 0.12.7（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f18">R18</a>）</li>
+<li>compleasm 0.2.5（<a target="_blank" rel="noopener" href="https://github.com/Gaius-Augustus/BRAKER/blob/master/README.md#f27">R27</a>）</li>
 </ul>
-<h2 id="4-4-脚本依赖"><a class="header-anchor" href="#4-4-脚本依赖">¶</a>4.4 脚本依赖</h2>
-<p>主要的脚本是<code>braker.pl</code>，在运行<code>braker.pl</code>时会调用以下这些脚本：</p>
+<h3 id="辅助脚本与可执行权限检查"><a class="header-anchor" href="#辅助脚本与可执行权限检查">¶</a>辅助脚本与可执行权限检查</h3>
+<p>主入口脚本 <code>braker.pl</code> 在执行过程中会调用同目录或环境变量下的辅助脚本：</p>
 <ul>
-<li>`<a target="_blank" rel="noopener" href="http://filterGenemark.pl">filterGenemark.pl</a></li>
+<li><code>filterGenemark.pl</code></li>
 <li><code>filterIntronsFindStrand.pl</code></li>
 <li><code>helpMod_braker.pm</code></li>
 <li><code>findGenesInIntrons.pl</code></li>
 <li><code>downsample_traingenes.pl</code></li>
 <li><code>ensure_n_training_genes.py</code></li>
 <li><code>get_gc_content.py</code></li>
-<li><code>get_etp_hints.py</code><br>
-<strong>需要确保这些脚本都是可执行状态，也就是有<code>x</code>这个属性；如果不是可执行状态，需要使用<code>chmod a+x *.pl *.py</code>添加可执行属性</strong>。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251014959.png" alt="image.png" loading="lazy" decoding="async"></li>
+<li><code>get_etp_hints.py</code></li>
 </ul>
-<h1 id="5-运行BRAKER">5 运行BRAKER</h1>
-<p>建议使用<code>softmasked Repeats</code>后的基因组。</p>
-<h2 id="5-1-模式选择"><a class="header-anchor" href="#5-1-模式选择">¶</a>5.1 模式选择</h2>
-<h3 id="5-1-1-转录组"><a class="header-anchor" href="#5-1-1-转录组">¶</a>5.1.1 转录组</h3>
-<p>这个流程适用于有转录组但是没有蛋白质数据的情况。<code>BRAKER</code>有多种方式接收传入的转录组数据：</p>
+<p><strong>必须确认上述脚本均具备可执行权限（<code>x</code> 属性）</strong>；若权限缺失，可执行以下命令补齐：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">chmod</span> a+x *.pl *.py<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251014959.png" alt="检查 BRAKER 辅助脚本的可执行权限" loading="lazy" decoding="async"></p>
+<h2 id="运行配置与参数实战"><a class="header-anchor" href="#运行配置与参数实战">¶</a>运行配置与参数实战</h2>
+<p>输入基因组建议提前完成重复序列 <code>softmasking</code>。以下按证据组合方式整理常用运行命令与注意事项。</p>
+<h3 id="转录组驱动模式"><a class="header-anchor" href="#转录组驱动模式">¶</a>转录组驱动模式</h3>
+<p>适用于具备 RNA-seq 数据但暂缺同源蛋白数据的场景。BRAKER 支持多种转录组输入形态：</p>
 <ul>
-<li>使用<code>SRA</code>数据：有多个<code>SRA</code>数据时使用<code>,</code>进行分隔，<code>BRAKER</code>会自动下载对应的SRA数据：</li>
+<li><strong>直接传入 SRA 登录号</strong>：多个 ID 之间用英文逗号分隔，BRAKER 会自动调用 SRA Toolkit 下载数据：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --species=yourSpecies --genome=genome.fasta --rnaseq_sets_ids=SRA_ID1,SRA_ID2<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>SRA_ID1,SRA_ID2<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <ul>
-<li>使用本地的<code>FASTQ</code>文件：可以是为<code>mapping</code>过的原始数据，同样需要提供<code>FASTQ</code>文件的文件名称和对应的文件的路径，会根据文件的ID自动识别文件，如果是双末端的会识别为<code>SRA_ID1_1.fastq</code>和<code>SRA_ID1_2.fastq</code>这样，如果是单末端的会识别为<code>ID.fastq</code>.</li>
+<li><strong>传入本地原始 FASTQ 文件</strong>：提供样本 ID 与所在目录路径。双端测序文件会自动匹配为 <code>SRA_ID1_1.fastq</code> 与 <code>SRA_ID1_2.fastq</code>，单端文件则会匹配为 <code>ID.fastq</code>：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --species=yourSpecies --genome=genome.fasta \
-   --rnaseq_sets_ids=SRA_ID1,SRA_ID2 \
-   --rnaseq_sets_dirs=/path/to/local/fastq/files/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token punctuation">\</span>
+   <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>SRA_ID1,SRA_ID2 <span class="token punctuation">\</span>
+   <span class="token parameter variable">--rnaseq_sets_dirs</span><span class="token operator">=</span>/path/to/local/fastq/files/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li>使用比对后的<code>bam</code>文件</li>
+<li><strong>传入已比对的 BAM 文件</strong>：既可以通过 ID 加目录的方式自动索引，也可以通过 <code>--bam</code> 直接指定文件列表：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 类似FASTQ输入方式
-braker.pl --species=yourSpecies --genome=genome.fasta \
-   --rnaseq_sets_ids=BAM_ID1,BAM_ID2 \
-   --rnaseq_sets_dirs=/path/to/local/bam/files/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 直接指定bam文件
-braker.pl --species=yourSpecies --genome=genome.fasta --bam=file1.bam,file2.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>使用<code>bam</code>文件时，<code>BRAKER</code>默认<code>bam</code>文件是<code>HISAT2</code>比对得到的结果；如果想使用<code>SATR</code>的话，需要加上参数<code>--outSAMstrandField intronMotif</code>.</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 按 ID 与目录匹配 BAM 文件</span>
+braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token punctuation">\</span>
+   <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>BAM_ID1,BAM_ID2 <span class="token punctuation">\</span>
+   <span class="token parameter variable">--rnaseq_sets_dirs</span><span class="token operator">=</span>/path/to/local/bam/files/
+
+<span class="token comment"># 直接指定 BAM 文件路径</span>
+braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token parameter variable">--bam</span><span class="token operator">=</span>file1.bam,file2.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>默认情况下，BRAKER 假定输入的 BAM 来自 <code>HISAT2</code> 比对；若使用 <code>STAR</code> 生成比对结果，需在比对阶段加入 <code>--outSAMstrandField intronMotif</code>。</p>
 <ul>
-<li>从比对信息中提取的<code>gff</code>格式信息：</li>
+<li><strong>传入提取后的 GFF Hints 文件</strong>：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --species=yourSpecies --genome=genome.fasta --hints=hints1.gff,hints2.gff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>格式类似于这样：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">chrName b2h intron  6591    8003    1   +   .   pri=4;src=E
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token parameter variable">--hints</span><span class="token operator">=</span>hints1.gff,hints2.gff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>对应的 GFF 示例格式如下，其中<strong>第 2 列的 <code>b2h</code> 与第 9 列的 <code>src=E</code> 为必需字段</strong>：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">chrName b2h intron  6591    8003    1   +   .   pri=4;src=E
 chrName b2h intron  6136    9084    11  +   .   mult=11;pri=4;src=E<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><strong>第二列的<code>b2h</code>和最后一列的<code>src=E</code>是必须要的</strong>。</p>
-<hr>
-<p>可以将上面这些方法进行组合，但是需要注意的是，<strong>如果使用转录组+蛋白组这种方式的话，不建议使用<code>--hints</code>这种方法</strong>。</p>
-<h3 id="5-1-2-蛋白组"><a class="header-anchor" href="#5-1-2-蛋白组">¶</a>5.1.2 蛋白组</h3>
-<p>这种方法尤其适用于没有转录组的情况。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251039400.png" alt="image.png" loading="lazy" decoding="async"><br>
-执行下面的代码即可运行：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --genome=genome.fa --prot_seq=proteins.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>推荐使用<code>OrthoDB</code>作为<code>proteins.fa</code>的基础。<br>
-也可以使用<code>ProtHint</code>的数据：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --genome=genome.fa --hints=prothint_augustus.gff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>对应的文件是这样的：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">2R ProtHint intron 11506230 11506648 4 + . src=M;mult=4;pri=4
+<p>上述输入方式可以组合使用；但<strong>若后续采用「转录组 + 蛋白组」联合模式，不建议使用 <code>--hints</code> 传入外部提示文件</strong>。</p>
+<h4 id="训练与预测-UTR（-UTR-on）"><a class="header-anchor" href="#训练与预测-UTR（-UTR-on）">¶</a>训练与预测 UTR（<code>--UTR=on</code>）</h4>
+<p>当拥有转录组 BAM 文件且基因组已做 <code>softmasking</code> 时，BRAKER 可自动训练 <code>UTR</code> 参数并结合覆盖度信息优化 <code>AUGUSTUS</code> 预测：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token parameter variable">--bam</span><span class="token operator">=</span>file.bam <span class="token parameter variable">--UTR</span><span class="token operator">=</span>on<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>使用前需留意以下限制：</p>
+<ul>
+<li>该 UTR 训练流程仍属于实验性（testing）特性；</li>
+<li><code>--UTR=on</code> 与 <code>bamToWig.py</code> 脚本不兼容；</li>
+<li>启用 <code>--UTR=on</code> 会显著增加内存开销；</li>
+<li>UTR 预测有时能够提升编码区（CDS）边界的准确率，但并非在所有物种或数据集上都有效。</li>
+</ul>
+<h4 id="链特异性-RNA-seq-比对输入（-stranded）"><a class="header-anchor" href="#链特异性-RNA-seq-比对输入（-stranded）">¶</a>链特异性 RNA-seq 比对输入（<code>--stranded</code>）</h4>
+<p>链特异性转录组能为 UTR 训练与方向判定提供更精确的信号。可将正负链比对拆分为两个 BAM 文件后通过 <code>--stranded</code> 指定：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token punctuation">\</span>
+    <span class="token parameter variable">--bam</span><span class="token operator">=</span>plus.bam,minus.bam <span class="token parameter variable">--stranded</span><span class="token operator">=</span>+,- <span class="token punctuation">\</span>
+    <span class="token parameter variable">--UTR</span><span class="token operator">=</span>on<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>若同时混有非链特异性 BAM，可用 <code>.</code> 标记（非链特异性文件仅参与基因预测，不用于 UTR 链方向训练）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--species</span><span class="token operator">=</span>yourSpecies <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fasta <span class="token punctuation">\</span>
+   <span class="token parameter variable">--bam</span><span class="token operator">=</span>plus.bam,minus.bam,unstranded.bam <span class="token punctuation">\</span>
+   <span class="token parameter variable">--stranded</span><span class="token operator">=</span>+,-,. <span class="token parameter variable">--UTR</span><span class="token operator">=</span>on<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="同源蛋白驱动模式"><a class="header-anchor" href="#同源蛋白驱动模式">¶</a>同源蛋白驱动模式</h3>
+<p>适用于无 RNA-seq 数据的场景，推荐使用 <code>OrthoDB</code> 分区蛋白库作为 <code>--prot_seq</code> 输入。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251039400.png" alt="基于同源蛋白的 BRAKER 运行流程" loading="lazy" decoding="async"></p>
+<p>基础执行命令：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fa <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>proteins.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>也可直接传入预先由 <code>ProtHint</code> 生成的提示文件：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fa <span class="token parameter variable">--hints</span><span class="token operator">=</span>prothint_augustus.gff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p><code>prothint_augustus.gff</code> 的典型内容如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">2R ProtHint intron 11506230 11506648 4 + . src=M;mult=4;pri=4
 2R ProtHint intron 9563406  9563473  1 + . grp=69004_0:001de1_702_g;src=C;pri=4;
 2R ProtHint intron 8446312  8446371  1 + . grp=43151_0:001cae_473_g;src=C;pri=4;
 2R ProtHint intron 8011796  8011865  2 - . src=P;mult=1;pri=4;al_score=0.12;
 2R ProtHint start  234524   234526   1 + . src=P;mult=1;pri=4;al_score=0.08;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h4 id="5-1-2-1-训练和预测UTRs"><a class="header-anchor" href="#5-1-2-1-训练和预测UTRs">¶</a>5.1.2.1 训练和预测UTRs</h4>
-<p>如果转录组只有<code>bam</code>格式文件，而且基因组是<code>softmasked</code>格式的，那么<code>BRAKER</code>就可以自动训练<code>UTR</code>的参数用于<code>AUGUSTUS</code>预测；预测完成之后就会使用覆盖度等信息进行基因预测，对应的命令是这样的：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --species=yourSpecies --genome=genome.fasta --bam=file.bam --UTR=on<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p><strong>Warnings：</strong></p>
-<ul>
-<li>这个流程属于测试性的；</li>
-<li><code>--UTR=on</code>不兼容<code>bamToWig.py</code>这个脚本；</li>
-<li><code>--UTR=on</code>会增加内存需求；</li>
-<li>UTR预测有时能优化编码序列的预测准确度，但不是总是能够优化。</li>
-</ul>
-<h4 id="5-1-2-2-链特异性的转录组比对结果"><a class="header-anchor" href="#5-1-2-2-链特异性的转录组比对结果">¶</a>5.1.2.2 链特异性的转录组比对结果</h4>
-<p>对于UTR的训练和预测，链特异性的转录组数据能够提供更多的信息，将<code>bam</code>文件分割成<code>+</code>和<code>-</code>的两个文件，然后运行<code>BRAKER</code>：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --species=yourSpecies --genome=genome.fasta \
-    --bam=plus.bam,minus.bam --stranded=+,- \
-    --UTR=on<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>非链特异性的<code>bam</code>文件也可以用，不用于UTR预测，用于基因预测：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --species=yourSpecies --genome=genome.fasta \
-   --bam=plus.bam,minus.bam,unstranded.bam \
-   --stranded=+,-,. --UTR=on<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="5-1-3-转录组-蛋白组"><a class="header-anchor" href="#5-1-3-转录组-蛋白组">¶</a>5.1.3 转录组+蛋白组</h3>
-<p>首先使用转录组和蛋白组数据训练<code>GeneMark-ETP</code>，输出结果中属于<code>high-confindent</code>的基因用于训练<code>AUGUSTUS</code>，随后使用<code>TSEBRA</code>将这两个软件的结果进行整合。</p>
-<h4 id="5-1-3-1-转录组比对"><a class="header-anchor" href="#5-1-3-1-转录组比对">¶</a>5.1.3.1 转录组比对</h4>
-<p><code>GeneMark-ETP</code>使用<code>Stringtie2</code>对转录本进行组装，也就需要<code>bam</code>文件有<code>XS</code>tag，如果比对的时候用的软件是<code>HISAT2</code>，那么就需要加上<code>-dta</code>这个参数；使用<code>STAR</code>的话就要加上<code>--outSAMstrandField intronMotif</code>这个参数选项。有几种代码运行方式：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --genome=genome.fa --prot_seq=orthodb.fa \
-    --rnaseq_sets_ids=SRA_ID1,SRA_ID2 \
-    --rnaseq_sets_dirs=/path/to/local/RNA-Seq/files/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --genome=genome.fa --prot_seq=orthodb.fa \
-    --rnaseq_sets_ids=SRA_ID1,SRA_ID2,SRA_ID3<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">braker.pl --genome=genome.fa --prot_seq=orthodb.fa \
-    --bam=/path/to/SRA_ID1.bam,/path/to/SRA_ID2.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="5-2-长-短读长转录组"><a class="header-anchor" href="#5-2-长-短读长转录组">¶</a>5.2 长/短读长转录组</h2>
-<h2 id="5-3-长读长转录组-蛋白组"><a class="header-anchor" href="#5-3-长读长转录组-蛋白组">¶</a>5.3 长读长转录组+蛋白组</h2>
-<p>如果使用<code>BRAKER</code>的<code>fast-hack</code>模式，那么就需要使用长读长的转录组构造<code>bam</code>文件：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">T=48 # 线程数
-minimap2 -t${T} -ax splice:hq -uf genome.fa isoseq.fa &gt; isoseq.sam     
-samtools view -bS --threads ${T} isoseq.sam -o isoseq.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>然后拉取适合长读长转录组的<code>BRKAER</code>版本：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">singularity build braker3_lr.sif docker://teambraker/braker3:isoseq<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>运行：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">singularity exec -B ${PWD}:${PWD} braker3_lr.sif braker.pl \
---genome=genome.fa \
---prot_seq=protein_db.fa \
-–-bam=isoseq.bam --threads=${T} <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><strong>Warnings</strong>：</p>
-<ul>
-<li>不能混合使用短读长和长读长的转录组数据。</li>
-<li><code>isoseq</code>数据的深度严重影响着基因预测的准确度。</li>
-</ul>
-<h2 id="5-4-参数选择"><a class="header-anchor" href="#5-4-参数选择">¶</a>5.4 参数选择</h2>
-<h3 id="5-4-1-ab-initio"><a class="header-anchor" href="#5-4-1-ab-initio">¶</a>5.4.1 --ab_initio</h3>
-<p>Compute AUGUSTUS <em>ab initio</em> predictions in addition to AUGUSTUS predictions with hints (additional output files: <code>augustus.ab_initio.*</code>. This may be useful for estimating the quality of training gene parameters when inspecting predictions in a Browser.</p>
-<h3 id="5-4-2-augustus-args-–some-arg-bla"><a class="header-anchor" href="#5-4-2-augustus-args-–some-arg-bla">¶</a>5.4.2 --augustus_args="–some_arg=bla"</h3>
-<p>知道物种适用的<code>AUGUSTUS</code>的话可以把这些参数传入，使用空格进行分隔，如<code>--first_arg=sth --second_arg=sth</code>.</p>
-<h3 id="5-4-3-threads-INT"><a class="header-anchor" href="#5-4-3-threads-INT">¶</a>5.4.3 --threads=INT</h3>
-<p>指定线程数，某些步骤使用单线程，部分步骤使用多线程。设置超过8线程的话，对于多线程步骤会加速计算。</p>
-<h3 id="5-4-4-fungus"><a class="header-anchor" href="#5-4-4-fungus">¶</a>5.4.4 --fungus</h3>
-<p>是<code>GeneMark-ETP</code>的参数选项，如果是真菌的话使用这个参数，其他不用。</p>
-<h3 id="5-4-5-useexisting"><a class="header-anchor" href="#5-4-5-useexisting">¶</a>5.4.5 --useexisting</h3>
-<p>是否使用现成的配置文件，如果使用的话就会覆盖掉软件默认的参数文件。</p>
-<h3 id="5-4-6-crf"><a class="header-anchor" href="#5-4-6-crf">¶</a>5.4.6 --crf</h3>
-<p>是否为<code>AUGUSTUS</code>执行<code>CRF training</code>，生成的参数只是用于最后的预测，使用的话会增加运行时间。</p>
-<h3 id="5-4-7-lambda-int"><a class="header-anchor" href="#5-4-7-lambda-int">¶</a>5.4.7 --lambda=int</h3>
-<p>默认的是参数值是2，如果有大量单个外显子的基因的话，参数可以设置为0.</p>
-<h3 id="5-4-8-UTR-on"><a class="header-anchor" href="#5-4-8-UTR-on">¶</a>5.4.8 --UTR=on</h3>
-<p>见上述步骤。</p>
-<h3 id="5-4-9-addUTR-on"><a class="header-anchor" href="#5-4-9-addUTR-on">¶</a>5.4.9 --addUTR=on</h3>
-<p>见上述步骤。</p>
-<h3 id="5-4-10-stranded-…"><a class="header-anchor" href="#5-4-10-stranded-…">¶</a>5.4.10 --stranded=+,-,.,…</h3>
-<p>见上述步骤。</p>
-<h1 id="6-输出结果">6 输出结果</h1>
-<ul>
-<li><code>braker.gtf</code>：最终的基因集，不同的模式有不同的结果
-<ul>
-<li><code>ETPmode</code>：<code>AUGUSTUS</code>和<code>GeneMark-ETP</code>的整合结果</li>
-<li><code>otherwise</code>：官方不建议使用的模式和结果。</li>
-</ul>
-</li>
-<li><code>braker.codingseq</code>：最终基因集的编码序列。</li>
-<li><code>braker.aa</code>：最终基因集的蛋白序列。</li>
-<li><code>braker.gff3</code>：最终基因集的注释文件，需要加上<code>--gff3</code>这个参数选项。</li>
-<li><code>Augustus/*</code>：<code>Augustus</code>的输出结果。</li>
-<li><code>GeneMark-E*/genemark.gtf</code>：<code>GeneMark-ES/ET/EP/EP+/ETP</code>的输出结果。</li>
-<li><code>hintsfile.gff</code>：从转录组或者是蛋白质组中输出的结果。</li>
-<li><code>braker_original/*</code>：<code>BRAKER</code>输出的结果，这个结果是运行<code>compleasm</code>之前的结果。</li>
-<li><code>bbc/*</code>：<code>best_by_compleasm.py</code>的输出结果。</li>
-</ul>
-<p>如果设置<code>--skipGetAnnoFromFasta</code>参数的话不会生成编码序列和蛋白序列结果。</p>
-<h1 id="7-测试练习">7 测试练习</h1>
-<h2 id="7-1-数据下载"><a class="header-anchor" href="#7-1-数据下载">¶</a>7.1 数据下载</h2>
-<p>基因组数据来自文章Pan-genome analysis of 33 genetically diverse rice accessions reveals hidden genomic variations，选择的是品种是<code>R527</code>，这个基因组不是<code>soft masking</code>的，下载地址<a target="_blank" rel="noopener" href="https://ricerc.sicau.edu.cn/.">https://ricerc.sicau.edu.cn/</a> 蛋白质组数据来自<a target="_blank" rel="noopener" href="https://ricerc.sicau.edu.cn/RiceRC/download/downloadBefore">Rice Resource Center</a>的R498这个水稻品种。转录组数据来自文章的提供的数据。</p>
-<h2 id="7-2-运行BRAKER"><a class="header-anchor" href="#7-2-运行BRAKER">¶</a>7.2 运行BRAKER</h2>
-<h3 id="7-2-1-下载Docker镜像"><a class="header-anchor" href="#7-2-1-下载Docker镜像">¶</a>7.2.1 下载Docker镜像</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">docker pull teambraker/braker3<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="7-2-2-进入容器"><a class="header-anchor" href="#7-2-2-进入容器">¶</a>7.2.2 进入容器</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">docker run --rm -it -v $(pwd):/home/jovyan/braker3 teambraker/braker3:latest /bin/bash
+<h3 id="转录组与蛋白组联合模式（ETP）"><a class="header-anchor" href="#转录组与蛋白组联合模式（ETP）">¶</a>转录组与蛋白组联合模式（ETP）</h3>
+<p>该模式下，流程先结合转录组和蛋白数据训练 <code>GeneMark-ETP</code>，再以高置信度输出训练 <code>AUGUSTUS</code>，最终用 <code>TSEBRA</code> 合并基因集。由于 <code>GeneMark-ETP</code> 内部使用 <code>StringTie2</code> 组装转录本，<strong>输入的 BAM 文件必须带有 <code>XS</code> 标签</strong>：若使用 <code>HISAT2</code> 比对需添加 <code>--dta</code> 参数，若使用 <code>STAR</code> 需添加 <code>--outSAMstrandField intronMotif</code>。</p>
+<p>根据转录组输入形式，常用命令如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 方式 1：本地 FASTQ 目录 + 蛋白序列</span>
+braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fa <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>orthodb.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>SRA_ID1,SRA_ID2 <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_dirs</span><span class="token operator">=</span>/path/to/local/RNA-Seq/files/
 
-cd braker3 #进入挂载的目录<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="7-2-3-运行BRAKER"><a class="header-anchor" href="#7-2-3-运行BRAKER">¶</a>7.2.3 运行BRAKER</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">nohup braker.pl --genome=data/R527.fa --prot_seq=data/R498.pep.fa \
-        --rnaseq_sets_ids=ERR13336195,ERR13336317,ERR13336454,ERR13336603 \
-        --rnaseq_sets_dirs=data/ \
-        --threads=65 \
-        --crf &gt;&gt; braker3.log 2&gt;&amp;1 &amp;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="7-2-4-后台运行容器"><a class="header-anchor" href="#7-2-4-后台运行容器">¶</a>7.2.4 后台运行容器</h3>
-<p>上面先进入容器再运行的方法有个问题就想终端关闭或者是exit退出容器之后，进程会被杀死。改用下面的方式运行：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">nohup docker run --rm -v $(pwd):/home/jovyan/ teambraker/braker3:latest \
-	braker.pl --genome=data/R527.fa --prot_seq=data/R498.pep.fa \
-        --rnaseq_sets_ids=CRR279535,CRR279536,CRR279537,CRR279538,CRR279539,CRR279540,CRR279541,CRR279542,CRR279543,CRR279544,CRR279545,CRR279546,CRR279547,CRR279548,CRR279549,CRR279550,CRR279551,CRR279552,CRR279553,CRR279554,CRR279555,CRR279556,CRR279557,CRR279558,CRR279559,CRR279560,CRR279561,CRR279562,CRR279563 \
-        --rnaseq_sets_dirs=data/ \
-        --threads=65 \
-        --crf &gt;&gt; braker.log 2&gt;&amp;1 &amp;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="7-2-5-报错处理"><a class="header-anchor" href="#7-2-5-报错处理">¶</a>7.2.5 报错处理</h3>
-<p>遇到报错：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">Error: Encountered one or more spaces while parsing the quality string for read ERR13336195.10655764 D00738:173:H2TGTBCX3:2:1201:21091:100335#0/2.  If this 
-is a FASTQ file with integer (non-ASCII-encoded) qualities, try re-running with the --integer-quals option.                                                 
-terminate called after throwing an instance of 'int'                                               
-Aborted (core dumped)                                                                              
+<span class="token comment"># 方式 2：自动拉取 SRA 数据 + 蛋白序列</span>
+braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fa <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>orthodb.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>SRA_ID1,SRA_ID2,SRA_ID3
+
+<span class="token comment"># 方式 3：直接传入比对后的 BAM + 蛋白序列</span>
+braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fa <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>orthodb.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--bam</span><span class="token operator">=</span>/path/to/SRA_ID1.bam,/path/to/SRA_ID2.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="长读长转录组与蛋白组模式（Iso-Seq）"><a class="header-anchor" href="#长读长转录组与蛋白组模式（Iso-Seq）">¶</a>长读长转录组与蛋白组模式（Iso-Seq）</h3>
+<p>若采用 BRAKER 针对长读长优化的 <code>fast-hack</code> 分支流程，需先使用 <code>minimap2</code> 将 Iso-Seq 转录本比对至基因组并转为 BAM 格式：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">T</span><span class="token operator">=</span><span class="token number">48</span> <span class="token comment"># 线程数</span>
+minimap2 -t<span class="token variable">${T}</span> <span class="token parameter variable">-ax</span> splice:hq <span class="token parameter variable">-uf</span> genome.fa isoseq.fa <span class="token operator">&gt;</span> isoseq.sam
+samtools view <span class="token parameter variable">-bS</span> <span class="token parameter variable">--threads</span> <span class="token variable">${T}</span> isoseq.sam <span class="token parameter variable">-o</span> isoseq.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>拉取专用的长读长分支 Singularity/Docker 镜像并执行注释：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">singularity build braker3_lr.sif docker://teambraker/braker3:isoseq
+
+singularity <span class="token builtin class-name">exec</span> <span class="token parameter variable">-B</span> <span class="token variable">${<span class="token environment constant">PWD</span>}</span><span class="token builtin class-name">:</span><span class="token variable">${<span class="token environment constant">PWD</span>}</span> braker3_lr.sif braker.pl <span class="token punctuation">\</span>
+    <span class="token parameter variable">--genome</span><span class="token operator">=</span>genome.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>protein_db.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--bam</span><span class="token operator">=</span>isoseq.bam <span class="token parameter variable">--threads</span><span class="token operator">=</span><span class="token variable">${T}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>运行该模式时需注意：</p>
+<ul>
+<li>不能将短读长与长读长转录组数据混合输入同一任务；</li>
+<li><code>isoseq</code> 测序深度对最终基因预测的准确度影响极大。</li>
+</ul>
+<h3 id="常用核心参数速查"><a class="header-anchor" href="#常用核心参数速查">¶</a>常用核心参数速查</h3>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:left">作用说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>--ab_initio</code></td>
+<td style="text-align:left">在基于 hints 预测的同时，额外输出 <code>AUGUSTUS</code> 纯从头预测结果（生成 <code>augustus.ab_initio.*</code>），便于在基因组浏览器中对比评估训练参数质量。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--augustus_args="--some_arg=bla"</code></td>
+<td style="text-align:left">向 <code>AUGUSTUS</code> 透传物种专属参数，多个参数之间以空格分隔（如 <code>"--first_arg=sth --second_arg=sth"</code>）。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--threads=INT</code></td>
+<td style="text-align:left">指定最大线程数。部分步骤为单线程执行，在多线程步骤中设置超过 8 个线程可明显加速计算。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--fungus</code></td>
+<td style="text-align:left">传递给 <code>GeneMark-ETP</code> 的真菌专用开关，仅注释真菌基因组时启用。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--useexisting</code></td>
+<td style="text-align:left">复用已有的物种参数配置文件（启用后会覆盖软件默认参数文件）。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--crf</code></td>
+<td style="text-align:left">为 <code>AUGUSTUS</code> 执行条件随机场（CRF）训练，生成的参数用于最终基因预测；可提升部分场景精度，但会明显增加运行耗时。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--lambda=INT</code></td>
+<td style="text-align:left">默认值为 <code>2</code>；若目标物种包含大量单外显子基因，可将其调整为 <code>0</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--UTR=on</code> / <code>--addUTR=on</code></td>
+<td style="text-align:left">开启 UTR 模型训练与预测（详见上文 UTR 小节）。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--stranded=+,-,.,...</code></td>
+<td style="text-align:left">按输入 BAM 顺序声明链特异性属性（详见上文链特异性小节）。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="输出目录与核心结果文件"><a class="header-anchor" href="#输出目录与核心结果文件">¶</a>输出目录与核心结果文件</h2>
+<p>任务完成后，工作目录中会生成以下主要输出（若指定 <code>--skipGetAnnoFromFasta</code>，则不会生成编码序列与蛋白序列文件）：</p>
+<ul>
+<li><code>braker.gtf</code>：最终输出的基因结构注释文件。在 <code>ETPmode</code> 下为 <code>AUGUSTUS</code> 与 <code>GeneMark-ETP</code> 的整合结果；其他非推荐模式下为对应分支的原始输出。</li>
+<li><code>braker.gff3</code>：GFF3 格式的最终基因注释（需在命令中显式添加 <code>--gff3</code> 参数才会输出）。</li>
+<li><code>braker.codingseq</code>：最终基因集的编码序列（CDS）FASTA 文件。</li>
+<li><code>braker.aa</code>：最终基因集的蛋白质序列 FASTA 文件。</li>
+<li><code>Augustus/*</code>：<code>AUGUSTUS</code> 阶段的中间与预测结果。</li>
+<li><code>GeneMark-E*/genemark.gtf</code>：<code>GeneMark-ES/ET/EP/EP+/ETP</code> 阶段的预测结果。</li>
+<li><code>hintsfile.gff</code>：由转录组或同源蛋白比对提取生成的提示信息汇总文件。</li>
+<li><code>braker_original/*</code>：运行 <code>compleasm</code> 过滤与优选前的原始 BRAKER 输出。</li>
+<li><code>bbc/*</code>：<code>best_by_compleasm.py</code> 筛选步骤的输出目录。</li>
+</ul>
+<h2 id="水稻泛基因组实战与排错记录"><a class="header-anchor" href="#水稻泛基因组实战与排错记录">¶</a>水稻泛基因组实战与排错记录</h2>
+<p>以下记录两套水稻基因组测试数据集的准备、容器批跑以及实际遇到的报错排查过程。</p>
+<h3 id="案例一：GP119-数据检索与准备（biohelpers）"><a class="header-anchor" href="#案例一：GP119-数据检索与准备（biohelpers）">¶</a>案例一：GP119 数据检索与准备（biohelpers）</h3>
+<ol>
+<li><strong>参考基因组</strong>：选用论文 <a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41586-025-08883-6"><em>A pangenome reference of wild and cultivated rice</em></a> 中的水稻品种 <code>GP119</code>，该基因组已完成 <code>softmasking</code>，可从 <a target="_blank" rel="noopener" href="http://ricepandb.ncgr.ac.cn/download">RicePandb</a> 下载。</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251341484.png" alt="RicePandb 下载页面中的 GP119 基因组信息" loading="lazy" decoding="async"></p>
+<ol start="2">
+<li><strong>同源蛋白序列</strong>：采用 <a target="_blank" rel="noopener" href="https://ricerc.sicau.edu.cn/RiceRC/download/downloadBefore">Rice Resource Center</a> 提供的 <code>R498</code> 水稻品种蛋白序列。</li>
+<li><strong>转录组数据检索与筛选</strong>：借助 <a target="_blank" rel="noopener" href="https://github.com/lixiang117423/biohelpers_python">biohelpers</a> 工具集的 <code>get_fq_meta</code> 与 <code>get_fq_file</code> 获取项目 <code>PRJEB73710</code> 的测序元信息与下载脚本，并筛选出 <code>GP119</code> 对应的 4 个转录组 Run：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 导出项目元信息并过滤 GP119 的转录组登录号</span>
+get_fq_meta <span class="token parameter variable">-id</span> PRJEB73710 <span class="token parameter variable">-o</span> PRJEB73710.meta.txt
+<span class="token function">grep</span> GP119 PRJEB73710.meta.txt <span class="token operator">|</span> <span class="token function">grep</span> TRANSCRIPTOMIC <span class="token operator">|</span> <span class="token function">awk</span> <span class="token string">'{print $1}'</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>筛选得到的 4 个 Run 编号为：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">ERR13336195
+ERR13336317
+ERR13336603
+ERR13336454<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>生成完整项目 FTP 下载脚本后，再提取上述 4 个目标 Run 的 <code>wget</code> 命令：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">get_fq_file <span class="token parameter variable">-id</span> PRJEB73710 <span class="token parameter variable">-m</span> save <span class="token parameter variable">-t</span> <span class="token function">ftp</span> <span class="token parameter variable">-o</span> ./
+
+<span class="token function">grep</span> ERR13336195 download_PRJEB73710_fastq_by_wget.sh <span class="token operator">&gt;&gt;</span> download.final.sh
+<span class="token function">grep</span> ERR13336317 download_PRJEB73710_fastq_by_wget.sh <span class="token operator">&gt;&gt;</span> download.final.sh
+<span class="token function">grep</span> ERR13336603 download_PRJEB73710_fastq_by_wget.sh <span class="token operator">&gt;&gt;</span> download.final.sh
+<span class="token function">grep</span> ERR13336454 download_PRJEB73710_fastq_by_wget.sh <span class="token operator">&gt;&gt;</span> download.final.sh<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="案例二：R527-Docker-实战运行"><a class="header-anchor" href="#案例二：R527-Docker-实战运行">¶</a>案例二：R527 Docker 实战运行</h3>
+<p>另一组实测基于论文 <em>Pan-genome analysis of 33 genetically diverse rice accessions reveals hidden genomic variations</em> 中的 <code>R527</code> 品种（该基因组未做 <code>softmasking</code>，获取自 <a target="_blank" rel="noopener" href="https://ricerc.sicau.edu.cn/">Rice Resource Center</a>），同源蛋白同样使用 <code>R498.pep.fa</code>。</p>
+<p>首先拉取镜像并进入容器挂载目录：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> pull teambraker/braker3
+
+<span class="token function">docker</span> run <span class="token parameter variable">--rm</span> <span class="token parameter variable">-it</span> <span class="token parameter variable">-v</span> <span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">pwd</span><span class="token variable">)</span></span>:/home/jovyan/braker3 teambraker/braker3:latest /bin/bash
+<span class="token builtin class-name">cd</span> braker3 <span class="token comment"># 进入挂载目录</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>在容器内后台运行 BRAKER3：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>data/R527.fa <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>data/R498.pep.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>ERR13336195,ERR13336317,ERR13336454,ERR13336603 <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_dirs</span><span class="token operator">=</span>data/ <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threads</span><span class="token operator">=</span><span class="token number">65</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--crf</span> <span class="token operator">&gt;&gt;</span> braker3.log <span class="token operator"><span class="token file-descriptor important">2</span>&gt;</span><span class="token file-descriptor important">&amp;1</span> <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><strong>后台守护改进</strong>：上述先进入交互式容器再启动 <code>nohup</code> 的方式，在终端关闭或执行 <code>exit</code> 退出容器后会导致进程被终止。改为直接在宿主机以 <code>nohup docker run</code> 方式拉起容器任务即可稳定后台运行（示例同时演示传入批量 <code>CRR</code> 转录组数据集）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> <span class="token function">docker</span> run <span class="token parameter variable">--rm</span> <span class="token parameter variable">-v</span> <span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">pwd</span><span class="token variable">)</span></span>:/home/jovyan/ teambraker/braker3:latest <span class="token punctuation">\</span>
+    braker.pl <span class="token parameter variable">--genome</span><span class="token operator">=</span>data/R527.fa <span class="token parameter variable">--prot_seq</span><span class="token operator">=</span>data/R498.pep.fa <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_ids</span><span class="token operator">=</span>CRR279535,CRR279536,CRR279537,CRR279538,CRR279539,CRR279540,CRR279541,CRR279542,CRR279543,CRR279544,CRR279545,CRR279546,CRR279547,CRR279548,CRR279549,CRR279550,CRR279551,CRR279552,CRR279553,CRR279554,CRR279555,CRR279556,CRR279557,CRR279558,CRR279559,CRR279560,CRR279561,CRR279562,CRR279563 <span class="token punctuation">\</span>
+    <span class="token parameter variable">--rnaseq_sets_dirs</span><span class="token operator">=</span>data/ <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threads</span><span class="token operator">=</span><span class="token number">65</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--crf</span> <span class="token operator">&gt;&gt;</span> braker.log <span class="token operator"><span class="token file-descriptor important">2</span>&gt;</span><span class="token file-descriptor important">&amp;1</span> <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="常见报错排查：hisat2-align-退出码-134"><a class="header-anchor" href="#常见报错排查：hisat2-align-退出码-134">¶</a>常见报错排查：<code>hisat2-align</code> 退出码 134</h3>
+<p>在跑 <code>R527</code> 测试集时，日志中出现如下质量值解析崩溃报错：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Error: Encountered one or more spaces while parsing the quality string for read ERR13336195.10655764 D00738:173:H2TGTBCX3:2:1201:21091:100335#0/2.  If this
+is a FASTQ file with integer (non-ASCII-encoded) qualities, try re-running with the --integer-quals option.
+terminate called after throwing an instance of 'int'
+Aborted (core dumped)
 (ERR): hisat2-align exited with value 134<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>先对转录组数据进行处理：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 创建输出目录                                                                                       
+<p>先对原始转录组 FASTQ 数据进行清洗与格式检查：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># 创建输出目录                                                                                       
 mkdir -p data/clean_data                                                                                    
 
 # 遍历所有 R1 文件（自动匹配对应的 R2 文件）                                                            
@@ -500,10 +549,10 @@ for r1_file in data/*_1.fastq.gz; do
           --html "data/clean_data/$(basename "$r1_file").html" \                                   
           --json "data/clean_data/$(basename "$r1_file").json"                                    
 done<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>最终确定是文件下载的问题，最后只使用<code>ERR13336195</code>这个转录组数据集。</p>
-<h1 id="8-比较注释结果">8 比较注释结果</h1>
-<p>使用下面的脚本评估新转录组数据和注释结果的匹配率（未经过验证）。</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">#!/bin/bash
+<p>经核查，该问题由部分数据文件下载损坏或截断引起。剔除损坏文件后，仅保留完整可用的 <code>ERR13336195</code> 转录组数据集即可继续完成流程。</p>
+<h2 id="注释结果质量评估"><a class="header-anchor" href="#注释结果质量评估">¶</a>注释结果质量评估</h2>
+<p>获得基因结构注释（GFF/GTF）后，可使用独立转录组数据集检验预测基因与真实表达转录本的匹配率（注：以下评估脚本仍待更多数据集实跑验证）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">#!/bin/bash
 
 # 参数设置
 GENOME=$1 # 基因组fasta文件
@@ -536,34 +585,32 @@ MATCHED=$(cut -f1-3 overlap_results.txt | sort -u | wc -l)
 # 计算匹配率
 MATCH_RATE=$(echo "scale=2; $MATCHED*100/$TOTAL_GENE" | bc)
 echo "基因注释匹配率: ${MATCH_RATE}%"<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">./validate_annotation.sh genome.fa annotations.gff rnaseq.fastq<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h1 id="9-长读长转录组">9 长读长转录组</h1>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251529836.png" alt="image.png" loading="lazy" decoding="async"><br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251529257.png" alt="image.png" loading="lazy" decoding="async"></p>
-<h2 id="9-1-实验和测序设计"><a class="header-anchor" href="#9-1-实验和测序设计">¶</a>9.1 实验和测序设计</h2>
-<h3 id="9-1-1-测序平台和文库构建"><a class="header-anchor" href="#9-1-1-测序平台和文库构建">¶</a>9.1.1 测序平台和文库构建</h3>
+<p>执行验证脚本：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">./validate_annotation.sh genome.fa annotations.gff rnaseq.fastq<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="延伸阅读：长读长转录组在基因注释中的应用"><a class="header-anchor" href="#延伸阅读：长读长转录组在基因注释中的应用">¶</a>延伸阅读：长读长转录组在基因注释中的应用</h2>
+<p>除了标准的短读长 RNA-seq 流程，三代长读长转录组测序（Iso-Seq / ONT）能够跨越多外显子捕获全长异构体，在复杂基因结构解析与注释优化中具有独特优势。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251529836.png" alt="长读长转录组技术概览与应用场景" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251529257.png" alt="长读长转录组分析关键环节示意图" loading="lazy" decoding="async"></p>
+<h3 id="实验与测序设计"><a class="header-anchor" href="#实验与测序设计">¶</a>实验与测序设计</h3>
 <ul>
-<li>关注准确性和read长度就用<code>PacBio</code></li>
-<li>关注RNA修饰就用<code>ONT</code></li>
+<li><strong>平台与文库选型</strong>：关注碱基准确性与单条 read 长度时优先选择 <code>PacBio</code>；若研究目标是 RNA 修饰（如 m6A 等直接 RNA 测序特征），则选择 <code>ONT</code>。</li>
+<li><strong>测序深度规划</strong>：一般建议单个样本测序量大于 2,000 万条 <code>reads</code> 或总覆盖深度超过 <code>40x</code>，也可依据表达异构体数量按如下公式估算样本所需总深度：</li>
 </ul>
-<h3 id="9-1-2-测序深度"><a class="header-anchor" href="#9-1-2-测序深度">¶</a>9.1.2 测序深度</h3>
-<p>通常建议大于2千万条<code>reads</code>或者是深度超过<code>40x</code>，或者根据公式进行计算：<br>
-$$Depth_{sample}=\frac{\sum Depth_{isoforms}}{N_{expressed-isoforms-in-sample}}$$</p>
-<h3 id="9-1-3-样品重复"><a class="header-anchor" href="#9-1-3-样品重复">¶</a>9.1.3 样品重复</h3>
-<p>尽可能多一点。</p>
-<h2 id="9-2-数据处理"><a class="header-anchor" href="#9-2-数据处理">¶</a>9.2 数据处理</h2>
-<p>先关注用户层面不够用到的。</p>
-<h3 id="9-2-1-Mapping"><a class="header-anchor" href="#9-2-1-Mapping">¶</a>9.2.1 Mapping</h3>
-<p>作者推荐的是<code>Minimap2</code>，单是面对小的外显子或者复杂的可变剪切时还是有局限性。如果面对复杂的可变剪切或者是小的外显子，可以使用<code>uLTRA</code>、<code>Graphmap2</code>、<code>deSALT</code>、<code>2passtools</code>、<code>Splam</code>和<code>Magic-BLAST</code>.</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251541543.png" alt="image.png" loading="lazy" decoding="async"></p>
-<h3 id="9-2-2-转录本鉴定和定量"><a class="header-anchor" href="#9-2-2-转录本鉴定和定量">¶</a>9.2.2 转录本鉴定和定量</h3>
-<p>长读长转录组的主要目的是鉴定和定量转录本。从头预测转录可以发现新的转录本，但是耗时耗计算资源；使用参考基因组对转录本定量的话就可能会丢失新的转录本信息。根据不同的目的使用不同的方法和策略。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251548325.png" alt="image.png" loading="lazy" decoding="async"><br>
-对转录本进行鉴定的方法可以分为基于聚类、基于graph和基于class的方法。</p>
-<h2 id="9-3-下游分析"><a class="header-anchor" href="#9-3-下游分析">¶</a>9.3 下游分析</h2>
-<h3 id="9-3-1-差异表达和可变剪切"><a class="header-anchor" href="#9-3-1-差异表达和可变剪切">¶</a>9.3.1 差异表达和可变剪切</h3>
-<h3 id="9-3-2-基因组注释"><a class="header-anchor" href="#9-3-2-基因组注释">¶</a>9.3.2 基因组注释</h3>
-<p>可以使用的软件有Augustus、SNAP、MAKER和BRAKER.</p>
+<p>$$Depth_{sample}=\frac{\sum Depth_{isoforms}}{N_{expressed-isoforms-in-sample}}$$</p>
+<ul>
+<li><strong>生物学重复</strong>：在预算允许范围内尽可能增加样本重复数。</li>
+</ul>
+<h3 id="比对与转录本定量策略"><a class="header-anchor" href="#比对与转录本定量策略">¶</a>比对与转录本定量策略</h3>
+<ol>
+<li><strong>序列比对（Mapping）</strong>：主流推荐工具为 <code>Minimap2</code>，但其在面对极短微外显子（micro-exons）或复杂可变剪接位点时存在局限。针对复杂剪接与小外显子场景，可结合使用 <code>uLTRA</code>、<code>Graphmap2</code>、<code>deSALT</code>、<code>2passtools</code>、<code>Splam</code> 或 <code>Magic-BLAST</code>。</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251541543.png" alt="长读长转录组比对工具与可变剪接处理" loading="lazy" decoding="async"></p>
+<ol start="2">
+<li><strong>转录本鉴定与定量</strong>：长读长转录组的核心目标是异构体鉴定与定量。从头组装转录本有助于发现参考注释中未收录的新异构体，但计算时间与内存开销较大；仅依赖参考基因组进行定量则会丢失新转录本信息，应结合研究目标权衡。目前常见的转录本鉴定算法主要分为三类：基于聚类（clustering-based）、基于图模型（graph-based）以及基于分类（class-based）的方法。</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202504251548325.png" alt="长读长转录本鉴定与定量策略分类" loading="lazy" decoding="async"></p>
+<h3 id="下游结构注释与相关工具"><a class="header-anchor" href="#下游结构注释与相关工具">¶</a>下游结构注释与相关工具</h3>
+<p>完成长读长转录本结构解析后，除用于差异表达与可变剪接分析外，还可用于真核基因组结构注释或证据整合。常见可用的基因组注释软件包括 <code>AUGUSTUS</code>、<code>SNAP</code>、<code>MAKER</code> 与 <code>BRAKER</code>。</p>
 
     </div>
 
@@ -596,7 +643,7 @@ $$Depth_{sample}=\frac{\sum Depth_{isoforms}}{N_{expressed-isoforms-in-sample}}$
       
       <a class="hig-nav-card is-next" href="/article/svbyeye/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">结构变异可视化工具SVbyEye</span>
+        <span class="hig-nav-card-title">结构变异可视化工具 SVbyEye</span>
       </a>
       
     </nav>
@@ -606,7 +653,7 @@ $$Depth_{sample}=\frac{\sum Depth_{isoforms}}{N_{expressed-isoforms-in-sample}}$
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-BRAKER3%E7%9A%84%E4%BC%98%E5%8A%BF"><span class="toc-text">1 BRAKER3的优势</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-%E5%9F%BA%E5%9B%A0%E9%A2%84%E6%B5%8B%E6%88%90%E5%8A%9F%E7%9A%84%E5%85%B3%E9%94%AE"><span class="toc-text">2 基因预测成功的关键</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-BRAKER%E8%BF%90%E8%A1%8C%E6%A8%A1%E5%BC%8F"><span class="toc-text">3 BRAKER运行模式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-%E5%8F%AA%E6%9C%89%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">3.1 只有基因组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">3.2 基因组+转录组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">3.3 基因组+蛋白序列</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-4-%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84-%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">3.4 基因组+转录组+蛋白序列</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">4 软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-Docker%E5%AE%89%E8%A3%85"><span class="toc-text">4.1 Docker安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-Conda%E5%AE%89%E8%A3%85"><span class="toc-text">4.2 Conda安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-%E8%BD%AF%E4%BB%B6%E4%BE%9D%E8%B5%96"><span class="toc-text">4.3 软件依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-4-%E8%84%9A%E6%9C%AC%E4%BE%9D%E8%B5%96"><span class="toc-text">4.4 脚本依赖</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-%E8%BF%90%E8%A1%8CBRAKER"><span class="toc-text">5 运行BRAKER</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5-1-%E6%A8%A1%E5%BC%8F%E9%80%89%E6%8B%A9"><span class="toc-text">5.1 模式选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-1-%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">5.1.1 转录组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-2-%E8%9B%8B%E7%99%BD%E7%BB%84"><span class="toc-text">5.1.2 蛋白组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-2-1-%E8%AE%AD%E7%BB%83%E5%92%8C%E9%A2%84%E6%B5%8BUTRs"><span class="toc-text">5.1.2.1 训练和预测UTRs</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-2-2-%E9%93%BE%E7%89%B9%E5%BC%82%E6%80%A7%E7%9A%84%E8%BD%AC%E5%BD%95%E7%BB%84%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C"><span class="toc-text">5.1.2.2 链特异性的转录组比对结果</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-3-%E8%BD%AC%E5%BD%95%E7%BB%84-%E8%9B%8B%E7%99%BD%E7%BB%84"><span class="toc-text">5.1.3 转录组+蛋白组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-1-3-1-%E8%BD%AC%E5%BD%95%E7%BB%84%E6%AF%94%E5%AF%B9"><span class="toc-text">5.1.3.1 转录组比对</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-2-%E9%95%BF-%E7%9F%AD%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">5.2 长&#x2F;短读长转录组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-3-%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84-%E8%9B%8B%E7%99%BD%E7%BB%84"><span class="toc-text">5.3 长读长转录组+蛋白组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-4-%E5%8F%82%E6%95%B0%E9%80%89%E6%8B%A9"><span class="toc-text">5.4 参数选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-1-ab-initio"><span class="toc-text">5.4.1 --ab_initio</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-2-augustus-args-%E2%80%93some-arg-bla"><span class="toc-text">5.4.2 --augustus_args&#x3D;&quot;–some_arg&#x3D;bla&quot;</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-3-threads-INT"><span class="toc-text">5.4.3 --threads&#x3D;INT</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-4-fungus"><span class="toc-text">5.4.4 --fungus</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-5-useexisting"><span class="toc-text">5.4.5 --useexisting</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-6-crf"><span class="toc-text">5.4.6 --crf</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-7-lambda-int"><span class="toc-text">5.4.7 --lambda&#x3D;int</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-8-UTR-on"><span class="toc-text">5.4.8 --UTR&#x3D;on</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-9-addUTR-on"><span class="toc-text">5.4.9 --addUTR&#x3D;on</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-10-stranded-%E2%80%A6"><span class="toc-text">5.4.10 --stranded&#x3D;+,-,.,…</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C"><span class="toc-text">6 输出结果</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-%E6%B5%8B%E8%AF%95%E7%BB%83%E4%B9%A0"><span class="toc-text">7 测试练习</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#7-1-%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD"><span class="toc-text">7.1 数据下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-%E8%BF%90%E8%A1%8CBRAKER"><span class="toc-text">7.2 运行BRAKER</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-1-%E4%B8%8B%E8%BD%BDDocker%E9%95%9C%E5%83%8F"><span class="toc-text">7.2.1 下载Docker镜像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-2-%E8%BF%9B%E5%85%A5%E5%AE%B9%E5%99%A8"><span class="toc-text">7.2.2 进入容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-3-%E8%BF%90%E8%A1%8CBRAKER"><span class="toc-text">7.2.3 运行BRAKER</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-4-%E5%90%8E%E5%8F%B0%E8%BF%90%E8%A1%8C%E5%AE%B9%E5%99%A8"><span class="toc-text">7.2.4 后台运行容器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-5-%E6%8A%A5%E9%94%99%E5%A4%84%E7%90%86"><span class="toc-text">7.2.5 报错处理</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#8-%E6%AF%94%E8%BE%83%E6%B3%A8%E9%87%8A%E7%BB%93%E6%9E%9C"><span class="toc-text">8 比较注释结果</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">9 长读长转录组</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#9-1-%E5%AE%9E%E9%AA%8C%E5%92%8C%E6%B5%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1"><span class="toc-text">9.1 实验和测序设计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-1-%E6%B5%8B%E5%BA%8F%E5%B9%B3%E5%8F%B0%E5%92%8C%E6%96%87%E5%BA%93%E6%9E%84%E5%BB%BA"><span class="toc-text">9.1.1 测序平台和文库构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-2-%E6%B5%8B%E5%BA%8F%E6%B7%B1%E5%BA%A6"><span class="toc-text">9.1.2 测序深度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-3-%E6%A0%B7%E5%93%81%E9%87%8D%E5%A4%8D"><span class="toc-text">9.1.3 样品重复</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-2-%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86"><span class="toc-text">9.2 数据处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-1-Mapping"><span class="toc-text">9.2.1 Mapping</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-2-%E8%BD%AC%E5%BD%95%E6%9C%AC%E9%89%B4%E5%AE%9A%E5%92%8C%E5%AE%9A%E9%87%8F"><span class="toc-text">9.2.2 转录本鉴定和定量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-3-%E4%B8%8B%E6%B8%B8%E5%88%86%E6%9E%90"><span class="toc-text">9.3 下游分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-1-%E5%B7%AE%E5%BC%82%E8%A1%A8%E8%BE%BE%E5%92%8C%E5%8F%AF%E5%8F%98%E5%89%AA%E5%88%87"><span class="toc-text">9.3.1 差异表达和可变剪切</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-2-%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%B3%A8%E9%87%8A"><span class="toc-text">9.3.2 基因组注释</span></a></li></ol></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E9%A2%84%E6%B5%8B%E6%88%90%E5%8A%9F%E7%9A%84%E5%85%B3%E9%94%AE%E5%89%8D%E6%8F%90"><span class="toc-text">基因预测成功的关键前提</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%8A%80%E6%9C%AF%E5%8E%9F%E7%90%86"><span class="toc-text">运行模式与技术原理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%85%E5%9F%BA%E5%9B%A0%E7%BB%84%E4%BB%8E%E5%A4%B4%E9%A2%84%E6%B5%8B%EF%BC%88GeneMark-ES-AUGUSTUS%EF%BC%89"><span class="toc-text">仅基因组从头预测（GeneMark-ES + AUGUSTUS）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84%EF%BC%88RNA-seq%EF%BC%89"><span class="toc-text">基因组 + 转录组（RNA-seq）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84-%E5%90%8C%E6%BA%90%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">基因组 + 同源蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84-%E8%BD%AC%E5%BD%95%E7%BB%84-%E5%90%8C%E6%BA%90%E8%9B%8B%E7%99%BD%EF%BC%88BRAKER3-%E4%B8%BB%E5%8A%9B%E6%A8%A1%E5%BC%8F%EF%BC%89"><span class="toc-text">基因组 + 转录组 + 同源蛋白（BRAKER3 主力模式）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BD%AF%E4%BB%B6%E4%BE%9D%E8%B5%96"><span class="toc-text">环境部署与软件依赖</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Docker-%E5%AE%B9%E5%99%A8%E9%83%A8%E7%BD%B2"><span class="toc-text">Docker 容器部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Conda-Miniforge-%E9%83%A8%E7%BD%B2"><span class="toc-text">Conda &#x2F; Miniforge 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%BD%AF%E4%BB%B6%E4%BE%9D%E8%B5%96%E6%B8%85%E5%8D%95"><span class="toc-text">核心软件依赖清单</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%85%E5%8A%A9%E8%84%9A%E6%9C%AC%E4%B8%8E%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%9D%83%E9%99%90%E6%A3%80%E6%9F%A5"><span class="toc-text">辅助脚本与可执行权限检查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%8F%82%E6%95%B0%E5%AE%9E%E6%88%98"><span class="toc-text">运行配置与参数实战</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E7%BB%84%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">转录组驱动模式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E4%B8%8E%E9%A2%84%E6%B5%8B-UTR%EF%BC%88-UTR-on%EF%BC%89"><span class="toc-text">训练与预测 UTR（--UTR&#x3D;on）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%93%BE%E7%89%B9%E5%BC%82%E6%80%A7-RNA-seq-%E6%AF%94%E5%AF%B9%E8%BE%93%E5%85%A5%EF%BC%88-stranded%EF%BC%89"><span class="toc-text">链特异性 RNA-seq 比对输入（--stranded）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%BA%90%E8%9B%8B%E7%99%BD%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">同源蛋白驱动模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E7%BB%84%E4%B8%8E%E8%9B%8B%E7%99%BD%E7%BB%84%E8%81%94%E5%90%88%E6%A8%A1%E5%BC%8F%EF%BC%88ETP%EF%BC%89"><span class="toc-text">转录组与蛋白组联合模式（ETP）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84%E4%B8%8E%E8%9B%8B%E7%99%BD%E7%BB%84%E6%A8%A1%E5%BC%8F%EF%BC%88Iso-Seq%EF%BC%89"><span class="toc-text">长读长转录组与蛋白组模式（Iso-Seq）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0%E9%80%9F%E6%9F%A5"><span class="toc-text">常用核心参数速查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%9B%AE%E5%BD%95%E4%B8%8E%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6"><span class="toc-text">输出目录与核心结果文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B0%B4%E7%A8%BB%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AE%9E%E6%88%98%E4%B8%8E%E6%8E%92%E9%94%99%E8%AE%B0%E5%BD%95"><span class="toc-text">水稻泛基因组实战与排错记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B%E4%B8%80%EF%BC%9AGP119-%E6%95%B0%E6%8D%AE%E6%A3%80%E7%B4%A2%E4%B8%8E%E5%87%86%E5%A4%87%EF%BC%88biohelpers%EF%BC%89"><span class="toc-text">案例一：GP119 数据检索与准备（biohelpers）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B%E4%BA%8C%EF%BC%9AR527-Docker-%E5%AE%9E%E6%88%98%E8%BF%90%E8%A1%8C"><span class="toc-text">案例二：R527 Docker 实战运行</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E6%8E%92%E6%9F%A5%EF%BC%9Ahisat2-align-%E9%80%80%E5%87%BA%E7%A0%81-134"><span class="toc-text">常见报错排查：hisat2-align 退出码 134</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E9%87%8A%E7%BB%93%E6%9E%9C%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-text">注释结果质量评估</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E9%98%85%E8%AF%BB%EF%BC%9A%E9%95%BF%E8%AF%BB%E9%95%BF%E8%BD%AC%E5%BD%95%E7%BB%84%E5%9C%A8%E5%9F%BA%E5%9B%A0%E6%B3%A8%E9%87%8A%E4%B8%AD%E7%9A%84%E5%BA%94%E7%94%A8"><span class="toc-text">延伸阅读：长读长转录组在基因注释中的应用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%B8%8E%E6%B5%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1"><span class="toc-text">实验与测序设计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9%E4%B8%8E%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%AE%9A%E9%87%8F%E7%AD%96%E7%95%A5"><span class="toc-text">比对与转录本定量策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E6%B8%B8%E7%BB%93%E6%9E%84%E6%B3%A8%E9%87%8A%E4%B8%8E%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7"><span class="toc-text">下游结构注释与相关工具</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -664,7 +711,7 @@ $$Depth_{sample}=\frac{\sum Depth_{isoforms}}{N_{expressed-isoforms-in-sample}}$
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

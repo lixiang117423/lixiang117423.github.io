@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>崩溃的一天-配置Minigraph-Cactus · 小蓝哥的知识荒原</title>
-  <meta name="description" content="看到这篇文章： 参考文献： Hickey G, Monlong J, Ebler J, et al. Pangenome graph construction from genome alignments with Minigraph-Cactus[J]. Nature Biot…">
+  <title>Linux 源码编译配置 Minigraph-Cactus 泛基因组工具链 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录在无 Docker 环境下从源码编译 Minigraph-Cactus 的完整过程，涵盖虚拟环境搭建、系统依赖安装、缺少 libjemalloc-dev 的链接报错排查，以及泛基因组与 MAF 辅助工具链的编译获取。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">崩溃的一天-配置Minigraph-Cactus</h1>
+    <h1 class="hig-article-title">Linux 源码编译配置 Minigraph-Cactus 泛基因组工具链</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        223 字
+        667 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,22 +200,37 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84/">#泛基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/Minigraph-Cactus/">#Minigraph-Cactus</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%BA%90%E7%A0%81%E7%BC%96%E8%AF%91/">#源码编译</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF%E4%B8%8E%E5%AE%89%E8%A3%85%E7%AD%96%E7%95%A5"><span class="toc-text">背景与安装策略</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E8%8E%B7%E5%8F%96%E4%B8%8E%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">源码获取与环境配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%8B%E9%9A%86%E4%BB%93%E5%BA%93%E4%B8%8E%E6%90%AD%E5%BB%BA-Python-%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83"><span class="toc-text">克隆仓库与搭建 Python 虚拟环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E7%B3%BB%E7%BB%9F%E7%BA%A7%E7%BC%96%E8%AF%91%E4%BE%9D%E8%B5%96"><span class="toc-text">安装系统级编译依赖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6%E4%B8%8E%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%B7%A5%E5%85%B7%E9%93%BE"><span class="toc-text">编译核心组件与泛基因组工具链</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E8%AF%91-Cactus-%E4%B8%BB%E4%BD%93%E4%B8%8E%E8%BF%90%E8%A1%8C-downloadPangenomeTools"><span class="toc-text">编译 Cactus 主体与运行 downloadPangenomeTools</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E6%8E%92%E6%9F%A5%EF%BC%9A%E7%BC%BA%E5%B0%91-libjemalloc-dev"><span class="toc-text">常见报错排查：缺少 libjemalloc-dev</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A5%E5%85%A8-MAF-%E8%BE%85%E5%8A%A9%E5%B7%A5%E5%85%B7%E9%93%BE"><span class="toc-text">补全 MAF 辅助工具链</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>看到这篇文章：</p>
+      <p>Minigraph-Cactus 是构建基于参考基因组比对的泛基因组图谱（Pangenome Graph）的主流流程之一。在无法使用 Docker 且 Conda 源版本滞后的服务器环境中，通过个人具备 <code>sudo</code> 权限的 Linux 云服务器从源码完整编译 <code>cactus</code> 及其泛基因组子工具链，是一种可控的替代部署方案。</p>
+<h2 id="背景与安装策略"><a class="header-anchor" href="#背景与安装策略">¶</a>背景与安装策略</h2>
+<p>在查阅 Hickey 等人于 <em>Nature Biotechnology</em> 发表的 Minigraph-Cactus 方法学论文后，计划在实验室服务器上部署该流程用于泛基因组图谱构建。</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202311021005647.png" alt="image-20231102100555416" loading="lazy" decoding="async"></p>
-<p>参考文献：</p>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41587-023-01793-w">Hickey G, Monlong J, Ebler J, et al. Pangenome graph construction from genome alignments with Minigraph-Cactus[J]. Nature Biotechnology, 2023: 1-11.</a></p>
-</blockquote>
-<p>官方推荐使用docker安装，可是真的不想在实验室服务器上安装docker，conda上也是很久的包了，没有最新的。实验室服务器能不手动编译最好，那就在个人云服务器上线编译好再下载上传到实验室服务器。</p>
-<p>直接手动编译：</p>
+<p>官方优先推荐使用 Docker 容器运行，但实验室共享服务器不便安装 Docker，而 Conda 渠道中的安装包版本较旧、难以满足新特性需求。为避免在无 root 权限的实验室服务器上直接折腾底层编译环境，本文先在具备完整 <code>sudo</code> 权限的个人云服务器上从源码编译并拉取全套依赖工具，后续再打包迁移至目标服务器。</p>
+<h2 id="源码获取与环境配置"><a class="header-anchor" href="#源码获取与环境配置">¶</a>源码获取与环境配置</h2>
+<h3 id="克隆仓库与搭建-Python-虚拟环境"><a class="header-anchor" href="#克隆仓库与搭建-Python-虚拟环境">¶</a>克隆仓库与搭建 Python 虚拟环境</h3>
+<p>首先递归克隆 Cactus 源码仓库（包含各子模块），随后创建独立的 Python 虚拟环境并配置 <code>PATH</code> 与 <code>PYTHONPATH</code>，最后安装 Toil 调度依赖及 Python 核心包：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/ComparativeGenomicsToolkit/cactus.git <span class="token parameter variable">--recursive</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>安装依赖：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python3 <span class="token parameter variable">-m</span> pip <span class="token function">install</span> virtualenv
 <span class="token builtin class-name">cd</span> cactus
 virtualenv <span class="token parameter variable">-p</span> python3 cactus_env
@@ -225,54 +240,61 @@ virtualenv <span class="token parameter variable">-p</span> python3 cactus_env
 python3 <span class="token parameter variable">-m</span> pip <span class="token function">install</span> <span class="token parameter variable">-U</span> setuptools pip wheel
 python3 <span class="token parameter variable">-m</span> pip <span class="token function">install</span> <span class="token parameter variable">-U</span> <span class="token builtin class-name">.</span>
 python3 <span class="token parameter variable">-m</span> pip <span class="token function">install</span> <span class="token parameter variable">-U</span> <span class="token parameter variable">-r</span> ./toil-requirement.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>再安装一些依赖：</p>
+<h3 id="安装系统级编译依赖"><a class="header-anchor" href="#安装系统级编译依赖">¶</a>安装系统级编译依赖</h3>
+<p><code>cactus</code> 仓库根目录的 <code>Dockerfile</code> 中列出了编译所需的 Ubuntu/Debian 系统库。可通过以下命令提取 <code>apt-get</code> 安装指令并替换为 <code>sudo apt-get</code>，检查输出确认无误后执行安装：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">grep</span> <span class="token function">apt-get</span> Dockerfile <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-1</span> <span class="token operator">|</span> <span class="token function">sed</span> <span class="token parameter variable">-e</span> <span class="token string">'s/RUN //g'</span> <span class="token parameter variable">-e</span> <span class="token string">'s/apt-get/sudo apt-get/g'</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>开始编译：</p>
+<h2 id="编译核心组件与泛基因组工具链"><a class="header-anchor" href="#编译核心组件与泛基因组工具链">¶</a>编译核心组件与泛基因组工具链</h2>
+<h3 id="编译-Cactus-主体与运行-downloadPangenomeTools"><a class="header-anchor" href="#编译-Cactus-主体与运行-downloadPangenomeTools">¶</a>编译 Cactus 主体与运行 downloadPangenomeTools</h3>
+<p>系统依赖就绪后，使用多线程编译 Cactus 核心二进制文件，并执行泛基因组专用工具链构建脚本：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">make</span> <span class="token parameter variable">-j</span> <span class="token number">8</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>最需要的流程是Minigraph-Cactus：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">build-tools/downloadPangenomeTools<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>快编译完了报错：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token punctuation">[</span> <span class="token number">98</span>%<span class="token punctuation">]</span> Building CXX object CMakeFiles/odgi.dir/src/main.cpp.o
-<span class="token punctuation">[</span> <span class="token number">98</span>%<span class="token punctuation">]</span> Linking CXX static library <span class="token punctuation">..</span>/lib/libodgi.a
-<span class="token punctuation">[</span> <span class="token number">98</span>%<span class="token punctuation">]</span> Linking CXX executable <span class="token punctuation">..</span>/bin/odgi
-/usr/bin/ld: cannot <span class="token function">find</span> <span class="token parameter variable">-ljemalloc</span>
-collect2: error: ld returned <span class="token number">1</span> <span class="token builtin class-name">exit</span> status
-make<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>: *** <span class="token punctuation">[</span>CMakeFiles/odgi.dir/build.make:345: <span class="token punctuation">..</span>/bin/odgi<span class="token punctuation">]</span> Error <span class="token number">1</span>
-make<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>: *** <span class="token punctuation">[</span>CMakeFiles/Makefile2:660: CMakeFiles/odgi.dir/all<span class="token punctuation">]</span> Error <span class="token number">2</span>
-make<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>: *** Waiting <span class="token keyword">for</span> unfinished jobs<span class="token punctuation">..</span><span class="token punctuation">..</span>
-/usr/bin/ld: cannot <span class="token function">find</span> <span class="token parameter variable">-ljemalloc</span>
-collect2: error: ld returned <span class="token number">1</span> <span class="token builtin class-name">exit</span> status
-make<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>: *** <span class="token punctuation">[</span>CMakeFiles/libodgi_shared.dir/build.make:330: <span class="token punctuation">..</span>/lib/libodgi.so<span class="token punctuation">]</span> Error <span class="token number">1</span>
-make<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>: *** <span class="token punctuation">[</span>CMakeFiles/Makefile2:1056: CMakeFiles/libodgi_shared.dir/all<span class="token punctuation">]</span> Error <span class="token number">2</span>
-<span class="token punctuation">[</span> <span class="token number">98</span>%<span class="token punctuation">]</span> Built target libodgi_static
-make: *** <span class="token punctuation">[</span>Makefile:141: all<span class="token punctuation">]</span> Error <span class="token number">2</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>先把这个给安装了（PS：个人云服务器的好处就是随便玩，<code>sudo</code>都随便玩，大不了重装系统）：</p>
+<h3 id="常见报错排查：缺少-libjemalloc-dev"><a class="header-anchor" href="#常见报错排查：缺少-libjemalloc-dev">¶</a>常见报错排查：缺少 libjemalloc-dev</h3>
+<p>在编译 <code>odgi</code> 并行图谱工具接近尾声时，链接阶段可能因系统缺少 <code>jemalloc</code> 开发库而中断：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[ 98%] Building CXX object CMakeFiles/odgi.dir/src/main.cpp.o
+[ 98%] Linking CXX static library ../lib/libodgi.a
+[ 98%] Linking CXX executable ../bin/odgi
+/usr/bin/ld: cannot find -ljemalloc
+collect2: error: ld returned 1 exit status
+make[2]: *** [CMakeFiles/odgi.dir/build.make:345: ../bin/odgi] Error 1
+make[1]: *** [CMakeFiles/Makefile2:660: CMakeFiles/odgi.dir/all] Error 2
+make[1]: *** Waiting for unfinished jobs....
+/usr/bin/ld: cannot find -ljemalloc
+collect2: error: ld returned 1 exit status
+make[2]: *** [CMakeFiles/libodgi_shared.dir/build.make:330: ../lib/libodgi.so] Error 1
+make[1]: *** [CMakeFiles/Makefile2:1056: CMakeFiles/libodgi_shared.dir/all] Error 2
+[ 98%] Built target libodgi_static
+make: *** [Makefile:141: all] Error 2<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>在拥有 <code>sudo</code> 权限的环境下安装 <code>libjemalloc-dev</code> 后，重新执行 <code>build-tools/downloadPangenomeTools</code> 即可继续完成编译：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> libjemalloc-dev<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>然后重复上一步重新编译。</p>
-<p>通过没有加速，那下载这一堆东西都要崩溃：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">+ <span class="token function">wget</span> <span class="token parameter variable">-q</span> https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/hal2vg
-+ <span class="token function">chmod</span> +x hal2vg
-+ <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">''</span> <span class="token parameter variable">-ne</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">]</span>
-+ <span class="token function">mv</span> hal2vg /home/lixiang/temp/cactus/bin
-+ <span class="token builtin class-name">cd</span> /home/lixiang/temp/cactus/build-pangenome-tools
-+ <span class="token function">wget</span> <span class="token parameter variable">-q</span> https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/clip-vg
-+ <span class="token function">chmod</span> +x clip-vg
-+ <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">''</span> <span class="token parameter variable">-ne</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">]</span>
-+ <span class="token function">mv</span> clip-vg /home/lixiang/temp/cactus/bin
-+ <span class="token builtin class-name">cd</span> /home/lixiang/temp/cactus/build-pangenome-tools
-+ <span class="token function">wget</span> <span class="token parameter variable">-q</span> https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/halRemoveDupes
-+ <span class="token function">chmod</span> +x halRemoveDupes
-+ <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">''</span> <span class="token parameter variable">-ne</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">]</span>
-+ <span class="token function">mv</span> halRemoveDupes /home/lixiang/temp/cactus/bin
-+ <span class="token builtin class-name">cd</span> /home/lixiang/temp/cactus/build-pangenome-tools
-+ <span class="token function">wget</span> <span class="token parameter variable">-q</span> https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/halMergeChroms
-+ <span class="token function">chmod</span> +x halMergeChroms
-+ <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token string">''</span> <span class="token parameter variable">-ne</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">]</span>
-+ <span class="token function">mv</span> halMergeChroms /home/lixiang/temp/cactus/bin
-+ <span class="token builtin class-name">cd</span> /home/lixiang/temp/cactus/build-pangenome-tools
-+ <span class="token function">wget</span> <span class="token parameter variable">-q</span> https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/halUnclip<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>顺便把这个也编译了：</p>
+<p>此外，该脚本在构建过程中还会从 GitHub Releases 依次下载 <code>hal2vg</code>、<code>clip-vg</code>、<code>halRemoveDupes</code>、<code>halMergeChroms</code>、<code>halUnclip</code> 等预编译二进制工具至 <code>bin/</code> 目录；若当前服务器未配置网络加速，此步下载耗时较长：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">+ wget -q https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/hal2vg
++ chmod +x hal2vg
++ [[ '' -ne 1 ]]
++ mv hal2vg /home/lixiang/temp/cactus/bin
++ cd /home/lixiang/temp/cactus/build-pangenome-tools
++ wget -q https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/clip-vg
++ chmod +x clip-vg
++ [[ '' -ne 1 ]]
++ mv clip-vg /home/lixiang/temp/cactus/bin
++ cd /home/lixiang/temp/cactus/build-pangenome-tools
++ wget -q https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/halRemoveDupes
++ chmod +x halRemoveDupes
++ [[ '' -ne 1 ]]
++ mv halRemoveDupes /home/lixiang/temp/cactus/bin
++ cd /home/lixiang/temp/cactus/build-pangenome-tools
++ wget -q https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/halMergeChroms
++ chmod +x halMergeChroms
++ [[ '' -ne 1 ]]
++ mv halMergeChroms /home/lixiang/temp/cactus/bin
++ cd /home/lixiang/temp/cactus/build-pangenome-tools
++ wget -q https://github.com/ComparativeGenomicsToolkit/hal2vg/releases/download/v1.1.4/halUnclip<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="补全-MAF-辅助工具链"><a class="header-anchor" href="#补全-MAF-辅助工具链">¶</a>补全 MAF 辅助工具链</h3>
+<p>若后续还需导出或处理 MAF 格式的多基因组比对结果，可顺带执行 <code>downloadMafTools</code> 补齐相关组件：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">build-tools/downloadMafTools<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41587-023-01793-w">Hickey G, Monlong J, Ebler J, et al. Pangenome graph construction from genome alignments with Minigraph-Cactus[J]. Nature Biotechnology, 2023: 1-11.</a></p>
+</blockquote>
 
     </div>
 
@@ -298,20 +320,25 @@ make: *** <span class="token punctuation">[</span>Makefile:141: all<span class="
       
       <a class="hig-nav-card" href="/article/rstudioservererror/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">RstudioServer报错解决</span>
+        <span class="hig-nav-card-title">RStudio Server 升级、绘图异常与常见运行故障排查指南</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/jiasugithub/">
+      <a class="hig-nav-card is-next" href="/article/findseqinfastq/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">加速服务器访问GitHub</span>
+        <span class="hig-nav-card-title">从二代测序数据中鉴定是否含有特定基因</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF%E4%B8%8E%E5%AE%89%E8%A3%85%E7%AD%96%E7%95%A5"><span class="toc-text">背景与安装策略</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E8%8E%B7%E5%8F%96%E4%B8%8E%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">源码获取与环境配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%8B%E9%9A%86%E4%BB%93%E5%BA%93%E4%B8%8E%E6%90%AD%E5%BB%BA-Python-%E8%99%9A%E6%8B%9F%E7%8E%AF%E5%A2%83"><span class="toc-text">克隆仓库与搭建 Python 虚拟环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E7%B3%BB%E7%BB%9F%E7%BA%A7%E7%BC%96%E8%AF%91%E4%BE%9D%E8%B5%96"><span class="toc-text">安装系统级编译依赖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6%E4%B8%8E%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%B7%A5%E5%85%B7%E9%93%BE"><span class="toc-text">编译核心组件与泛基因组工具链</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E8%AF%91-Cactus-%E4%B8%BB%E4%BD%93%E4%B8%8E%E8%BF%90%E8%A1%8C-downloadPangenomeTools"><span class="toc-text">编译 Cactus 主体与运行 downloadPangenomeTools</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E6%8E%92%E6%9F%A5%EF%BC%9A%E7%BC%BA%E5%B0%91-libjemalloc-dev"><span class="toc-text">常见报错排查：缺少 libjemalloc-dev</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A5%E5%85%A8-MAF-%E8%BE%85%E5%8A%A9%E5%B7%A5%E5%85%B7%E9%93%BE"><span class="toc-text">补全 MAF 辅助工具链</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -368,7 +395,7 @@ make: *** <span class="token punctuation">[</span>Makefile:141: all<span class="
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

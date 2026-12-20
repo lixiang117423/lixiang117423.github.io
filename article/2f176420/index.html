@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Linux Tips · 小蓝哥的知识荒原</title>
-  <meta name="description" content="统计某个特定字符串出现的次数： 查看某个特定字符出现的行数： 根据 gff 文件提取基因序列： 统计文件行数： 修改 atp 源： conda 安装： 安装 htop ： wget 后台运行+断点续传： 查看某个文件夹的大小： wegt 批量下载： 服务器之间传输文件： md5值…">
+  <title>Linux Tips：生信文本处理与服务器运维常用命令 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理生物信息分析与 Ubuntu 服务器日常运维中的高频 Linux 实用命令，涵盖文本与行数统计、GFF3 基因序列提取、文件传输与 MD5 校验、APT 与 R 镜像源配置、Conda 环境管理、用户权限及 BLAS 编译依赖排查。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/Linux/">Linux</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">Linux Tips</h1>
+    <h1 class="hig-article-title">Linux Tips：生信文本处理与服务器运维常用命令</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        136 字
+        1.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
@@ -200,38 +200,75 @@
       
       <a class="hig-tag-mini" href="/tags/Linux/">#Linux</a>
       
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E4%BF%A1%E5%91%BD%E4%BB%A4/">#生信命令</a>
+      
+      <a class="hig-tag-mini" href="/tags/Conda/">#Conda</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4/">#系统运维</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E6%9C%AC%E7%BB%9F%E8%AE%A1%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E9%97%B4%E6%8F%90%E5%8F%96"><span class="toc-text">文本统计与基因组区间提取</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E7%89%B9%E5%AE%9A%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%87%BA%E7%8E%B0%E6%AC%A1%E6%95%B0%E4%B8%8E%E8%A1%8C%E5%8F%B7"><span class="toc-text">统计特定字符串出现次数与行号</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%96%87%E4%BB%B6%E6%80%BB%E8%A1%8C%E6%95%B0"><span class="toc-text">统计文件总行数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B9%E6%8D%AE-GFF3-%E6%B3%A8%E9%87%8A%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E5%BA%8F%E5%88%97"><span class="toc-text">根据 GFF3 注释提取基因序列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93%E3%80%81%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C"><span class="toc-text">文件传输、批量下载与完整性校验</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-wget-%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0%E4%B8%8E%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD"><span class="toc-text">使用 wget 断点续传与批量下载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-scp-%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%97%B4%E4%BC%A0%E8%BE%93%E7%9B%AE%E5%BD%95"><span class="toc-text">使用 scp 在服务器间传输目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E7%9B%AE%E5%BD%95%E7%A3%81%E7%9B%98%E5%8D%A0%E7%94%A8%E4%B8%8E%E6%A0%A1%E9%AA%8C-MD5"><span class="toc-text">查看目录磁盘占用与校验 MD5</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E6%BA%90%E3%80%81Conda-%E7%8E%AF%E5%A2%83%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4"><span class="toc-text">软件源、Conda 环境与系统运维</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Ubuntu-APT-%E9%98%BF%E9%87%8C%E4%BA%91%E9%95%9C%E5%83%8F%E6%BA%90"><span class="toc-text">配置 Ubuntu APT 阿里云镜像源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE-Miniconda-%E7%8E%AF%E5%A2%83"><span class="toc-text">安装与配置 Miniconda 环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E7%B3%BB%E7%BB%9F%E7%9B%91%E6%8E%A7%E5%B7%A5%E5%85%B7-htop"><span class="toc-text">安装系统监控工具 htop</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%A8%E6%88%B7%E4%B8%8E%E6%9D%83%E9%99%90%E7%AE%A1%E7%90%86"><span class="toc-text">用户与权限管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%B1%80%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E4%B8%8E%E7%B3%BB%E7%BB%9F%E7%BA%A7-R-%E9%95%9C%E5%83%8F%E8%AE%BE%E7%BD%AE"><span class="toc-text">全局环境变量与系统级 R 镜像设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E6%9F%A5-ld-%E9%93%BE%E6%8E%A5%E6%8A%A5%E9%94%99%EF%BC%88%E6%89%BE%E4%B8%8D%E5%88%B0-lblas%EF%BC%89"><span class="toc-text">排查 ld 链接报错（找不到 -lblas）</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ol>
-<li>
-<p>统计某个特定字符串出现的次数：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">grep</span> <span class="token parameter variable">-c</span> <span class="token string">'&gt;'</span> filename<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>查看某个特定字符出现的行数：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">grep -n '&gt;' filename<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>根据<code>gff</code>文件提取基因序列：</p>
+      <p>本文梳理生物信息日常分析与 Ubuntu 服务器管理中的高频 Linux 操作，包括文本与 FASTA/GFF3 序列处理、大文件下载传输及校验、软件源与 Conda 环境搭建、用户权限配置和常见编译依赖修复。</p>
+<h2 id="文本统计与基因组区间提取"><a class="header-anchor" href="#文本统计与基因组区间提取">¶</a>文本统计与基因组区间提取</h2>
+<h3 id="统计特定字符串出现次数与行号"><a class="header-anchor" href="#统计特定字符串出现次数与行号">¶</a>统计特定字符串出现次数与行号</h3>
+<p>在检查 FASTA 序列数量或定位特定标记时，可用 <code>grep</code> 直接统计匹配行数或打印行号。例如通过统计 <code>&gt;</code> 出现的次数估算 FASTA 文件中的序列条目数，或定位每条序列标题所在行。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 统计包含 '&gt;' 的行数（常用于估算 FASTA 序列条数）</span>
+<span class="token function">grep</span> <span class="token parameter variable">-c</span> <span class="token string">'&gt;'</span> filename
+
+<span class="token comment"># 输出包含 '&gt;' 的行号及其内容</span>
+<span class="token function">grep</span> <span class="token parameter variable">-n</span> <span class="token string">'&gt;'</span> filename<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="统计文件总行数"><a class="header-anchor" href="#统计文件总行数">¶</a>统计文件总行数</h3>
+<p>使用 <code>wc -l</code> 可快速统计任意纯文本文件（如表格、BED、VCF 或 FASTQ）的总行数，常用于核对处理前后的数据规模。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wc</span> <span class="token parameter variable">-l</span> your_file<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="根据-GFF3-注释提取基因序列"><a class="header-anchor" href="#根据-GFF3-注释提取基因序列">¶</a>根据 GFF3 注释提取基因序列</h3>
+<p>从参考基因组提取基因序列通常分两步完成：先用 <code>awk</code> 从完整 GFF3 注释文件中筛出第 3 列特征类型为 <code>gene</code> 的行，生成只含基因区间的子集文件；再使用 <code>bedtools getfasta</code> 指定参考基因组 FASTA（<code>-fi</code>）和区间文件（<code>-bed</code>），将提取到的核酸序列重定向保存。</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">awk</span> <span class="token string">'{if ($3=="gene") print}'</span> ylg.gff3 <span class="token operator">&gt;</span> ylg.gene.gff3
 bedtools getfasta <span class="token parameter variable">-fi</span> your_fasta.file <span class="token parameter variable">-bed</span> your_gff3.file <span class="token operator">&gt;</span> your_output.name<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>统计文件行数：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wc</span> <span class="token parameter variable">-l</span> your_file<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>修改<code>atp</code>源：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 备份源</span>
-<span class="token function">sudo</span> <span class="token function">cp</span> /etc/apt/sources.list  /etc/apt/sources.list_backup
-<span class="token comment"># 编辑源</span>
-<span class="token function">sudo</span> <span class="token function">vi</span> /etc/apt/sources.list
+<p>使用前需确认注释文件中的染色体/Scaffold 命名与参考基因组 FASTA 保持一致，并将 <code>your_fasta.file</code>、<code>your_gff3.file</code> 与 <code>your_output.name</code> 替换为实际文件路径。</p>
+<h2 id="文件传输、批量下载与完整性校验"><a class="header-anchor" href="#文件传输、批量下载与完整性校验">¶</a>文件传输、批量下载与完整性校验</h2>
+<h3 id="使用-wget-断点续传与批量下载"><a class="header-anchor" href="#使用-wget-断点续传与批量下载">¶</a>使用 wget 断点续传与批量下载</h3>
+<p>下载较大的测序数据或软件包时，建议开启后台运行与断点续传；当有多个下载链接时，可将 URL 逐行写入文本文件，通过 <code>-i</code> 参数批量拉取并设置重试与超时时间。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 单个链接后台运行（-b）并开启断点续传（-c）</span>
+<span class="token function">wget</span> <span class="token parameter variable">-b</span> <span class="token parameter variable">-c</span> your_link
 
-deb http://mirrors.aliyun.com/ubuntu/ focal main restricted universe multiverse
+<span class="token comment"># 从链接列表文件批量下载：断点续传、后台运行、无限次重试（-t 0）、超时 6000 秒（-T 6000）</span>
+<span class="token function">wget</span> <span class="token parameter variable">-c</span> <span class="token parameter variable">-b</span> <span class="token parameter variable">-t</span> <span class="token number">0</span> <span class="token parameter variable">-T</span> <span class="token number">6000</span> <span class="token parameter variable">-i</span> yourlinkesfiles<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>执行后，后台日志默认输出至当前目录下的 <code>wget-log</code> 文件，可通过查看该日志确认下载进度。</p>
+<h3 id="使用-scp-在服务器间传输目录"><a class="header-anchor" href="#使用-scp-在服务器间传输目录">¶</a>使用 scp 在服务器间传输目录</h3>
+<p>通过 SSH 协议在不同主机间递归拷贝整个文件夹时，可使用 <code>scp -r</code> 指定本地源目录以及目标服务器的用户名、IP 地址与接收路径。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">scp</span> <span class="token parameter variable">-r</span> ./thisfolder username@192.168.212.212:/home/user<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>其中 <code>192.168.212.212</code> 为目标服务器 IP 地址示例，实际使用时需替换为对应主机地址与账号路径。</p>
+<h3 id="查看目录磁盘占用与校验-MD5"><a class="header-anchor" href="#查看目录磁盘占用与校验-MD5">¶</a>查看目录磁盘占用与校验 MD5</h3>
+<p>传输或清理目录前，可用 <code>du -h</code> 以人类可读单位查看目录占用空间；文件传输完成后，使用 <code>md5sum</code> 计算文件哈希值并与源端比对，以确认文件未损坏或截断。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 查看指定目录的磁盘占用大小</span>
+<span class="token function">du</span> <span class="token parameter variable">-h</span> youdir
+
+<span class="token comment"># 计算文件的 MD5 校验值</span>
+md5sum yourfile<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="软件源、Conda-环境与系统运维"><a class="header-anchor" href="#软件源、Conda-环境与系统运维">¶</a>软件源、Conda 环境与系统运维</h2>
+<h3 id="配置-Ubuntu-APT-阿里云镜像源"><a class="header-anchor" href="#配置-Ubuntu-APT-阿里云镜像源">¶</a>配置 Ubuntu APT 阿里云镜像源</h3>
+<p>为提升 Ubuntu 系统下 <code>apt</code> 检索和安装软件包的速度，可先备份默认软件源配置文件，再替换为阿里云镜像源（以下配置对应 Ubuntu 20.04 <code>focal</code> 版本）。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 备份原有软件源配置</span>
+<span class="token function">sudo</span> <span class="token function">cp</span> /etc/apt/sources.list  /etc/apt/sources.list_backup
+
+<span class="token comment"># 编辑软件源配置文件</span>
+<span class="token function">sudo</span> <span class="token function">vi</span> /etc/apt/sources.list<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>将 <code>/etc/apt/sources.list</code> 中的源地址更新为以下内容，保存后执行 <code>sudo apt update</code> 即可生效：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">deb http://mirrors.aliyun.com/ubuntu/ focal main restricted universe multiverse
 deb-src http://mirrors.aliyun.com/ubuntu/ focal main restricted universe multiverse
 deb http://mirrors.aliyun.com/ubuntu/ focal-security main restricted universe multiverse
 deb-src http://mirrors.aliyun.com/ubuntu/ focal-security main restricted universe multiverse
@@ -240,96 +277,64 @@ deb-src http://mirrors.aliyun.com/ubuntu/ focal-updates main restricted universe
 deb http://mirrors.aliyun.com/ubuntu/ focal-proposed main restricted universe multiverse
 deb-src http://mirrors.aliyun.com/ubuntu/ focal-proposed main restricted universe multiverse
 deb http://mirrors.aliyun.com/ubuntu/ focal-backports main restricted universe multiverse
-deb-src http://mirrors.aliyun.com/ubuntu/ focal-backports main restricted universe multiverse<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p><code>conda</code>安装：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-py39_4.9.2-Linux-x86_64.sh
-
+deb-src http://mirrors.aliyun.com/ubuntu/ focal-backports main restricted universe multiverse<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="安装与配置-Miniconda-环境"><a class="header-anchor" href="#安装与配置-Miniconda-环境">¶</a>安装与配置 Miniconda 环境</h3>
+<p>在服务器无 root 权限或需要隔离不同生信分析工具的依赖时，可通过清华镜像站获取 Miniconda 安装脚本，配置国内镜像通道后创建独立虚拟环境。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 下载 Miniconda 安装包（执行 bash 时需与实际下载的安装包文件名保持一致）</span>
+<span class="token function">wget</span> https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-py39_4.9.2-Linux-x86_64.sh
 <span class="token function">bash</span> Miniconda2-latest-Linux-x86_64.sh
 
+<span class="token comment"># 添加清华镜像通道并显示源地址</span>
 conda config <span class="token parameter variable">--add</span> channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/msys2/
 conda config <span class="token parameter variable">--add</span> channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
 conda config <span class="token parameter variable">--add</span> channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
 conda config <span class="token parameter variable">--set</span> show_channel_urls <span class="token function">yes</span>
 
+<span class="token comment"># 创建一个名为 rna 的环境并安装 Python 2</span>
 conda create <span class="token parameter variable">-n</span> rna
-<span class="token comment"># 创建一个小环境名为rna</span>
-
 conda <span class="token function">install</span> <span class="token assign-left variable">python</span><span class="token operator">=</span><span class="token number">2</span>
-<span class="token comment"># 安装python 2版本</span>
-<span class="token comment"># 以上两句话可以等同于一句命令：conda create -n rna python=2</span>
+<span class="token comment"># 以上两步也可合并为一句命令：</span>
+<span class="token comment"># conda create -n rna python=2</span>
 
+<span class="token comment"># 查看已有的虚拟环境列表（三条命令等价）</span>
 conda info <span class="token parameter variable">-e</span>
 conda info <span class="token parameter variable">--envs</span>
-conda <span class="token function">env</span> list
-<span class="token comment"># 都是来查看已经存在小环境名的</span>
-
-<span class="token comment"># 运行后如下：rna即为刚刚建立成功的小环境名</span>
-
-$ conda info <span class="token parameter variable">-e</span>
-<span class="token comment"># conda environments:</span>
-<span class="token comment">#</span>
+conda <span class="token function">env</span> list<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>查看环境列表的预期输出示例如下，其中带有 <code>*</code> 标记的为当前激活环境：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># conda environments:
+#
 base                  *  /home/you/miniconda2
-rna                      /home/you/miniconda2/envs/rna
-
-<span class="token builtin class-name">source</span> activate rna<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>安装<code>htop</code>：</p>
+rna                      /home/you/miniconda2/envs/rna<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>需要切换至新建环境时，运行以下命令激活（较新版本的 Conda 也可使用 <code>conda activate rna</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">source</span> activate rna<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="安装系统监控工具-htop"><a class="header-anchor" href="#安装系统监控工具-htop">¶</a>安装系统监控工具 htop</h3>
+<p><code>htop</code> 提供交互式的 CPU、内存与进程实时监控视图，便于排查分析任务资源占用，在 Ubuntu 上可直接通过 <code>apt</code> 安装。</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> <span class="token function">htop</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p><code>wget</code>后台运行+断点续传：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> <span class="token parameter variable">-b</span> <span class="token parameter variable">-c</span> your_link<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>查看某个文件夹的大小：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">du</span> <span class="token parameter variable">-h</span> youdir<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p><code>wegt</code>批量下载：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> <span class="token parameter variable">-c</span> <span class="token parameter variable">-b</span> <span class="token parameter variable">-t</span> <span class="token number">0</span> <span class="token parameter variable">-T</span> <span class="token number">6000</span> <span class="token parameter variable">-i</span> yourlinkesfiles<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>服务器之间传输文件：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">scp</span> <span class="token parameter variable">-r</span> ./thisfolder username@192.168.212.212:/home/user $ 目标服务器<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>md5值检验：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">md5sum yourfile<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>添加用户</p>
-</li>
-</ol>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> adduser username
+<h3 id="用户与权限管理"><a class="header-anchor" href="#用户与权限管理">¶</a>用户与权限管理</h3>
+<p>多人共用同一台分析服务器时，管理员可通过 <code>adduser</code>、<code>usermod</code> 和 <code>deluser</code> 统一管理账号、分配 <code>sudo</code> 权限或清理离场账号。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 创建新用户</span>
+<span class="token function">sudo</span> adduser username
 
-<span class="token comment"># 赋予用户管权限</span>
+<span class="token comment"># 赋予用户管理员（sudo）权限</span>
 <span class="token function">sudo</span> <span class="token function">usermod</span> <span class="token parameter variable">-aG</span> <span class="token function">sudo</span> username
 
-<span class="token comment"># 删除用户但是保留文件</span>
+<span class="token comment"># 删除用户但保留其主目录文件</span>
 <span class="token function">sudo</span> deluser username
 
-<span class="token comment"># 删除用户和文件</span>
-<span class="token function">sudo</span> deluser --remove-home username<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ol start="14">
-<li>所有用户都可以使用的软件</li>
-</ol>
-<p>把软件的环境变量写到/etc/profile里面。</p>
-<ol start="15">
-<li>Ubuntu修改R镜像</li>
-</ol>
+<span class="token comment"># 删除用户的同时清理其主目录文件</span>
+<span class="token function">sudo</span> deluser --remove-home username<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="全局环境变量与系统级-R-镜像设置"><a class="header-anchor" href="#全局环境变量与系统级-R-镜像设置">¶</a>全局环境变量与系统级 R 镜像设置</h3>
+<ul>
+<li><strong>全局可用软件路径</strong>：若希望服务器上所有用户都能直接调用某款已安装的软件，可将该软件的 <code>bin</code> 目录写入 <code>/etc/profile</code> 的 <code>PATH</code> 环境变量中。</li>
+<li><strong>修改系统级 R 镜像</strong>：在 Ubuntu 系统中，可通过编辑 R 的全局配置文件调整默认 CRAN 镜像，使所有用户在加载 R 时自动生效：</li>
+</ul>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">vi</span> /etc/R/Rprofile.site<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ol start="16">
-<li>lb报错</li>
-</ol>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">/usr/bin/ld: 找不到 <span class="token parameter variable">-lblas</span>
-<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> libblas-dev<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+<h3 id="排查-ld-链接报错（找不到-lblas）"><a class="header-anchor" href="#排查-ld-链接报错（找不到-lblas）">¶</a>排查 ld 链接报错（找不到 -lblas）</h3>
+<p>在源码编译生信软件或安装依赖线性代数库的 R/Python 扩展包时，若链接器 <code>ld</code> 提示找不到 <code>-lblas</code>，说明系统缺少 BLAS 开发库及头文件，安装 <code>libblas-dev</code> 后重新编译即可。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 常见报错信息：</span>
+<span class="token comment"># /usr/bin/ld: 找不到 -lblas</span>
+
+<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> libblas-dev<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -353,22 +358,27 @@ rna                      /home/you/miniconda2/envs/rna
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/b14004b4/">
+      <a class="hig-nav-card" href="/article/41af5d00/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">分子生物常用网站</span>
+        <span class="hig-nav-card-title">使用 Python 爬虫批量获取 UniProt 蛋白注释与 GO 信息</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/97c73a9e/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">clusterProfiler做富集分析</span>
+        <span class="hig-nav-card-title">使用 clusterProfiler 进行自定义背景富集分析</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E6%9C%AC%E7%BB%9F%E8%AE%A1%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E9%97%B4%E6%8F%90%E5%8F%96"><span class="toc-text">文本统计与基因组区间提取</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E7%89%B9%E5%AE%9A%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%87%BA%E7%8E%B0%E6%AC%A1%E6%95%B0%E4%B8%8E%E8%A1%8C%E5%8F%B7"><span class="toc-text">统计特定字符串出现次数与行号</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%96%87%E4%BB%B6%E6%80%BB%E8%A1%8C%E6%95%B0"><span class="toc-text">统计文件总行数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B9%E6%8D%AE-GFF3-%E6%B3%A8%E9%87%8A%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E5%BA%8F%E5%88%97"><span class="toc-text">根据 GFF3 注释提取基因序列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93%E3%80%81%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C"><span class="toc-text">文件传输、批量下载与完整性校验</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-wget-%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0%E4%B8%8E%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD"><span class="toc-text">使用 wget 断点续传与批量下载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-scp-%E5%9C%A8%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%97%B4%E4%BC%A0%E8%BE%93%E7%9B%AE%E5%BD%95"><span class="toc-text">使用 scp 在服务器间传输目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E7%9B%AE%E5%BD%95%E7%A3%81%E7%9B%98%E5%8D%A0%E7%94%A8%E4%B8%8E%E6%A0%A1%E9%AA%8C-MD5"><span class="toc-text">查看目录磁盘占用与校验 MD5</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E6%BA%90%E3%80%81Conda-%E7%8E%AF%E5%A2%83%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%BF%90%E7%BB%B4"><span class="toc-text">软件源、Conda 环境与系统运维</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Ubuntu-APT-%E9%98%BF%E9%87%8C%E4%BA%91%E9%95%9C%E5%83%8F%E6%BA%90"><span class="toc-text">配置 Ubuntu APT 阿里云镜像源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE-Miniconda-%E7%8E%AF%E5%A2%83"><span class="toc-text">安装与配置 Miniconda 环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E7%B3%BB%E7%BB%9F%E7%9B%91%E6%8E%A7%E5%B7%A5%E5%85%B7-htop"><span class="toc-text">安装系统监控工具 htop</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%A8%E6%88%B7%E4%B8%8E%E6%9D%83%E9%99%90%E7%AE%A1%E7%90%86"><span class="toc-text">用户与权限管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%B1%80%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%E4%B8%8E%E7%B3%BB%E7%BB%9F%E7%BA%A7-R-%E9%95%9C%E5%83%8F%E8%AE%BE%E7%BD%AE"><span class="toc-text">全局环境变量与系统级 R 镜像设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E6%9F%A5-ld-%E9%93%BE%E6%8E%A5%E6%8A%A5%E9%94%99%EF%BC%88%E6%89%BE%E4%B8%8D%E5%88%B0-lblas%EF%BC%89"><span class="toc-text">排查 ld 链接报错（找不到 -lblas）</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -425,7 +435,7 @@ rna                      /home/you/miniconda2/envs/rna
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

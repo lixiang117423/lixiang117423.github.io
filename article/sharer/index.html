@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>R语言笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="概览 R语言基础 R语言简介 R语言应用 谷歌学术2022年8月10日截图： 软件安装 如果电脑分成系统盘（C盘）和非系统盘（非C盘），先在非C盘的位置创建文件夹 R ，然后安装 R 和 RStudio 的时候选择安装在这个路径。 R 所有版本下载地址 Windows旧版本下载地…">
+  <title>R 语言笔记：统计可视化、组学分析与 Shiny 开发 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理 R 语言在生信与统计分析中的实用笔记，涵盖环境安装、ggplot2 绘图与带误差线堆积柱状图、线性模型与 Fisher 检验、随机森林、微生物组 PERMANOVA 与结构方程模型及 Shiny 部署。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">R语言笔记</h1>
+    <h1 class="hig-article-title">R 语言笔记：统计可视化、组学分析与 Shiny 开发</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        962 字
+        2.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 3 分钟
+        约 7 分钟
       </span>
     </div>
 
@@ -200,7 +200,13 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
-      <a class="hig-tag-mini" href="/tags/R/">#R</a>
+      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/Shiny/">#Shiny</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90/">#统计分析</a>
       
     </div>
     
@@ -212,462 +218,391 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%A7%88"><span class="toc-text">概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80"><span class="toc-text">R语言基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E8%AF%AD%E8%A8%80%E7%AE%80%E4%BB%8B"><span class="toc-text">R语言简介</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E8%AF%AD%E8%A8%80%E5%BA%94%E7%94%A8"><span class="toc-text">R语言应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#R"><span class="toc-text">R</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#RStudio"><span class="toc-text">RStudio</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#rtools"><span class="toc-text">rtools</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E8%AE%BE%E7%BD%AE"><span class="toc-text">软件设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E6%8D%B7%E9%94%AE"><span class="toc-text">快捷键</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99"><span class="toc-text">常见报错</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R%E5%8C%85%E7%AE%A1%E7%90%86"><span class="toc-text">R包管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E6%89%BE%E5%90%88%E9%80%82%E7%9A%84%E5%8C%85"><span class="toc-text">查找合适的包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E5%8C%85%E7%AE%A1%E7%90%86-v2"><span class="toc-text">R包管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%95%9C%E5%83%8F%E9%97%AE%E9%A2%98"><span class="toc-text">镜像问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Bioconductor%E5%8C%85"><span class="toc-text">Bioconductor包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85R%E5%8C%85"><span class="toc-text">安装R包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E5%8C%85%E8%BF%81%E7%A7%BB"><span class="toc-text">R包迁移</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C"><span class="toc-text">文件操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A4%E8%AF%86%E6%95%B0%E6%8D%AE"><span class="toc-text">认识数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97"><span class="toc-text">数据清洗</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E7%9B%AE%E5%BD%95"><span class="toc-text">工作目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%86%99%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6"><span class="toc-text">读写文本文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%86%99EXcel"><span class="toc-text">读写EXcel</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%86%99%E5%85%B6%E4%BB%96%E6%96%87%E4%BB%B6"><span class="toc-text">读写其他文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-text">数据结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B"><span class="toc-text">数据类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-v2"><span class="toc-text">数据结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">变量操作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95"><span class="toc-text">数据索引</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95-v2"><span class="toc-text">数据索引</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%A4%E6%96%AD%E7%B1%BB%E5%9E%8B"><span class="toc-text">判断类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%86%85%E5%AE%B9"><span class="toc-text">修改内容</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E6%93%8D%E4%BD%9C"><span class="toc-text">数据操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E5%B9%B6"><span class="toc-text">合并</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F"><span class="toc-text">排序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AD%9B%E9%80%89"><span class="toc-text">筛选</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%BB%84"><span class="toc-text">分组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97"><span class="toc-text">计算</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ggplot2%E5%9F%BA%E7%A1%80"><span class="toc-text">ggplot2基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B5%84%E6%96%99"><span class="toc-text">资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%98%E5%9B%BE%E8%AF%AD%E6%B3%95"><span class="toc-text">绘图语法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BE%E5%B1%82%E6%A6%82%E5%BF%B5"><span class="toc-text">图层概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E9%A2%98%E4%BF%AE%E6%94%B9"><span class="toc-text">主题修改</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%9C%E8%89%B2%E4%BF%AE%E6%94%B9"><span class="toc-text">颜色修改</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90"><span class="toc-text">学习资源</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%90%E6%A0%87%E4%BF%AE%E6%94%B9"><span class="toc-text">坐标修改</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E9%9D%A2%E6%93%8D%E4%BD%9C"><span class="toc-text">分面操作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E5%9B%BE%E5%BD%A2"><span class="toc-text">常见图形</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90-v2"><span class="toc-text">学习资源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%A3%E7%82%B9%E5%9B%BE"><span class="toc-text">散点图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">柱状图</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A0%86%E7%A7%AF%E6%9F%B1%E7%8A%B6%E5%9B%BE%E5%8A%A0%E4%B8%8A%E8%AF%AF%E5%B7%AE%E7%BA%BF"><span class="toc-text">堆积柱状图加上误差线</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B4%E6%96%B9%E5%9B%BE"><span class="toc-text">直方图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%B1%E7%BA%BF%E5%9B%BE"><span class="toc-text">箱线图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9F%A6%E6%81%A9%E5%9B%BE"><span class="toc-text">韦恩图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%8F%E6%8F%90%E7%90%B4%E5%9B%BE"><span class="toc-text">小提琴图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%83%AD%E5%9B%BE"><span class="toc-text">热图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%9F%E8%AE%A1"><span class="toc-text">基础统计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">学习资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">线性模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#t%E6%A3%80%E9%AA%8C"><span class="toc-text">t检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%B7%AE%E5%88%86%E6%9E%90"><span class="toc-text">方差分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%A1%E6%96%B9%E6%A3%80%E9%AA%8C"><span class="toc-text">卡方检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#wilcox%E6%A3%80%E9%AA%8C"><span class="toc-text">wilcox检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fisher%E7%B2%BE%E7%A1%AE%E6%A3%80%E9%AA%8C"><span class="toc-text">Fisher精确检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%BB%9F%E8%AE%A1"><span class="toc-text">贝叶斯统计</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99-v2"><span class="toc-text">学习资料</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%88%86%E6%9E%90"><span class="toc-text">基础分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90"><span class="toc-text">回归分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E6%80%A7%E5%88%86%E6%9E%90"><span class="toc-text">相关性分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0"><span class="toc-text">机器学习</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PCA"><span class="toc-text">PCA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LDA"><span class="toc-text">LDA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97"><span class="toc-text">随机森林</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%84%E5%AD%A6%E5%88%86%E6%9E%90"><span class="toc-text">组学分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">转录组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6"><span class="toc-text">群体遗传学</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#GWAS"><span class="toc-text">GWAS</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84"><span class="toc-text">微生物组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98"><span class="toc-text">大数据挖掘</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E8%B5%84%E6%96%99"><span class="toc-text">其他资料</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#PERMANOVA"><span class="toc-text">PERMANOVA</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E6%96%B9%E7%A8%8B%E6%A8%A1%E5%9E%8B"><span class="toc-text">结构方程模型</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R%E5%BC%80%E5%8F%91"><span class="toc-text">R开发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#shiny"><span class="toc-text">shiny</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#golem%E5%BC%80%E5%8F%91shiny"><span class="toc-text">golem开发shiny</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#shinyWidgets"><span class="toc-text">shinyWidgets</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#shiny%E6%A1%88%E4%BE%8B"><span class="toc-text">shiny案例</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#CSS%E4%BC%98%E5%8C%96shiny"><span class="toc-text">CSS优化shiny</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%83%A8%E7%BD%B2Rshiny%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">服务器部署Rshiny注意事项</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%9F%A5%E8%AF%86%E7%82%B9"><span class="toc-text">其他知识点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E8%B7%9D%E7%A6%BB"><span class="toc-text">关于距离</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%90%84%E7%A7%8D%E8%B7%9D%E7%A6%BB%E8%AE%A1%E7%AE%97"><span class="toc-text">各种距离计算</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#git%E7%9F%A5%E8%AF%86%E7%82%B9"><span class="toc-text">git知识点</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E6%9C%8D%E5%8A%A1%E5%99%A8git%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">添加服务器git服务器</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#snakemake%E6%B5%81%E7%A8%8B"><span class="toc-text">snakemake流程</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%A7%88"><span class="toc-text">概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">R 语言基础与环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#R-%E8%AF%AD%E8%A8%80%E5%AD%A6%E6%9C%AF%E5%BA%94%E7%94%A8%E8%B6%8B%E5%8A%BF"><span class="toc-text">R 语言学术应用趋势</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">Windows 环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#R"><span class="toc-text">R</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#RStudio"><span class="toc-text">RStudio</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Rtools"><span class="toc-text">Rtools</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ggplot2-%E5%8F%AF%E8%A7%86%E5%8C%96%E4%B8%8E%E5%B8%B8%E8%A7%81%E5%9B%BE%E5%BD%A2"><span class="toc-text">ggplot2 可视化与常见图形</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%98%E5%9B%BE%E8%AF%AD%E6%B3%95%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">绘图语法与学习资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A6%E8%AF%AF%E5%B7%AE%E7%BA%BF%E7%9A%84%E5%A0%86%E7%A7%AF%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">带误差线的堆积柱状图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90"><span class="toc-text">基础统计分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">统计学习资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%B9%BF%E4%B9%89%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">线性模型与广义线性模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fisher-%E7%B2%BE%E7%A1%AE%E6%A3%80%E9%AA%8C"><span class="toc-text">Fisher 精确检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%BB%9F%E8%AE%A1%E8%B5%84%E6%96%99"><span class="toc-text">贝叶斯统计资料</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%EF%BC%9A%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97%E6%A0%87%E5%BF%97%E7%89%A9%E7%AD%9B%E9%80%89%E4%B8%8E%E5%85%B3%E8%81%94%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">机器学习：随机森林标志物筛选与关联可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%84%E5%AD%A6%E4%B8%8E%E7%94%9F%E6%80%81%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90"><span class="toc-text">组学与生态统计分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E4%B8%8E-GWAS"><span class="toc-text">群体遗传学与 GWAS</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E4%B8%8E%E7%BE%A4%E8%90%BD%E5%88%86%E6%9E%90"><span class="toc-text">微生物组与群落分析</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#NetMoss-%E7%BD%91%E7%BB%9C%E6%A8%A1%E5%9D%97%E5%B7%AE%E5%BC%82%E7%AE%97%E6%B3%95"><span class="toc-text">NetMoss 网络模块差异算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%94%9F%E6%80%81%E5%AD%A6%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E8%B5%84%E6%96%99"><span class="toc-text">生态学数据分析资料</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#PERMANOVA-%E7%BE%A4%E8%90%BD%E5%B7%AE%E5%BC%82%E6%A3%80%E9%AA%8C"><span class="toc-text">PERMANOVA 群落差异检验</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%B7%E5%90%88%E6%95%88%E5%BA%94%E5%88%86%E6%AE%B5%E7%BB%93%E6%9E%84%E6%96%B9%E7%A8%8B%E6%A8%A1%E5%9E%8B%EF%BC%88piecewiseSEM%EF%BC%89"><span class="toc-text">混合效应分段结构方程模型（piecewiseSEM）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E5%8C%85%E4%B8%8E-Shiny-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91"><span class="toc-text">R 包与 Shiny 应用开发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-golem-%E6%9E%84%E5%BB%BA%E7%94%9F%E4%BA%A7%E7%BA%A7-Shiny-%E5%BA%94%E7%94%A8"><span class="toc-text">使用 golem 构建生产级 Shiny 应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%84%E4%BB%B6%E5%BA%93%E3%80%81%E7%A4%BA%E4%BE%8B%E4%B8%8E-CSS-%E5%AE%9A%E5%88%B6"><span class="toc-text">组件库、示例与 CSS 定制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Shiny-Server-%E9%83%A8%E7%BD%B2%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">Shiny Server 部署注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E5%B7%A5%E5%85%B7%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8D%8F%E4%BD%9C"><span class="toc-text">延伸工具与工程协作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B7%9D%E7%A6%BB%E5%BA%A6%E9%87%8F%E5%8F%82%E8%80%83"><span class="toc-text">距离度量参考</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Git-%E8%BF%9C%E7%AB%AF%E4%BB%93%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-text">Git 远端仓库配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Snakemake-%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%95%99%E7%A8%8B"><span class="toc-text">Snakemake 工作流教程</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="概览"><a class="header-anchor" href="#概览">¶</a>概览</h2>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202208262149383.png" alt="" loading="lazy" decoding="async"></p>
-<h2 id="R语言基础"><a class="header-anchor" href="#R语言基础">¶</a>R语言基础</h2>
-<h3 id="R语言简介"><a class="header-anchor" href="#R语言简介">¶</a>R语言简介</h3>
-<h3 id="R语言应用"><a class="header-anchor" href="#R语言应用">¶</a>R语言应用</h3>
-<p>谷歌学术2022年8月10日截图：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/Snipaste_2022-08-10_23-00-25.png" alt="" loading="lazy" decoding="async"></p>
-<h3 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h3>
-<p>如果电脑分成系统盘（C盘）和非系统盘（非C盘），先在非C盘的位置创建文件夹<code>R</code>，然后安装<code>R</code>和<code>RStudio</code>的时候选择安装在这个路径。</p>
+      <p>本篇笔记系统汇总 R 语言在生物信息学与生态统计中的常见实践，内容覆盖 Windows 环境配置、<code>ggplot2</code> 绘图与自定义函数、基础统计检验、随机森林标志物筛选、微生物组多元统计与结构方程模型，以及基于 <code>golem</code> 的 Shiny 应用开发与部署要点。</p>
+<h2 id="概览"><a class="header-anchor" href="#概览">¶</a>概览</h2>
+<p>以下思维导图梳理了 R 语言从基础环境搭建到绘图、统计建模与生信分析的整体知识脉络：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202208262149383.png" alt="R 语言知识体系概览" loading="lazy" decoding="async"></p>
+<h2 id="R-语言基础与环境安装"><a class="header-anchor" href="#R-语言基础与环境安装">¶</a>R 语言基础与环境安装</h2>
+<h3 id="R-语言学术应用趋势"><a class="header-anchor" href="#R-语言学术应用趋势">¶</a>R 语言学术应用趋势</h3>
+<p>R 语言在生态学、微生物组与生物信息学等领域的文献引用和工具生态保持高频增长。以下为 2022 年 8 月 10 日在 Google Scholar 的检索结果截图：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/Snipaste_2022-08-10_23-00-25.png" alt="Google Scholar 检索截图（2022-08-10）" loading="lazy" decoding="async"></p>
+<h3 id="Windows-环境安装"><a class="header-anchor" href="#Windows-环境安装">¶</a>Windows 环境安装</h3>
+<p>在 Windows 系统中，若磁盘划分为系统盘（C 盘）与非系统盘（如 D 盘），建议先在非系统盘新建专门目录（例如 <code>D:\R</code>），再将 R 主程序与 RStudio 安装至该路径下，以减少系统盘空间占用并规避权限问题。</p>
 <h4 id="R"><a class="header-anchor" href="#R">¶</a>R</h4>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://cran.r-project.org/bin/">所有版本下载地址</a></li>
-<li><a target="_blank" rel="noopener" href="https://cran.r-project.org/bin/windows/base/old/">Windows旧版本下载地址</a></li>
+<li><a target="_blank" rel="noopener" href="https://cran.r-project.org/bin/">CRAN 全平台二进制版本下载</a></li>
+<li><a target="_blank" rel="noopener" href="https://cran.r-project.org/bin/windows/base/old/">Windows 历史旧版本下载</a></li>
 </ul>
 <h4 id="RStudio"><a class="header-anchor" href="#RStudio">¶</a>RStudio</h4>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://www.rstudio.com/products/rstudio/download/#download">官网下载地址</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rstudio.com/products/rstudio/download/#download">RStudio Desktop 官方下载</a></li>
 </ul>
-<h4 id="rtools"><a class="header-anchor" href="#rtools">¶</a>rtools</h4>
-<p><code>rtools</code>的作用可以简单理解为有时候有些R包的安装需要用<code>rtools</code>编译才能安装。</p>
-<p>注意：<strong>安装时默认路径安装！！！</strong></p>
+<h4 id="Rtools"><a class="header-anchor" href="#Rtools">¶</a>Rtools</h4>
+<p>部分 R 包在安装时需要从源码编译 C/C++ 或 Fortran 扩展，Windows 下需依赖 <code>rtools</code> 提供编译工具链。安装时请保持<strong>默认安装路径</strong>，避免出现环境变量或编译器检索失败的问题。</p>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://cran.r-project.org/bin/windows/Rtools/">官网下载地址</a></li>
+<li><a target="_blank" rel="noopener" href="https://cran.r-project.org/bin/windows/Rtools/">Windows Rtools 官方下载</a></li>
 </ul>
-<h3 id="软件设置"><a class="header-anchor" href="#软件设置">¶</a>软件设置</h3>
-<h3 id="快捷键"><a class="header-anchor" href="#快捷键">¶</a>快捷键</h3>
-<h3 id="常见报错"><a class="header-anchor" href="#常见报错">¶</a>常见报错</h3>
-<h2 id="R包管理"><a class="header-anchor" href="#R包管理">¶</a>R包管理</h2>
-<h3 id="查找合适的包"><a class="header-anchor" href="#查找合适的包">¶</a>查找合适的包</h3>
-<h3 id="R包管理-v2"><a class="header-anchor" href="#R包管理-v2">¶</a>R包管理</h3>
-<h3 id="镜像问题"><a class="header-anchor" href="#镜像问题">¶</a>镜像问题</h3>
-<h3 id="Bioconductor包"><a class="header-anchor" href="#Bioconductor包">¶</a>Bioconductor包</h3>
-<h3 id="安装R包"><a class="header-anchor" href="#安装R包">¶</a>安装R包</h3>
-<h3 id="R包迁移"><a class="header-anchor" href="#R包迁移">¶</a>R包迁移</h3>
-<h2 id="文件操作"><a class="header-anchor" href="#文件操作">¶</a>文件操作</h2>
-<h3 id="认识数据"><a class="header-anchor" href="#认识数据">¶</a>认识数据</h3>
-<h3 id="数据清洗"><a class="header-anchor" href="#数据清洗">¶</a>数据清洗</h3>
-<h3 id="工作目录"><a class="header-anchor" href="#工作目录">¶</a>工作目录</h3>
-<h3 id="读写文本文件"><a class="header-anchor" href="#读写文本文件">¶</a>读写文本文件</h3>
-<h3 id="读写EXcel"><a class="header-anchor" href="#读写EXcel">¶</a>读写EXcel</h3>
-<h3 id="读写其他文件"><a class="header-anchor" href="#读写其他文件">¶</a>读写其他文件</h3>
-<h2 id="数据结构"><a class="header-anchor" href="#数据结构">¶</a>数据结构</h2>
-<h3 id="数据类型"><a class="header-anchor" href="#数据类型">¶</a>数据类型</h3>
-<h3 id="数据结构-v2"><a class="header-anchor" href="#数据结构-v2">¶</a>数据结构</h3>
-<h3 id="变量操作"><a class="header-anchor" href="#变量操作">¶</a>变量操作</h3>
-<h2 id="数据索引"><a class="header-anchor" href="#数据索引">¶</a>数据索引</h2>
-<h3 id="数据索引-v2"><a class="header-anchor" href="#数据索引-v2">¶</a>数据索引</h3>
-<h3 id="判断类型"><a class="header-anchor" href="#判断类型">¶</a>判断类型</h3>
-<h3 id="修改内容"><a class="header-anchor" href="#修改内容">¶</a>修改内容</h3>
-<h2 id="数据操作"><a class="header-anchor" href="#数据操作">¶</a>数据操作</h2>
-<h3 id="合并"><a class="header-anchor" href="#合并">¶</a>合并</h3>
-<h3 id="排序"><a class="header-anchor" href="#排序">¶</a>排序</h3>
-<h3 id="筛选"><a class="header-anchor" href="#筛选">¶</a>筛选</h3>
-<h3 id="分组"><a class="header-anchor" href="#分组">¶</a>分组</h3>
-<h3 id="计算"><a class="header-anchor" href="#计算">¶</a>计算</h3>
-<h2 id="ggplot2基础"><a class="header-anchor" href="#ggplot2基础">¶</a>ggplot2基础</h2>
-<h3 id="资料"><a class="header-anchor" href="#资料">¶</a>资料</h3>
+<h2 id="ggplot2-可视化与常见图形"><a class="header-anchor" href="#ggplot2-可视化与常见图形">¶</a>ggplot2 可视化与常见图形</h2>
+<h3 id="绘图语法与学习资料"><a class="header-anchor" href="#绘图语法与学习资料">¶</a>绘图语法与学习资料</h3>
+<p><code>ggplot2</code> 基于图层语法构建图形，日常编写绘图代码时需重点把握以下原则：</p>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://rstudio-conf-2022.github.io/ggplot2-graphic-design/">R语言课程</a></li>
+<li>明确区分分类变量（discrete）与连续变量（continuous），这直接决定坐标轴标度与配色映射方式；</li>
+<li>图层连接符 <code>+</code> 必须放在每一行代码的末尾，不能置于下一行行首；</li>
+<li>区分边界/点轮廓颜色（<code>color</code>）与内部填充色（<code>fill</code>）；</li>
+<li>不同几何对象（<code>geom_*</code>）可各自传入经过筛选的数据子集，实现局部高亮或分层标注。</li>
 </ul>
-<h3 id="绘图语法"><a class="header-anchor" href="#绘图语法">¶</a>绘图语法</h3>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202208262220337.png" alt="ggplot2 颜色与填充映射示例" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202208262230992.png" alt="几何对象局部数据筛选示例" loading="lazy" decoding="async"></p>
+<p>相关系统课程、配色工具与常见统计图参考资源如下：</p>
 <ul>
-<li>理解区分分类变量和连续变量；</li>
-<li><code>+</code>必须位于每行绘图代码的末尾；</li>
-<li>区分形状颜色和填充色；</li>
+<li><a target="_blank" rel="noopener" href="https://rstudio-conf-2022.github.io/ggplot2-graphic-design/">rstudio::conf 2022 ggplot2 图形设计课程</a></li>
+<li><a target="_blank" rel="noopener" href="https://r-charts.com/colors/#converter">R Charts 颜色代码转换工具</a></li>
+<li><a target="_blank" rel="noopener" href="https://r-charts.com/ggplot2/">R Charts ggplot2 常见图形图库</a></li>
+<li><a target="_blank" rel="noopener" href="https://data.library.virginia.edu/mathematical-annotation-in-r/">R 绘图添加数学公式与注释（Virginia Library）</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.djnavarro.net/posts/2022-08-23_visualising-a-billion-rows/">十亿级数据可视化实践</a></li>
+<li><a target="_blank" rel="noopener" href="https://rkabacoff.github.io/datavis/">R 数据可视化在线指南（Data Visualization with R）</a></li>
 </ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202208262220337.png" alt="image-20220826222040082" loading="lazy" decoding="async"></p>
-<ul>
-<li>不同的几何对象可以筛选数据；</li>
-</ul>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202208262230992.png" alt="image-20220826223036734" style="zoom:50%;" loading="lazy" decoding="async">
-<h3 id="图层概念"><a class="header-anchor" href="#图层概念">¶</a>图层概念</h3>
-<h3 id="主题修改"><a class="header-anchor" href="#主题修改">¶</a>主题修改</h3>
-<h3 id="颜色修改"><a class="header-anchor" href="#颜色修改">¶</a>颜色修改</h3>
-<h4 id="学习资源"><a class="header-anchor" href="#学习资源">¶</a>学习资源</h4>
-<ul>
-<li><a target="_blank" rel="noopener" href="https://r-charts.com/colors/#converter">颜色代码转换</a></li>
-</ul>
-<h3 id="坐标修改"><a class="header-anchor" href="#坐标修改">¶</a>坐标修改</h3>
-<h3 id="分面操作"><a class="header-anchor" href="#分面操作">¶</a>分面操作</h3>
-<h2 id="常见图形"><a class="header-anchor" href="#常见图形">¶</a>常见图形</h2>
-<h3 id="学习资源-v2"><a class="header-anchor" href="#学习资源-v2">¶</a>学习资源</h3>
-<ul>
-<li><a target="_blank" rel="noopener" href="https://r-charts.com/ggplot2/">常见图形</a></li>
-<li><a target="_blank" rel="noopener" href="https://data.library.virginia.edu/mathematical-annotation-in-r/">绘图添加公式</a></li>
-<li><a target="_blank" rel="noopener" href="https://blog.djnavarro.net/posts/2022-08-23_visualising-a-billion-rows/">十亿级数据可视化</a></li>
-<li><a target="_blank" rel="noopener" href="https://rkabacoff.github.io/datavis/">R数据可视化</a></li>
-<li>常见统计图形</li>
-</ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202209101502257.jpg" alt="" loading="lazy" decoding="async"></p>
-<h3 id="散点图"><a class="header-anchor" href="#散点图">¶</a>散点图</h3>
-<h3 id="柱状图"><a class="header-anchor" href="#柱状图">¶</a>柱状图</h3>
-<h4 id="堆积柱状图加上误差线"><a class="header-anchor" href="#堆积柱状图加上误差线">¶</a>堆积柱状图加上误差线</h4>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">StackedBarErrorBar &lt;- function(data, value, group, level) {
-  StackedBarErrorBar.sub &lt;- function(data, value, group, level) {
-    res &lt;- NULL
+<p>常见统计图形选型参考图如下：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202209101502257.jpg" alt="常见统计图形分类参考" loading="lazy" decoding="async"></p>
+<h3 id="带误差线的堆积柱状图"><a class="header-anchor" href="#带误差线的堆积柱状图">¶</a>带误差线的堆积柱状图</h3>
+<p>在绘制生物量分配等堆积柱状图时，若希望为每一堆叠层（如叶、茎、主根、须根）标注对应的累积高度与标准误（SE），直接调用 <code>geom_errorbar()</code> 会将误差线画在单层均值位置而非累积位置。下面的自定义函数 <code>StackedBarErrorBar()</code> 接收长格式数据框 <code>data</code>、数值列名 <code>value</code>、分组列名 <code>group</code> 及堆叠顺序向量 <code>level</code>（支持前置 <code>dplyr::group_by()</code> 分组），按堆叠顺序累加计算每层的累积均值位置 <code>mean.posi</code> 及单层均值、标准差 <code>sd.posi</code>、样本量 <code>n</code> 与标准误 <code>se</code>。</p>
+<p>随后在 <code>ggplot2</code> 绘图中，利用 <code>y = mean.value / n</code> 保证柱高在按样本聚合求和后仍等于组均值，并将 <code>geom_errorbar()</code> 与显著性字母 <code>geom_text()</code> 定位到 <code>mean.posi ± se</code>：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">StackedBarErrorBar <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>data<span class="token punctuation">,</span> value<span class="token punctuation">,</span> group<span class="token punctuation">,</span> level<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  StackedBarErrorBar.sub <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>data<span class="token punctuation">,</span> value<span class="token punctuation">,</span> group<span class="token punctuation">,</span> level<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    res <span class="token operator">&lt;-</span> <span class="token keyword">NULL</span>
 
-    col.name &lt;- colnames(data)
+    col.name <span class="token operator">&lt;-</span> colnames<span class="token punctuation">(</span>data<span class="token punctuation">)</span>
 
-    data %&gt;%
-      dplyr::rename(
-        value = value,
-        group = group
-      ) -&gt; data
+    data <span class="token percent-operator operator">%&gt;%</span>
+      dplyr<span class="token operator">::</span>rename<span class="token punctuation">(</span>
+        value <span class="token operator">=</span> value<span class="token punctuation">,</span>
+        group <span class="token operator">=</span> group
+      <span class="token punctuation">)</span> <span class="token operator">-&gt;</span> data
 
-    for (i in 1:length(level)) {
-      data %&gt;%
-        dplyr::filter(group %in% level[i:length(level)]) %&gt;%
-        dplyr::group_by(group) %&gt;%
-        dplyr::mutate(mean.value = mean(value)) %&gt;%
-        dplyr::ungroup() %&gt;%
-        dplyr::select(group, mean.value) %&gt;%
-        dplyr::filter(!duplicated(group)) %&gt;%
-        dplyr::select(mean.value) -&gt; res.1
+    <span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span>length<span class="token punctuation">(</span>level<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      data <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>group <span class="token percent-operator operator">%in%</span> level<span class="token punctuation">[</span>i<span class="token operator">:</span>length<span class="token punctuation">(</span>level<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>group<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>mean.value <span class="token operator">=</span> mean<span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>group<span class="token punctuation">,</span> mean.value<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span><span class="token operator">!</span>duplicated<span class="token punctuation">(</span>group<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>mean.value<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> res.<span class="token number">1</span>
 
-      mean.value &lt;- sum(res.1$mean.value)
+      mean.value <span class="token operator">&lt;-</span> sum<span class="token punctuation">(</span>res.<span class="token number">1</span><span class="token operator">$</span>mean.value<span class="token punctuation">)</span>
 
-      data %&gt;%
-        dplyr::filter(group == level[i]) %&gt;%
-        dplyr::mutate(mean.posi = mean.value) %&gt;%
-        dplyr::mutate(
-          mean.value = mean(value),
-          sd.posi = sd(value),
-          n = n(),
-          se = sd.posi / sqrt(n)
-        ) %&gt;%
-        rbind(res) -&gt; res
-    }
+      data <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>group <span class="token operator">==</span> level<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>mean.posi <span class="token operator">=</span> mean.value<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>
+          mean.value <span class="token operator">=</span> mean<span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">,</span>
+          sd.posi <span class="token operator">=</span> sd<span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">,</span>
+          n <span class="token operator">=</span> n<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          se <span class="token operator">=</span> sd.posi <span class="token operator">/</span> sqrt<span class="token punctuation">(</span>n<span class="token punctuation">)</span>
+        <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+        rbind<span class="token punctuation">(</span>res<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> res
+    <span class="token punctuation">}</span>
 
-    col.name &lt;- c(col.name, "mean.posi", "mean.value", "sd.posi", "n", "se")
+    col.name <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>col.name<span class="token punctuation">,</span> <span class="token string">"mean.posi"</span><span class="token punctuation">,</span> <span class="token string">"mean.value"</span><span class="token punctuation">,</span> <span class="token string">"sd.posi"</span><span class="token punctuation">,</span> <span class="token string">"n"</span><span class="token punctuation">,</span> <span class="token string">"se"</span><span class="token punctuation">)</span>
 
-    res %&gt;%
-      magrittr::set_names(col.name) -&gt; res
+    res <span class="token percent-operator operator">%&gt;%</span>
+      magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span>col.name<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> res
 
-    return(res)
-  }
+    return<span class="token punctuation">(</span>res<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
 
-  # contiction
-  if ("grouped_df" %in% class(data)) {
-    data %&gt;%
-      do(StackedBarErrorBar.sub(.,
-        value = value,
-        group = group,
-        level = level
-      )) -&gt; res
-  } else {
-    StackedBarErrorBar.sub(
-      data = data,
-      value = value,
-      group = group,
-      level = level
-    ) -&gt; res
-  }
-  return(res)
-}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">df %&gt;% 
-  dplyr::filter(group == "干重") %&gt;% 
-  tidyr::pivot_longer(cols = 3:6) %&gt;% 
-  dplyr::select(-group)%&gt;% 
-  dplyr::group_by(treatment) %&gt;% 
-  StackedBarErrorBar(.,
-                     value = "Value",
-                     group = "name", 
-                     level = c("叶","茎", "主根","须根")) %&gt;% 
-  dplyr::mutate(name = factor(name, level = c("叶","茎", "主根","须根")),
-                label = "a") %&gt;% 
-  ggplot(aes(treatment, y = mean.value/n, fill = name)) +
-  geom_bar(stat = "identity") +
-  geom_errorbar(aes(ymin = mean.posi - se,
-                    ymax = mean.posi + se),
-                width = 0.2) +
-  geom_text(aes(treatment,y = mean.posi + se + 2, label = label), check_overlap = TRUE) +
-  geom_hline(yintercept = 62, color = NA) +
-  scale_fill_aaas() +
-  scale_y_continuous(expand = c(0,0)) +
-  mytheme() +
-  theme(legend.position = c(0.1, 0.85),
-        legend.title = element_blank(),
-        legend.background = element_blank())
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="直方图"><a class="header-anchor" href="#直方图">¶</a>直方图</h3>
-<h3 id="箱线图"><a class="header-anchor" href="#箱线图">¶</a>箱线图</h3>
-<h3 id="韦恩图"><a class="header-anchor" href="#韦恩图">¶</a>韦恩图</h3>
-<h3 id="小提琴图"><a class="header-anchor" href="#小提琴图">¶</a>小提琴图</h3>
-<h3 id="热图"><a class="header-anchor" href="#热图">¶</a>热图</h3>
-<h2 id="基础统计"><a class="header-anchor" href="#基础统计">¶</a>基础统计</h2>
-<h3 id="学习资料"><a class="header-anchor" href="#学习资料">¶</a>学习资料</h3>
+  <span class="token comment"># contiction</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token string">"grouped_df"</span> <span class="token percent-operator operator">%in%</span> class<span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    data <span class="token percent-operator operator">%&gt;%</span>
+      do<span class="token punctuation">(</span>StackedBarErrorBar.sub<span class="token punctuation">(</span>.<span class="token punctuation">,</span>
+        value <span class="token operator">=</span> value<span class="token punctuation">,</span>
+        group <span class="token operator">=</span> group<span class="token punctuation">,</span>
+        level <span class="token operator">=</span> level
+      <span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> res
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    StackedBarErrorBar.sub<span class="token punctuation">(</span>
+      data <span class="token operator">=</span> data<span class="token punctuation">,</span>
+      value <span class="token operator">=</span> value<span class="token punctuation">,</span>
+      group <span class="token operator">=</span> group<span class="token punctuation">,</span>
+      level <span class="token operator">=</span> level
+    <span class="token punctuation">)</span> <span class="token operator">-&gt;</span> res
+  <span class="token punctuation">}</span>
+  return<span class="token punctuation">(</span>res<span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>调用该函数绘制带误差线堆积柱状图的完整示例如下：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">df <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>group <span class="token operator">==</span> <span class="token string">"干重"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tidyr<span class="token operator">::</span>pivot_longer<span class="token punctuation">(</span>cols <span class="token operator">=</span> <span class="token number">3</span><span class="token operator">:</span><span class="token number">6</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token operator">-</span>group<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>treatment<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  StackedBarErrorBar<span class="token punctuation">(</span>.<span class="token punctuation">,</span>
+                     value <span class="token operator">=</span> <span class="token string">"Value"</span><span class="token punctuation">,</span>
+                     group <span class="token operator">=</span> <span class="token string">"name"</span><span class="token punctuation">,</span>
+                     level <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"叶"</span><span class="token punctuation">,</span> <span class="token string">"茎"</span><span class="token punctuation">,</span> <span class="token string">"主根"</span><span class="token punctuation">,</span> <span class="token string">"须根"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>name <span class="token operator">=</span> factor<span class="token punctuation">(</span>name<span class="token punctuation">,</span> level <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"叶"</span><span class="token punctuation">,</span> <span class="token string">"茎"</span><span class="token punctuation">,</span> <span class="token string">"主根"</span><span class="token punctuation">,</span> <span class="token string">"须根"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                label <span class="token operator">=</span> <span class="token string">"a"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>treatment<span class="token punctuation">,</span> y <span class="token operator">=</span> mean.value <span class="token operator">/</span> n<span class="token punctuation">,</span> fill <span class="token operator">=</span> name<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_bar<span class="token punctuation">(</span>stat <span class="token operator">=</span> <span class="token string">"identity"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_errorbar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>ymin <span class="token operator">=</span> mean.posi <span class="token operator">-</span> se<span class="token punctuation">,</span>
+                    ymax <span class="token operator">=</span> mean.posi <span class="token operator">+</span> se<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                width <span class="token operator">=</span> <span class="token number">0.2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_text<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>treatment<span class="token punctuation">,</span> y <span class="token operator">=</span> mean.posi <span class="token operator">+</span> se <span class="token operator">+</span> <span class="token number">2</span><span class="token punctuation">,</span> label <span class="token operator">=</span> label<span class="token punctuation">)</span><span class="token punctuation">,</span> check_overlap <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">62</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token keyword">NA</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span> <span class="token number">0.85</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="基础统计分析"><a class="header-anchor" href="#基础统计分析">¶</a>基础统计分析</h2>
+<h3 id="统计学习资料"><a class="header-anchor" href="#统计学习资料">¶</a>统计学习资料</h3>
 <ul>
 <li><a target="_blank" rel="noopener" href="https://rcompanion.org/handbook/">Summary and Analysis of Extension Program Evaluation in R</a></li>
-<li><a target="_blank" rel="noopener" href="https://xcelab.net/rm/statistical-rethinking/">贝叶斯统计学习</a></li>
-<li><a target="_blank" rel="noopener" href="https://modernstatisticswithr.com/index.html">现代统计在R中的实现</a></li>
-<li><a target="_blank" rel="noopener" href="https://mlu-explain.github.io/linear-regression/">线性回归模型的可视化解释</a></li>
-<li><a target="_blank" rel="noopener" href="http://madrury.github.io/jekyll/update/statistics/2016/07/20/lm-in-R.html">R语言是如何实现线性回归模型的</a></li>
+<li><a target="_blank" rel="noopener" href="https://xcelab.net/rm/statistical-rethinking/">Statistical Rethinking（贝叶斯统计与 R 实现）</a></li>
+<li><a target="_blank" rel="noopener" href="https://modernstatisticswithr.com/index.html">Modern Statistics with R</a></li>
+<li><a target="_blank" rel="noopener" href="https://mlu-explain.github.io/linear-regression/">线性回归模型的可视化交互解释</a></li>
+<li><a target="_blank" rel="noopener" href="http://madrury.github.io/jekyll/update/statistics/2016/07/20/lm-in-R.html">R 语言线性模型 <code>lm</code> 底层实现解析</a></li>
 </ul>
-<h3 id="线性模型"><a class="header-anchor" href="#线性模型">¶</a>线性模型</h3>
-<ul>
-<li>
-<p>求最小二乘均值并标注显著性</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(tidyverse)
-library(multcomp)
-library(emmeans)
+<h3 id="线性模型与广义线性模型"><a class="header-anchor" href="#线性模型与广义线性模型">¶</a>线性模型与广义线性模型</h3>
+<p>在线性模型（<code>lm</code>）中可结合 <code>emmeans</code> 与 <code>multcomp</code> 包计算各因子水平的边际均值（最小二乘均值）及多重比较显著性字母标注：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>multcomp<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>emmeans<span class="token punctuation">)</span>
 
-lm(Sepal.Length ~ Species, data = iris) %&gt;% 
-  emmeans(~Species) %&gt;% 
-  cld(alpha = 0.5, Letters = letters, adjust="tukey")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>什么是模型的<em>p</em>值：和空模型相比，是否显著。</p>
-</li>
-<li>
-<p>什么是模型的*$R^2$*：多少的因变量被模型解释。</p>
-</li>
-<li>
-<p><em>glm</em>模型不会返回<em>p</em>值和*$R<sup>2$*，利用函数*anova*可以计算*p*值，函数*nagelkerke*可以计算伪*$R</sup>2$*。</p>
-</li>
+lm<span class="token punctuation">(</span>Sepal.Length <span class="token operator">~</span> Species<span class="token punctuation">,</span> data <span class="token operator">=</span> iris<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  emmeans<span class="token punctuation">(</span><span class="token operator">~</span>Species<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  cld<span class="token punctuation">(</span>alpha <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">,</span> Letters <span class="token operator">=</span> letters<span class="token punctuation">,</span> adjust <span class="token operator">=</span> <span class="token string">"tukey"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>模型评估指标的统计含义与 <code>glm</code> 补充计算方式如下：</p>
+<ul>
+<li><strong>模型的 <em>P</em> 值</strong>：检验当前包含预测变量的模型相较于仅含截距的空模型（null model），拟合优度是否具有统计学显著改善。</li>
+<li><strong>模型的 $R^2$</strong>：表示因变量的总方差中有多少比例能够被当前模型解释。</li>
+<li><strong>广义线性模型（<code>glm</code>）</strong>：默认摘要输出不会直接给出整体 <em>P</em> 值和 $R^2$；可通过 <code>anova()</code> 对模型进行似然比或偏差分析获取 <em>P</em> 值，并通过 <code>rcompanion::nagelkerke()</code> 计算伪 $R<sup>2$（Pseudo-$R</sup>2$）。</li>
 </ul>
-<h3 id="t检验"><a class="header-anchor" href="#t检验">¶</a>t检验</h3>
-<h3 id="方差分析"><a class="header-anchor" href="#方差分析">¶</a>方差分析</h3>
-<h3 id="卡方检验"><a class="header-anchor" href="#卡方检验">¶</a>卡方检验</h3>
-<h3 id="wilcox检验"><a class="header-anchor" href="#wilcox检验">¶</a>wilcox检验</h3>
-<h3 id="Fisher精确检验"><a class="header-anchor" href="#Fisher精确检验">¶</a>Fisher精确检验</h3>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># create a dataframe
-df &lt;- data.frame("cured" = c(60, 30), "noncured" = c(10, 25), row.names = c("treated", "nontreated"))
+<h3 id="Fisher-精确检验"><a class="header-anchor" href="#Fisher-精确检验">¶</a>Fisher 精确检验</h3>
+<p>Fisher 精确检验（Fisher’s exact test）适用于小样本或期望频数较低的列联表独立性检验。当分组超过两组（如 $3 \times 2$ 列联表）且整表检验显著时，可进一步借助 <code>rstatix::pairwise_fisher_test()</code> 执行两两比较并按 FDR（False Discovery Rate）校正多重检验 <em>P</em> 值。以下示例依次展示了 $2 \times 2$ 与 $3 \times 2$ 列联表的马赛克图可视化、精确检验及事后检验流程：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># create a dataframe</span>
+df <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span><span class="token string">"cured"</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">60</span><span class="token punctuation">,</span> <span class="token number">30</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">"noncured"</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">25</span><span class="token punctuation">)</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"treated"</span><span class="token punctuation">,</span> <span class="token string">"nontreated"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 df
-# output
+<span class="token comment"># output</span>
            cured noncured
-treated       60       10
-nontreated    30       25
+treated       <span class="token number">60</span>       <span class="token number">10</span>
+nontreated    <span class="token number">30</span>       <span class="token number">25</span>
 
-mosaicplot(df, color = TRUE)  
+mosaicplot<span class="token punctuation">(</span>df<span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
 
-library(stats)
-fisher.test(df)
-# output
+library<span class="token punctuation">(</span>stats<span class="token punctuation">)</span>
+fisher.test<span class="token punctuation">(</span>df<span class="token punctuation">)</span>
+<span class="token comment"># output</span>
 
-	Fisher Exact Test for Count Data
+	Fisher Exact Test <span class="token keyword">for</span> Count Data
 
-data:  df
-p-value = 0.0002357
-alternative hypothesis: true odds ratio is not equal to 1
-95 percent confidence interval:
-  1.983312 13.107997
-sample estimates:
-odds ratio 
-  4.930093
+data<span class="token operator">:</span>  df
+p<span class="token operator">-</span>value <span class="token operator">=</span> <span class="token number">0.0002357</span>
+alternative hypothesis<span class="token operator">:</span> true odds ratio is not equal to <span class="token number">1</span>
+<span class="token number">95</span> percent confidence interval<span class="token operator">:</span>
+  <span class="token number">1.983312</span> <span class="token number">13.107997</span>
+sample estimates<span class="token operator">:</span>
+odds ratio
+  <span class="token number">4.930093</span>
 
-# create a dataframe
-df &lt;- data.frame("no_disease" = c(40, 30, 25), "disease" = c(10, 20, 25), 
-                    row.names = c("drugA", "drugB", "drugC"))
+<span class="token comment"># create a dataframe</span>
+df <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span><span class="token string">"no_disease"</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">40</span><span class="token punctuation">,</span> <span class="token number">30</span><span class="token punctuation">,</span> <span class="token number">25</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">"disease"</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">,</span> <span class="token number">25</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                    row.names <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"drugA"</span><span class="token punctuation">,</span> <span class="token string">"drugB"</span><span class="token punctuation">,</span> <span class="token string">"drugC"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 df
-# output
+<span class="token comment"># output</span>
       no_disease disease
-drugA         40      10
-drugB         30      20
-drugC         25      25
+drugA         <span class="token number">40</span>      <span class="token number">10</span>
+drugB         <span class="token number">30</span>      <span class="token number">20</span>
+drugC         <span class="token number">25</span>      <span class="token number">25</span>
 
-mosaicplot(df, color = TRUE)  
+mosaicplot<span class="token punctuation">(</span>df<span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
 
-library(stats)
-fisher.test(df)
-# output
-	Fishers Exact Test for Count Data
+library<span class="token punctuation">(</span>stats<span class="token punctuation">)</span>
+fisher.test<span class="token punctuation">(</span>df<span class="token punctuation">)</span>
+<span class="token comment"># output</span>
+	Fishers Exact Test <span class="token keyword">for</span> Count Data
 
-data:  df
-p-value = 0.005304
-alternative hypothesis: two.sided
+data<span class="token operator">:</span>  df
+p<span class="token operator">-</span>value <span class="token operator">=</span> <span class="token number">0.005304</span>
+alternative hypothesis<span class="token operator">:</span> two.sided
 
-library(rstatix)
-pairwise_fisher_test(as.matrix(df), p.adjust.method = "fdr")
+library<span class="token punctuation">(</span>rstatix<span class="token punctuation">)</span>
+pairwise_fisher_test<span class="token punctuation">(</span>as.matrix<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">,</span> p.adjust.method <span class="token operator">=</span> <span class="token string">"fdr"</span><span class="token punctuation">)</span>
 
-# output
+<span class="token comment"># output</span>
   group1 group2     n       p   p.adj p.adj.signif
-* &lt;chr&gt;  &lt;chr&gt;  &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt; &lt;chr&gt;       
-1 drugA  drugB    100 0.0486  0.0729  ns          
-2 drugA  drugC    100 0.00305 0.00915 **          
-3 drugB  drugC    100 0.422   0.422   ns   <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="贝叶斯统计"><a class="header-anchor" href="#贝叶斯统计">¶</a>贝叶斯统计</h3>
-<h4 id="学习资料-v2"><a class="header-anchor" href="#学习资料-v2">¶</a>学习资料</h4>
+<span class="token operator">*</span> <span class="token operator">&lt;</span>chr<span class="token operator">&gt;</span>  <span class="token operator">&lt;</span>chr<span class="token operator">&gt;</span>  <span class="token operator">&lt;</span>dbl<span class="token operator">&gt;</span>   <span class="token operator">&lt;</span>dbl<span class="token operator">&gt;</span>   <span class="token operator">&lt;</span>dbl<span class="token operator">&gt;</span> <span class="token operator">&lt;</span>chr<span class="token operator">&gt;</span>
+<span class="token number">1</span> drugA  drugB    <span class="token number">100</span> <span class="token number">0.0486</span>  <span class="token number">0.0729</span>  ns
+<span class="token number">2</span> drugA  drugC    <span class="token number">100</span> <span class="token number">0.00305</span> <span class="token number">0.00915</span> <span class="token operator">*</span><span class="token operator">*</span>
+<span class="token number">3</span> drugB  drugC    <span class="token number">100</span> <span class="token number">0.422</span>   <span class="token number">0.422</span>   ns<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="贝叶斯统计资料"><a class="header-anchor" href="#贝叶斯统计资料">¶</a>贝叶斯统计资料</h3>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://bayesf22-notebook.classes.andrewheiss.com/bayes-rules/16-chapter.html">bayesf22</a></li>
+<li><a target="_blank" rel="noopener" href="https://bayesf22-notebook.classes.andrewheiss.com/bayes-rules/16-chapter.html">Bayes Rules! 课程笔记第 16 章</a></li>
 </ul>
-<h2 id="基础分析"><a class="header-anchor" href="#基础分析">¶</a>基础分析</h2>
-<h3 id="回归分析"><a class="header-anchor" href="#回归分析">¶</a>回归分析</h3>
-<h3 id="相关性分析"><a class="header-anchor" href="#相关性分析">¶</a>相关性分析</h3>
-<h2 id="机器学习"><a class="header-anchor" href="#机器学习">¶</a>机器学习</h2>
-<h3 id="PCA"><a class="header-anchor" href="#PCA">¶</a>PCA</h3>
-<h3 id="LDA"><a class="header-anchor" href="#LDA">¶</a>LDA</h3>
-<h3 id="随机森林"><a class="header-anchor" href="#随机森林">¶</a>随机森林</h3>
-<p><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/q02Y-xZV2F4ubtLg_CZKXQ">参考帖子</a></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">#随机森林寻找 Biomarker 和环境驱动因子，以及气泡图 + 柱状图 + 热图组合可视化
-otu&lt;-read.csv("D://test/test_otu.csv",row.names = 1)
-env&lt;-read.csv("D://test/test_design.csv")
-#链接：https://pan.baidu.com/s/10MnqI7AJEk3f_qVoPDtjyA 提取码：5nnb #已经更新
-library(vegan)
-library(randomForest)
-library(vegan)
-library(ggplot2)
-library(reshape2)
-#构建数据框
-train_otu&lt;-cbind(env$Group,t(otu[1:100,]))
-train_otu&lt;-as.data.frame(train_otu)
-###### 构建模型
-set.seed(123)
-rf_train&lt;- randomForest (train_otu$V1~., data = train_otu, ntree=1000,importance = TRUE) #ntree 可用来调整模型效果
+<h2 id="机器学习：随机森林标志物筛选与关联可视化"><a class="header-anchor" href="#机器学习：随机森林标志物筛选与关联可视化">¶</a>机器学习：随机森林标志物筛选与关联可视化</h2>
+<p>在微生物组与多组学特征筛选中，随机森林（Random Forest）常用于识别区分实验分组的关键生物标志物（biomarker）。下面的流程读取 OTU 丰度矩阵（<code>test_otu.csv</code>）与样本分组/环境因子表（<code>test_design.csv</code>），首先构建包含 1000 棵决策树的随机森林模型，按 <code>MeanDecreaseAccuracy</code>（即精度平均下降率 / Increase in MSE%）排序提取前 20 个关键 OTU；随后分别绘制三类结果图：组图 A 展示前 20 个 OTU 在两组样本中的平均丰度气泡图，组图 B 用柱状图呈现特征重要性得分，组图 C 计算前 20 个 OTU 与环境因子间的 Spearman 相关系数及显著性星号矩阵。</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/q02Y-xZV2F4ubtLg_CZKXQ">随机森林 Biomarker 挖掘与组合图参考文章</a></li>
+</ul>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">#随机森林寻找 Biomarker 和环境驱动因子，以及气泡图 + 柱状图 + 热图组合可视化</span>
+otu<span class="token operator">&lt;-</span>read.csv<span class="token punctuation">(</span><span class="token string">"D://test/test_otu.csv"</span><span class="token punctuation">,</span>row.names <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span>
+env<span class="token operator">&lt;-</span>read.csv<span class="token punctuation">(</span><span class="token string">"D://test/test_design.csv"</span><span class="token punctuation">)</span>
+<span class="token comment">#链接：https://pan.baidu.com/s/10MnqI7AJEk3f_qVoPDtjyA 提取码：5nnb #已经更新</span>
+library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>randomForest<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>reshape2<span class="token punctuation">)</span>
+<span class="token comment">#构建数据框</span>
+train_otu<span class="token operator">&lt;-</span>cbind<span class="token punctuation">(</span>env<span class="token operator">$</span>Group<span class="token punctuation">,</span>t<span class="token punctuation">(</span>otu<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">100</span><span class="token punctuation">,</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+train_otu<span class="token operator">&lt;-</span>as.data.frame<span class="token punctuation">(</span>train_otu<span class="token punctuation">)</span>
+<span class="token comment">###### 构建模型</span>
+set.seed<span class="token punctuation">(</span><span class="token number">123</span><span class="token punctuation">)</span>
+rf_train<span class="token operator">&lt;-</span> randomForest <span class="token punctuation">(</span>train_otu<span class="token operator">$</span>V1<span class="token operator">~</span>.<span class="token punctuation">,</span> data <span class="token operator">=</span> train_otu<span class="token punctuation">,</span> ntree<span class="token operator">=</span><span class="token number">1000</span><span class="token punctuation">,</span>importance <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token comment">#ntree 可用来调整模型效果</span>
 rf_train
-###### 挖掘预测模型中最重要的关键微生物 biomarker
-df&lt;-data.frame(importance(rf_train), check.names = FALSE)
-###### heatmap of top 20 preditors
-#筛选前 20 重要 OTU, 依据 Increase in MSE%
-df&lt;-df[order(df$MeanDecreaseAccuracy,decreasing = T),]
-df&lt;-df[1:20,]
-#获取 top20otu 物种信息和丰度表
-otu_top&lt;-subset(otu,rownames(otu)%in%rownames(df))
-pp&lt;-otu_top[,1:24]
-pp_new&lt;-as.data.frame(cbind(rowSums(pp[,1:12])/12,rowSums(pp[,13:24])/12))
-colnames(pp_new)&lt;-c("AA","BB")
-pp_new$AA&lt;-as.numeric(as.character(pp_new$AA))
-pp_new$BB&lt;-as.numeric(as.character(pp_new$BB))
-io&lt;-pp_new%&gt;% mutate(pp_new=row.names(.))%&gt;%melt()
-#组图 A Biomarker 在样品之间的丰度气泡图
-ggplot(io,aes(variable,pp_new,fill=value))+
-  geom_tile(color="grey2",fill="white",size=0.7)+
-  geom_point(pch=21,size=8.2)+
-  scale_fill_gradientn(colours =colorRampPalette(c('#2D6DB1', 'white', '#DC1623'))(111))+
-  labs(x = NULL,y = NULL,fill="")+
-  theme_minimal()+
- # theme(legend.position = "down",legend.text = element_text(size = 6))
-  theme(axis.text=element_text(colour='black',size=9))+
-  theme(axis.text.x =element_text(angle =90,hjust =0.9,vjust = 0.9,size=8))
-##### 组图 b 柱状图展示 top 20 OTU 的重要性
-dataframe&lt;-cbind(df,rownames(df))
-ggplot(dataframe, aes(x=MeanDecreaseAccuracy, y=rownames(df) )) + 
-  geom_bar(stat = "identity", width = 0.7,position = "dodge",colour="black",fill="#2D6DB1") + 
-  labs(x="Increase in MSE%", y="",size = 4)+
-  theme_bw(base_line_size = 1.1,base_rect_size =1.1)+
-  theme(panel.grid.major=element_blank(),panel.grid.minor=element_blank())+
-  theme(axis.text=element_text(colour='black'))+
-  theme(legend.position = "right",legend.text = element_text(size = 6))
-#组图 c 相关矩阵展示 top 20 OTU 和环境因子关联性
-#合并理化因子和微生物
-library(corrplot)
-library(Hmisc)
-library(reshape2)
-library(RColorBrewer)
-df3&lt;-cbind(t(otu_top[,1:24]),env[,5:12])
-#计算 Spearman 相关分析系数
-spearman_df &lt;- corr.test(df3, method = 'spearman', adjust = 'none')
-spearman_r&lt;- data.frame(spearman_df$r) 
-spearman_r&lt;-spearman_r[1:20,21:28]
-spearman_p&lt;- data.frame(spearman_df$p) 
-spearman_p&lt;-spearman_p[1:20,21:28]
-#绘制相关分析图
-#转化为 ggplot 画图需要的长列表
-io1&lt;-spearman_r%&gt;% mutate(pp=row.names(.))%&gt;%melt()
-io2&lt;-spearman_p%&gt;% mutate(pp=row.names(.))%&gt;%melt()
-df&lt;-cbind(io1,io2$value,io2$value)
-#添加显著性，标记星号，实际需要自行添加 (根据相关分析显著性结果 Spearman、Pearson 的 p 值)，这里仅供画图，数据无意义。
-colnames(df)&lt;-c("pp","variable","value","sig","p")
-df$sig[df$p&lt;=0.05]&lt;-"*"
-df$sig[df$p&lt;=0.01]&lt;-"**"
-df$sig[df$p&lt;=0.001]&lt;-"***"
-df$sig[df$p&gt;=0.05]&lt;-""
-#计算 Spearman、Pearson 的 r 值后，其范围为 - 1 到 1
-ggplot(df,aes(variable,pp,fill=value))+
-  geom_tile(color="grey2",fill="white",size=0.7)+
-  geom_point(pch=22,size=7.2)+
-  geom_text(aes(label=df$sig), color="gray2", size=4) +
-  scale_fill_gradientn(colours =colorRampPalette(c('#2D6DB1', 'white', '#DC1623'))(111))+
-  labs(x = NULL,y = NULL,fill="R value")+
-  theme_minimal()+
-  theme(axis.text=element_text(colour='black',size=9))+
-  theme(axis.text.x =element_text(angle =90,hjust =0.9,vjust = 0.9,size=9))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="组学分析"><a class="header-anchor" href="#组学分析">¶</a>组学分析</h2>
-<h3 id="转录组"><a class="header-anchor" href="#转录组">¶</a>转录组</h3>
-<h3 id="群体遗传学"><a class="header-anchor" href="#群体遗传学">¶</a>群体遗传学</h3>
-<h4 id="GWAS"><a class="header-anchor" href="#GWAS">¶</a>GWAS</h4>
-<h5 id="学习资料-v3"><a class="header-anchor" href="#学习资料-v3">¶</a>学习资料</h5>
+<span class="token comment">###### 挖掘预测模型中最重要的关键微生物 biomarker</span>
+df<span class="token operator">&lt;-</span>data.frame<span class="token punctuation">(</span>importance<span class="token punctuation">(</span>rf_train<span class="token punctuation">)</span><span class="token punctuation">,</span> check.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+<span class="token comment">###### heatmap of top 20 preditors</span>
+<span class="token comment">#筛选前 20 重要 OTU, 依据 Increase in MSE%</span>
+df<span class="token operator">&lt;-</span>df<span class="token punctuation">[</span>order<span class="token punctuation">(</span>df<span class="token operator">$</span>MeanDecreaseAccuracy<span class="token punctuation">,</span>decreasing <span class="token operator">=</span> T<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token punctuation">]</span>
+df<span class="token operator">&lt;-</span>df<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">20</span><span class="token punctuation">,</span><span class="token punctuation">]</span>
+<span class="token comment">#获取 top20otu 物种信息和丰度表</span>
+otu_top<span class="token operator">&lt;-</span>subset<span class="token punctuation">(</span>otu<span class="token punctuation">,</span>rownames<span class="token punctuation">(</span>otu<span class="token punctuation">)</span><span class="token percent-operator operator">%in%</span>rownames<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">)</span>
+pp<span class="token operator">&lt;-</span>otu_top<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">24</span><span class="token punctuation">]</span>
+pp_new<span class="token operator">&lt;-</span>as.data.frame<span class="token punctuation">(</span>cbind<span class="token punctuation">(</span>rowSums<span class="token punctuation">(</span>pp<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token operator">/</span><span class="token number">12</span><span class="token punctuation">,</span>rowSums<span class="token punctuation">(</span>pp<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">13</span><span class="token operator">:</span><span class="token number">24</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token operator">/</span><span class="token number">12</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>pp_new<span class="token punctuation">)</span><span class="token operator">&lt;-</span>c<span class="token punctuation">(</span><span class="token string">"AA"</span><span class="token punctuation">,</span><span class="token string">"BB"</span><span class="token punctuation">)</span>
+pp_new<span class="token operator">$</span>AA<span class="token operator">&lt;-</span>as.numeric<span class="token punctuation">(</span>as.character<span class="token punctuation">(</span>pp_new<span class="token operator">$</span>AA<span class="token punctuation">)</span><span class="token punctuation">)</span>
+pp_new<span class="token operator">$</span>BB<span class="token operator">&lt;-</span>as.numeric<span class="token punctuation">(</span>as.character<span class="token punctuation">(</span>pp_new<span class="token operator">$</span>BB<span class="token punctuation">)</span><span class="token punctuation">)</span>
+io<span class="token operator">&lt;-</span>pp_new<span class="token percent-operator operator">%&gt;%</span> mutate<span class="token punctuation">(</span>pp_new<span class="token operator">=</span>row.names<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token percent-operator operator">%&gt;%</span>melt<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token comment">#组图 A Biomarker 在样品之间的丰度气泡图</span>
+ggplot<span class="token punctuation">(</span>io<span class="token punctuation">,</span>aes<span class="token punctuation">(</span>variable<span class="token punctuation">,</span>pp_new<span class="token punctuation">,</span>fill<span class="token operator">=</span>value<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  geom_tile<span class="token punctuation">(</span>color<span class="token operator">=</span><span class="token string">"grey2"</span><span class="token punctuation">,</span>fill<span class="token operator">=</span><span class="token string">"white"</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">0.7</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>pch<span class="token operator">=</span><span class="token number">21</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">8.2</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  scale_fill_gradientn<span class="token punctuation">(</span>colours <span class="token operator">=</span>colorRampPalette<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'#2D6DB1'</span><span class="token punctuation">,</span> <span class="token string">'white'</span><span class="token punctuation">,</span> <span class="token string">'#DC1623'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">(</span><span class="token number">111</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span>fill<span class="token operator">=</span><span class="token string">""</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme_minimal<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">+</span>
+ <span class="token comment"># theme(legend.position = "down",legend.text = element_text(size = 6))</span>
+  theme<span class="token punctuation">(</span>axis.text<span class="token operator">=</span>element_text<span class="token punctuation">(</span>colour<span class="token operator">=</span><span class="token string">'black'</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text.x <span class="token operator">=</span>element_text<span class="token punctuation">(</span>angle <span class="token operator">=</span><span class="token number">90</span><span class="token punctuation">,</span>hjust <span class="token operator">=</span><span class="token number">0.9</span><span class="token punctuation">,</span>vjust <span class="token operator">=</span> <span class="token number">0.9</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token comment">##### 组图 b 柱状图展示 top 20 OTU 的重要性</span>
+dataframe<span class="token operator">&lt;-</span>cbind<span class="token punctuation">(</span>df<span class="token punctuation">,</span>rownames<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">)</span>
+ggplot<span class="token punctuation">(</span>dataframe<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x<span class="token operator">=</span>MeanDecreaseAccuracy<span class="token punctuation">,</span> y<span class="token operator">=</span>rownames<span class="token punctuation">(</span>df<span class="token punctuation">)</span> <span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_bar<span class="token punctuation">(</span>stat <span class="token operator">=</span> <span class="token string">"identity"</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">0.7</span><span class="token punctuation">,</span>position <span class="token operator">=</span> <span class="token string">"dodge"</span><span class="token punctuation">,</span>colour<span class="token operator">=</span><span class="token string">"black"</span><span class="token punctuation">,</span>fill<span class="token operator">=</span><span class="token string">"#2D6DB1"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x<span class="token operator">=</span><span class="token string">"Increase in MSE%"</span><span class="token punctuation">,</span> y<span class="token operator">=</span><span class="token string">""</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span>base_line_size <span class="token operator">=</span> <span class="token number">1.1</span><span class="token punctuation">,</span>base_rect_size <span class="token operator">=</span><span class="token number">1.1</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>panel.grid.major<span class="token operator">=</span>element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>panel.grid.minor<span class="token operator">=</span>element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text<span class="token operator">=</span>element_text<span class="token punctuation">(</span>colour<span class="token operator">=</span><span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">"right"</span><span class="token punctuation">,</span>legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">6</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token comment">#组图 c 相关矩阵展示 top 20 OTU 和环境因子关联性</span>
+<span class="token comment">#合并理化因子和微生物</span>
+library<span class="token punctuation">(</span>corrplot<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>Hmisc<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>reshape2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>RColorBrewer<span class="token punctuation">)</span>
+df3<span class="token operator">&lt;-</span>cbind<span class="token punctuation">(</span>t<span class="token punctuation">(</span>otu_top<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">24</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span>env<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">5</span><span class="token operator">:</span><span class="token number">12</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+<span class="token comment">#计算 Spearman 相关分析系数</span>
+spearman_df <span class="token operator">&lt;-</span> corr.test<span class="token punctuation">(</span>df3<span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">'spearman'</span><span class="token punctuation">,</span> adjust <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">)</span>
+spearman_r<span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>spearman_df<span class="token operator">$</span>r<span class="token punctuation">)</span>
+spearman_r<span class="token operator">&lt;-</span>spearman_r<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">20</span><span class="token punctuation">,</span><span class="token number">21</span><span class="token operator">:</span><span class="token number">28</span><span class="token punctuation">]</span>
+spearman_p<span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>spearman_df<span class="token operator">$</span>p<span class="token punctuation">)</span>
+spearman_p<span class="token operator">&lt;-</span>spearman_p<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">20</span><span class="token punctuation">,</span><span class="token number">21</span><span class="token operator">:</span><span class="token number">28</span><span class="token punctuation">]</span>
+<span class="token comment">#绘制相关分析图</span>
+<span class="token comment">#转化为 ggplot 画图需要的长列表</span>
+io1<span class="token operator">&lt;-</span>spearman_r<span class="token percent-operator operator">%&gt;%</span> mutate<span class="token punctuation">(</span>pp<span class="token operator">=</span>row.names<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token percent-operator operator">%&gt;%</span>melt<span class="token punctuation">(</span><span class="token punctuation">)</span>
+io2<span class="token operator">&lt;-</span>spearman_p<span class="token percent-operator operator">%&gt;%</span> mutate<span class="token punctuation">(</span>pp<span class="token operator">=</span>row.names<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token percent-operator operator">%&gt;%</span>melt<span class="token punctuation">(</span><span class="token punctuation">)</span>
+df<span class="token operator">&lt;-</span>cbind<span class="token punctuation">(</span>io1<span class="token punctuation">,</span>io2<span class="token operator">$</span>value<span class="token punctuation">,</span>io2<span class="token operator">$</span>value<span class="token punctuation">)</span>
+<span class="token comment">#添加显著性，标记星号，实际需要自行添加 (根据相关分析显著性结果 Spearman、Pearson 的 p 值)，这里仅供画图，数据无意义。</span>
+colnames<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token operator">&lt;-</span>c<span class="token punctuation">(</span><span class="token string">"pp"</span><span class="token punctuation">,</span><span class="token string">"variable"</span><span class="token punctuation">,</span><span class="token string">"value"</span><span class="token punctuation">,</span><span class="token string">"sig"</span><span class="token punctuation">,</span><span class="token string">"p"</span><span class="token punctuation">)</span>
+df<span class="token operator">$</span>sig<span class="token punctuation">[</span>df<span class="token operator">$</span>p<span class="token operator">&lt;=</span><span class="token number">0.05</span><span class="token punctuation">]</span><span class="token operator">&lt;-</span><span class="token string">"*"</span>
+df<span class="token operator">$</span>sig<span class="token punctuation">[</span>df<span class="token operator">$</span>p<span class="token operator">&lt;=</span><span class="token number">0.01</span><span class="token punctuation">]</span><span class="token operator">&lt;-</span><span class="token string">"**"</span>
+df<span class="token operator">$</span>sig<span class="token punctuation">[</span>df<span class="token operator">$</span>p<span class="token operator">&lt;=</span><span class="token number">0.001</span><span class="token punctuation">]</span><span class="token operator">&lt;-</span><span class="token string">"***"</span>
+df<span class="token operator">$</span>sig<span class="token punctuation">[</span>df<span class="token operator">$</span>p<span class="token operator">&gt;=</span><span class="token number">0.05</span><span class="token punctuation">]</span><span class="token operator">&lt;-</span><span class="token string">""</span>
+<span class="token comment">#计算 Spearman、Pearson 的 r 值后，其范围为 - 1 到 1</span>
+ggplot<span class="token punctuation">(</span>df<span class="token punctuation">,</span>aes<span class="token punctuation">(</span>variable<span class="token punctuation">,</span>pp<span class="token punctuation">,</span>fill<span class="token operator">=</span>value<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  geom_tile<span class="token punctuation">(</span>color<span class="token operator">=</span><span class="token string">"grey2"</span><span class="token punctuation">,</span>fill<span class="token operator">=</span><span class="token string">"white"</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">0.7</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>pch<span class="token operator">=</span><span class="token number">22</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">7.2</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  geom_text<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>label<span class="token operator">=</span>df<span class="token operator">$</span>sig<span class="token punctuation">)</span><span class="token punctuation">,</span> color<span class="token operator">=</span><span class="token string">"gray2"</span><span class="token punctuation">,</span> size<span class="token operator">=</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_gradientn<span class="token punctuation">(</span>colours <span class="token operator">=</span>colorRampPalette<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'#2D6DB1'</span><span class="token punctuation">,</span> <span class="token string">'white'</span><span class="token punctuation">,</span> <span class="token string">'#DC1623'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">(</span><span class="token number">111</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span>fill<span class="token operator">=</span><span class="token string">"R value"</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme_minimal<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text<span class="token operator">=</span>element_text<span class="token punctuation">(</span>colour<span class="token operator">=</span><span class="token string">'black'</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text.x <span class="token operator">=</span>element_text<span class="token punctuation">(</span>angle <span class="token operator">=</span><span class="token number">90</span><span class="token punctuation">,</span>hjust <span class="token operator">=</span><span class="token number">0.9</span><span class="token punctuation">,</span>vjust <span class="token operator">=</span> <span class="token number">0.9</span><span class="token punctuation">,</span>size<span class="token operator">=</span><span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="组学与生态统计分析"><a class="header-anchor" href="#组学与生态统计分析">¶</a>组学与生态统计分析</h2>
+<h3 id="群体遗传学与-GWAS"><a class="header-anchor" href="#群体遗传学与-GWAS">¶</a>群体遗传学与 GWAS</h3>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://github.com/whussain2/R-for-Plant-Breeding/tree/master/GWAS_in_R">R完成GWAS</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/whussain2/R-for-Plant-Breeding/tree/master/GWAS_in_R">植物育种中的 R 语言 GWAS 实践教程</a></li>
 </ul>
-<h3 id="微生物组"><a class="header-anchor" href="#微生物组">¶</a>微生物组</h3>
-<h4 id="大数据挖掘"><a class="header-anchor" href="#大数据挖掘">¶</a>大数据挖掘</h4>
+<h3 id="微生物组与群落分析"><a class="header-anchor" href="#微生物组与群落分析">¶</a>微生物组与群落分析</h3>
+<h4 id="NetMoss-网络模块差异算法"><a class="header-anchor" href="#NetMoss-网络模块差异算法">¶</a>NetMoss 网络模块差异算法</h4>
+<p>NetMoss 通过对比不同表型或状态下的微生物共现网络模块结构变化，识别与疾病或环境扰动密切相关的关键微生物指示种：</p>
 <ul>
-<li><strong>NetMoss</strong>算法，通过分析微生物网络模块的变化鉴定疾病相关的生物指示者。
+<li><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s43588-022-00247-8">Nature Computational Science 原文</a></li>
+<li><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/wvzSFh8AYuRM-yP7q-wA7A">微信公众号解读</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/xiaolw95/NetMoss2">NetMoss2 GitHub 仓库</a></li>
+</ul>
+<h4 id="生态学数据分析资料"><a class="header-anchor" href="#生态学数据分析资料">¶</a>生态学数据分析资料</h4>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s43588-022-00247-8">文献原文</a></li>
-<li><a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/wvzSFh8AYuRM-yP7q-wA7A">微信公众号</a></li>
-<li><a target="_blank" rel="noopener" href="https://github.com/xiaolw95/NetMoss2">GitHub</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.davidzeleny.net/anadat-r/doku.php/en:start">Analysis of Community Ecology Data in R（David Zelený）</a></li>
 </ul>
-</li>
-</ul>
-<h4 id="其他资料"><a class="header-anchor" href="#其他资料">¶</a>其他资料</h4>
+<h4 id="PERMANOVA-群落差异检验"><a class="header-anchor" href="#PERMANOVA-群落差异检验">¶</a>PERMANOVA 群落差异检验</h4>
+<p>置换多元方差分析（PERMANOVA，基于 <code>vegan::adonis2()</code>）用于检验不同处理或环境因子对群落组成（基于 Bray-Curtis 等相异度矩阵）的解释度与统计显著性。默认 <code>by = "terms"</code> 按模型公式顺序逐项分解方差，而设置 <code>by = NULL</code> 则针对整个模型的联合效应进行整体检验：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+
+data<span class="token punctuation">(</span>dune<span class="token punctuation">)</span>
+data<span class="token punctuation">(</span>dune.env<span class="token punctuation">)</span>
+
+dune.dist <span class="token operator">&lt;-</span> vegdist<span class="token punctuation">(</span>dune<span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">"bray"</span><span class="token punctuation">)</span>
+
+<span class="token comment"># default test by terms</span>
+
+dune.div <span class="token operator">&lt;-</span> adonis2<span class="token punctuation">(</span>dune <span class="token operator">~</span> Management <span class="token operator">*</span> A1<span class="token punctuation">,</span>
+                    data <span class="token operator">=</span> dune.env<span class="token punctuation">,</span>
+                    permutations <span class="token operator">=</span> <span class="token number">999</span><span class="token punctuation">,</span>
+                    method <span class="token operator">=</span> <span class="token string">"bray"</span><span class="token punctuation">)</span>
+
+dune.div <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token comment"># overall tests</span>
+
+adonis2<span class="token punctuation">(</span>dune <span class="token operator">~</span> Management <span class="token operator">*</span> A1<span class="token punctuation">,</span>
+        data <span class="token operator">=</span> dune.env<span class="token punctuation">,</span>
+        permutations <span class="token operator">=</span> <span class="token number">999</span><span class="token punctuation">,</span>
+        method <span class="token operator">=</span> <span class="token string">"bray"</span><span class="token punctuation">,</span>
+        by <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="混合效应分段结构方程模型（piecewiseSEM）"><a class="header-anchor" href="#混合效应分段结构方程模型（piecewiseSEM）">¶</a>混合效应分段结构方程模型（piecewiseSEM）</h4>
+<p>当生态或农田实验存在区组、样点（<code>site</code>）等随机效应，且因果路径涉及多个层级中介变量（如氮添加通过影响植物多样性、微生物生物量碳氮及主成分间接影响 $N_2O$ 排放）时，可使用 <code>piecewiseSEM</code> 结合 <code>lme4::lmer()</code> 构建混合效应分段结构方程模型，提取标准化路径系数并绘制路径图：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202211131110711.png" alt="混合效应 SEM 概念模型图" loading="lazy" decoding="async"></p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">#加载包，导入数据</span>
+library<span class="token punctuation">(</span>piecewiseSEM<span class="token punctuation">)</span><span class="token comment">#加载包</span>
+sampld <span class="token operator">&lt;-</span> read.table<span class="token punctuation">(</span><span class="token string">"clipboard"</span><span class="token punctuation">,</span> header <span class="token operator">=</span> T<span class="token punctuation">)</span><span class="token comment">#读入数据</span>
+sample_psem <span class="token operator">&lt;-</span> psem<span class="token punctuation">(</span>
+  lme4<span class="token operator">::</span>lmer<span class="token punctuation">(</span>MBN <span class="token operator">~</span> Plantdiversity <span class="token operator">+</span> N_addition <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">|</span> site<span class="token punctuation">)</span><span class="token punctuation">,</span> data <span class="token operator">=</span> sampld<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  lme4<span class="token operator">::</span>lmer<span class="token punctuation">(</span>PC1 <span class="token operator">~</span> Plantdiversity <span class="token operator">+</span> N_addition <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">|</span> site<span class="token punctuation">)</span><span class="token punctuation">,</span> data <span class="token operator">=</span> sampld<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  lme4<span class="token operator">::</span>lmer<span class="token punctuation">(</span>Plantdiversity <span class="token operator">~</span> N_addition <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">|</span> site<span class="token punctuation">)</span><span class="token punctuation">,</span> data <span class="token operator">=</span> sampld<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  lme4<span class="token operator">::</span>lmer<span class="token punctuation">(</span>N2O <span class="token operator">~</span> N_addition <span class="token operator">+</span> MBN <span class="token operator">+</span> PC1 <span class="token operator">+</span> Plantdiversity <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">|</span> site<span class="token punctuation">)</span><span class="token punctuation">,</span> data <span class="token operator">=</span> sampld<span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token comment">#建模</span>
+summary<span class="token punctuation">(</span>sample_psem<span class="token punctuation">)</span><span class="token comment">#提取建模结果</span>
+
+plot<span class="token punctuation">(</span>sample_psem<span class="token punctuation">,</span> digits <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202211131110143.png" alt="piecewiseSEM 路径分析输出示例" loading="lazy" decoding="async"></p>
+<h2 id="R-包与-Shiny-应用开发"><a class="header-anchor" href="#R-包与-Shiny-应用开发">¶</a>R 包与 Shiny 应用开发</h2>
+<h3 id="使用-golem-构建生产级-Shiny-应用"><a class="header-anchor" href="#使用-golem-构建生产级-Shiny-应用">¶</a>使用 golem 构建生产级 Shiny 应用</h3>
+<p><code>golem</code> 将 Shiny 应用组织为标准的 R 包结构，便于依赖管理、模块化开发与生产部署。</p>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://www.davidzeleny.net/anadat-r/doku.php/en:start">生态学数据分析</a></li>
+<li><a target="_blank" rel="noopener" href="https://engineering-shiny.org/">Engineering Production-Grade Shiny Apps（权威指南）</a></li>
+<li><a target="_blank" rel="noopener" href="https://smach.github.io/R4JournalismBook/HowDoI.html">R 语言日常操作速查表（How Do I?）</a></li>
 </ul>
-<h4 id="PERMANOVA"><a class="header-anchor" href="#PERMANOVA">¶</a>PERMANOVA</h4>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(vegan)
-
-data(dune)
-data(dune.env)
-
-dune.dist &lt;- vegdist(dune, method="bray")
-
-# default test by terms
-
-dune.div &lt;- adonis2(dune ~ Management*A1, 
-                    data = dune.env, 
-                    permutations = 999, 
-                    method="bray")
-
-dune.div %&gt;% 
-  as.data.frame()
-
-# overall tests
-
-adonis2(dune ~ Management*A1, 
-        data = dune.env, 
-        permutations = 999, 
-        method="bray",
-        by = NULL)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h4 id="结构方程模型"><a class="header-anchor" href="#结构方程模型">¶</a>结构方程模型</h4>
-<h5 id="带线性混合效应模型的-SEM-构建、解释以及实际应用"><a class="header-anchor" href="#带线性混合效应模型的-SEM-构建、解释以及实际应用">¶</a>带线性混合效应模型的 SEM 构建、解释以及实际应用</h5>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202211131110711.png" alt="图片" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">#加载包，导入数据
-library(piecewiseSEM)#加载包
-sampld &lt;- read.table("clipboard",header=T)#读入数据
-sample_psem &lt;- psem( 
-  lme4::lmer(MBN ~ Plantdiversity + N_addition +(1|site), data = sampld),
-  lme4::lmer(PC1 ~ Plantdiversity + N_addition +(1|site), data = sampld), 
-  lme4::lmer(Plantdiversity ~ N_addition+(1|site), data = sampld),
-  lme4::lmer(N2O ~ N_addition+MBN+PC1+Plantdiversity + (1|site), data = sampld)
-)#建模
-summary(sample_psem)#提取建模结果
-
-plot(sample_psem,digits = 2)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202211131110143.png" alt="图片" loading="lazy" decoding="async"></p>
-<h2 id="R开发"><a class="header-anchor" href="#R开发">¶</a>R开发</h2>
-<h3 id="shiny"><a class="header-anchor" href="#shiny">¶</a>shiny</h3>
-<h4 id="golem开发shiny"><a class="header-anchor" href="#golem开发shiny">¶</a>golem开发shiny</h4>
-<ul>
-<li>学习资料：<a target="_blank" rel="noopener" href="https://engineering-shiny.org/">Engineering Production-Grade Shiny Apps</a></li>
-<li>速查表：<a target="_blank" rel="noopener" href="https://smach.github.io/R4JournalismBook/HowDoI.html">How Do I? …(do that in R)</a></li>
-</ul>
-<p>主要笔记：</p>
-<ul>
-<li>创建项目</li>
-</ul>
-<p>下面的代码会创建一个<code>R package</code>格式的文件夹，</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">golem::create_golem(path = "path/to/package")<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">.
+<p>执行以下函数即可初始化一个符合 R 包规范的 <code>golem</code> 项目骨架：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">golem<span class="token operator">::</span>create_golem<span class="token punctuation">(</span>path <span class="token operator">=</span> <span class="token string">"path/to/package"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>生成的典型目录结构如下，其中初始化、功能模块开发与部署脚本主要集中在 <code>dev/</code> 目录中，元数据与依赖需同步编辑 <code>DESCRIPTION</code> 文件：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">.
 +-- DESCRIPTION
 +-- dev
 |   +-- 01_start.R
@@ -688,43 +623,32 @@ plot(sample_psem,digits = 2)<span aria-hidden="true" class="line-numbers-rows"><
     +-- app_server.R
     +-- app_ui.R
     \-- run_app.R<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>主要的操作都在<code>dev</code>这个文件夹下完成。</p>
+<h3 id="组件库、示例与-CSS-定制"><a class="header-anchor" href="#组件库、示例与-CSS-定制">¶</a>组件库、示例与 CSS 定制</h3>
 <ul>
-<li>编辑<code>DESCRIPTION</code>文件</li>
+<li><a target="_blank" rel="noopener" href="https://dreamrs.github.io/shinyWidgets/index.html">shinyWidgets 扩展交互组件库</a></li>
+<li><a target="_blank" rel="noopener" href="https://demo.appsilon.com/shiny-semantic-components/">Appsilon Semantic UI 示例应用</a></li>
+<li><a target="_blank" rel="noopener" href="https://appsilon.com/howto-css-and-shiny/">How to Use CSS to Style Your R Shiny Dashboards</a></li>
+<li><a target="_blank" rel="noopener" href="https://unleash-shiny.rinterface.com/beautify-css.html">CSS for Shiny（Outstanding User Interfaces with Shiny）</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rstudio.com/conference/2022/keynotes/past-future-shiny/">The Past and Future of Shiny（rstudio::conf 2022 主题演讲）</a></li>
 </ul>
-<h4 id="shinyWidgets"><a class="header-anchor" href="#shinyWidgets">¶</a>shinyWidgets</h4>
-<p><a target="_blank" rel="noopener" href="https://dreamrs.github.io/shinyWidgets/index.html">各种有意思的组件</a></p>
-<h4 id="shiny案例"><a class="header-anchor" href="#shiny案例">¶</a>shiny案例</h4>
-<p><a target="_blank" rel="noopener" href="https://demo.appsilon.com/shiny-semantic-components/">appsilon</a></p>
-<h4 id="CSS优化shiny"><a class="header-anchor" href="#CSS优化shiny">¶</a>CSS优化shiny</h4>
+<h3 id="Shiny-Server-部署注意事项"><a class="header-anchor" href="#Shiny-Server-部署注意事项">¶</a>Shiny Server 部署注意事项</h3>
 <ul>
-<li>
-<p><a target="_blank" rel="noopener" href="https://appsilon.com/howto-css-and-shiny/">How to Use CSS to Style Your R Shiny Dashboards</a></p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://unleash-shiny.rinterface.com/beautify-css.html">CSS for Shiny</a></p>
-</li>
-<li>
-<p><a target="_blank" rel="noopener" href="https://www.rstudio.com/conference/2022/keynotes/past-future-shiny/">The Past and Future of Shiny</a></p>
-</li>
+<li>Shiny Server 默认仅识别 <code>/srv/shiny-server/</code> 目录下的应用目录，未放在该路径下的应用将返回无法访问。</li>
+<li>推荐将实际代码存放在 <code>/opt/shiny-server/app/</code> 等独立维护目录中，再通过软链接映射至 <code>/srv/shiny-server/</code>，兼顾部署规范与目录管理。</li>
 </ul>
-<h4 id="服务器部署Rshiny注意事项"><a class="header-anchor" href="#服务器部署Rshiny注意事项">¶</a>服务器部署Rshiny注意事项</h4>
+<h2 id="延伸工具与工程协作"><a class="header-anchor" href="#延伸工具与工程协作">¶</a>延伸工具与工程协作</h2>
+<h3 id="距离度量参考"><a class="header-anchor" href="#距离度量参考">¶</a>距离度量参考</h3>
 <ul>
-<li>应用文件夹应该放在<code>/srv/shiny-server</code>文件夹下才能生效，否则页面无法找到；</li>
-<li>可以把应用放在<code>/opt/shiny-server/app/</code>下，然后软连接到<code>/srv/shiny-server</code>.</li>
+<li><a target="_blank" rel="noopener" href="https://franknielsen.github.io/Divergence/index.html">各类统计与信息论距离度量可视化汇总</a></li>
 </ul>
-<h2 id="其他知识点"><a class="header-anchor" href="#其他知识点">¶</a>其他知识点</h2>
-<h3 id="关于距离"><a class="header-anchor" href="#关于距离">¶</a>关于距离</h3>
-<h4 id="各种距离计算"><a class="header-anchor" href="#各种距离计算">¶</a>各种距离计算</h4>
-<p><a target="_blank" rel="noopener" href="https://franknielsen.github.io/Divergence/index.html">点击访问</a></p>
-<h3 id="git知识点"><a class="header-anchor" href="#git知识点">¶</a>git知识点</h3>
-<h4 id="添加服务器git服务器"><a class="header-anchor" href="#添加服务器git服务器">¶</a>添加服务器git服务器</h4>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">git remote add sysfwq ssh://lixiang@xx.xx.xx.xx:2222/home/xx/gitppi/phdata.git
-git push sysfwq
-git push --set-upstream sysfwq master<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="snakemake流程"><a class="header-anchor" href="#snakemake流程">¶</a>snakemake流程</h3>
+<h3 id="Git-远端仓库配置"><a class="header-anchor" href="#Git-远端仓库配置">¶</a>Git 远端仓库配置</h3>
+<p>向远程私有服务器添加 Git 仓库地址并推送 <code>master</code> 分支作为默认上游跟踪分支：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> remote <span class="token function">add</span> sysfwq ssh://lixiang@xx.xx.xx.xx:2222/home/xx/gitppi/phdata.git
+<span class="token function">git</span> push sysfwq
+<span class="token function">git</span> push --set-upstream sysfwq master<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="Snakemake-工作流教程"><a class="header-anchor" href="#Snakemake-工作流教程">¶</a>Snakemake 工作流教程</h3>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://www.schlosslab.org/just-enough-python/">适用于R用户的snakemake教程</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.schlosslab.org/just-enough-python/">适用于 R 用户的 Snakemake 与 Python 基础教程（Schloss Lab）</a></li>
 </ul>
 
     </div>
@@ -751,14 +675,14 @@ git push --set-upstream sysfwq master<span aria-hidden="true" class="line-number
       
       <a class="hig-nav-card" href="/article/eggNotmapper/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">eggNOG-mapper本地化</span>
+        <span class="hig-nav-card-title">eggNOG-mapper 本地化部署与功能注释</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/7bda1387/">
+      <a class="hig-nav-card is-next" href="/article/GAPIT3/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Nginx一个域名实多个项目管理+域名跳转</span>
+        <span class="hig-nav-card-title">GAPIT3 使用笔记：安装迁移与多模型 GWAS 示例</span>
       </a>
       
     </nav>
@@ -768,7 +692,7 @@ git push --set-upstream sysfwq master<span aria-hidden="true" class="line-number
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%A7%88"><span class="toc-text">概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80"><span class="toc-text">R语言基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E8%AF%AD%E8%A8%80%E7%AE%80%E4%BB%8B"><span class="toc-text">R语言简介</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E8%AF%AD%E8%A8%80%E5%BA%94%E7%94%A8"><span class="toc-text">R语言应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#R"><span class="toc-text">R</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#RStudio"><span class="toc-text">RStudio</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#rtools"><span class="toc-text">rtools</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E8%AE%BE%E7%BD%AE"><span class="toc-text">软件设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E6%8D%B7%E9%94%AE"><span class="toc-text">快捷键</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99"><span class="toc-text">常见报错</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R%E5%8C%85%E7%AE%A1%E7%90%86"><span class="toc-text">R包管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E6%89%BE%E5%90%88%E9%80%82%E7%9A%84%E5%8C%85"><span class="toc-text">查找合适的包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E5%8C%85%E7%AE%A1%E7%90%86-v2"><span class="toc-text">R包管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%95%9C%E5%83%8F%E9%97%AE%E9%A2%98"><span class="toc-text">镜像问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Bioconductor%E5%8C%85"><span class="toc-text">Bioconductor包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85R%E5%8C%85"><span class="toc-text">安装R包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#R%E5%8C%85%E8%BF%81%E7%A7%BB"><span class="toc-text">R包迁移</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E6%93%8D%E4%BD%9C"><span class="toc-text">文件操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A4%E8%AF%86%E6%95%B0%E6%8D%AE"><span class="toc-text">认识数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97"><span class="toc-text">数据清洗</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E7%9B%AE%E5%BD%95"><span class="toc-text">工作目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%86%99%E6%96%87%E6%9C%AC%E6%96%87%E4%BB%B6"><span class="toc-text">读写文本文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%86%99EXcel"><span class="toc-text">读写EXcel</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%86%99%E5%85%B6%E4%BB%96%E6%96%87%E4%BB%B6"><span class="toc-text">读写其他文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-text">数据结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B"><span class="toc-text">数据类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-v2"><span class="toc-text">数据结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">变量操作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95"><span class="toc-text">数据索引</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%B4%A2%E5%BC%95-v2"><span class="toc-text">数据索引</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%A4%E6%96%AD%E7%B1%BB%E5%9E%8B"><span class="toc-text">判断类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%86%85%E5%AE%B9"><span class="toc-text">修改内容</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E6%93%8D%E4%BD%9C"><span class="toc-text">数据操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E5%B9%B6"><span class="toc-text">合并</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F"><span class="toc-text">排序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AD%9B%E9%80%89"><span class="toc-text">筛选</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%BB%84"><span class="toc-text">分组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97"><span class="toc-text">计算</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ggplot2%E5%9F%BA%E7%A1%80"><span class="toc-text">ggplot2基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B5%84%E6%96%99"><span class="toc-text">资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%98%E5%9B%BE%E8%AF%AD%E6%B3%95"><span class="toc-text">绘图语法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BE%E5%B1%82%E6%A6%82%E5%BF%B5"><span class="toc-text">图层概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E9%A2%98%E4%BF%AE%E6%94%B9"><span class="toc-text">主题修改</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%9C%E8%89%B2%E4%BF%AE%E6%94%B9"><span class="toc-text">颜色修改</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90"><span class="toc-text">学习资源</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9D%90%E6%A0%87%E4%BF%AE%E6%94%B9"><span class="toc-text">坐标修改</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E9%9D%A2%E6%93%8D%E4%BD%9C"><span class="toc-text">分面操作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E5%9B%BE%E5%BD%A2"><span class="toc-text">常见图形</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%BA%90-v2"><span class="toc-text">学习资源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%A3%E7%82%B9%E5%9B%BE"><span class="toc-text">散点图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">柱状图</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A0%86%E7%A7%AF%E6%9F%B1%E7%8A%B6%E5%9B%BE%E5%8A%A0%E4%B8%8A%E8%AF%AF%E5%B7%AE%E7%BA%BF"><span class="toc-text">堆积柱状图加上误差线</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B4%E6%96%B9%E5%9B%BE"><span class="toc-text">直方图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%B1%E7%BA%BF%E5%9B%BE"><span class="toc-text">箱线图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9F%A6%E6%81%A9%E5%9B%BE"><span class="toc-text">韦恩图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%8F%E6%8F%90%E7%90%B4%E5%9B%BE"><span class="toc-text">小提琴图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%83%AD%E5%9B%BE"><span class="toc-text">热图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%9F%E8%AE%A1"><span class="toc-text">基础统计</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">学习资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">线性模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#t%E6%A3%80%E9%AA%8C"><span class="toc-text">t检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%B7%AE%E5%88%86%E6%9E%90"><span class="toc-text">方差分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%A1%E6%96%B9%E6%A3%80%E9%AA%8C"><span class="toc-text">卡方检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#wilcox%E6%A3%80%E9%AA%8C"><span class="toc-text">wilcox检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fisher%E7%B2%BE%E7%A1%AE%E6%A3%80%E9%AA%8C"><span class="toc-text">Fisher精确检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%BB%9F%E8%AE%A1"><span class="toc-text">贝叶斯统计</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99-v2"><span class="toc-text">学习资料</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%88%86%E6%9E%90"><span class="toc-text">基础分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9E%E5%BD%92%E5%88%86%E6%9E%90"><span class="toc-text">回归分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E6%80%A7%E5%88%86%E6%9E%90"><span class="toc-text">相关性分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0"><span class="toc-text">机器学习</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PCA"><span class="toc-text">PCA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LDA"><span class="toc-text">LDA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97"><span class="toc-text">随机森林</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%84%E5%AD%A6%E5%88%86%E6%9E%90"><span class="toc-text">组学分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E5%BD%95%E7%BB%84"><span class="toc-text">转录组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6"><span class="toc-text">群体遗传学</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#GWAS"><span class="toc-text">GWAS</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84"><span class="toc-text">微生物组</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%A7%E6%95%B0%E6%8D%AE%E6%8C%96%E6%8E%98"><span class="toc-text">大数据挖掘</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E8%B5%84%E6%96%99"><span class="toc-text">其他资料</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#PERMANOVA"><span class="toc-text">PERMANOVA</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E6%96%B9%E7%A8%8B%E6%A8%A1%E5%9E%8B"><span class="toc-text">结构方程模型</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R%E5%BC%80%E5%8F%91"><span class="toc-text">R开发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#shiny"><span class="toc-text">shiny</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#golem%E5%BC%80%E5%8F%91shiny"><span class="toc-text">golem开发shiny</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#shinyWidgets"><span class="toc-text">shinyWidgets</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#shiny%E6%A1%88%E4%BE%8B"><span class="toc-text">shiny案例</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#CSS%E4%BC%98%E5%8C%96shiny"><span class="toc-text">CSS优化shiny</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%83%A8%E7%BD%B2Rshiny%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">服务器部署Rshiny注意事项</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%9F%A5%E8%AF%86%E7%82%B9"><span class="toc-text">其他知识点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E8%B7%9D%E7%A6%BB"><span class="toc-text">关于距离</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%90%84%E7%A7%8D%E8%B7%9D%E7%A6%BB%E8%AE%A1%E7%AE%97"><span class="toc-text">各种距离计算</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#git%E7%9F%A5%E8%AF%86%E7%82%B9"><span class="toc-text">git知识点</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E6%9C%8D%E5%8A%A1%E5%99%A8git%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">添加服务器git服务器</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#snakemake%E6%B5%81%E7%A8%8B"><span class="toc-text">snakemake流程</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%A7%88"><span class="toc-text">概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80%E4%B8%8E%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">R 语言基础与环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#R-%E8%AF%AD%E8%A8%80%E5%AD%A6%E6%9C%AF%E5%BA%94%E7%94%A8%E8%B6%8B%E5%8A%BF"><span class="toc-text">R 语言学术应用趋势</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">Windows 环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#R"><span class="toc-text">R</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#RStudio"><span class="toc-text">RStudio</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Rtools"><span class="toc-text">Rtools</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ggplot2-%E5%8F%AF%E8%A7%86%E5%8C%96%E4%B8%8E%E5%B8%B8%E8%A7%81%E5%9B%BE%E5%BD%A2"><span class="toc-text">ggplot2 可视化与常见图形</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%98%E5%9B%BE%E8%AF%AD%E6%B3%95%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">绘图语法与学习资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%A6%E8%AF%AF%E5%B7%AE%E7%BA%BF%E7%9A%84%E5%A0%86%E7%A7%AF%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">带误差线的堆积柱状图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90"><span class="toc-text">基础统计分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99"><span class="toc-text">统计学习资料</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%B9%BF%E4%B9%89%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">线性模型与广义线性模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Fisher-%E7%B2%BE%E7%A1%AE%E6%A3%80%E9%AA%8C"><span class="toc-text">Fisher 精确检验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%9D%E5%8F%B6%E6%96%AF%E7%BB%9F%E8%AE%A1%E8%B5%84%E6%96%99"><span class="toc-text">贝叶斯统计资料</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%EF%BC%9A%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97%E6%A0%87%E5%BF%97%E7%89%A9%E7%AD%9B%E9%80%89%E4%B8%8E%E5%85%B3%E8%81%94%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">机器学习：随机森林标志物筛选与关联可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%84%E5%AD%A6%E4%B8%8E%E7%94%9F%E6%80%81%E7%BB%9F%E8%AE%A1%E5%88%86%E6%9E%90"><span class="toc-text">组学与生态统计分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E4%B8%8E-GWAS"><span class="toc-text">群体遗传学与 GWAS</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E4%B8%8E%E7%BE%A4%E8%90%BD%E5%88%86%E6%9E%90"><span class="toc-text">微生物组与群落分析</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#NetMoss-%E7%BD%91%E7%BB%9C%E6%A8%A1%E5%9D%97%E5%B7%AE%E5%BC%82%E7%AE%97%E6%B3%95"><span class="toc-text">NetMoss 网络模块差异算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%94%9F%E6%80%81%E5%AD%A6%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E8%B5%84%E6%96%99"><span class="toc-text">生态学数据分析资料</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#PERMANOVA-%E7%BE%A4%E8%90%BD%E5%B7%AE%E5%BC%82%E6%A3%80%E9%AA%8C"><span class="toc-text">PERMANOVA 群落差异检验</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B7%B7%E5%90%88%E6%95%88%E5%BA%94%E5%88%86%E6%AE%B5%E7%BB%93%E6%9E%84%E6%96%B9%E7%A8%8B%E6%A8%A1%E5%9E%8B%EF%BC%88piecewiseSEM%EF%BC%89"><span class="toc-text">混合效应分段结构方程模型（piecewiseSEM）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E5%8C%85%E4%B8%8E-Shiny-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91"><span class="toc-text">R 包与 Shiny 应用开发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-golem-%E6%9E%84%E5%BB%BA%E7%94%9F%E4%BA%A7%E7%BA%A7-Shiny-%E5%BA%94%E7%94%A8"><span class="toc-text">使用 golem 构建生产级 Shiny 应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%84%E4%BB%B6%E5%BA%93%E3%80%81%E7%A4%BA%E4%BE%8B%E4%B8%8E-CSS-%E5%AE%9A%E5%88%B6"><span class="toc-text">组件库、示例与 CSS 定制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Shiny-Server-%E9%83%A8%E7%BD%B2%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">Shiny Server 部署注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E5%B7%A5%E5%85%B7%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8D%8F%E4%BD%9C"><span class="toc-text">延伸工具与工程协作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B7%9D%E7%A6%BB%E5%BA%A6%E9%87%8F%E5%8F%82%E8%80%83"><span class="toc-text">距离度量参考</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Git-%E8%BF%9C%E7%AB%AF%E4%BB%93%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-text">Git 远端仓库配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Snakemake-%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%95%99%E7%A8%8B"><span class="toc-text">Snakemake 工作流教程</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -826,7 +750,7 @@ git push --set-upstream sysfwq master<span aria-hidden="true" class="line-number
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>
@@ -849,6 +773,21 @@ git push --set-upstream sysfwq master<span aria-hidden="true" class="line-number
 
   <script defer src="/js/apple-hig.js"></script>
 
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   
 
   

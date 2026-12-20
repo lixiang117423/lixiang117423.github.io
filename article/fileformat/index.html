@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>生物信息学中的文件格式 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="bam文件 第一列：QNAME: 比对序列的名称。 第二列：FLAG: 比对的类型。paring、strand、 mate strand 等等。不同的数值代表不一样的比对类型。 第三列：RNAME：表示 read 比对的那条序列的序列名称。如果第三列是”*“，则说明这条 read…">
+  <meta name="description" content="梳理生物信息学序列比对中常用的 BAM/SAM 文件格式规范，逐列解析比对记录的 12 个核心字段（如 QNAME、FLAG、CIGAR、MAPQ、ISIZE 及可选标签）的含义与用途，便于快速阅读比对结果并开展下游质控。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        212 字
+        736 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9/">#序列比对</a>
+      
+      <a class="hig-tag-mini" href="/tags/BAM/">#BAM</a>
+      
+      <a class="hig-tag-mini" href="/tags/SAM/">#SAM</a>
       
     </div>
     
@@ -210,30 +216,32 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#bam%E6%96%87%E4%BB%B6"><span class="toc-text">bam文件</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#BAM-%E6%96%87%E4%BB%B6"><span class="toc-text">BAM 文件</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="bam文件"><a class="header-anchor" href="#bam文件">¶</a>bam文件</h2>
+      <p>高通量测序数据分析通常需要在不同工具间流转标准化的数据文件。本文整理序列比对环节最核心的 BAM 文件格式规范，逐列拆解其比对记录的字段含义与常见用途。</p>
+<h2 id="BAM-文件"><a class="header-anchor" href="#BAM-文件">¶</a>BAM 文件</h2>
+<p>BAM（Binary Alignment Map）是 SAM（Sequence Alignment/Map）文本格式的二进制压缩版本，用于在有限存储空间内高效保存测序读段（reads）与参考基因组之间的比对结果，并可配合索引文件（<code>.bai</code>）实现按基因组坐标的快速随机读取。在实际分析中，比对工具（如 <code>BWA</code>、<code>Bowtie2</code>、<code>HISAT2</code>、<code>STAR</code>）生成的比对文件通常以 BAM 格式保存，供后续排序、去重、覆盖度统计、变异检测或表达定量等下游流程直接读取。</p>
+<p>由于 BAM 为二进制文件，无法直接用常规文本编辑器阅读，日常排查比对异常或抽查记录时，通常通过 <code>samtools view</code> 将其解码为可读的 SAM 文本行。每条比对记录由 11 个必选字段与 1 个或多个可选字段组成，各列之间以制表符（Tab）分隔：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">samtools view sample.bam <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-n</span> <span class="token number">5</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>各列字段的具体含义如下：</p>
 <ul>
-<li>第一列：QNAME: 比对序列的名称。</li>
-<li>第二列：FLAG: 比对的类型。paring、strand、 mate strand 等等。不同的数值代表不一样的比对类型。</li>
-<li>第三列：RNAME：表示 read 比对的那条序列的序列名称。如果第三列是”*“，则说明这条 read 没有比对上。</li>
-<li>第四列：POS。表示 read 比对到 RNAME 这条序列最左边的位置。</li>
-<li>第五列：mapping 的质量值。</li>
-<li>第六列：CIGAR。比对的具体情况。</li>
-<li>第七列：MRNM。mate 序列所在参考序列的名称。mate 一般指大的片段序列。</li>
-<li>第八列：MPOS。mate 序列在参考序列上的位置</li>
-<li>第九列：ISIZE。文库插入片段长度。</li>
-<li>第十列：reads sequence。</li>
-<li>第十一列：reads 对应的 ASCII 码格式的碱基质量值</li>
-<li>第十二列：可选的区域。</li>
+<li><strong>第一列 <code>QNAME</code></strong>：比对序列（read）的名称（Query template NAME）。</li>
+<li><strong>第二列 <code>FLAG</code></strong>：比对类型标志位，以整数编码比对状态，涵盖双端配对（pairing）、当前序列正负链（strand）、配对序列正负链（mate strand）及是否成功比对等信息，不同数值组合对应不同的比对状态。</li>
+<li><strong>第三列 <code>RNAME</code></strong>：read 比对到的参考序列名称（如染色体编号）。若该列为 <code>*</code>，说明该条 read 未能比对到参考序列上。</li>
+<li><strong>第四列 <code>POS</code></strong>：read 比对到 <code>RNAME</code> 参考序列上的最左端起始位置（1-based 坐标）。</li>
+<li><strong>第五列 <code>MAPQ</code></strong>：比对质量值（Mapping Quality），用于衡量该条 read 比对到当前参考位置的置信度。</li>
+<li><strong>第六列 <code>CIGAR</code></strong>：比对细节字符串，描述 read 与参考序列之间的具体匹配、插入、缺失及剪切等比对情况。</li>
+<li><strong>第七列 <code>MRNM</code>（新版规范常记为 <code>RNEXT</code>）</strong>：配对序列（mate read，通常指双端测序或大片段文库中同一模板的另一端序列）所在的参考序列名称；若与当前 read 位于同一条参考序列，通常记为 <code>=</code>。</li>
+<li><strong>第八列 <code>MPOS</code>（新版规范常记为 <code>PNEXT</code>）</strong>：配对序列（mate read）在参考序列上的比对位置。</li>
+<li><strong>第九列 <code>ISIZE</code>（新版规范常记为 <code>TLEN</code>）</strong>：文库插入片段长度（Observed Template Length）。</li>
+<li><strong>第十列 <code>SEQ</code></strong>：read 的碱基序列（reads sequence）。</li>
+<li><strong>第十一列 <code>QUAL</code></strong>：read 各碱基对应的 ASCII 码格式碱基质量值。</li>
+<li><strong>第十二列及之后（可选区域）</strong>：可选扩展字段，以 <code>TAG:TYPE:VALUE</code> 格式记录额外的比对与文库元信息（如读段组 <code>RG</code>、比对得分 <code>AS</code>、编辑距离 <code>NM</code> 等）。</li>
 </ul>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -259,14 +267,14 @@
       
       <a class="hig-nav-card" href="/article/featurecounts/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">featurecounts使用</span>
+        <span class="hig-nav-card-title">featureCounts 使用指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/bamfileseq/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">从bam文件中提取比对上与否的序列</span>
+        <span class="hig-nav-card-title">从 BAM 文件中提取已比对与未比对序列</span>
       </a>
       
     </nav>
@@ -276,7 +284,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#bam%E6%96%87%E4%BB%B6"><span class="toc-text">bam文件</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#BAM-%E6%96%87%E4%BB%B6"><span class="toc-text">BAM 文件</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -334,7 +342,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

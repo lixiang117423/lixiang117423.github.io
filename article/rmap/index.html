@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>R语言绘制地图 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="">
+  <title>R语言绘制地图：基于 sf 与 ggplot2 的矢量边界与采样点可视化 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍在 R 中使用 sf 与 ggplot2 读取阿里云 DataV GeoJSON 行政区划边界，并叠加经纬度采样点与样本量绘制出版级分布地图的实用流程。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">R语言绘制地图</h1>
+    <h1 class="hig-article-title">R语言绘制地图：基于 sf 与 ggplot2 的矢量边界与采样点可视化</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,63 +183,92 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        0 字
+        639 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/sf/">#sf</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9C%B0%E5%9B%BE%E5%8F%AF%E8%A7%86%E5%8C%96/">#地图可视化</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%88%92%E8%BE%B9%E7%95%8C%E5%B9%B6%E7%BB%98%E5%88%B6%E5%9F%BA%E7%A1%80%E5%9C%B0%E5%9B%BE"><span class="toc-text">获取行政区划边界并绘制基础地图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%A0%E5%8A%A0%E9%87%87%E6%A0%B7%E7%82%B9%E7%BB%8F%E7%BA%AC%E5%BA%A6%E4%B8%8E%E6%A0%B7%E6%9C%AC%E9%87%8F"><span class="toc-text">叠加采样点经纬度与样本量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%A6%81%E7%82%B9%E4%B8%8E%E5%B8%B8%E8%A7%81%E8%B0%83%E6%95%B4"><span class="toc-text">使用要点与常见调整</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(geoviz)
-library(tidyverse)
-library(sf)
-library(terra)
-library(rasterVis)
-library(ggspatial)
-library(rgdal)
-library(rnaturalearth)
-library(rnaturalearthdata)
-library(raster)
+      <p>在生物信息学与生态学研究中，展示样本采集地的地理分布或按行政区划映射指标是常见的可视化需求。借助 <code>sf</code> 读取 GeoJSON 矢量边界数据并配合 <code>ggplot2</code> 的 <code>geom_sf()</code> 图层，可以在 R 中直接完成行政区划底图绘制、采样点经纬度叠加以及高分辨率科研插图导出。</p>
+<h2 id="获取行政区划边界并绘制基础地图"><a class="header-anchor" href="#获取行政区划边界并绘制基础地图">¶</a>获取行政区划边界并绘制基础地图</h2>
+<p>阿里云 DataV 提供了中国省、市、县三级行政区划的 GeoJSON 接口（例如云南省编码 <code>530000</code> 对应的 <code>530000_full.json</code> 包含下属地州市边界）。通过 <code>download.file()</code> 下载本地文件后，使用 <code>sf::read_sf()</code> 即可将其读入为空间矢量对象，再交由 <code>geom_sf()</code> 按行政区名称填色，并可通过 <code>export::graph2ppt()</code> 导出为可编辑的 PowerPoint 矢量图或用 <code>ggsave()</code> 保存为 PDF。</p>
+<p>下方脚本列出了常用空间数据处理与绘图依赖包（实际核心绘图仅依赖 <code>sf</code> 与 <code>ggplot2</code>，其余包用于扩展栅格、比例尺或全球底图数据）及云南省分州市底图绘制示例：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>geoviz<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>sf<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>terra<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>rasterVis<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggspatial<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>rgdal<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>rnaturalearth<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>rnaturalearthdata<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>raster<span class="token punctuation">)</span>
 
-download.file("https://geo.datav.aliyun.com/areas_v3/bound/530000_full.json",destfile="yunnan.json")
-yunnan_shp=sf::read_sf("yunnan.json") ## 
-ggplot(yunnan_shp) +
-  geom_sf(aes(fill=name)) + 
-  theme_bw() -&gt; p
+download.file<span class="token punctuation">(</span><span class="token string">"https://geo.datav.aliyun.com/areas_v3/bound/530000_full.json"</span><span class="token punctuation">,</span>destfile<span class="token operator">=</span><span class="token string">"yunnan.json"</span><span class="token punctuation">)</span>
+yunnan_shp<span class="token operator">=</span>sf<span class="token operator">::</span>read_sf<span class="token punctuation">(</span><span class="token string">"yunnan.json"</span><span class="token punctuation">)</span> <span class="token comment">## </span>
+ggplot<span class="token punctuation">(</span>yunnan_shp<span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_sf<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>fill<span class="token operator">=</span>name<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> p
 
-export::graph2ppt(p, file = "云南省地图.pptx")
-# ggsave("yunnan.pdf",height = 9,width = 9)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">sf::read_sf("./data/sanqimetagenome/data/530000_云南省_full.json") %&gt;% 
-  dplyr::mutate(name = "") %&gt;% 
-  ggplot() +
-  geom_sf(aes(geometry = geometry),
-          show.legend = FALSE) +
-  geom_sf_text(aes(label = name), size = 2) +
-  geom_point(data = df.sample.num, aes(x = longitude, y = latitude, size = n), color = "#1380A1") +
-  labs(x = "Longitude", y = "Latitude") +
-  pac4xiang::mytheme() +
-  theme(legend.position = c(0.1,0.15),
-        legend.title = element_blank())-&gt; p.map
+export<span class="token operator">::</span>graph2ppt<span class="token punctuation">(</span>p<span class="token punctuation">,</span> file <span class="token operator">=</span> <span class="token string">"云南省地图.pptx"</span><span class="token punctuation">)</span>
+<span class="token comment"># ggsave("yunnan.pdf",height = 9,width = 9)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="叠加采样点经纬度与样本量"><a class="header-anchor" href="#叠加采样点经纬度与样本量">¶</a>叠加采样点经纬度与样本量</h2>
+<p>在论文配图中，通常需要去除底图冗杂的填色和地名干扰，将视觉重心集中在采样位点及其样本量上。使用前需准备包含三列的数据框 <code>df.sample.num</code>：<code>longitude</code>（经度）、<code>latitude</code>（纬度）和 <code>n</code>（该位点样本数）。</p>
+<p>以下流程读取本地保存的云南省矢量边界文件，先将 <code>name</code> 字段置空以隐藏地名标签，随后通过 <code>geom_point()</code> 将经纬度映射到坐标轴、将样本量 <code>n</code> 映射到点大小，调整图例位置后输出 500 dpi 的高清 PNG 图片：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">sf<span class="token operator">::</span>read_sf<span class="token punctuation">(</span><span class="token string">"./data/sanqimetagenome/data/530000_云南省_full.json"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>name <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  ggplot<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_sf<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>geometry <span class="token operator">=</span> geometry<span class="token punctuation">)</span><span class="token punctuation">,</span>
+          show.legend <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_sf_text<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>label <span class="token operator">=</span> name<span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>data <span class="token operator">=</span> df.sample.num<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x <span class="token operator">=</span> longitude<span class="token punctuation">,</span> y <span class="token operator">=</span> latitude<span class="token punctuation">,</span> size <span class="token operator">=</span> n<span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">"#1380A1"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"Longitude"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Latitude"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  pac4xiang<span class="token operator">::</span>mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span><span class="token number">0.15</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">-&gt;</span> p.map
 
-ggsave(p.map,
-       file = "./data/sanqimetagenome/results/Figure 1/samples.map.png",
-       width = 6, height = 6, dpi = 500)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+ggsave<span class="token punctuation">(</span>p.map<span class="token punctuation">,</span>
+       file <span class="token operator">=</span> <span class="token string">"./data/sanqimetagenome/results/Figure 1/samples.map.png"</span><span class="token punctuation">,</span>
+       width <span class="token operator">=</span> <span class="token number">6</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">6</span><span class="token punctuation">,</span> dpi <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="使用要点与常见调整"><a class="header-anchor" href="#使用要点与常见调整">¶</a>使用要点与常见调整</h2>
+<ul>
+<li><strong>行政区划编码替换</strong>：DataV 接口 URL 中的 <code>530000</code> 为云南省行政区划代码，绘制其他省份或全国地图时只需替换为对应的 6 位行政区划代码；<code>_full.json</code> 表示包含下一级子区域边界。</li>
+<li><strong>坐标系一致性</strong>：<code>geom_point()</code> 直接使用十进制度数（WGS84 经纬度）与 GeoJSON 矢量底图叠加，需确保 <code>df.sample.num</code> 中的经纬度格式为十进制数值（如 <code>102.71</code>、<code>25.04</code>）而非度分秒字符串。</li>
+<li><strong>主题与图例微调</strong>：示例中 <code>pac4xiang::mytheme()</code> 为自定义主题函数，若未安装该包，可替换为 <code>theme_bw()</code> 或 <code>theme_minimal()</code>，并根据底图留白区域微调 <code>legend.position</code> 的归一化坐标。</li>
+</ul>
 
     </div>
 
@@ -265,20 +294,25 @@ ggsave(p.map,
       
       <a class="hig-nav-card" href="/article/uniprot/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">本地构建UniProt数据库进行blast比对</span>
+        <span class="hig-nav-card-title">本地构建 UniProt 数据库进行 BLAST 比对</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/itoltoolkit/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">iTOL辅助R包itol.toolkit学习笔记</span>
+        <span class="hig-nav-card-title">iTOL 辅助 R 包 itol.toolkit 学习笔记</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E8%A1%8C%E6%94%BF%E5%8C%BA%E5%88%92%E8%BE%B9%E7%95%8C%E5%B9%B6%E7%BB%98%E5%88%B6%E5%9F%BA%E7%A1%80%E5%9C%B0%E5%9B%BE"><span class="toc-text">获取行政区划边界并绘制基础地图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%A0%E5%8A%A0%E9%87%87%E6%A0%B7%E7%82%B9%E7%BB%8F%E7%BA%AC%E5%BA%A6%E4%B8%8E%E6%A0%B7%E6%9C%AC%E9%87%8F"><span class="toc-text">叠加采样点经纬度与样本量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%A6%81%E7%82%B9%E4%B8%8E%E5%B8%B8%E8%A7%81%E8%B0%83%E6%95%B4"><span class="toc-text">使用要点与常见调整</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -335,7 +369,7 @@ ggsave(p.map,
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

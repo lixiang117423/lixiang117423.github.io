@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>ggmotif的使用 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="激发我开发这个R包的原因是在许做基因家族分析中的 motif 分析的时候总是找不到趁手的工具去可视化相关的结果，要么是在线网站，要么是别人开发的工具，网页版工具怕哪天就跑路了，别人的工具想要个性化比较困难。那，就自己写一个吧。 R包下载安装： meme 输出的结果主要是 XML…">
+  <title>ggmotif 的使用：MEME 基序结果提取与可视化 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对基因家族分析中 MEME 基序可视化定制困难的问题，介绍 R 包 ggmotif 的安装与用法，包括从 XML 与 txt 文件提取基序位置和序列信息、绘制序列标识图，以及结合 ggtree 联动展示进化树与基序分布。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -167,11 +167,13 @@
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
-      <a href="/">← 返回首页</a>
+      <a href="/">首页</a>
+      <span aria-hidden="true">›</span>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">ggmotif的使用</h1>
+    <h1 class="hig-article-title">ggmotif 的使用：MEME 基序结果提取与可视化</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -181,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        347 字
+        384 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -193,6 +195,18 @@
       </span>
     </div>
 
+    
+    <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggmotif/">#ggmotif</a>
+      
+      <a class="hig-tag-mini" href="/tags/MEME/">#MEME</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E5%88%86%E6%9E%90/">#基因家族分析</a>
+      
+    </div>
     
 
     
@@ -202,54 +216,52 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8EXML%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E7%BB%98%E5%9B%BE"><span class="toc-text">从XML文件提取结果并绘图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8Etxt%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E8%BF%9B%E8%A1%8C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">从txt文件提取结果并进行可视化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8Eggtree%E8%81%94%E7%94%A8"><span class="toc-text">与ggtree联用</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96-MEME-%E7%BB%93%E6%9E%9C%E5%B9%B6%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">提取 MEME 结果并可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E-XML-%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E7%BB%98%E5%9B%BE"><span class="toc-text">从 XML 文件提取结果并绘图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E-txt-%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E7%BB%98%E5%9B%BE"><span class="toc-text">从 txt 文件提取结果并绘图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E-ggtree-%E8%81%94%E7%94%A8"><span class="toc-text">与 ggtree 联用</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>激发我开发这个R包的原因是在许做基因家族分析中的<code>motif</code>分析的时候总是找不到趁手的工具去可视化相关的结果，要么是在线网站，要么是别人开发的工具，网页版工具怕哪天就跑路了，别人的工具想要个性化比较困难。那，就自己写一个吧。</p>
-<p>R包下载安装：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">install.packages("ggmotif")
+      <p>在基因家族分析中，使用 MEME 完成基序（motif）识别后，常规可视化往往依赖在线网页工具或第三方脚本，不仅存在在线服务停运的风险，也难以灵活调整图表样式。<code>ggmotif</code> 是为此开发的 R 包，可直接解析 MEME 的输出文件，用于提取基序信息、绘制位置分布图以及与系统发育树联动展示。</p>
+<h2 id="安装"><a class="header-anchor" href="#安装">¶</a>安装</h2>
+<p><code>ggmotif</code> 可通过 CRAN 直接安装，也可以从 GitHub 获取版本：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">"ggmotif"</span><span class="token punctuation">)</span>
 
-# 或者
-devtools::install_github("lixiang117423/ggmotif")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><code>meme</code>输出的结果主要是<code>XML</code>格式和<code>txt</code>格式的文件，需要的结果就在这两个文件里面。</p>
-<h3 id="从XML文件提取结果并绘图"><a class="header-anchor" href="#从XML文件提取结果并绘图">¶</a>从XML文件提取结果并绘图</h3>
-<p><code>motif</code>在序列上的位置结果存放在<code>XML</code>格式的文件中，运行下面的代码便可以将结果转换成数据框格式并进行可视化。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">filepath &lt;- system.file("examples", "meme.xml", package="ggmotif")
-motif_extract &lt;- getMotifFromXML(XMLfile = filepath)
-motif_plot &lt;- motif_location(data = motif_extract)
+<span class="token comment"># 或者</span>
+devtools<span class="token operator">::</span>install_github<span class="token punctuation">(</span><span class="token string">"lixiang117423/ggmotif"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="提取-MEME-结果并可视化"><a class="header-anchor" href="#提取-MEME-结果并可视化">¶</a>提取 MEME 结果并可视化</h2>
+<p>MEME 的核心输出主要包含 <code>XML</code> 和 <code>txt</code> 两类文件，分别记录基序在序列上的位置信息与各基序对应的具体序列。</p>
+<h3 id="从-XML-文件提取结果并绘图"><a class="header-anchor" href="#从-XML-文件提取结果并绘图">¶</a>从 XML 文件提取结果并绘图</h3>
+<p>基序在序列上的位置结果存放在 <code>XML</code> 格式文件中。使用 <code>getMotifFromXML()</code> 将其转换为数据框格式后，即可通过 <code>motif_location()</code> 进行可视化：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">filepath <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"examples"</span><span class="token punctuation">,</span> <span class="token string">"meme.xml"</span><span class="token punctuation">,</span> package<span class="token operator">=</span><span class="token string">"ggmotif"</span><span class="token punctuation">)</span>
+motif_extract <span class="token operator">&lt;-</span> getMotifFromXML<span class="token punctuation">(</span>XMLfile <span class="token operator">=</span> filepath<span class="token punctuation">)</span>
+motif_plot <span class="token operator">&lt;-</span> motif_location<span class="token punctuation">(</span>data <span class="token operator">=</span> motif_extract<span class="token punctuation">)</span>
 motif_plot<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="从txt文件提取结果并进行可视化"><a class="header-anchor" href="#从txt文件提取结果并进行可视化">¶</a>从txt文件提取结果并进行可视化</h3>
-<p>每个<code>motif</code>的序列是存放在<code>txt</code>文件中的，运行下方的代码便能结果转换成数据框格式并进行绘图。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(tidyverse)
+<h3 id="从-txt-文件提取结果并绘图"><a class="header-anchor" href="#从-txt-文件提取结果并绘图">¶</a>从 txt 文件提取结果并绘图</h3>
+<p>每个基序的序列信息存放在 <code>txt</code> 格式文件中。通过 <code>getMotifFromTxt()</code> 读取并整理为数据框后，可按基序编号筛选对应序列，并结合 <code>ggseqlogo</code> 绘制序列标识图（sequence logo）：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
 
-filepath &lt;- system.file("examples", "meme.txt", package = "ggmotif")
-motif_extract &lt;- getMotifFromTxt(data = filepath)
+filepath <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"examples"</span><span class="token punctuation">,</span> <span class="token string">"meme.txt"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"ggmotif"</span><span class="token punctuation">)</span>
+motif_extract <span class="token operator">&lt;-</span> getMotifFromTxt<span class="token punctuation">(</span>data <span class="token operator">=</span> filepath<span class="token punctuation">)</span>
 
-motif_extract %&gt;% 
-  dplyr::filter(motif.num == 'Motif.1') %&gt;% 
-  dplyr::select(input.seq.motif) %&gt;% 
-  ggseqlogo::ggseqlogo() +
-  theme_classic()
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="与ggtree联用"><a class="header-anchor" href="#与ggtree联用">¶</a>与<code>ggtree</code>联用</h3>
-<p>有时候会对序列构建进化树展示进化关系，<code>ggmotif</code>中的函数能够以输入的进化树文件为基础，把输出的<code>motif</code>在序列上的位置与进化树上的位置进行匹配，便能够与<code>ggtree</code>联用在一个图上展示进化树和<code>motif</code>在序列上的位置。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">filepath &lt;- system.file("examples", "meme.xml", package="ggmotif")
-treepath &lt;- system.file("examples", "tree.nwk", package="ggmotif")
-motif_extract &lt;- getMotifFromXML(XMLfile = filepath)
-motif_plot_with_tree &lt;- motif_with_tree(data = motif_extract, tree = treepath)
+motif_extract <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>motif.num <span class="token operator">==</span> <span class="token string">'Motif.1'</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>input.seq.motif<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  ggseqlogo<span class="token operator">::</span>ggseqlogo<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_classic<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="与-ggtree-联用"><a class="header-anchor" href="#与-ggtree-联用">¶</a>与 <code>ggtree</code> 联用</h2>
+<p>构建系统发育树以展示序列间的进化关系时，<code>motif_with_tree()</code> 可依据输入的进化树文件，将基序在序列上的位置与进化树节点进行匹配，随后配合 <code>ggtree</code> 与 <code>aplot</code> 在同一图中联动展示进化树和基序分布：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">filepath <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"examples"</span><span class="token punctuation">,</span> <span class="token string">"meme.xml"</span><span class="token punctuation">,</span> package<span class="token operator">=</span><span class="token string">"ggmotif"</span><span class="token punctuation">)</span>
+treepath <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"examples"</span><span class="token punctuation">,</span> <span class="token string">"tree.nwk"</span><span class="token punctuation">,</span> package<span class="token operator">=</span><span class="token string">"ggmotif"</span><span class="token punctuation">)</span>
+motif_extract <span class="token operator">&lt;-</span> getMotifFromXML<span class="token punctuation">(</span>XMLfile <span class="token operator">=</span> filepath<span class="token punctuation">)</span>
+motif_plot_with_tree <span class="token operator">&lt;-</span> motif_with_tree<span class="token punctuation">(</span>data <span class="token operator">=</span> motif_extract<span class="token punctuation">,</span> tree <span class="token operator">=</span> treepath<span class="token punctuation">)</span>
 
-p.tree = ape::read.tree(treepath) %&gt;% 
-  ggtree::ggtree() +
-  ggtree::geom_tiplab()
+p.tree <span class="token operator">=</span> ape<span class="token operator">::</span>read.tree<span class="token punctuation">(</span>treepath<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  ggtree<span class="token operator">::</span>ggtree<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  ggtree<span class="token operator">::</span>geom_tiplab<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-p.tree  %&gt;% 
-  aplot::insert_right(motif_plot_with_tree, width = 0.8)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+p.tree  <span class="token percent-operator operator">%&gt;%</span> 
+  aplot<span class="token operator">::</span>insert_right<span class="token punctuation">(</span>motif_plot_with_tree<span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">0.8</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -273,16 +285,16 @@ p.tree  %&gt;%
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/bioinfdatabase/">
+      <a class="hig-nav-card" href="/article/genefamily/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">生物信息学数据库</span>
+        <span class="hig-nav-card-title">基因家族生物信息学分析全流程</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/ubuntushiny/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu搭建shiny-server</span>
+        <span class="hig-nav-card-title">Ubuntu 搭建 Shiny Server 与常见部署排错指南</span>
       </a>
       
     </nav>
@@ -292,7 +304,7 @@ p.tree  %&gt;%
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8EXML%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E7%BB%98%E5%9B%BE"><span class="toc-text">从XML文件提取结果并绘图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8Etxt%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E8%BF%9B%E8%A1%8C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">从txt文件提取结果并进行可视化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8Eggtree%E8%81%94%E7%94%A8"><span class="toc-text">与ggtree联用</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96-MEME-%E7%BB%93%E6%9E%9C%E5%B9%B6%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">提取 MEME 结果并可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E-XML-%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E7%BB%98%E5%9B%BE"><span class="toc-text">从 XML 文件提取结果并绘图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E-txt-%E6%96%87%E4%BB%B6%E6%8F%90%E5%8F%96%E7%BB%93%E6%9E%9C%E5%B9%B6%E7%BB%98%E5%9B%BE"><span class="toc-text">从 txt 文件提取结果并绘图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E-ggtree-%E8%81%94%E7%94%A8"><span class="toc-text">与 ggtree 联用</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -350,7 +362,7 @@ p.tree  %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

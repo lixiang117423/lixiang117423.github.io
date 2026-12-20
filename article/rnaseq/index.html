@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>RNA-Seq自动化脚本 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="好的，遵命。这里是拆分后的中文和英文两个独立的 README.md 文件。 中文版本 使用方法 基本命令 参数说明 参数 简写 说明 是否必需 --genome -g 基因组参考序列 FASTA 文件路径。 是 --gtf -f 基因注释 GTF 文件路径。 是 --input…">
+  <title>RNA-Seq 自动化分析脚本使用指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文整理 run_rnaseq.py RNA-Seq 自动化分析脚本的中英文使用说明，涵盖命令行参数、FASTQ 目录与样本表两种输入模式、常见运行示例、FPKM/TPM 汇总输出结构及 Python API 调用方式。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">RNA-Seq自动化脚本</h1>
+    <h1 class="hig-article-title">RNA-Seq 自动化分析脚本使用指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        874 字
+        1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,7 +198,13 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
+      
+      <a class="hig-tag-mini" href="/tags/RNA-Seq/">#RNA-Seq</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84/">#转录组</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E8%84%9A%E6%9C%AC/">#自动化脚本</a>
       
     </div>
     
@@ -210,15 +216,15 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%AD%E6%96%87%E7%89%88%E6%9C%AC"><span class="toc-text">中文版本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">使用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E5%91%BD%E4%BB%A4"><span class="toc-text">基本命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">参数说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-FASTQ-%E7%9B%AE%E5%BD%95%E6%A8%A1%E5%BC%8F"><span class="toc-text">1. FASTQ 目录模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E6%96%87%E4%BB%B6%E6%A8%A1%E5%BC%8F"><span class="toc-text">2. 样本信息文件模式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">使用示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-1-%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95-%E8%87%AA%E5%8A%A8%E6%89%AB%E6%8F%8F%E7%9B%AE%E5%BD%95"><span class="toc-text">示例 1: 基本用法 (自动扫描目录)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-2-%E6%8C%87%E5%AE%9A%E7%BA%BF%E7%A8%8B%E6%95%B0%E5%92%8C%E6%96%87%E4%BB%B6%E6%A8%A1%E5%BC%8F"><span class="toc-text">示例 2: 指定线程数和文件模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-3-%E4%BD%BF%E7%94%A8%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E6%96%87%E4%BB%B6%E5%B9%B6%E5%88%A0%E9%99%A4BAM%E6%96%87%E4%BB%B6"><span class="toc-text">示例 3: 使用样本信息文件并删除BAM文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84"><span class="toc-text">输出文件结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6"><span class="toc-text">主要结果文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python-API-%E7%94%A8%E6%B3%95"><span class="toc-text">Python API 用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#English-Version"><span class="toc-text">English Version</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Usage"><span class="toc-text">Usage</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Basic-Command"><span class="toc-text">Basic Command</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Parameters"><span class="toc-text">Parameters</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Input-Formats"><span class="toc-text">Input Formats</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-FASTQ-Directory-Mode"><span class="toc-text">1. FASTQ Directory Mode</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-Sample-Sheet-Mode"><span class="toc-text">2. Sample Sheet Mode</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Examples"><span class="toc-text">Examples</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Example-1-Basic-Usage-Auto-scan-Directory"><span class="toc-text">Example 1: Basic Usage (Auto-scan Directory)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Example-2-Specify-Threads-and-File-Pattern"><span class="toc-text">Example 2: Specify Threads and File Pattern</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Example-3-Use-Sample-Sheet-and-Remove-BAM-files"><span class="toc-text">Example 3: Use Sample Sheet and Remove BAM files</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Output-File-Structure"><span class="toc-text">Output File Structure</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Key-Result-Files"><span class="toc-text">Key Result Files</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python-API-Usage"><span class="toc-text">Python API Usage</span></a></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AD%E6%96%87%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">中文使用说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88"><span class="toc-text">流程概览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E7%94%A8%E6%B3%95"><span class="toc-text">命令行用法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E5%91%BD%E4%BB%A4"><span class="toc-text">基本命令</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">参数说明</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入数据格式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-FASTQ-%E7%9B%AE%E5%BD%95%E6%A8%A1%E5%BC%8F"><span class="toc-text">1. FASTQ 目录模式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E8%A1%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">2. 样本信息表模式</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%A4%BA%E4%BE%8B"><span class="toc-text">运行示例</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-1%EF%BC%9A%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95%EF%BC%88%E8%87%AA%E5%8A%A8%E6%89%AB%E6%8F%8F%E7%9B%AE%E5%BD%95%EF%BC%89"><span class="toc-text">示例 1：基本用法（自动扫描目录）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-2%EF%BC%9A%E6%8C%87%E5%AE%9A%E7%BA%BF%E7%A8%8B%E6%95%B0%E4%B8%8E%E6%96%87%E4%BB%B6%E5%91%BD%E5%90%8D%E6%A8%A1%E5%BC%8F"><span class="toc-text">示例 2：指定线程数与文件命名模式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-3%EF%BC%9A%E4%BD%BF%E7%94%A8%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E8%A1%A8%E5%B9%B6%E6%B8%85%E7%90%86%E4%B8%AD%E9%97%B4-BAM-%E6%96%87%E4%BB%B6"><span class="toc-text">示例 3：使用样本信息表并清理中间 BAM 文件</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84"><span class="toc-text">输出文件结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6"><span class="toc-text">主要结果文件</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Python-API-%E8%B0%83%E7%94%A8"><span class="toc-text">Python API 调用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#English-Documentation"><span class="toc-text">English Documentation</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Overview"><span class="toc-text">Overview</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Usage"><span class="toc-text">Usage</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Basic-Command"><span class="toc-text">Basic Command</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Parameters"><span class="toc-text">Parameters</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Input-Formats"><span class="toc-text">Input Formats</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-FASTQ-Directory-Mode"><span class="toc-text">1. FASTQ Directory Mode</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-Sample-Sheet-Mode"><span class="toc-text">2. Sample Sheet Mode</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Examples"><span class="toc-text">Examples</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Example-1-Basic-Usage-Auto-scan-Directory"><span class="toc-text">Example 1: Basic Usage (Auto-scan Directory)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Example-2-Specify-Threads-and-File-Pattern"><span class="toc-text">Example 2: Specify Threads and File Pattern</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Example-3-Use-Sample-Sheet-and-Remove-BAM-Files"><span class="toc-text">Example 3: Use Sample Sheet and Remove BAM Files</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Output-File-Structure"><span class="toc-text">Output File Structure</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Key-Result-Files"><span class="toc-text">Key Result Files</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Python-API-Usage"><span class="toc-text">Python API Usage</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>好的，遵命。这里是拆分后的中文和英文两个独立的 <code>README.md</code> 文件。</p>
-<hr>
-<h3 id="中文版本"><a class="header-anchor" href="#中文版本">¶</a>中文版本</h3>
+      <p>本文提供批量转录组自动化流程脚本 <code>run_rnaseq.py</code> 的完整使用说明（含中文与英文版本），支持从原始双端 FASTQ 测序数据出发，完成参考基因组比对与基因/转录本表达量（FPKM 与 TPM）汇总输出。用户既可通过命令行参数一键调用，也可将其作为模块嵌入自定义 Python 分析流程。</p>
+<h2 id="中文使用说明"><a class="header-anchor" href="#中文使用说明">¶</a>中文使用说明</h2>
+<h3 id="流程概览"><a class="header-anchor" href="#流程概览">¶</a>流程概览</h3>
 <div class="hig-codeblock" data-lang="Markdown"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Markdown</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-markdown" data-language="markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> RNA-seq 分析流程</span>
 
 这是一个基于 HISAT2 和 StringTie 的自动化 RNA-seq 分析流程。它封装了从原始 FASTQ 文件到最终表达矩阵生成的完整步骤，旨在提供一个简单、高效且可重复的分析体验。
@@ -248,10 +254,10 @@
 ```bash
 conda create -n rnaseq-env -c bioconda hisat2 stringtie samtools pandas
 conda activate rnaseq-env<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="使用方法"><a class="header-anchor" href="#使用方法">¶</a>使用方法</h2>
-<h3 id="基本命令"><a class="header-anchor" href="#基本命令">¶</a>基本命令</h3>
+<h3 id="命令行用法"><a class="header-anchor" href="#命令行用法">¶</a>命令行用法</h3>
+<h4 id="基本命令"><a class="header-anchor" href="#基本命令">¶</a>基本命令</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token parameter variable">-g</span> <span class="token operator">&lt;</span>genome.fa<span class="token operator">&gt;</span> <span class="token parameter variable">-f</span> <span class="token operator">&lt;</span>genes.gtf<span class="token operator">&gt;</span> <span class="token parameter variable">-i</span> <span class="token operator">&lt;</span>input_path<span class="token operator">&gt;</span> <span class="token parameter variable">-o</span> <span class="token operator">&lt;</span>output_dir<span class="token operator">&gt;</span> <span class="token punctuation">[</span>OPTIONS<span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="参数说明"><a class="header-anchor" href="#参数说明">¶</a>参数说明</h3>
+<h4 id="参数说明"><a class="header-anchor" href="#参数说明">¶</a>参数说明</h4>
 <div class="hig-table-wrap"><table>
 <thead>
 <tr>
@@ -265,73 +271,70 @@ conda activate rnaseq-env<span aria-hidden="true" class="line-numbers-rows"><spa
 <tr>
 <td style="text-align:left"><code>--genome</code></td>
 <td style="text-align:left"><code>-g</code></td>
-<td style="text-align:left">基因组参考序列 FASTA 文件路径。</td>
+<td style="text-align:left">参考基因组 FASTA 序列文件路径</td>
 <td style="text-align:left">是</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--gtf</code></td>
 <td style="text-align:left"><code>-f</code></td>
-<td style="text-align:left">基因注释 GTF 文件路径。</td>
+<td style="text-align:left">基因结构注释 GTF 文件路径</td>
 <td style="text-align:left">是</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--input</code></td>
 <td style="text-align:left"><code>-i</code></td>
-<td style="text-align:left">输入路径。可以是包含 FASTQ 文件的目录，或是一个样本信息文件。</td>
+<td style="text-align:left">输入路径，支持包含 FASTQ 文件的目录或制表符分隔的样本信息表</td>
 <td style="text-align:left">是</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--output</code></td>
 <td style="text-align:left"><code>-o</code></td>
-<td style="text-align:left">输出结果的目录。</td>
+<td style="text-align:left">分析结果输出目录</td>
 <td style="text-align:left">是</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--pattern</code></td>
 <td style="text-align:left"><code>-p</code></td>
-<td style="text-align:left"><strong>[可选]</strong> FASTQ 文件命名模式，<code>*</code> 代表样本名。例如 <code>"*_R1.fq.gz"</code>。如果未提供，脚本会自动识别常见模式。</td>
+<td style="text-align:left">FASTQ 文件命名匹配模式，使用 <code>*</code> 作为样本名通配符（如 <code>"*_R1.fq.gz"</code>）；未指定时自动识别常见命名后缀</td>
 <td style="text-align:left">否</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--remove</code></td>
 <td style="text-align:left"><code>-r</code></td>
-<td style="text-align:left"><strong>[可选]</strong> 是否在处理完成后删除中间的 BAM 文件以节省空间。可选值为 <code>yes</code> 或 <code>no</code>。默认为 <code>no</code>。</td>
+<td style="text-align:left">分析完成后是否删除中间 BAM 文件以节省磁盘空间，可选 <code>yes</code> 或 <code>no</code>（默认 <code>no</code>）</td>
 <td style="text-align:left">否</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--threads</code></td>
 <td style="text-align:left"><code>-t</code></td>
-<td style="text-align:left"><strong>[可选]</strong> 使用的线程数。默认为 <code>8</code>。</td>
+<td style="text-align:left">并行计算线程数（默认 <code>8</code>）</td>
 <td style="text-align:left">否</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="输入格式"><a class="header-anchor" href="#输入格式">¶</a>输入格式</h2>
-<h3 id="1-FASTQ-目录模式"><a class="header-anchor" href="#1-FASTQ-目录模式">¶</a>1. FASTQ 目录模式</h3>
-<p>当 <code>-i</code> 参数提供的是一个目录时，脚本会自动扫描该目录以查找配对的 FASTQ 文件。</p>
-<p><strong>目录结构示例:</strong></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">fastq_data/
+<h3 id="输入数据格式"><a class="header-anchor" href="#输入数据格式">¶</a>输入数据格式</h3>
+<h4 id="1-FASTQ-目录模式"><a class="header-anchor" href="#1-FASTQ-目录模式">¶</a>1. FASTQ 目录模式</h4>
+<p>当 <code>-i</code> 传入目录路径时，脚本会自动递归或扫描该目录下的配对 FASTQ 文件，默认兼容 <code>_1/_2</code>、<code>_R1/_R2</code> 等常见双端测序命名后缀；若文件命名较为特殊，可通过 <code>--pattern</code> 参数显式指定。</p>
+<p>目录结构示例：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">fastq_data/
 ├── sampleA_1.fq.gz
 ├── sampleA_2.fq.gz
 ├── sampleB_1.fq.gz
 └── sampleB_2.fq.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>脚本默认会识别 <code>_1/_2</code>, <code>_R1/_R2</code> 等常见后缀。如果您的文件名不符合这些模式，请使用 <code>--pattern</code> 参数。</p>
-<h3 id="2-样本信息文件模式"><a class="header-anchor" href="#2-样本信息文件模式">¶</a>2. 样本信息文件模式</h3>
-<p>当 <code>-i</code> 参数提供的是一个文件时，脚本会将其解析为样本信息表。这对于文件分布在不同位置或命名复杂的情况非常有用。</p>
-<p><strong>文件格式 (制表符分隔):</strong></p>
-<p><code>sample_name&lt;TAB&gt;path/to/read1.fq.gz&lt;TAB&gt;path/to/read2.fq.gz</code></p>
-<p><strong><code>samples.txt</code> 示例:</strong></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sample_A	/path/to/data1/A_read1.fastq.gz	/path/to/data1/A_read2.fastq.gz
+<h4 id="2-样本信息表模式"><a class="header-anchor" href="#2-样本信息表模式">¶</a>2. 样本信息表模式</h4>
+<p>当测序文件分散存储于多个路径或样本命名规则不统一时，可将 <code>-i</code> 指定为制表符（Tab）分隔的文本清单文件，每行按 <code>sample_name&lt;TAB&gt;path/to/read1.fq.gz&lt;TAB&gt;path/to/read2.fq.gz</code> 格式组织。</p>
+<p><code>samples.txt</code> 示例：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">sample_A	/path/to/data1/A_read1.fastq.gz	/path/to/data1/A_read2.fastq.gz
 sample_B	/path/to/data2/B.R1.fq.gz	/path/to/data2/B.R2.fq.gz
 control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="使用示例"><a class="header-anchor" href="#使用示例">¶</a>使用示例</h2>
-<h3 id="示例-1-基本用法-自动扫描目录"><a class="header-anchor" href="#示例-1-基本用法-自动扫描目录">¶</a>示例 1: 基本用法 (自动扫描目录)</h3>
+<h3 id="运行示例"><a class="header-anchor" href="#运行示例">¶</a>运行示例</h3>
+<h4 id="示例-1：基本用法（自动扫描目录）"><a class="header-anchor" href="#示例-1：基本用法（自动扫描目录）">¶</a>示例 1：基本用法（自动扫描目录）</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token punctuation">\</span>
     <span class="token parameter variable">-g</span> /data/genomes/human/hg38.fa <span class="token punctuation">\</span>
     <span class="token parameter variable">-f</span> /data/annotations/human/gencode.v40.annotation.gtf <span class="token punctuation">\</span>
     <span class="token parameter variable">-i</span> ./raw_fastq <span class="token punctuation">\</span>
     <span class="token parameter variable">-o</span> ./rnaseq_results<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="示例-2-指定线程数和文件模式"><a class="header-anchor" href="#示例-2-指定线程数和文件模式">¶</a>示例 2: 指定线程数和文件模式</h3>
+<h4 id="示例-2：指定线程数与文件命名模式"><a class="header-anchor" href="#示例-2：指定线程数与文件命名模式">¶</a>示例 2：指定线程数与文件命名模式</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token punctuation">\</span>
     <span class="token parameter variable">-g</span> hg38.fa <span class="token punctuation">\</span>
     <span class="token parameter variable">-f</span> gencode.gtf <span class="token punctuation">\</span>
@@ -339,16 +342,16 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
     <span class="token parameter variable">-o</span> ./results <span class="token punctuation">\</span>
     <span class="token parameter variable">-t</span> <span class="token number">16</span> <span class="token punctuation">\</span>
     <span class="token parameter variable">-p</span> <span class="token string">"*_R1.fastq.gz"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="示例-3-使用样本信息文件并删除BAM文件"><a class="header-anchor" href="#示例-3-使用样本信息文件并删除BAM文件">¶</a>示例 3: 使用样本信息文件并删除BAM文件</h3>
+<h4 id="示例-3：使用样本信息表并清理中间-BAM-文件"><a class="header-anchor" href="#示例-3：使用样本信息表并清理中间-BAM-文件">¶</a>示例 3：使用样本信息表并清理中间 BAM 文件</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token punctuation">\</span>
     <span class="token parameter variable">-g</span> hg38.fa <span class="token punctuation">\</span>
     <span class="token parameter variable">-f</span> gencode.gtf <span class="token punctuation">\</span>
     <span class="token parameter variable">-i</span> samples.txt <span class="token punctuation">\</span>
     <span class="token parameter variable">-o</span> ./results_from_sheet <span class="token punctuation">\</span>
     <span class="token parameter variable">-r</span> <span class="token function">yes</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="输出文件结构"><a class="header-anchor" href="#输出文件结构">¶</a>输出文件结构</h2>
-<p>分析完成后，输出目录的结构如下：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">rnaseq_results/
+<h3 id="输出文件结构"><a class="header-anchor" href="#输出文件结构">¶</a>输出文件结构</h3>
+<p>流程运行完成后，输出目录会按样本与汇总结果分目录组织：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">rnaseq_results/
 ├── sampleA.sorted.bam         # (如果--remove=no) 比对后的BAM文件
 ├── sampleB.sorted.bam         # ...
 │
@@ -363,13 +366,13 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
 ├── all.fpkm.tpm.txt           # **[主要结果]** 合并所有样本的表达矩阵
 ├── rnaseq_analysis.log        # 详细的运行日志文件
 └── rnaseq_summary.txt         # 分析总结报告<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="主要结果文件"><a class="header-anchor" href="#主要结果文件">¶</a>主要结果文件</h3>
+<h4 id="主要结果文件"><a class="header-anchor" href="#主要结果文件">¶</a>主要结果文件</h4>
 <ul>
-<li><code>all.fpkm.tpm.txt</code>: 一个制表符分隔的文件，包含了所有样本中每个转录本的 FPKM 和 TPM 值，格式清晰，可直接用于下游差异表达分析。</li>
-<li><code>rnaseq_summary.txt</code>: 一个简明的文本报告，总结了本次分析使用的输入文件、参数和样本信息。</li>
+<li><code>all.fpkm.tpm.txt</code>：制表符分隔的表达矩阵汇总表，包含全部样本中每个转录本的 FPKM（每千碱基转录本每百万映射片段数）和 TPM（每百万转录本数）定量结果，可直接导入下游差异表达或共表达分析流程。</li>
+<li><code>rnaseq_summary.txt</code>：运行摘要报告，记录本次分析使用的参考文件、运行参数以及纳入计算的样本清单。</li>
 </ul>
-<h2 id="Python-API-用法"><a class="header-anchor" href="#Python-API-用法">¶</a>Python API 用法</h2>
-<p>您也可以将此流程作为库导入到您自己的 Python 脚本中。</p>
+<h3 id="Python-API-调用"><a class="header-anchor" href="#Python-API-调用">¶</a>Python API 调用</h3>
+<p>除命令行调用外，也可直接在自有 Python 脚本中导入该流程模块执行批量定量分析：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> rnaseq <span class="token keyword">import</span> RNASeqAnalyzer<span class="token punctuation">,</span> RNASeqConfig
 
 <span class="token comment"># 运行分析</span>
@@ -391,7 +394,8 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
 <span class="token keyword">except</span> Exception <span class="token keyword">as</span> e<span class="token punctuation">:</span>
     <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"发生意外错误: </span><span class="token interpolation"><span class="token punctuation">{</span>e<span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <hr>
-<h3 id="English-Version"><a class="header-anchor" href="#English-Version">¶</a>English Version</h3>
+<h2 id="English-Documentation"><a class="header-anchor" href="#English-Documentation">¶</a>English Documentation</h2>
+<h3 id="Overview"><a class="header-anchor" href="#Overview">¶</a>Overview</h3>
 <div class="hig-codeblock" data-lang="Markdown"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Markdown</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-markdown" data-language="markdown"><code class="language-markdown"><span class="token title important"><span class="token punctuation">#</span> RNA-seq Analysis Pipeline</span>
 
 This is an automated RNA-seq analysis pipeline based on HISAT2 and StringTie. It encapsulates the complete workflow from raw FASTQ files to the final expression matrix, designed to provide a simple, efficient, and reproducible analysis experience.
@@ -421,10 +425,10 @@ You can easily install these dependencies using Conda:
 ```bash
 conda create -n rnaseq-env -c bioconda hisat2 stringtie samtools pandas
 conda activate rnaseq-env<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="Usage"><a class="header-anchor" href="#Usage">¶</a>Usage</h2>
-<h3 id="Basic-Command"><a class="header-anchor" href="#Basic-Command">¶</a>Basic Command</h3>
+<h3 id="Usage"><a class="header-anchor" href="#Usage">¶</a>Usage</h3>
+<h4 id="Basic-Command"><a class="header-anchor" href="#Basic-Command">¶</a>Basic Command</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token parameter variable">-g</span> <span class="token operator">&lt;</span>genome.fa<span class="token operator">&gt;</span> <span class="token parameter variable">-f</span> <span class="token operator">&lt;</span>genes.gtf<span class="token operator">&gt;</span> <span class="token parameter variable">-i</span> <span class="token operator">&lt;</span>input_path<span class="token operator">&gt;</span> <span class="token parameter variable">-o</span> <span class="token operator">&lt;</span>output_dir<span class="token operator">&gt;</span> <span class="token punctuation">[</span>OPTIONS<span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="Parameters"><a class="header-anchor" href="#Parameters">¶</a>Parameters</h3>
+<h4 id="Parameters"><a class="header-anchor" href="#Parameters">¶</a>Parameters</h4>
 <div class="hig-table-wrap"><table>
 <thead>
 <tr>
@@ -462,7 +466,7 @@ conda activate rnaseq-env<span aria-hidden="true" class="line-numbers-rows"><spa
 <tr>
 <td style="text-align:left"><code>--pattern</code></td>
 <td style="text-align:left"><code>-p</code></td>
-<td style="text-align:left"><strong>[Optional]</strong> FASTQ file naming pattern, where <code>*</code> is a wildcard for the sample name. E.g., <code>"*_R1.fq.gz"</code>. If not provided, common patterns are auto-detected.</td>
+<td style="text-align:left"><strong>[Optional]</strong> FASTQ file naming pattern, where <code>*</code> is a wildcard for the sample name (e.g., <code>"*_R1.fq.gz"</code>). If not provided, common patterns are auto-detected.</td>
 <td style="text-align:left">No</td>
 </tr>
 <tr>
@@ -479,32 +483,29 @@ conda activate rnaseq-env<span aria-hidden="true" class="line-numbers-rows"><spa
 </tr>
 </tbody>
 </table></div>
-<h2 id="Input-Formats"><a class="header-anchor" href="#Input-Formats">¶</a>Input Formats</h2>
-<h3 id="1-FASTQ-Directory-Mode"><a class="header-anchor" href="#1-FASTQ-Directory-Mode">¶</a>1. FASTQ Directory Mode</h3>
-<p>When the <code>-i</code> argument is a directory, the script automatically scans it for paired FASTQ files.</p>
-<p><strong>Example Directory Structure:</strong></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">fastq_data/
+<h3 id="Input-Formats"><a class="header-anchor" href="#Input-Formats">¶</a>Input Formats</h3>
+<h4 id="1-FASTQ-Directory-Mode"><a class="header-anchor" href="#1-FASTQ-Directory-Mode">¶</a>1. FASTQ Directory Mode</h4>
+<p>When the <code>-i</code> argument is a directory, the script automatically scans it for paired FASTQ files. Common suffixes such as <code>_1/_2</code> and <code>_R1/_R2</code> are recognized by default; use <code>--pattern</code> if your filenames follow a custom convention.</p>
+<p>Example directory structure:</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">fastq_data/
 ├── sampleA_1.fq.gz
 ├── sampleA_2.fq.gz
 ├── sampleB_1.fq.gz
 └── sampleB_2.fq.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>The script recognizes common suffixes like <code>_1/_2</code>, <code>_R1/_R2</code>, etc., by default. If your filenames do not follow these patterns, use the <code>--pattern</code> argument.</p>
-<h3 id="2-Sample-Sheet-Mode"><a class="header-anchor" href="#2-Sample-Sheet-Mode">¶</a>2. Sample Sheet Mode</h3>
-<p>When the <code>-i</code> argument is a file, it is parsed as a sample sheet. This is useful when files are in different locations or have complex names.</p>
-<p><strong>File Format (Tab-separated):</strong><br>
-<code>sample_name&lt;TAB&gt;path/to/read1.fq.gz&lt;TAB&gt;path/to/read2.fq.gz</code></p>
-<p><strong>Example <code>samples.txt</code>:</strong></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sample_A	/path/to/data1/A_read1.fastq.gz	/path/to/data1/A_read2.fastq.gz
+<h4 id="2-Sample-Sheet-Mode"><a class="header-anchor" href="#2-Sample-Sheet-Mode">¶</a>2. Sample Sheet Mode</h4>
+<p>When the <code>-i</code> argument is a file, it is parsed as a tab-separated sample sheet (<code>sample_name&lt;TAB&gt;path/to/read1.fq.gz&lt;TAB&gt;path/to/read2.fq.gz</code>), which is convenient when files reside across multiple directories or use heterogeneous naming conventions.</p>
+<p>Example <code>samples.txt</code>:</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">sample_A	/path/to/data1/A_read1.fastq.gz	/path/to/data1/A_read2.fastq.gz
 sample_B	/path/to/data2/B.R1.fq.gz	/path/to/data2/B.R2.fq.gz
 control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="Examples"><a class="header-anchor" href="#Examples">¶</a>Examples</h2>
-<h3 id="Example-1-Basic-Usage-Auto-scan-Directory"><a class="header-anchor" href="#Example-1-Basic-Usage-Auto-scan-Directory">¶</a>Example 1: Basic Usage (Auto-scan Directory)</h3>
+<h3 id="Examples"><a class="header-anchor" href="#Examples">¶</a>Examples</h3>
+<h4 id="Example-1-Basic-Usage-Auto-scan-Directory"><a class="header-anchor" href="#Example-1-Basic-Usage-Auto-scan-Directory">¶</a>Example 1: Basic Usage (Auto-scan Directory)</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token punctuation">\</span>
     <span class="token parameter variable">-g</span> /data/genomes/human/hg38.fa <span class="token punctuation">\</span>
     <span class="token parameter variable">-f</span> /data/annotations/human/gencode.v40.annotation.gtf <span class="token punctuation">\</span>
     <span class="token parameter variable">-i</span> ./raw_fastq <span class="token punctuation">\</span>
     <span class="token parameter variable">-o</span> ./rnaseq_results<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="Example-2-Specify-Threads-and-File-Pattern"><a class="header-anchor" href="#Example-2-Specify-Threads-and-File-Pattern">¶</a>Example 2: Specify Threads and File Pattern</h3>
+<h4 id="Example-2-Specify-Threads-and-File-Pattern"><a class="header-anchor" href="#Example-2-Specify-Threads-and-File-Pattern">¶</a>Example 2: Specify Threads and File Pattern</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token punctuation">\</span>
     <span class="token parameter variable">-g</span> hg38.fa <span class="token punctuation">\</span>
     <span class="token parameter variable">-f</span> gencode.gtf <span class="token punctuation">\</span>
@@ -512,16 +513,16 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
     <span class="token parameter variable">-o</span> ./results <span class="token punctuation">\</span>
     <span class="token parameter variable">-t</span> <span class="token number">16</span> <span class="token punctuation">\</span>
     <span class="token parameter variable">-p</span> <span class="token string">"*_R1.fastq.gz"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="Example-3-Use-Sample-Sheet-and-Remove-BAM-files"><a class="header-anchor" href="#Example-3-Use-Sample-Sheet-and-Remove-BAM-files">¶</a>Example 3: Use Sample Sheet and Remove BAM files</h3>
+<h4 id="Example-3-Use-Sample-Sheet-and-Remove-BAM-Files"><a class="header-anchor" href="#Example-3-Use-Sample-Sheet-and-Remove-BAM-Files">¶</a>Example 3: Use Sample Sheet and Remove BAM Files</h4>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python run_rnaseq.py <span class="token punctuation">\</span>
     <span class="token parameter variable">-g</span> hg38.fa <span class="token punctuation">\</span>
     <span class="token parameter variable">-f</span> gencode.gtf <span class="token punctuation">\</span>
     <span class="token parameter variable">-i</span> samples.txt <span class="token punctuation">\</span>
     <span class="token parameter variable">-o</span> ./results_from_sheet <span class="token punctuation">\</span>
     <span class="token parameter variable">-r</span> <span class="token function">yes</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="Output-File-Structure"><a class="header-anchor" href="#Output-File-Structure">¶</a>Output File Structure</h2>
-<p>After the analysis is complete, the output directory will be structured as follows:</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">rnaseq_results/
+<h3 id="Output-File-Structure"><a class="header-anchor" href="#Output-File-Structure">¶</a>Output File Structure</h3>
+<p>After the analysis finishes, the output directory is organized as follows:</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">rnaseq_results/
 ├── sampleA.sorted.bam         # Aligned BAM file (if --remove=no)
 ├── sampleB.sorted.bam         # ...
 │
@@ -536,13 +537,13 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
 ├── all.fpkm.tpm.txt           # **[MAIN RESULT]** Merged expression matrix
 ├── rnaseq_analysis.log        # Detailed run log file
 └── rnaseq_summary.txt         # Analysis summary report<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="Key-Result-Files"><a class="header-anchor" href="#Key-Result-Files">¶</a>Key Result Files</h3>
+<h4 id="Key-Result-Files"><a class="header-anchor" href="#Key-Result-Files">¶</a>Key Result Files</h4>
 <ul>
-<li><code>all.fpkm.tpm.txt</code>: A tab-separated file containing FPKM and TPM values for every transcript across all samples, ready for downstream differential expression analysis.</li>
-<li><code>rnaseq_summary.txt</code>: A concise text report summarizing the input files, parameters, and sample information used in the analysis.</li>
+<li><code>all.fpkm.tpm.txt</code>: A tab-separated expression matrix containing FPKM and TPM values for every transcript across all samples, formatted for downstream differential expression analysis.</li>
+<li><code>rnaseq_summary.txt</code>: A concise text report summarizing the input files, runtime parameters, and sample metadata used in the run.</li>
 </ul>
-<h2 id="Python-API-Usage"><a class="header-anchor" href="#Python-API-Usage">¶</a>Python API Usage</h2>
-<p>You can also import this pipeline as a library into your own Python scripts.</p>
+<h3 id="Python-API-Usage"><a class="header-anchor" href="#Python-API-Usage">¶</a>Python API Usage</h3>
+<p>You can also import this pipeline as a library into your own Python scripts:</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> rnaseq <span class="token keyword">import</span> RNASeqAnalyzer<span class="token punctuation">,</span> RNASeqConfig
 
 <span class="token comment"># Run the analysis</span>
@@ -586,16 +587,16 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/null/">
+      <a class="hig-nav-card" href="/article/run_fastp/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">从VCF文件提取单倍型信息都脚本</span>
+        <span class="hig-nav-card-title">使用 biopytools 批量运行 fastp 进行 FASTQ 质控</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/gemma/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Gemma自动化脚本</span>
+        <span class="hig-nav-card-title">GEMMA 自动化 GWAS 分析脚本</span>
       </a>
       
     </nav>
@@ -605,7 +606,7 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%AD%E6%96%87%E7%89%88%E6%9C%AC"><span class="toc-text">中文版本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">使用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E5%91%BD%E4%BB%A4"><span class="toc-text">基本命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">参数说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-FASTQ-%E7%9B%AE%E5%BD%95%E6%A8%A1%E5%BC%8F"><span class="toc-text">1. FASTQ 目录模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E6%96%87%E4%BB%B6%E6%A8%A1%E5%BC%8F"><span class="toc-text">2. 样本信息文件模式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">使用示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-1-%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95-%E8%87%AA%E5%8A%A8%E6%89%AB%E6%8F%8F%E7%9B%AE%E5%BD%95"><span class="toc-text">示例 1: 基本用法 (自动扫描目录)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-2-%E6%8C%87%E5%AE%9A%E7%BA%BF%E7%A8%8B%E6%95%B0%E5%92%8C%E6%96%87%E4%BB%B6%E6%A8%A1%E5%BC%8F"><span class="toc-text">示例 2: 指定线程数和文件模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-3-%E4%BD%BF%E7%94%A8%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E6%96%87%E4%BB%B6%E5%B9%B6%E5%88%A0%E9%99%A4BAM%E6%96%87%E4%BB%B6"><span class="toc-text">示例 3: 使用样本信息文件并删除BAM文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84"><span class="toc-text">输出文件结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6"><span class="toc-text">主要结果文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python-API-%E7%94%A8%E6%B3%95"><span class="toc-text">Python API 用法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#English-Version"><span class="toc-text">English Version</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Usage"><span class="toc-text">Usage</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Basic-Command"><span class="toc-text">Basic Command</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Parameters"><span class="toc-text">Parameters</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Input-Formats"><span class="toc-text">Input Formats</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-FASTQ-Directory-Mode"><span class="toc-text">1. FASTQ Directory Mode</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-Sample-Sheet-Mode"><span class="toc-text">2. Sample Sheet Mode</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Examples"><span class="toc-text">Examples</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Example-1-Basic-Usage-Auto-scan-Directory"><span class="toc-text">Example 1: Basic Usage (Auto-scan Directory)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Example-2-Specify-Threads-and-File-Pattern"><span class="toc-text">Example 2: Specify Threads and File Pattern</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Example-3-Use-Sample-Sheet-and-Remove-BAM-files"><span class="toc-text">Example 3: Use Sample Sheet and Remove BAM files</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Output-File-Structure"><span class="toc-text">Output File Structure</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Key-Result-Files"><span class="toc-text">Key Result Files</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Python-API-Usage"><span class="toc-text">Python API Usage</span></a></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AD%E6%96%87%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">中文使用说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88"><span class="toc-text">流程概览</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E7%94%A8%E6%B3%95"><span class="toc-text">命令行用法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E5%91%BD%E4%BB%A4"><span class="toc-text">基本命令</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">参数说明</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入数据格式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-FASTQ-%E7%9B%AE%E5%BD%95%E6%A8%A1%E5%BC%8F"><span class="toc-text">1. FASTQ 目录模式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E8%A1%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">2. 样本信息表模式</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%A4%BA%E4%BE%8B"><span class="toc-text">运行示例</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-1%EF%BC%9A%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95%EF%BC%88%E8%87%AA%E5%8A%A8%E6%89%AB%E6%8F%8F%E7%9B%AE%E5%BD%95%EF%BC%89"><span class="toc-text">示例 1：基本用法（自动扫描目录）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-2%EF%BC%9A%E6%8C%87%E5%AE%9A%E7%BA%BF%E7%A8%8B%E6%95%B0%E4%B8%8E%E6%96%87%E4%BB%B6%E5%91%BD%E5%90%8D%E6%A8%A1%E5%BC%8F"><span class="toc-text">示例 2：指定线程数与文件命名模式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B-3%EF%BC%9A%E4%BD%BF%E7%94%A8%E6%A0%B7%E6%9C%AC%E4%BF%A1%E6%81%AF%E8%A1%A8%E5%B9%B6%E6%B8%85%E7%90%86%E4%B8%AD%E9%97%B4-BAM-%E6%96%87%E4%BB%B6"><span class="toc-text">示例 3：使用样本信息表并清理中间 BAM 文件</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84"><span class="toc-text">输出文件结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E7%BB%93%E6%9E%9C%E6%96%87%E4%BB%B6"><span class="toc-text">主要结果文件</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Python-API-%E8%B0%83%E7%94%A8"><span class="toc-text">Python API 调用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#English-Documentation"><span class="toc-text">English Documentation</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Overview"><span class="toc-text">Overview</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Usage"><span class="toc-text">Usage</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Basic-Command"><span class="toc-text">Basic Command</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Parameters"><span class="toc-text">Parameters</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Input-Formats"><span class="toc-text">Input Formats</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-FASTQ-Directory-Mode"><span class="toc-text">1. FASTQ Directory Mode</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-Sample-Sheet-Mode"><span class="toc-text">2. Sample Sheet Mode</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Examples"><span class="toc-text">Examples</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Example-1-Basic-Usage-Auto-scan-Directory"><span class="toc-text">Example 1: Basic Usage (Auto-scan Directory)</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Example-2-Specify-Threads-and-File-Pattern"><span class="toc-text">Example 2: Specify Threads and File Pattern</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Example-3-Use-Sample-Sheet-and-Remove-BAM-Files"><span class="toc-text">Example 3: Use Sample Sheet and Remove BAM Files</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Output-File-Structure"><span class="toc-text">Output File Structure</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Key-Result-Files"><span class="toc-text">Key Result Files</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Python-API-Usage"><span class="toc-text">Python API Usage</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -663,7 +664,7 @@ control_C	/path/to/data3/C-1.fq.gz	/path/to/data3/C-2.fq.gz<span aria-hidden="tr
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

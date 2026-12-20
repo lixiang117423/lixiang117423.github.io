@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>ggplot2分面填充色与字体大小 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="">
+  <title>ggplot2 进阶定制与绘图排错速查（分面、坐标轴、嵌图与坡度图） · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理 ggplot2 常见绘图定制与排错方案，涵盖分面条带样式、坐标轴 scale 参考、cowplot 嵌图、PCA 箭头、坡度图绘制及 ggsave 导出 TIFF 报错处理。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">ggplot2分面填充色与字体大小</h1>
+    <h1 class="hig-article-title">ggplot2 进阶定制与绘图排错速查（分面、坐标轴、嵌图与坡度图）</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        11 字
+        824 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -200,21 +200,109 @@
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/cowplot/">#cowplot</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E9%9D%A2%E6%A0%87%E9%A2%98%E6%9D%A1%E6%A0%B7%E5%BC%8F%E5%AE%9A%E5%88%B6%EF%BC%88strip%EF%BC%89"><span class="toc-text">分面标题条样式定制（strip）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9D%90%E6%A0%87%E8%BD%B4%E6%A0%87%E5%BA%A6%EF%BC%88scale%EF%BC%89%E9%80%9F%E6%9F%A5"><span class="toc-text">坐标轴标度（scale）速查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-cowplot-%E5%AE%9E%E7%8E%B0%E5%A4%A7%E5%B0%8F%E5%9B%BE%E5%B5%8C%E5%A5%97"><span class="toc-text">使用 cowplot 实现大小图嵌套</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%A3%E7%82%B9%E5%9B%BE%E5%8F%A0%E5%8A%A0%E7%9F%A2%E9%87%8F%E7%AE%AD%E5%A4%B4%EF%BC%88%E4%BB%A5-PCA-%E5%8F%8C%E6%A0%87%E5%9B%BE%E4%B8%BA%E4%BE%8B%EF%BC%89"><span class="toc-text">散点图叠加矢量箭头（以 PCA 双标图为例）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9D%A1%E5%BA%A6%E5%9B%BE%EF%BC%88Slope-Chart%EF%BC%89%E7%BB%98%E5%88%B6"><span class="toc-text">坡度图（Slope Chart）绘制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E9%94%99%EF%BC%9Aggsave-%E4%BF%9D%E5%AD%98-TIFF-%E6%96%87%E4%BB%B6%E6%8A%A5%E9%94%99"><span class="toc-text">排错：ggsave 保存 TIFF 文件报错</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">theme(strip.text = element_text(face = "bold",size = rel(1.2)),
-      strip.background = element_rect(fill = "white",colour = "black",size = 1))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<span id="more"></span>
-<hr>
-<blockquote>
-<p>交流请联系：</p>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+      <p>本文汇总科研绘图中使用 <code>ggplot2</code> 及 <code>cowplot</code> 时的五类高频局部定制写法与一项导出故障排查记录，涵盖分面条带外观调整、坐标轴标度参考、大小图嵌套、PCA 载荷箭头叠加、坡度图构建以及 TIFF 格式保存报错的定位与处理。</p>
+<h2 id="分面标题条样式定制（strip）"><a class="header-anchor" href="#分面标题条样式定制（strip）">¶</a>分面标题条样式定制（strip）</h2>
+<p>使用 <code>facet_wrap()</code> 或 <code>facet_grid()</code> 分面后，默认灰色分面标题条与较小字号在出版插图中往往不够清晰。可在 <code>theme()</code> 中同时配置 <code>strip.text</code> 与 <code>strip.background</code>，将分面文字加粗并按相对比例放大，同时把背景改为白底黑框：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">theme<span class="token punctuation">(</span>strip.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>face <span class="token operator">=</span> <span class="token string">"bold"</span><span class="token punctuation">,</span>size <span class="token operator">=</span> rel<span class="token punctuation">(</span><span class="token number">1.2</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      strip.background <span class="token operator">=</span> element_rect<span class="token punctuation">(</span>fill <span class="token operator">=</span> <span class="token string">"white"</span><span class="token punctuation">,</span>colour <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>其中 <code>rel(1.2)</code> 表示在当前主题基础字号上放大 1.2 倍，<code>element_rect()</code> 的 <code>fill</code>、<code>colour</code> 与 <code>size</code> 分别控制分面条带的填充色、边框颜色和边框线宽。</p>
+<h2 id="坐标轴标度（scale）速查"><a class="header-anchor" href="#坐标轴标度（scale）速查">¶</a>坐标轴标度（scale）速查</h2>
+<p><code>ggplot2</code> 坐标轴的刻度范围、断点间隔、标签格式与变换方式均由 <code>scale_*</code> 系列函数控制。以下对照图整理了常用坐标轴标度调整方式，便于在绘图时快速查阅：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210240933767.png" alt="ggplot2 坐标轴 scale 参考图" loading="lazy" decoding="async"></p>
+<h2 id="使用-cowplot-实现大小图嵌套"><a class="header-anchor" href="#使用-cowplot-实现大小图嵌套">¶</a>使用 cowplot 实现大小图嵌套</h2>
+<p>需要将局部放大图或辅助子图嵌入主图右上角等空白区域时，可利用 <code>cowplot</code> 包的画布叠加函数 <code>ggdraw()</code>、<code>draw_plot()</code> 与 <code>draw_plot_label()</code> 组合输出：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">ggdraw<span class="token punctuation">(</span>p1 <span class="token operator">+</span> theme_half_open<span class="token punctuation">(</span><span class="token number">12</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  draw_plot<span class="token punctuation">(</span>inset<span class="token punctuation">,</span> <span class="token number">.45</span><span class="token punctuation">,</span> <span class="token number">.45</span><span class="token punctuation">,</span> <span class="token number">.5</span><span class="token punctuation">,</span> <span class="token number">.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  draw_plot_label<span class="token punctuation">(</span>
+    c<span class="token punctuation">(</span><span class="token string">"A"</span><span class="token punctuation">,</span> <span class="token string">"B"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0.45</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0.95</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    size <span class="token operator">=</span> <span class="token number">12</span>
+  <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<ul>
+<li><code>ggdraw(p1 + theme_half_open(12))</code>：以主图 <code>p1</code> 为底层画布，并应用半开放坐标轴主题。</li>
+<li><code>draw_plot(inset, .45, .45, .5, .5)</code>：将子图 <code>inset</code> 放置在画布归一化坐标 <code>(0.45, 0.45)</code> 处，宽高均占整张画布的 <code>0.5</code>。</li>
+<li><code>draw_plot_label()</code>：在主图左上角 <code>(0, 1)</code> 与嵌图左上角 <code>(0.45, 0.95)</code> 分别标注面板编号 <code>A</code> 和 <code>B</code>。</li>
+</ul>
+<h2 id="散点图叠加矢量箭头（以-PCA-双标图为例）"><a class="header-anchor" href="#散点图叠加矢量箭头（以-PCA-双标图为例）">¶</a>散点图叠加矢量箭头（以 PCA 双标图为例）</h2>
+<p>绘制主成分分析（PCA）双标图时，常需在样本散点图层之上叠加各变量的载荷（loading）箭头。下面以内置 <code>iris</code> 数据集为例，通过 <code>prcomp()</code> 提取样本得分（<code>x</code>）和变量载荷（<code>rotation</code>），再分别映射 <code>geom_point()</code> 与带 <code>arrow()</code> 参数的 <code>geom_segment()</code>：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+
+data<span class="token punctuation">(</span><span class="token string">"iris"</span><span class="token punctuation">)</span>
+
+pca <span class="token operator">=</span> prcomp<span class="token punctuation">(</span>iris<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+score <span class="token operator">=</span> pca<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"x"</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+loading <span class="token operator">=</span> pca<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"rotation"</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+ggplot<span class="token punctuation">(</span>score<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>PC1<span class="token punctuation">,</span> PC2<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>color <span class="token operator">=</span> iris<span class="token operator">$</span>Species<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_segment<span class="token punctuation">(</span>data <span class="token operator">=</span> loading<span class="token punctuation">,</span>
+               aes<span class="token punctuation">(</span>x <span class="token operator">=</span> PC1<span class="token punctuation">,</span> y <span class="token operator">=</span> PC2<span class="token punctuation">,</span> xend <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> yend <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+               arrow <span class="token operator">=</span> arrow<span class="token punctuation">(</span>length<span class="token operator">=</span>unit<span class="token punctuation">(</span><span class="token number">0.20</span><span class="token punctuation">,</span><span class="token string">"cm"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                             ends<span class="token operator">=</span><span class="token string">"first"</span><span class="token punctuation">,</span> type <span class="token operator">=</span> <span class="token string">"closed"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+               size <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_text<span class="token punctuation">(</span>data <span class="token operator">=</span> loading<span class="token punctuation">,</span>
+            aes<span class="token punctuation">(</span>x <span class="token operator">=</span> PC1<span class="token punctuation">,</span> y <span class="token operator">=</span> PC2<span class="token punctuation">,</span> label <span class="token operator">=</span> rownames<span class="token punctuation">(</span>loading<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+            size <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>由于 <code>geom_segment()</code> 将起点设为变量载荷坐标 <code>(PC1, PC2)</code>、终点设为原点 <code>(0, 0)</code>，因此在 <code>arrow()</code> 中设置 <code>ends = "first"</code> 使箭头指向载荷端点，并配合 <code>type = "closed"</code> 绘制实心三角形箭头。渲染效果如下：</p>
+<p><img src="/img/posts/4f1cbafb/p4_1.jpg" alt="PCA 双标图箭头示例" loading="lazy" decoding="async"></p>
+<h2 id="坡度图（Slope-Chart）绘制"><a class="header-anchor" href="#坡度图（Slope-Chart）绘制">¶</a>坡度图（Slope Chart）绘制</h2>
+<p>坡度图适合展示同一组对象在两个时间点或两种处理条件下的数值升降变化。核心思路是先用 <code>geom_vline()</code> 画出两条垂直虚线标明分组位置，再以 <code>geom_point()</code> 绘制两端散点，并用 <code>geom_segment()</code> 连接同一对象在前后两组间的起止数值（<code>x = 1</code> 到 <code>xend = 2</code>，<code>y = c</code> 到 <code>yend = d</code>）：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+
+df <span class="token operator">=</span> data.frame<span class="token punctuation">(</span>cat <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> each <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                value <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">10</span><span class="token punctuation">,</span><span class="token number">6</span><span class="token operator">:</span><span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                c <span class="token operator">=</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">10</span><span class="token punctuation">,</span>
+                d <span class="token operator">=</span> <span class="token number">6</span><span class="token operator">:</span><span class="token number">15</span><span class="token punctuation">,</span>
+                e<span class="token operator">=</span> letters<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+ggplot<span class="token punctuation">(</span>df<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>cat<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">2</span><span class="token punctuation">,</span>linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>color <span class="token operator">=</span> e<span class="token punctuation">)</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_segment<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> xend <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">,</span> 
+                   y <span class="token operator">=</span> c<span class="token punctuation">,</span> yend <span class="token operator">=</span> d<span class="token punctuation">,</span> color <span class="token operator">=</span> e<span class="token punctuation">)</span><span class="token punctuation">,</span>
+               size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">16</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">15</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_x_discrete<span class="token punctuation">(</span>limit <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>脚本中通过 <code>scale_color_aaas()</code> 套用 <code>ggsci</code> 的 AAAS 配色方案，<code>geom_hline(yintercept = 16, color = 'white')</code> 用于撑开顶部留白，<code>theme(legend.position = 'none')</code> 隐藏图例。最终成图如下：</p>
+<p><img src="/img/posts/4f1cbafb/p5_1.png" alt="ggplot2 坡度图示例" loading="lazy" decoding="async"></p>
+<h2 id="排错：ggsave-保存-TIFF-文件报错"><a class="header-anchor" href="#排错：ggsave-保存-TIFF-文件报错">¶</a>排错：ggsave 保存 TIFF 文件报错</h2>
+<p>调用 <code>ggsave()</code> 导出 <code>.tiff</code> 格式图片时，如果控制台出现如下警告并导致文件写入失败：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Warning message:
+In grDevices::dev.off() : agg could not write to the given file<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>该问题由 <code>ggplot2</code> 版本差异引起：<code>3.3.4</code> 版本导出 TIFF 正常，升级到 <code>3.3.5</code> 后会触发上述报错。将 <code>ggplot2</code> 回退安装至 <code>3.3.4</code> 旧版本即可恢复正常保存。</p>
 
     </div>
 
@@ -240,20 +328,25 @@
       
       <a class="hig-nav-card" href="/article/dca5ae94/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">分类-回归树(CART)在R语言中的实现</span>
+        <span class="hig-nav-card-title">分类与回归树（CART）在 R 语言中的实现</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/309798c8/">
+      <a class="hig-nav-card is-next" href="/article/321b666b/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">分组柱状图加散点</span>
+        <span class="hig-nav-card-title">植物科学、分子生物学与生物信息学常用数据库及在线工具导航</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E9%9D%A2%E6%A0%87%E9%A2%98%E6%9D%A1%E6%A0%B7%E5%BC%8F%E5%AE%9A%E5%88%B6%EF%BC%88strip%EF%BC%89"><span class="toc-text">分面标题条样式定制（strip）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9D%90%E6%A0%87%E8%BD%B4%E6%A0%87%E5%BA%A6%EF%BC%88scale%EF%BC%89%E9%80%9F%E6%9F%A5"><span class="toc-text">坐标轴标度（scale）速查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-cowplot-%E5%AE%9E%E7%8E%B0%E5%A4%A7%E5%B0%8F%E5%9B%BE%E5%B5%8C%E5%A5%97"><span class="toc-text">使用 cowplot 实现大小图嵌套</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%A3%E7%82%B9%E5%9B%BE%E5%8F%A0%E5%8A%A0%E7%9F%A2%E9%87%8F%E7%AE%AD%E5%A4%B4%EF%BC%88%E4%BB%A5-PCA-%E5%8F%8C%E6%A0%87%E5%9B%BE%E4%B8%BA%E4%BE%8B%EF%BC%89"><span class="toc-text">散点图叠加矢量箭头（以 PCA 双标图为例）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9D%A1%E5%BA%A6%E5%9B%BE%EF%BC%88Slope-Chart%EF%BC%89%E7%BB%98%E5%88%B6"><span class="toc-text">坡度图（Slope Chart）绘制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%92%E9%94%99%EF%BC%9Aggsave-%E4%BF%9D%E5%AD%98-TIFF-%E6%96%87%E4%BB%B6%E6%8A%A5%E9%94%99"><span class="toc-text">排错：ggsave 保存 TIFF 文件报错</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -310,7 +403,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

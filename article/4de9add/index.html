@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>tidyHeatmap学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="相当惊艳的一个包，简单学习了下。">
+  <title>tidyHeatmap 学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍 R 包 tidyHeatmap 的基础用法，说明如何将常规宽表整理为长表后配合 tidyverse 管道绘制热图、按分组拆分、自定义颜色映射、叠加多种注释轨道并导出为 PDF。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">tidyHeatmap学习笔记</h1>
+    <h1 class="hig-article-title">tidyHeatmap 学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        20 字
+        579 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,110 +200,130 @@
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
+      <a class="hig-tag-mini" href="/tags/tidyverse/">#tidyverse</a>
+      
+      <a class="hig-tag-mini" href="/tags/tidyHeatmap/">#tidyHeatmap</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%83%AD%E5%9B%BE%E5%8F%AF%E8%A7%86%E5%8C%96/">#热图可视化</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">安装与数据准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%83%AD%E5%9B%BE%E4%B8%8E-PDF-%E5%AF%BC%E5%87%BA"><span class="toc-text">基础热图与 PDF 导出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E7%BB%84%E6%8B%86%E5%88%86%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E9%85%8D%E8%89%B2"><span class="toc-text">分组拆分与自定义配色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E7%BB%B4%E5%88%86%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%A7%8D%E6%B3%A8%E9%87%8A%E8%BD%A8%E9%81%93"><span class="toc-text">多维分组与多种注释轨道</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>相当惊艳的一个包，简单学习了下。<span id="more"></span></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">#devtools::install_github("stemangiola/tidyHeatmap")
+      <p><code>tidyHeatmap</code> 基于 <code>ComplexHeatmap</code> 构建，但直接采用 <code>tidyverse</code> 的整洁数据（tidy data）和管道（<code>%&gt;%</code>）风格，无需手动构造矩阵和独立的注释对象。使用时只需提供包含行变量、列变量和数值变量的长格式数据框，即可通过链式调用完成分组、配色调整及多种注释轨道的叠加。</p>
+<h2 id="安装与数据准备"><a class="header-anchor" href="#安装与数据准备">¶</a>安装与数据准备</h2>
+<p>如果尚未安装 <code>tidyHeatmap</code>，可通过 GitHub 安装开发版后加载 <code>tidyHeatmap</code> 与 <code>tidyverse</code>。示例以 R 内置数据集 <code>mtcars</code> 为输入，先将行名转为普通列 <code>Car name</code>，对除 <code>Car name</code>、<code>hp</code> 和 <code>vs</code> 以外的数值特征做标准化（<code>scale</code>），再用 <code>pivot_longer()</code> 将特征列转为长格式（<code>Property</code> 与 <code>Value</code>），保留 <code>hp</code> 与 <code>vs</code> 用于后续的分组和注释。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">#devtools::install_github("stemangiola/tidyHeatmap")</span>
 
-library(tidyHeatmap)
-library(tidyverse)
+library<span class="token punctuation">(</span>tidyHeatmap<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
 
-mtcars_tidy &lt;- 
-  mtcars %&gt;% 
-  as_tibble(rownames="Car name") %&gt;% 
+mtcars_tidy <span class="token operator">&lt;-</span> 
+  mtcars <span class="token percent-operator operator">%&gt;%</span> 
+  as_tibble<span class="token punctuation">(</span>rownames<span class="token operator">=</span><span class="token string">"Car name"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
   
-  # Scale 除开那些行，剩下的行进行标准化
-  mutate_at(vars(-`Car name`, -hp, -vs), scale) %&gt;%
+  <span class="token comment"># Scale 除开那些行，剩下的行进行标准化</span>
+  mutate_at<span class="token punctuation">(</span>vars<span class="token punctuation">(</span><span class="token operator">-</span>`Car name`<span class="token punctuation">,</span> <span class="token operator">-</span>hp<span class="token punctuation">,</span> <span class="token operator">-</span>vs<span class="token punctuation">)</span><span class="token punctuation">,</span> scale<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
   
-  # tidyfy 转换成长数据，保证3个变量不变，剩下的转换成长数据
-  pivot_longer(cols = -c(`Car name`, hp, vs), names_to = "Property", values_to = "Value")
+  <span class="token comment"># tidyfy 转换成长数据，保证3个变量不变，剩下的转换成长数据</span>
+  pivot_longer<span class="token punctuation">(</span>cols <span class="token operator">=</span> <span class="token operator">-</span>c<span class="token punctuation">(</span>`Car name`<span class="token punctuation">,</span> hp<span class="token punctuation">,</span> vs<span class="token punctuation">)</span><span class="token punctuation">,</span> names_to <span class="token operator">=</span> <span class="token string">"Property"</span><span class="token punctuation">,</span> values_to <span class="token operator">=</span> <span class="token string">"Value"</span><span class="token punctuation">)</span>
 
-mtcars_tidy
-
-# plot
-mtcars_heatmap &lt;- 
-  mtcars_tidy %&gt;% 
-  heatmap(`Car name`, # 行
-          Property, # 列
-          Value ) %&gt;%
-  add_tile(hp) # 行注释
+mtcars_tidy<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="基础热图与-PDF-导出"><a class="header-anchor" href="#基础热图与-PDF-导出">¶</a>基础热图与 PDF 导出</h2>
+<p>调用 <code>heatmap()</code> 时依次指定行标识、列标识和映射数值所在的列即可生成热图对象；继续通过管道连接 <code>add_tile()</code>，可将长表中保留的协变量（如 <code>hp</code>）作为注释轨道附着在热图边缘。生成的图形对象可直接通过 <code>save_pdf()</code> 导出为 PDF 文件。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># plot</span>
+mtcars_heatmap <span class="token operator">&lt;-</span> 
+  mtcars_tidy <span class="token percent-operator operator">%&gt;%</span> 
+  heatmap<span class="token punctuation">(</span>`Car name`<span class="token punctuation">,</span> <span class="token comment"># 行</span>
+          Property<span class="token punctuation">,</span> <span class="token comment"># 列</span>
+          Value <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_tile<span class="token punctuation">(</span>hp<span class="token punctuation">)</span> <span class="token comment"># 行注释</span>
 
 mtcars_heatmap
 
-# save
-mtcars_heatmap %&gt;% save_pdf("mtcars_heatmap.pdf")
+<span class="token comment"># save</span>
+mtcars_heatmap <span class="token percent-operator operator">%&gt;%</span> save_pdf<span class="token punctuation">(</span><span class="token string">"mtcars_heatmap.pdf"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="分组拆分与自定义配色"><a class="header-anchor" href="#分组拆分与自定义配色">¶</a>分组拆分与自定义配色</h2>
+<p>借助 <code>dplyr::group_by()</code>，可以在传入 <code>heatmap()</code> 前直接按分类变量（如 <code>vs</code>）对行或列进行分组切片，热图会自动按组别分开展示。</p>
+<p>热图主体的数值配色通过 <code>palette_value</code> 参数控制：既可以直接传入颜色向量定义离散断点渐变，也可以配合 <code>circlize::colorRamp2()</code> 与 <code>viridis::magma()</code> 等调色板构建连续的区间色彩映射。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># grouping</span>
+mtcars_tidy <span class="token percent-operator operator">%&gt;%</span> 
+  group_by<span class="token punctuation">(</span>vs<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> <span class="token comment"># 按照vs这个变量进行分组</span>
+  heatmap<span class="token punctuation">(</span>`Car name`<span class="token punctuation">,</span> Property<span class="token punctuation">,</span> Value <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_tile<span class="token punctuation">(</span>hp<span class="token punctuation">)</span>
 
-# grouping
-mtcars_tidy %&gt;% 
-  group_by(vs) %&gt;% # 按照vs这个变量进行分组
-  heatmap(`Car name`, Property, Value ) %&gt;%
-  add_tile(hp)
+<span class="token comment"># 自定义颜色</span>
+mtcars_tidy <span class="token percent-operator operator">%&gt;%</span> 
+  heatmap<span class="token punctuation">(</span>
+    `Car name`<span class="token punctuation">,</span> 
+    Property<span class="token punctuation">,</span> 
+    Value<span class="token punctuation">,</span>
+    palette_value <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"red"</span><span class="token punctuation">,</span> <span class="token string">"white"</span><span class="token punctuation">,</span> <span class="token string">"blue"</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
 
-# 自定义颜色
-mtcars_tidy %&gt;% 
-  heatmap(
-    `Car name`, 
-    Property, 
-    Value,
-    palette_value = c("red", "white", "blue")
-  )
+mtcars_tidy <span class="token percent-operator operator">%&gt;%</span> 
+  heatmap<span class="token punctuation">(</span>
+    `Car name`<span class="token punctuation">,</span> 
+    Property<span class="token punctuation">,</span> 
+    Value<span class="token punctuation">,</span>
+    palette_value <span class="token operator">=</span> circlize<span class="token operator">::</span>colorRamp2<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> viridis<span class="token operator">::</span>magma<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="多维分组与多种注释轨道"><a class="header-anchor" href="#多维分组与多种注释轨道">¶</a>多维分组与多种注释轨道</h2>
+<p>在表达谱等真实分析场景中，常需要同时按多个维度分组并叠加不同类型的样本注释。下面使用 <code>tidyHeatmap</code> 内置的 <code>pasilla</code> 数据集演示多变量 <code>group_by(location, type)</code> 拆分，以及如何组合不同几何形态的注释函数：</p>
+<ul>
+<li><code>add_tile()</code>：色块注释，适合分类变量或连续变量的热度条。</li>
+<li><code>add_point()</code>：散点注释。</li>
+<li><code>add_bar()</code>：柱状图注释。</li>
+<li><code>add_line()</code>：折线图注释。</li>
+</ul>
+<p>在构建扩展数据集 <code>pasilla_plus</code> 时，先按 <code>sample</code> 嵌套（<code>tidyr::nest()</code>）生成样本级随机指标 <code>size</code> 与 <code>age</code>，再展开（<code>tidyr::unnest()</code>）即可保持每个样本注释值一致并直接喂给注释管道。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># Multiple groupings and annotations</span>
+tidyHeatmap<span class="token operator">::</span>pasilla <span class="token percent-operator operator">%&gt;%</span>
+  group_by<span class="token punctuation">(</span>location<span class="token punctuation">,</span> type<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  heatmap<span class="token punctuation">(</span>
+    .column <span class="token operator">=</span> sample<span class="token punctuation">,</span>
+    .row <span class="token operator">=</span> symbol<span class="token punctuation">,</span>
+    .value <span class="token operator">=</span> `count normalised adjusted`
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_tile<span class="token punctuation">(</span>condition<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_tile<span class="token punctuation">(</span>activation<span class="token punctuation">)</span>
 
-mtcars_tidy %&gt;% 
-  heatmap(
-    `Car name`, 
-    Property, 
-    Value,
-    palette_value = circlize::colorRamp2(c(-2, -1, 0, 1, 2), viridis::magma(5))
-  )
+<span class="token comment"># Annotation types</span>
 
-# Multiple groupings and annotations
-tidyHeatmap::pasilla %&gt;%
-  group_by(location, type) %&gt;%
-  heatmap(
-    .column = sample,
-    .row = symbol,
-    .value = `count normalised adjusted`
-  ) %&gt;%
-  add_tile(condition) %&gt;%
-  add_tile(activation)
+<span class="token comment"># Create some more data points</span>
+pasilla_plus <span class="token operator">&lt;-</span> 
+  tidyHeatmap<span class="token operator">::</span>pasilla <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>act <span class="token operator">=</span> activation<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  tidyr<span class="token operator">::</span>nest<span class="token punctuation">(</span>data <span class="token operator">=</span> <span class="token operator">-</span>sample<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> <span class="token comment">#创建list</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>size <span class="token operator">=</span> rnorm<span class="token punctuation">(</span>n<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span><span class="token number">0.5</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>age <span class="token operator">=</span> runif<span class="token punctuation">(</span>n<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">50</span><span class="token punctuation">,</span> <span class="token number">200</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tidyr<span class="token operator">::</span>unnest<span class="token punctuation">(</span>data<span class="token punctuation">)</span> 
 
-# Annotation types
-
-# Create some more data points
-pasilla_plus &lt;- 
-  tidyHeatmap::pasilla %&gt;%
-  dplyr::mutate(act = activation) %&gt;% 
-  tidyr::nest(data = -sample) %&gt;% #创建list
-  dplyr::mutate(size = rnorm(n(), 4,0.5)) %&gt;%
-  dplyr::mutate(age = runif(n(), 50, 200)) %&gt;%
-  tidyr::unnest(data) 
-
-# Plot
-pasilla_plus %&gt;%
-  heatmap(
-    .column = sample,
-    .row = symbol,
-    .value = `count normalised adjusted`
-  ) %&gt;%
-  add_tile(condition) %&gt;%
-  add_point(activation) %&gt;%
-  add_tile(act) %&gt;%
-  add_bar(size) %&gt;%
-  add_line(age)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<hr>
-<blockquote>
-<blockquote>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-</blockquote>
-</blockquote>
+<span class="token comment"># Plot</span>
+pasilla_plus <span class="token percent-operator operator">%&gt;%</span>
+  heatmap<span class="token punctuation">(</span>
+    .column <span class="token operator">=</span> sample<span class="token punctuation">,</span>
+    .row <span class="token operator">=</span> symbol<span class="token punctuation">,</span>
+    .value <span class="token operator">=</span> `count normalised adjusted`
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_tile<span class="token punctuation">(</span>condition<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_point<span class="token punctuation">(</span>activation<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_tile<span class="token punctuation">(</span>act<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_bar<span class="token punctuation">(</span>size<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  add_line<span class="token punctuation">(</span>age<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/4de9add/1.png" alt="1" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -329,7 +349,7 @@ pasilla_plus %&gt;%
       
       <a class="hig-nav-card" href="/article/5d41879e/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">ggprism学习笔记</span>
+        <span class="hig-nav-card-title">ggprism 学习笔记：绘制 GraphPad Prism 风格剂量反应曲线</span>
       </a>
       
 
@@ -343,6 +363,11 @@ pasilla_plus %&gt;%
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">安装与数据准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%83%AD%E5%9B%BE%E4%B8%8E-PDF-%E5%AF%BC%E5%87%BA"><span class="toc-text">基础热图与 PDF 导出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E7%BB%84%E6%8B%86%E5%88%86%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E9%85%8D%E8%89%B2"><span class="toc-text">分组拆分与自定义配色</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E7%BB%B4%E5%88%86%E7%BB%84%E4%B8%8E%E5%A4%9A%E7%A7%8D%E6%B3%A8%E9%87%8A%E8%BD%A8%E9%81%93"><span class="toc-text">多维分组与多种注释轨道</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -399,7 +424,7 @@ pasilla_plus %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

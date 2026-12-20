@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>转录组Ballgown流程 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="前处理： gff 转换成 gtf ： 提取外显子和可变剪切： 构建基因组索引： 在分析目录下创建文件夹 data ：存放原始的 fastq 数据； fastqc ：用于存放原始文件质控的结果； mapping ：用于存放原始数据mapping到参考基因组的结果； bam ：用于存…">
+  <title>转录组 Ballgown 定量分析流程 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文记录基于 HISAT2、SAMtools、StringTie 与 Ballgown 的转录组定量分析流程，包含参考注释预处理、基因组索引构建、批量比对组装、转录本合并及 FPKM 表达矩阵提取脚本。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">转录组Ballgown流程</h1>
+    <h1 class="hig-article-title">转录组 Ballgown 定量分析流程</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,26 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        164 字
+        968 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
-      
-      <a class="hig-tag-mini" href="/tags/%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85/">#软件安装</a>
-      
       <a class="hig-tag-mini" href="/tags/RNA-Seq/">#RNA-Seq</a>
+      
+      <a class="hig-tag-mini" href="/tags/HISAT2/">#HISAT2</a>
+      
+      <a class="hig-tag-mini" href="/tags/StringTie/">#StringTie</a>
+      
+      <a class="hig-tag-mini" href="/tags/Ballgown/">#Ballgown</a>
       
     </div>
     
@@ -214,40 +216,39 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E5%A4%84%E7%90%86%EF%BC%9A"><span class="toc-text">前处理：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9C%A8%E5%88%86%E6%9E%90%E7%9B%AE%E5%BD%95%E4%B8%8B%E5%88%9B%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9"><span class="toc-text">在分析目录下创建文件夹</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%AF%94%E5%AF%B9%E5%B9%B6%E5%B0%86sam%E6%96%87%E4%BB%B6%E8%BD%AC%E6%8D%A2%E6%88%90bam%E6%96%87%E4%BB%B6%E5%90%8E%E8%BE%93%E5%87%BA%E6%AF%94%E5%AF%B9%E7%9A%84%E7%BB%9F%E8%AE%A1%E7%BB%93%E6%9E%9C%EF%BC%9A"><span class="toc-text">批量比对并将sam文件转换成bam文件后输出比对的统计结果：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E8%BD%AC%E5%BD%95%E6%9C%AC%EF%BC%9A"><span class="toc-text">合并转录本：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#ballgown"><span class="toc-text">ballgown</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8F%90%E5%8F%96FPKM%E5%80%BC"><span class="toc-text">提取FPKM值</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E5%A4%84%E7%90%86%EF%BC%9A%E6%B3%A8%E9%87%8A%E8%BD%AC%E6%8D%A2%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95%E6%9E%84%E5%BB%BA"><span class="toc-text">前处理：注释转换与基因组索引构建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#GFF-%E8%BD%AC-GTF"><span class="toc-text">GFF 转 GTF</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%A4%96%E6%98%BE%E5%AD%90%E5%92%8C%E5%8F%AF%E5%8F%98%E5%89%AA%E6%8E%A5%E4%BD%8D%E7%82%B9"><span class="toc-text">提取外显子和可变剪接位点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95"><span class="toc-text">构建基因组索引</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E7%9B%AE%E5%BD%95%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">分析目录初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%AF%94%E5%AF%B9%E3%80%81%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2%E4%B8%8E%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%88%9D%E7%BB%84%E8%A3%85"><span class="toc-text">批量比对、格式转换与转录本初组装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E5%85%A8%E6%A0%B7%E6%9C%AC%E8%BD%AC%E5%BD%95%E6%9C%AC"><span class="toc-text">合并全样本转录本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E6%88%90-ballgown-%E5%AE%9A%E9%87%8F%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">生成 ballgown 定量输入文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96-FPKM-%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5"><span class="toc-text">提取 FPKM 表达矩阵</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="前处理：">前处理：</h1>
-<ul>
-<li>
-<p><code>gff</code>转换成<code>gtf</code>：</p>
+      <p>本流程基于经典的 HISAT2 + StringTie + Ballgown 组合完成参考基因组有参转录组比对、转录本组装与定量分析。整体步骤包括参考基因组注释与索引预处理、目录结构初始化、批量序列比对与定量、转录本合并、Ballgown 输入文件生成以及 R 语言 <code>FPKM</code> 表达矩阵提取。</p>
+<h2 id="前处理：注释转换与基因组索引构建"><a class="header-anchor" href="#前处理：注释转换与基因组索引构建">¶</a>前处理：注释转换与基因组索引构建</h2>
+<p>在开始序列比对前，需要将参考注释整理为 GTF 格式，从中提取外显子（exon）与可变剪接位点（splice sites）信息，再结合参考基因组序列构建 HISAT2 索引，以提高跨剪接位点比对的准确度。</p>
+<h3 id="GFF-转-GTF"><a class="header-anchor" href="#GFF-转-GTF">¶</a>GFF 转 GTF</h3>
+<p>使用 <code>gffread</code> 将 GFF3 注释文件转换为 GTF 格式：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">gffread Oryza_sativa.IRGSP-1.0.51.gff3 <span class="token parameter variable">-T</span> <span class="token parameter variable">-o</span> rice.gtf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>提取外显子和可变剪切：</p>
+<h3 id="提取外显子和可变剪接位点"><a class="header-anchor" href="#提取外显子和可变剪接位点">¶</a>提取外显子和可变剪接位点</h3>
+<p>使用 HISAT2 自带的 Python 辅助脚本从 GTF 文件中提取外显子和剪接位点坐标：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">hisat2_extract_exons.py IRGSP-1.0_representative_transcript_exon_2021-05-10.gtf <span class="token operator">&gt;</span>IRGSP-1.0.exon
 
  hisat2_extract_splice_sites.py IRGSP-1.0_representative_transcript_exon_2021-05-10.gtf <span class="token operator">&gt;</span>IRGSP-1.0.ss<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>构建基因组索引：</p>
+<h3 id="构建基因组索引"><a class="header-anchor" href="#构建基因组索引">¶</a>构建基因组索引</h3>
+<p>将参考基因组 FASTA 文件与提取出的剪接位点、外显子文件一起传入 <code>hisat2-build</code>，生成索引文件（此处 <code>-p 10</code> 指定使用 10 个线程，实际运行时注意将 <code>--ss</code> 与 <code>--exon</code> 指向前一步生成的对应文件名）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">hisat2-build <span class="token parameter variable">-p</span> <span class="token number">10</span> IRGSP-1.0_genome.fasta <span class="token parameter variable">--ss</span> rice.ss <span class="token parameter variable">--exon</span> rice.exon ./index/rice.index<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-</ul>
-<h1 id="在分析目录下创建文件夹">在分析目录下创建文件夹</h1>
+<h2 id="分析目录初始化"><a class="header-anchor" href="#分析目录初始化">¶</a>分析目录初始化</h2>
+<p>在工作目录下按阶段创建子文件夹，用于隔离原始测序文件、比对中间产物及下游定量结果：</p>
 <ul>
-<li><code>data</code>：存放原始的<code>fastq</code>数据；</li>
+<li><code>data</code>：存放原始的 <code>fastq</code> 数据；</li>
 <li><code>fastqc</code>：用于存放原始文件质控的结果；</li>
-<li><code>mapping</code>：用于存放原始数据mapping到参考基因组的结果；</li>
-<li><code>bam</code>：用于存放<code>sam</code>转换后的<code>bam</code>文件；</li>
-<li><code>bam.stat</code>：用于存放<code>bam</code>统计结果；</li>
+<li><code>mapping</code>：用于存放原始数据 mapping 到参考基因组的结果；</li>
+<li><code>bam</code>：用于存放 <code>sam</code> 转换后的 <code>bam</code> 文件；</li>
+<li><code>bam.stat</code>：用于存放 <code>bam</code> 统计结果；</li>
 <li><code>stringtie</code>：用于存放转录本拼接结果；</li>
-<li><code>ballgown</code>：用于存放ballgown的结果。</li>
+<li><code>ballgown</code>：用于存放 ballgown 的结果。</li>
 </ul>
-<h1 id="批量比对并将sam文件转换成bam文件后输出比对的统计结果：">批量比对并将<code>sam</code>文件转换成<code>bam</code>文件后输出比对的统计结果：</h1>
+<h2 id="批量比对、格式转换与转录本初组装"><a class="header-anchor" href="#批量比对、格式转换与转录本初组装">¶</a>批量比对、格式转换与转录本初组装</h2>
+<p>以下 Python 脚本扫描 <code>data/</code> 目录中的单端 <code>.fastq</code> 文件并提取样本名，自动生成并执行 <code>step4.hisat2.alignment.stringtie.sh</code>。脚本依次完成 HISAT2 比对、<code>samtools sort</code> 排序转 BAM、删除临时 SAM 文件、<code>samtools flagstat</code> 比对率统计，以及基于参考 GTF 的 StringTie 单样本转录本组装（<code>-B</code> 保留 Ballgown 所需表格）。实际使用时需将 <code>-x</code> 索引路径与 <code>-G</code> 参考 GTF 路径替换为当前物种的对应路径；若为双端测序数据，可将 <code>-U</code> 参数调整为 <code>-1</code> 和 <code>-2</code>。</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> functools
 <span class="token keyword">import</span> os
 <span class="token keyword">import</span> subprocess
@@ -272,48 +273,50 @@ down <span class="token operator">=</span> <span class="token number">0</span>
 
     <span class="token comment"># alignment</span>
 
-​    down <span class="token operator">+=</span> <span class="token number">1</span>
+    down <span class="token operator">+=</span> <span class="token number">1</span>
 
-​    print_info  <span class="token operator">=</span><span class="token string">'echo 开始运行：'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'\n'</span>
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
+    print_info  <span class="token operator">=</span><span class="token string">'echo 开始运行：'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'\n'</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
 
-​    par_0 <span class="token operator">=</span> <span class="token string">'hisat2 -p 20 -x /mnt/d/Docker/genefamily/sanqi_WRKY/results/RNA-Seq/data/index/sanqi.index'</span>
-​    par_1 <span class="token operator">=</span> <span class="token string">' -U data/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.fastq'</span>
-​    par_2 <span class="token operator">=</span> <span class="token string">' -S mapping/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sam\n'</span>
+    par_0 <span class="token operator">=</span> <span class="token string">'hisat2 -p 20 -x /mnt/d/Docker/genefamily/sanqi_WRKY/results/RNA-Seq/data/index/sanqi.index'</span>
+    par_1 <span class="token operator">=</span> <span class="token string">' -U data/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.fastq'</span>
+    par_2 <span class="token operator">=</span> <span class="token string">' -S mapping/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sam\n'</span>
 
-​    hisat2 <span class="token operator">=</span> par_0 <span class="token operator">+</span> par_1 <span class="token operator">+</span> par_2
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>hisat2<span class="token punctuation">)</span>
+    hisat2 <span class="token operator">=</span> par_0 <span class="token operator">+</span> par_1 <span class="token operator">+</span> par_2
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>hisat2<span class="token punctuation">)</span>
 
-​    par_4 <span class="token operator">=</span> <span class="token string">'samtools sort -@ 20 -o bam/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sorted.bam mapping/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sam\n'</span>
+    par_4 <span class="token operator">=</span> <span class="token string">'samtools sort -@ 20 -o bam/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sorted.bam mapping/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sam\n'</span>
 
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>par_4<span class="token punctuation">)</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>par_4<span class="token punctuation">)</span>
 
-​    del_sam <span class="token operator">=</span> <span class="token string">'rm '</span> <span class="token operator">+</span> <span class="token string">'mapping/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sam\n'</span>
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>del_sam<span class="token punctuation">)</span>
+    del_sam <span class="token operator">=</span> <span class="token string">'rm '</span> <span class="token operator">+</span> <span class="token string">'mapping/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sam\n'</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>del_sam<span class="token punctuation">)</span>
 
     <span class="token comment"># bam stat</span>
 
-​    flagstat <span class="token operator">=</span> <span class="token string">'samtools flagstat -@ 20 '</span> <span class="token operator">+</span> <span class="token string">'bam/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sorted.bam &gt; bam.stat/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.bam.stat.txt\n'</span>
+    flagstat <span class="token operator">=</span> <span class="token string">'samtools flagstat -@ 20 '</span> <span class="token operator">+</span> <span class="token string">'bam/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sorted.bam &gt; bam.stat/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.bam.stat.txt\n'</span>
 
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>flagstat<span class="token punctuation">)</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>flagstat<span class="token punctuation">)</span>
 
-​    par_8 <span class="token operator">=</span> <span class="token string">'stringtie  -p 20 -G /mnt/d/Docker/genefamily/sanqi_WRKY/results/RNA-Seq/data/raw/sanqi.gtf'</span>
-​    par_9 <span class="token operator">=</span> <span class="token string">' -B -o stringtie/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.gtf'</span>
-​    par_10 <span class="token operator">=</span> <span class="token string">' -l '</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">' bam/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sorted.bam\n'</span>
+    par_8 <span class="token operator">=</span> <span class="token string">'stringtie  -p 20 -G /mnt/d/Docker/genefamily/sanqi_WRKY/results/RNA-Seq/data/raw/sanqi.gtf'</span>
+    par_9 <span class="token operator">=</span> <span class="token string">' -B -o stringtie/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.gtf'</span>
+    par_10 <span class="token operator">=</span> <span class="token string">' -l '</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">' bam/'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'.sorted.bam\n'</span>
 
-​    stringtie <span class="token operator">=</span> par_8 <span class="token operator">+</span> par_9 <span class="token operator">+</span> par_10
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>stringtie<span class="token punctuation">)</span>
-​    
-​    print_info  <span class="token operator">=</span><span class="token string">'echo 已完成：'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'\n'</span>
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
-​    print_info  <span class="token operator">=</span><span class="token string">'echo 已完成'</span> <span class="token operator">+</span> <span class="token builtin">str</span><span class="token punctuation">(</span>down<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'/'</span> <span class="token operator">+</span> <span class="token builtin">str</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>samples<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'\n'</span>
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
-​    print_info  <span class="token operator">=</span><span class="token string">'echo =============================================\n'</span>
-​    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
+    stringtie <span class="token operator">=</span> par_8 <span class="token operator">+</span> par_9 <span class="token operator">+</span> par_10
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>stringtie<span class="token punctuation">)</span>
+    
+    print_info  <span class="token operator">=</span><span class="token string">'echo 已完成：'</span> <span class="token operator">+</span> i <span class="token operator">+</span> <span class="token string">'\n'</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
+    print_info  <span class="token operator">=</span><span class="token string">'echo 已完成'</span> <span class="token operator">+</span> <span class="token builtin">str</span><span class="token punctuation">(</span>down<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'/'</span> <span class="token operator">+</span> <span class="token builtin">str</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>samples<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'\n'</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
+    print_info  <span class="token operator">=</span><span class="token string">'echo =============================================\n'</span>
+    f<span class="token punctuation">.</span>write<span class="token punctuation">(</span>print_info<span class="token punctuation">)</span>
 f<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
 subprocess<span class="token punctuation">.</span>call<span class="token punctuation">(</span><span class="token string">'sh step4.hisat2.alignment.stringtie.sh'</span><span class="token punctuation">,</span>shell<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="合并转录本：">合并转录本：</h1>
+<h2 id="合并全样本转录本"><a class="header-anchor" href="#合并全样本转录本">¶</a>合并全样本转录本</h2>
+<p>各样本组装完成后，需要将 <code>stringtie/</code> 下的全部 <code>.gtf</code> 路径汇总至列表文件 <code>stringtie.gtf.merge.list.txt</code>，并调用 <code>stringtie --merge</code> 结合参考注释生成非冗余的统一转录本文件 <code>merged.gtf</code>，作为下一步重新定量的公共参考结构。</p>
+<p>注意：下列原始脚本中 <code>open('merge.gtf.sh')</code> 缺少写入模式参数，实际运行前需补充为 <code>open('merge.gtf.sh', 'w')</code>，同时确保 <code>stringtie.gtf.merge.list.txt</code> 中包含正确的 <code>stringtie/</code> 目录前缀路径。</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> functools
 <span class="token keyword">import</span> os
 <span class="token keyword">import</span> subprocess
@@ -343,7 +346,8 @@ f_2<span class="token punctuation">.</span>write<span class="token punctuation">
 f_2<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
 subprocess<span class="token punctuation">.</span>call<span class="token punctuation">(</span><span class="token string">'sh merge.gtf.sh'</span><span class="token punctuation">,</span>shell<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="ballgown"><code>ballgown</code></h1>
+<h2 id="生成-ballgown-定量输入文件"><a class="header-anchor" href="#生成-ballgown-定量输入文件">¶</a>生成 <code>ballgown</code> 定量输入文件</h2>
+<p>使用合并后的 <code>merged.gtf</code> 作为统一注释，对每个样本的 <code>sorted.bam</code> 运行 <code>stringtie -e -B</code>（<code>-e</code> 仅估算参考/合并注释中已有转录本的表达量，<code>-B</code> 输出 Ballgown 所需的 <code>*.ctab</code> 表格），并在 <code>ballgown/&lt;样本名&gt;/</code> 目录下分别存放结果。</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> functools
 <span class="token keyword">import</span> os
 <span class="token keyword">import</span> subprocess
@@ -390,30 +394,28 @@ f <span class="token operator">=</span> <span class="token builtin">open</span><
 f<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
 subprocess<span class="token punctuation">.</span>call<span class="token punctuation">(</span><span class="token string">'sh step6.ballgown.sh'</span><span class="token punctuation">,</span>shell<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="提取FPKM值">提取<code>FPKM</code>值</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+<h2 id="提取-FPKM-表达矩阵"><a class="header-anchor" href="#提取-FPKM-表达矩阵">¶</a>提取 <code>FPKM</code> 表达矩阵</h2>
+<p>完成全部样本的 StringTie 定量后，在 R 中使用 <code>ballgown::ballgown()</code> 读取 <code>ballgown/</code> 目录下以 <code>SRR</code> 为前缀的样本文件夹，从 <code>bg@expr[["trans"]]</code> 中提取 <code>gene_id</code> 与各样本的 <code>FPKM</code> 列。示例脚本按基因 ID 前三位（<code>Pno</code>）筛选目标参考注释基因并清理列名前缀；实际使用时应根据自身样本目录前缀调整 <code>samplePattern</code>，并根据参考基因命名规则修改或移除基因 ID 前缀过滤条件（使用 <code>%&gt;%</code> 与 <code>dplyr</code>/<code>stringr</code> 函数前需先加载对应包，如 <code>tidyverse</code>）。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(ballgown)
+library<span class="token punctuation">(</span>ballgown<span class="token punctuation">)</span>
 
 
-# 提取FPKM
+<span class="token comment"># 提取FPKM</span>
 
-bg = ballgown::ballgown(dataDir = 'ballgown/', samplePattern = 'SRR')
+bg <span class="token operator">=</span> ballgown<span class="token operator">::</span>ballgown<span class="token punctuation">(</span>dataDir <span class="token operator">=</span> <span class="token string">'ballgown/'</span><span class="token punctuation">,</span> samplePattern <span class="token operator">=</span> <span class="token string">'SRR'</span><span class="token punctuation">)</span>
 
-#save(bg, file = '../step11-ballgown/all.ballgown.RData')
+<span class="token comment">#save(bg, file = '../step11-ballgown/all.ballgown.RData')</span>
 
-df.fpkm = bg@expr[["trans"]] %&gt;% 
-  dplyr::select(gene_id, starts_with('FPKM')) %&gt;% 
-  dplyr::mutate(temp = stringr::str_sub(gene_id,1,3)) %&gt;% 
-  dplyr::filter(temp == 'Pno') %&gt;% 
-  dplyr::select(-temp)
+df.fpkm <span class="token operator">=</span> bg<span class="token operator">@</span>expr<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"trans"</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>gene_id<span class="token punctuation">,</span> starts_with<span class="token punctuation">(</span><span class="token string">'FPKM'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>temp <span class="token operator">=</span> stringr<span class="token operator">::</span>str_sub<span class="token punctuation">(</span>gene_id<span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>temp <span class="token operator">==</span> <span class="token string">'Pno'</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token operator">-</span>temp<span class="token punctuation">)</span>
 
-colnames(df.fpkm) = stringr::str_replace(colnames(df.fpkm),'FPKM.','')
+colnames<span class="token punctuation">(</span>df.fpkm<span class="token punctuation">)</span> <span class="token operator">=</span> stringr<span class="token operator">::</span>str_replace<span class="token punctuation">(</span>colnames<span class="token punctuation">(</span>df.fpkm<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">'FPKM.'</span><span class="token punctuation">,</span><span class="token string">''</span><span class="token punctuation">)</span>
 
-rownames(df.fpkm) = df.fpkm$gene_id<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+rownames<span class="token punctuation">(</span>df.fpkm<span class="token punctuation">)</span> <span class="token operator">=</span> df.fpkm<span class="token operator">$</span>gene_id<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -439,14 +441,14 @@ rownames(df.fpkm) = df.fpkm$gene_id<span aria-hidden="true" class="line-numbers-
       
       <a class="hig-nav-card" href="/article/1589gh89/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">转录组Htseq流程</span>
+        <span class="hig-nav-card-title">转录组 HTSeq 分析流程</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/hg52gt98/">
+      <a class="hig-nav-card is-next" href="/article/45g8weg6/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu安装Aspera</span>
+        <span class="hig-nav-card-title">钙离子介导的水稻免疫机制</span>
       </a>
       
     </nav>
@@ -456,7 +458,7 @@ rownames(df.fpkm) = df.fpkm$gene_id<span aria-hidden="true" class="line-numbers-
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E5%A4%84%E7%90%86%EF%BC%9A"><span class="toc-text">前处理：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9C%A8%E5%88%86%E6%9E%90%E7%9B%AE%E5%BD%95%E4%B8%8B%E5%88%9B%E5%BB%BA%E6%96%87%E4%BB%B6%E5%A4%B9"><span class="toc-text">在分析目录下创建文件夹</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%AF%94%E5%AF%B9%E5%B9%B6%E5%B0%86sam%E6%96%87%E4%BB%B6%E8%BD%AC%E6%8D%A2%E6%88%90bam%E6%96%87%E4%BB%B6%E5%90%8E%E8%BE%93%E5%87%BA%E6%AF%94%E5%AF%B9%E7%9A%84%E7%BB%9F%E8%AE%A1%E7%BB%93%E6%9E%9C%EF%BC%9A"><span class="toc-text">批量比对并将sam文件转换成bam文件后输出比对的统计结果：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E8%BD%AC%E5%BD%95%E6%9C%AC%EF%BC%9A"><span class="toc-text">合并转录本：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#ballgown"><span class="toc-text">ballgown</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8F%90%E5%8F%96FPKM%E5%80%BC"><span class="toc-text">提取FPKM值</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E5%A4%84%E7%90%86%EF%BC%9A%E6%B3%A8%E9%87%8A%E8%BD%AC%E6%8D%A2%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95%E6%9E%84%E5%BB%BA"><span class="toc-text">前处理：注释转换与基因组索引构建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#GFF-%E8%BD%AC-GTF"><span class="toc-text">GFF 转 GTF</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%A4%96%E6%98%BE%E5%AD%90%E5%92%8C%E5%8F%AF%E5%8F%98%E5%89%AA%E6%8E%A5%E4%BD%8D%E7%82%B9"><span class="toc-text">提取外显子和可变剪接位点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95"><span class="toc-text">构建基因组索引</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E7%9B%AE%E5%BD%95%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">分析目录初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%AF%94%E5%AF%B9%E3%80%81%E6%A0%BC%E5%BC%8F%E8%BD%AC%E6%8D%A2%E4%B8%8E%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%88%9D%E7%BB%84%E8%A3%85"><span class="toc-text">批量比对、格式转换与转录本初组装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E5%85%A8%E6%A0%B7%E6%9C%AC%E8%BD%AC%E5%BD%95%E6%9C%AC"><span class="toc-text">合并全样本转录本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E6%88%90-ballgown-%E5%AE%9A%E9%87%8F%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">生成 ballgown 定量输入文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96-FPKM-%E8%A1%A8%E8%BE%BE%E7%9F%A9%E9%98%B5"><span class="toc-text">提取 FPKM 表达矩阵</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -514,7 +516,7 @@ rownames(df.fpkm) = df.fpkm$gene_id<span aria-hidden="true" class="line-numbers-
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

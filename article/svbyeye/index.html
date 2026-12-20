@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>结构变异可视化工具SVbyEye · 小蓝哥的知识荒原</title>
-  <meta name="description" content="1 Introduction GitHub地址 文章链接 使用手册 大佬Evan E. Eichler团队基于Miropeats开发的用于基因组结构变异可视化的工具SVbyEye，使用ggplot2绘图语法实现。 2 PAF格式输入文件 需要输入的文件是PAF格式的，官方使用的比…">
+  <title>结构变异可视化工具 SVbyEye · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍基于 ggplot2 的结构变异可视化 R 包 SVbyEye，涵盖 minimap2 生成 PAF 比对文件、比对过滤翻转，以及绘制序列比对、基因注释叠加与全基因组视图的核心用法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">结构变异可视化工具SVbyEye</h1>
+    <h1 class="hig-article-title">结构变异可视化工具 SVbyEye</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        383 字
+        1.4k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%93%E6%9E%84%E5%8F%98%E5%BC%82/">#结构变异</a>
+      
+      <a class="hig-tag-mini" href="/tags/SVbyEye/">#SVbyEye</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8F%AF%E8%A7%86%E5%8C%96/">#基因组可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/minimap2/">#minimap2</a>
       
     </div>
     
@@ -210,171 +218,210 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-Introduction"><span class="toc-text">1 Introduction</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#GitHub%E5%9C%B0%E5%9D%80%E6%96%87%E7%AB%A0%E9%93%BE%E6%8E%A5%E4%BD%BF%E7%94%A8%E6%89%8B%E5%86%8C"><span class="toc-text">GitHub地址
-文章链接
-使用手册</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-PAF%E6%A0%BC%E5%BC%8F%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">2 PAF格式输入文件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-1-assembly-to-reference"><span class="toc-text">2.1 assembly-to-reference</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-2-sequence-to-sequence"><span class="toc-text">2.2 sequence-to-sequence</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-all-versus-all"><span class="toc-text">2.3 all-versus-all</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-%E8%AF%BB%E5%8F%96%E5%92%8C%E8%BF%87%E6%BB%A4PAF%E6%96%87%E4%BB%B6"><span class="toc-text">3 读取和过滤PAF文件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-%E8%AF%BB%E5%8F%96"><span class="toc-text">3.1 读取</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-%E8%BF%87%E6%BB%A4"><span class="toc-text">3.2 过滤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E8%BD%AC%E6%8D%A2"><span class="toc-text">3.3 转换</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-sequence-to-sequence%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">4 sequence-to-sequence比对结果可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E6%B7%BB%E5%8A%A0%E6%B3%A8%E9%87%8A%E4%BF%A1%E6%81%AF"><span class="toc-text">4.1 添加注释信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-%E6%B7%BB%E5%8A%A0%E5%9F%BA%E5%9B%A0%E6%B3%A8%E9%87%8A%E4%BF%A1%E6%81%AF"><span class="toc-text">4.2 添加基因注释信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-%E5%BC%BA%E8%B0%83%E6%9F%90%E4%B8%AA%E9%83%A8%E5%88%86"><span class="toc-text">4.3 强调某个部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-4-%E6%8F%92%E5%85%A5%E5%92%8C%E7%BC%BA%E5%A4%B1%E6%A3%80%E6%B5%8B%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">4.4 插入和缺失检测与可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-%E7%83%AD%E5%9B%BE%E5%B1%95%E7%A4%BAGC%E5%90%AB%E9%87%8F"><span class="toc-text">4.5 热图展示GC含量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-6-%E5%A4%9A%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C"><span class="toc-text">4.6 多序列比对结果</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">5 全基因组比对可视化</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87-PAF-%E6%A0%BC%E5%BC%8F%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">准备 PAF 格式输入文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%84%E8%A3%85%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E5%88%B0%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84%EF%BC%88assembly-to-reference%EF%BC%89"><span class="toc-text">组装基因组比对到参考基因组（assembly-to-reference）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%AF%B9%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%88sequence-to-sequence%EF%BC%89"><span class="toc-text">序列对序列比对（sequence-to-sequence）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%AF%B9%E5%85%A8%E6%AF%94%E5%AF%B9%EF%BC%88all-versus-all%EF%BC%89"><span class="toc-text">全对全比对（all-versus-all）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96%E3%80%81%E8%BF%87%E6%BB%A4%E4%B8%8E%E8%BD%AC%E6%8D%A2-PAF-%E6%96%87%E4%BB%B6"><span class="toc-text">读取、过滤与转换 PAF 文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96-PAF-%E6%96%87%E4%BB%B6"><span class="toc-text">读取 PAF 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4%E6%AF%94%E5%AF%B9%E7%89%87%E6%AE%B5"><span class="toc-text">过滤比对片段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BF%BB%E8%BD%AC%E6%AF%94%E5%AF%B9%E6%96%B9%E5%90%91"><span class="toc-text">翻转比对方向</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">序列比对可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%98%E5%9B%BE%E4%B8%8E%E9%85%8D%E8%89%B2%E8%AE%BE%E7%BD%AE"><span class="toc-text">基础绘图与配色设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E9%9D%B6%E5%BA%8F%E5%88%97%E4%B8%8E%E6%9F%A5%E8%AF%A2%E5%BA%8F%E5%88%97%E6%B3%A8%E9%87%8A"><span class="toc-text">添加靶序列与查询序列注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E5%9F%BA%E5%9B%A0%E7%BB%93%E6%9E%84%E6%B3%A8%E9%87%8A"><span class="toc-text">添加基因结构注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E4%BA%AE%E7%89%B9%E5%AE%9A%E6%AF%94%E5%AF%B9%E7%89%87%E6%AE%B5"><span class="toc-text">高亮特定比对片段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A3%80%E6%B5%8B%E5%B9%B6%E9%AB%98%E4%BA%AE%E6%8F%92%E5%85%A5%E4%B8%8E%E7%BC%BA%E5%A4%B1%E5%8F%98%E5%BC%82"><span class="toc-text">检测并高亮插入与缺失变异</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%A0%E5%8A%A0-GC-%E5%90%AB%E9%87%8F%E7%83%AD%E5%9B%BE"><span class="toc-text">叠加 GC 含量热图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E5%BA%8F%E5%88%97%E5%85%A8%E5%AF%B9%E5%85%A8%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">多序列全对全比对可视化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">全基因组比对可视化</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="1-Introduction">1 Introduction</h1>
-<h2 id="GitHub地址文章链接使用手册"><a class="header-anchor" href="#GitHub地址文章链接使用手册">¶</a><a target="_blank" rel="noopener" href="https://github.com/daewoooo/SVbyEye">GitHub地址</a><br>
-<a target="_blank" rel="noopener" href="https://www.biorxiv.org/content/10.1101/2024.09.11.612418v1">文章链接</a><br>
-<a target="_blank" rel="noopener" href="https://htmlpreview.github.io/?https://github.com/daewoooo/SVbyEye/blob/master/man/doc/SVbyEye.html">使用手册</a></h2>
-<p>大佬Evan E. Eichler团队基于Miropeats开发的用于基因组结构变异可视化的工具SVbyEye，使用ggplot2绘图语法实现。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418997.png" alt="Pasted image 20250412155600" loading="lazy" decoding="async"></p>
-<h1 id="2-PAF格式输入文件">2 PAF格式输入文件</h1>
-<p>需要输入的文件是PAF格式的，官方使用的比对软件是minimap2 (version &gt;=2.24)，但是任何sequence-to-sequence比对生成的结果只要可以转换为PAF格式都可以。如果使用minimap2进行比对的话不能设置<code>-a</code>这个参数，这个参数生成的结果是SAM格式；但是要设置<code>-c</code>这个参数将 CIGAR strings导出为PAF文件中的<code>cg</code>标签；建议设置<code>–eqx</code>参数将CIGAR string标记为<code>=/X</code>，这个是用来表示<code>match/mismatch</code>的。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418998.png" alt="Pasted image 20250412161314" loading="lazy" decoding="async"></p>
-<h2 id="2-1-assembly-to-reference"><a class="header-anchor" href="#2-1-assembly-to-reference">¶</a>2.1 assembly-to-reference</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">minimap2 -x asm20 -c –eqx –secondary=no {reference.fasta} {query.fasta} &gt; {output.alignment}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="2-2-sequence-to-sequence"><a class="header-anchor" href="#2-2-sequence-to-sequence">¶</a>2.2 sequence-to-sequence</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">minimap2 -x asm20 -c –eqx –secondary=no {target.fasta} {query.fasta} &gt; {output.alignment}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="2-3-all-versus-all"><a class="header-anchor" href="#2-3-all-versus-all">¶</a>2.3 all-versus-all</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">minimap2 -x asm20 -c –eqx -D -P –dual=no {input.multi.fasta} {input.multi.fasta} &gt; {output.ava.alignment}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h1 id="3-读取和过滤PAF文件">3 读取和过滤PAF文件</h1>
-<h2 id="3-1-读取"><a class="header-anchor" href="#3-1-读取">¶</a>3.1 读取</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## 获取PAF文件的路径
+      <p>SVbyEye 是由 Evan E. Eichler 团队基于 Miropeats 思路开发的基因组结构变异（SV）可视化 R 包，底层基于 <code>ggplot2</code> 绘图语法实现。它直接读取序列比对生成的 PAF 文件，支持局部序列比对、多序列全对全互比以及全基因组尺度的重排与注释叠加展示。</p>
+<ul>
+<li><strong>GitHub 仓库</strong>：<a target="_blank" rel="noopener" href="https://github.com/daewoooo/SVbyEye">https://github.com/daewoooo/SVbyEye</a></li>
+<li><strong>预印本论文</strong>：<a target="_blank" rel="noopener" href="https://www.biorxiv.org/content/10.1101/2024.09.11.612418v1">https://www.biorxiv.org/content/10.1101/2024.09.11.612418v1</a></li>
+<li><strong>官方使用手册</strong>：<a target="_blank" rel="noopener" href="https://htmlpreview.github.io/?https://github.com/daewoooo/SVbyEye/blob/master/man/doc/SVbyEye.html">SVbyEye Vignette</a></li>
+</ul>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418997.png" alt="SVbyEye 整体功能与可视化示例" loading="lazy" decoding="async"></p>
+<h2 id="准备-PAF-格式输入文件"><a class="header-anchor" href="#准备-PAF-格式输入文件">¶</a>准备 PAF 格式输入文件</h2>
+<p>SVbyEye 要求输入 PAF（Pairwise mApping Format）格式的比对文件。官方推荐使用 <code>minimap2</code>（版本 <code>&gt;= 2.24</code>）生成比对结果，其他序列比对工具只要输出可转换为规范的 PAF 格式同样适用。</p>
+<p>使用 <code>minimap2</code> 生成 PAF 文件时需注意以下参数设置：</p>
+<ul>
+<li><strong>不要使用 <code>-a</code> 参数</strong>：<code>-a</code> 会输出 SAM 格式而非 PAF 格式。</li>
+<li><strong>必须指定 <code>-c</code> 参数</strong>：将 CIGAR 字符串写入 PAF 文件的 <code>cg</code> 标签中，供后续插入/缺失解析和相似度分箱计算使用。</li>
+<li><strong>建议指定 <code>--eqx</code> 参数</strong>：在 CIGAR 字符串中以 <code>=</code> 和 <code>X</code> 显式区分碱基匹配（match）与错配（mismatch）。</li>
+</ul>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418998.png" alt="minimap2 生成 PAF 比对文件示意" loading="lazy" decoding="async"></p>
+<h3 id="组装基因组比对到参考基因组（assembly-to-reference）"><a class="header-anchor" href="#组装基因组比对到参考基因组（assembly-to-reference）">¶</a>组装基因组比对到参考基因组（assembly-to-reference）</h3>
+<p>将单倍型或基因组组装结果比对到参考基因组时，使用 <code>--secondary=no</code> 屏蔽次级比对以减少背景干扰：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">minimap2 <span class="token parameter variable">-x</span> asm20 <span class="token parameter variable">-c</span> <span class="token parameter variable">--eqx</span> <span class="token parameter variable">--secondary</span><span class="token operator">=</span>no <span class="token punctuation">{</span>reference.fasta<span class="token punctuation">}</span> <span class="token punctuation">{</span>query.fasta<span class="token punctuation">}</span> <span class="token operator">&gt;</span> <span class="token punctuation">{</span>output.alignment<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="序列对序列比对（sequence-to-sequence）"><a class="header-anchor" href="#序列对序列比对（sequence-to-sequence）">¶</a>序列对序列比对（sequence-to-sequence）</h3>
+<p>针对局部目标序列与查询序列的成对比对，用法与前者一致：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">minimap2 <span class="token parameter variable">-x</span> asm20 <span class="token parameter variable">-c</span> <span class="token parameter variable">--eqx</span> <span class="token parameter variable">--secondary</span><span class="token operator">=</span>no <span class="token punctuation">{</span>target.fasta<span class="token punctuation">}</span> <span class="token punctuation">{</span>query.fasta<span class="token punctuation">}</span> <span class="token operator">&gt;</span> <span class="token punctuation">{</span>output.alignment<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="全对全比对（all-versus-all）"><a class="header-anchor" href="#全对全比对（all-versus-all）">¶</a>全对全比对（all-versus-all）</h3>
+<p>对包含多条序列的 FASTA 文件执行两两互比时，需添加 <code>-D</code>（忽略自比对主对角线）、<code>-P</code>（保留所有比对链）及 <code>--dual=no</code>（避免重复输出对称互比记录）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">minimap2 <span class="token parameter variable">-x</span> asm20 <span class="token parameter variable">-c</span> <span class="token parameter variable">--eqx</span> <span class="token parameter variable">-D</span> <span class="token parameter variable">-P</span> <span class="token parameter variable">--dual</span><span class="token operator">=</span>no <span class="token punctuation">{</span>input.multi.fasta<span class="token punctuation">}</span> <span class="token punctuation">{</span>input.multi.fasta<span class="token punctuation">}</span> <span class="token operator">&gt;</span> <span class="token punctuation">{</span>output.ava.alignment<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="读取、过滤与转换-PAF-文件"><a class="header-anchor" href="#读取、过滤与转换-PAF-文件">¶</a>读取、过滤与转换 PAF 文件</h2>
+<p>在 R 中加载 <code>SVbyEye</code> 后，可通过内置函数读入 PAF 表格，并在绘图前完成长度筛选和坐标方向调整。</p>
+<h3 id="读取-PAF-文件"><a class="header-anchor" href="#读取-PAF-文件">¶</a>读取 PAF 文件</h3>
+<p>使用 <code>readPaf()</code> 读取 PAF 文件时，设置 <code>include.paf.tags = TRUE</code> 并指定 <code>restrict.paf.tags = "cg"</code>，可仅保留后续可视化所需的 CIGAR 标签，减小内存占用：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 获取内置示例 PAF 文件路径</span>
+paf.file <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test1.paf"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
 
-paf.file &lt;- system.file("extdata", "test1.paf",package = "SVbyEye")
+<span class="token comment">## 读取 PAF 文件并解析 cg 标签</span>
+paf.table <span class="token operator">&lt;-</span> readPaf<span class="token punctuation">(</span>
+    paf.file <span class="token operator">=</span> paf.file<span class="token punctuation">,</span>
+    include.paf.tags <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span>
+    restrict.paf.tags <span class="token operator">=</span> <span class="token string">"cg"</span>
+<span class="token punctuation">)</span>
 
-## 读取PAF文件
-paf.table &lt;- readPaf(
+<span class="token comment">## 查看读入的 PAF 数据表</span>
+paf.table<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="过滤比对片段"><a class="header-anchor" href="#过滤比对片段">¶</a>过滤比对片段</h3>
+<p>当比对结果包含大量短片段或噪音比对时，可用 <code>filterPaf()</code> 按最小比对长度（<code>min.align.len</code>）进行筛选，例如仅保留长度不小于 100 kb 的比对块：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 基于比对长度筛选</span>
+filterPaf<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> min.align.len <span class="token operator">=</span> <span class="token number">100000</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="翻转比对方向"><a class="header-anchor" href="#翻转比对方向">¶</a>翻转比对方向</h3>
+<p>若查询序列整体处于反向互补状态，或需要在可视化中统一序列展示方向，可使用 <code>flipPaf()</code> 强制翻转 PAF 记录中的链方向特征：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 强制调换 PAF 比对结果中的链方向</span>
+flipPaf<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> force <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="序列比对可视化"><a class="header-anchor" href="#序列比对可视化">¶</a>序列比对可视化</h2>
+<p><code>plotMiro()</code> 是 SVbyEye 的核心绘图函数，可绘制单条或多条查询序列与靶序列的水平共线性视图：上方水平轴代表靶序列（<code>target sequence</code>），下方水平轴代表查询序列（<code>query sequence</code>），中间以多边形连线表示比对关系。</p>
+<h3 id="基础绘图与配色设置"><a class="header-anchor" href="#基础绘图与配色设置">¶</a>基础绘图与配色设置</h3>
+<p>默认设置下，可按比对方向（<code>color.by = "direction"</code>）对正向（<code>+</code>）和反向（<code>-</code>）比对片段着色，从而直观识别倒位等结构重排：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>SVbyEye<span class="token punctuation">)</span>
 
-    paf.file = paf.file,
-
-    include.paf.tags = TRUE, restrict.paf.tags = "cg"
-
-)
-
-## 查看读入的PAF文件
-paf.table<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="3-2-过滤"><a class="header-anchor" href="#3-2-过滤">¶</a>3.2 过滤</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## 基于比对的大小进行筛选
-filterPaf(paf.table = paf.table, min.align.len = 100000)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="3-3-转换"><a class="header-anchor" href="#3-3-转换">¶</a>3.3 转换</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## 强制调换PAF比对结果中的链特征
-flipPaf(paf.table = paf.table, force = TRUE)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h1 id="4-sequence-to-sequence比对结果可视化">4 sequence-to-sequence比对结果可视化</h1>
-<p>可视化的主要函数是<code>plotMiro()</code>，可以可视化一个序列比对到参考基因组的结果，也可以可视化两个及以上序列相互比对的结果。这个函数输出的图像是水平的，最上面的是<code>target sequence</code>，下面的是<code>query sequence</code>.</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">library(SVbyEye)
-
-## Get PAF to plot
-paf.file &lt;- system.file("extdata", "test1.paf",
-    package = "SVbyEye"
-)
-
-## Read in PAF
-paf.table &lt;- readPaf(
-    paf.file = paf.file,
-    include.paf.tags = TRUE, restrict.paf.tags = "cg"
-)
+<span class="token comment">## 读取示例 PAF 文件</span>
+paf.file <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test1.paf"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+paf.table <span class="token operator">&lt;-</span> readPaf<span class="token punctuation">(</span>
+    paf.file <span class="token operator">=</span> paf.file<span class="token punctuation">,</span>
+    include.paf.tags <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span>
+    restrict.paf.tags <span class="token operator">=</span> <span class="token string">"cg"</span>
+<span class="token punctuation">)</span>
 
 paf.table
 
-## Make a plot colored by alignment directionality
-plotMiro(paf.table = paf.table, color.by = "direction")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418999.png" alt="Pasted image 20250412165205" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 设置颜色
-plotMiro(paf.table = paf.table, color.palette = c("+" = "azure3", "-" = "yellow3"))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418000.png" alt="Pasted image 20250412165241" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 使用相似度上色，而不是方向
-plotMiro(paf.table = paf.table, color.by = "identity")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418001.png" alt="Pasted image 20250412165313" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 设置划窗的大小
-plotMiro(paf.table = paf.table, binsize = 1000)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418002.png" alt="Pasted image 20250412165121" loading="lazy" decoding="async"></p>
-<h2 id="4-1-添加注释信息"><a class="header-anchor" href="#4-1-添加注释信息">¶</a>4.1 添加注释信息</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Make a plot
-plt &lt;- plotMiro(paf.table = paf.table)
-## Load target annotation file
-target.annot &lt;- system.file("extdata", "test1_target_annot.txt", package = "SVbyEye")
-target.annot.df &lt;- read.table(target.annot, header = TRUE, sep = "\t", stringsAsFactors = FALSE)
-target.annot.gr &lt;- GenomicRanges::makeGRangesFromDataFrame(target.annot.df)
+<span class="token comment">## 按比对方向着色绘图</span>
+plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> color.by <span class="token operator">=</span> <span class="token string">"direction"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418999.png" alt="按比对方向着色的序列比对图" loading="lazy" decoding="async"></p>
+<p>通过 <code>color.palette</code> 参数可自定义正负链的配色方案：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 自定义正负链配色</span>
+plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> color.palette <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"+"</span> <span class="token operator">=</span> <span class="token string">"azure3"</span><span class="token punctuation">,</span> <span class="token string">"-"</span> <span class="token operator">=</span> <span class="token string">"yellow3"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418000.png" alt="自定义正负链配色的序列比对图" loading="lazy" decoding="async"></p>
+<p>将 <code>color.by</code> 设为 <code>"identity"</code> 时，图像将根据序列相似度进行连续着色，便于观察高变异区域：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 按序列相似度着色</span>
+plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> color.by <span class="token operator">=</span> <span class="token string">"identity"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418001.png" alt="按序列相似度着色的序列比对图" loading="lazy" decoding="async"></p>
+<p>设置 <code>binsize</code> 参数（单位为 bp）可按指定滑动窗口大小拆分 CIGAR 比对并计算局部相似度，展示区域内的精细差异：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 设置 1,000 bp 滑动窗口计算局部相似度</span>
+plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> binsize <span class="token operator">=</span> <span class="token number">1000</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418002.png" alt="设置 binsize 后的局部相似度视图" loading="lazy" decoding="async"></p>
+<h3 id="添加靶序列与查询序列注释"><a class="header-anchor" href="#添加靶序列与查询序列注释">¶</a>添加靶序列与查询序列注释</h3>
+<p>基于 <code>plotMiro()</code> 返回的 <code>ggplot</code> 对象，可使用 <code>addAnnotation()</code> 将 <code>GRanges</code> 格式的区间注释叠加到靶序列（<code>coordinate.space = "target"</code>）或查询序列（<code>coordinate.space = "query"</code>）轨道上，并支持箭头（默认）或矩形（<code>shape = "rectangle"</code>）等样式：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 绘制基础比对图</span>
+plt <span class="token operator">&lt;-</span> plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">)</span>
 
-## Add target annotation as arrowhead
-addAnnotation(ggplot.obj = plt, annot.gr = target.annot.gr, coordinate.space = "target")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418003.png" alt="Pasted image 20250412165739" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Load query annotation file
-query.annot &lt;- system.file("extdata", "test1_query_annot.txt", package = "SVbyEye")
-query.annot.df &lt;- read.table(query.annot, header = TRUE, sep = "\t", stringsAsFactors = FALSE)
-query.annot.gr &lt;- GenomicRanges::makeGRangesFromDataFrame(query.annot.df)
+<span class="token comment">## 读取靶序列注释文件并转为 GRanges 对象</span>
+target.annot <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test1_target_annot.txt"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+target.annot.df <span class="token operator">&lt;-</span> read.table<span class="token punctuation">(</span>target.annot<span class="token punctuation">,</span> header <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">"\t"</span><span class="token punctuation">,</span> stringsAsFactors <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+target.annot.gr <span class="token operator">&lt;-</span> GenomicRanges<span class="token operator">::</span>makeGRangesFromDataFrame<span class="token punctuation">(</span>target.annot.df<span class="token punctuation">)</span>
 
-## Add query annotation as rectangle
-addAnnotation(ggplot.obj = plt, annot.gr = query.annot.gr, shape = "rectangle", coordinate.space = "query")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418005.png" alt="Pasted image 20250412165852" loading="lazy" decoding="async"></p>
-<h2 id="4-2-添加基因注释信息"><a class="header-anchor" href="#4-2-添加基因注释信息">¶</a>4.2 添加基因注释信息</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Create gene-like annotation
-test.gr &lt;- GenomicRanges::GRanges(
-              seqnames = 'target.region',
-              ranges = IRanges::IRanges(start = c(19000000,19030000,19070000),
-                                        end = c(19010000,19050000,19090000)),
-                                        ID = 'gene1')
+<span class="token comment">## 在靶序列轨道添加箭头状注释</span>
+addAnnotation<span class="token punctuation">(</span>ggplot.obj <span class="token operator">=</span> plt<span class="token punctuation">,</span> annot.gr <span class="token operator">=</span> target.annot.gr<span class="token punctuation">,</span> coordinate.space <span class="token operator">=</span> <span class="token string">"target"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418003.png" alt="在靶序列轨道添加箭头注释" loading="lazy" decoding="async"></p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 读取查询序列注释文件</span>
+query.annot <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test1_query_annot.txt"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+query.annot.df <span class="token operator">&lt;-</span> read.table<span class="token punctuation">(</span>query.annot<span class="token punctuation">,</span> header <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">"\t"</span><span class="token punctuation">,</span> stringsAsFactors <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+query.annot.gr <span class="token operator">&lt;-</span> GenomicRanges<span class="token operator">::</span>makeGRangesFromDataFrame<span class="token punctuation">(</span>query.annot.df<span class="token punctuation">)</span>
 
-## Add single gene annotation
-addAnnotation(ggplot.obj = plt, annot.gr = test.gr, coordinate.space = "target",shape = 'rectangle', annotation.group = 'ID', fill.by = 'ID')<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418006.png" alt="Pasted image 20250412170137" loading="lazy" decoding="async"></p>
-<h2 id="4-3-强调某个部分"><a class="header-anchor" href="#4-3-强调某个部分">¶</a>4.3 强调某个部分</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Make a plot
-plt1 &lt;- plotMiro(paf.table = paf.table, add.alignment.arrows = FALSE)
+<span class="token comment">## 在查询序列轨道添加矩形注释</span>
+addAnnotation<span class="token punctuation">(</span>ggplot.obj <span class="token operator">=</span> plt<span class="token punctuation">,</span> annot.gr <span class="token operator">=</span> query.annot.gr<span class="token punctuation">,</span> shape <span class="token operator">=</span> <span class="token string">"rectangle"</span><span class="token punctuation">,</span> coordinate.space <span class="token operator">=</span> <span class="token string">"query"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418005.png" alt="在查询序列轨道添加矩形注释" loading="lazy" decoding="async"></p>
+<h3 id="添加基因结构注释"><a class="header-anchor" href="#添加基因结构注释">¶</a>添加基因结构注释</h3>
+<p>通过 <code>GenomicRanges::GRanges()</code> 构建包含外显子区间的注释对象，并指定 <code>annotation.group</code> 与 <code>fill.by</code> 为同一基因 ID 列，即可将多个区段按同一基因结构连接绘制：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 构建模拟基因外显子区间</span>
+test.gr <span class="token operator">&lt;-</span> GenomicRanges<span class="token operator">::</span>GRanges<span class="token punctuation">(</span>
+    seqnames <span class="token operator">=</span> <span class="token string">"target.region"</span><span class="token punctuation">,</span>
+    ranges <span class="token operator">=</span> IRanges<span class="token operator">::</span>IRanges<span class="token punctuation">(</span>
+        start <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">19000000</span><span class="token punctuation">,</span> <span class="token number">19030000</span><span class="token punctuation">,</span> <span class="token number">19070000</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        end <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">19010000</span><span class="token punctuation">,</span> <span class="token number">19050000</span><span class="token punctuation">,</span> <span class="token number">19090000</span><span class="token punctuation">)</span>
+    <span class="token punctuation">)</span><span class="token punctuation">,</span>
+    ID <span class="token operator">=</span> <span class="token string">"gene1"</span>
+<span class="token punctuation">)</span>
 
-## Highlight alignment as a filled polygon
-addAlignments(ggplot.obj = plt1, paf.table = paf.table[3,], fill.by = 'strand',
-              fill.palette = c('+' = 'red'))
-addAlignments(ggplot.obj = plt1, paf.table = paf.table[4,], linetype = 'dashed')<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="4-4-插入和缺失检测与可视化"><a class="header-anchor" href="#4-4-插入和缺失检测与可视化">¶</a>4.4 插入和缺失检测与可视化</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">plotMiro(paf.table = paf.table, min.deletion.size = 50, highlight.sv = "fill") -&gt; p
-ggsave(p, file = "D:/OneDrive/桌面/4.pdf", width = 8, height = 4, dpi = 500, bg = "white")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418007.png" alt="Pasted image 20250412170634" loading="lazy" decoding="async"></p>
-<h2 id="4-5-热图展示GC含量"><a class="header-anchor" href="#4-5-热图展示GC含量">¶</a>4.5 热图展示GC含量</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Get PAF to plot
-paf.file &lt;- system.file("extdata", "test_getFASTA.paf",
-    package = "SVbyEye"
-)
+<span class="token comment">## 在靶序列上添加基因结构注释</span>
+addAnnotation<span class="token punctuation">(</span>
+    ggplot.obj <span class="token operator">=</span> plt<span class="token punctuation">,</span>
+    annot.gr <span class="token operator">=</span> test.gr<span class="token punctuation">,</span>
+    coordinate.space <span class="token operator">=</span> <span class="token string">"target"</span><span class="token punctuation">,</span>
+    shape <span class="token operator">=</span> <span class="token string">"rectangle"</span><span class="token punctuation">,</span>
+    annotation.group <span class="token operator">=</span> <span class="token string">"ID"</span><span class="token punctuation">,</span>
+    fill.by <span class="token operator">=</span> <span class="token string">"ID"</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418006.png" alt="在靶序列添加基因外显子结构注释" loading="lazy" decoding="async"></p>
+<h3 id="高亮特定比对片段"><a class="header-anchor" href="#高亮特定比对片段">¶</a>高亮特定比对片段</h3>
+<p>若需在众多比对块中突出特定片段，可利用 <code>addAlignments()</code> 在现有底图上叠加指定行的比对多边形，并单独控制其填充色或边框线型：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 绘制不带方向箭头的底图</span>
+plt1 <span class="token operator">&lt;-</span> plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> add.alignment.arrows <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
 
-## Read in PAF
-paf.table &lt;- readPaf(
-    paf.file = paf.file,
-    include.paf.tags = TRUE, restrict.paf.tags = "cg"
-)
+<span class="token comment">## 高亮第 3 行与第 4 行比对记录</span>
+addAlignments<span class="token punctuation">(</span>
+    ggplot.obj <span class="token operator">=</span> plt1<span class="token punctuation">,</span>
+    paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    fill.by <span class="token operator">=</span> <span class="token string">"strand"</span><span class="token punctuation">,</span>
+    fill.palette <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"+"</span> <span class="token operator">=</span> <span class="token string">"red"</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span>
+addAlignments<span class="token punctuation">(</span>
+    ggplot.obj <span class="token operator">=</span> plt1<span class="token punctuation">,</span>
+    paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">,</span> <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    linetype <span class="token operator">=</span> <span class="token string">"dashed"</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="检测并高亮插入与缺失变异"><a class="header-anchor" href="#检测并高亮插入与缺失变异">¶</a>检测并高亮插入与缺失变异</h3>
+<p>在 <code>plotMiro()</code> 中设定 <code>min.deletion.size</code>（以及对应的插入阈值）并配合 <code>highlight.sv = "fill"</code>，可直接从 CIGAR 字符串中解析大于指定长度的插入/缺失事件并在图中以填充色块高亮标出。由于返回对象为标准 <code>ggplot2</code> 图形，可直接用 <code>ggsave()</code> 导出为高分辨率 PDF：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 高亮长度 &gt;= 50 bp 的缺失事件并保存为 PDF</span>
+p <span class="token operator">&lt;-</span> plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> min.deletion.size <span class="token operator">=</span> <span class="token number">50</span><span class="token punctuation">,</span> highlight.sv <span class="token operator">=</span> <span class="token string">"fill"</span><span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>p<span class="token punctuation">,</span> file <span class="token operator">=</span> <span class="token string">"4.pdf"</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">4</span><span class="token punctuation">,</span> dpi <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">,</span> bg <span class="token operator">=</span> <span class="token string">"white"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418007.png" alt="高亮显示插入和缺失结构变异" loading="lazy" decoding="async"></p>
+<h3 id="叠加-GC-含量热图"><a class="header-anchor" href="#叠加-GC-含量热图">¶</a>叠加 GC 含量热图</h3>
+<p>结合 <code>fasta2nucleotideContent()</code>，可以按固定窗口统计 FASTA 序列的 GC 含量，再通过 <code>addAnnotation()</code> 将 <code>GC_nuc.freq</code> 映射为矩形热图轨道叠加到对应序列上方或下方：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 读取比对数据并绘制底图</span>
+paf.file <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test_getFASTA.paf"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+paf.table <span class="token operator">&lt;-</span> readPaf<span class="token punctuation">(</span>
+    paf.file <span class="token operator">=</span> paf.file<span class="token punctuation">,</span>
+    include.paf.tags <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span>
+    restrict.paf.tags <span class="token operator">=</span> <span class="token string">"cg"</span>
+<span class="token punctuation">)</span>
+plt <span class="token operator">&lt;-</span> plotMiro<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> color.by <span class="token operator">=</span> <span class="token string">"direction"</span><span class="token punctuation">)</span>
 
-## Make a plot colored by alignment directionality
-plt &lt;- plotMiro(paf.table = paf.table, color.by = "direction")
+<span class="token comment">## 读取查询序列 FASTA 并按 5 kbp 窗口计算 GC 含量</span>
+fa.file <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test_getFASTA_query.fasta"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+gc.content <span class="token operator">&lt;-</span> fasta2nucleotideContent<span class="token punctuation">(</span>
+    fasta.file <span class="token operator">=</span> fa.file<span class="token punctuation">,</span>
+    binsize <span class="token operator">=</span> <span class="token number">5000</span><span class="token punctuation">,</span>
+    nucleotide.content <span class="token operator">=</span> <span class="token string">"GC"</span>
+<span class="token punctuation">)</span>
 
-## Get query sequence composition
-fa.file &lt;- paf.file &lt;- system.file("extdata", "test_getFASTA_query.fasta",
-    package = "SVbyEye"
-)
+<span class="token comment">## 将 GC 含量作为热图轨道叠加至查询序列</span>
+addAnnotation<span class="token punctuation">(</span>
+    ggplot.obj <span class="token operator">=</span> plt<span class="token punctuation">,</span>
+    annot.gr <span class="token operator">=</span> gc.content<span class="token punctuation">,</span>
+    shape <span class="token operator">=</span> <span class="token string">"rectangle"</span><span class="token punctuation">,</span>
+    fill.by <span class="token operator">=</span> <span class="token string">"GC_nuc.freq"</span><span class="token punctuation">,</span>
+    coordinate.space <span class="token operator">=</span> <span class="token string">"query"</span><span class="token punctuation">,</span>
+    annotation.label <span class="token operator">=</span> <span class="token string">"GCcont"</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418008.png" alt="在序列比对图中叠加 GC 含量热图轨道" loading="lazy" decoding="async"></p>
+<h3 id="多序列全对全比对可视化"><a class="header-anchor" href="#多序列全对全比对可视化">¶</a>多序列全对全比对可视化</h3>
+<p>针对多条同源序列或单倍型间的全对全（all-versus-all）PAF 比对结果，使用 <code>plotAVA()</code> 可按序列顺序逐层堆叠展示各单倍型间的连续同源区段与结构倒位：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 读取多序列互比 PAF 文件</span>
+paf.file <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"test_ava.paf"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+paf.table <span class="token operator">&lt;-</span> readPaf<span class="token punctuation">(</span>paf.file <span class="token operator">=</span> paf.file<span class="token punctuation">,</span> include.paf.tags <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> restrict.paf.tags <span class="token operator">=</span> <span class="token string">"cg"</span><span class="token punctuation">)</span>
 
-## Calculate GC content per 5kbp bin
-gc.content &lt;- fasta2nucleotideContent(fasta.file = fa.file,
-                                      binsize = 5000, nucleotide.content = 'GC')
+<span class="token comment">## 按 20 kbp 窗口绘制全对全比对图</span>
+plotAVA<span class="token punctuation">(</span>paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span> binsize <span class="token operator">=</span> <span class="token number">20000</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418009.png" alt="多序列全对全比对可视化结果" loading="lazy" decoding="async"></p>
+<h2 id="全基因组比对可视化"><a class="header-anchor" href="#全基因组比对可视化">¶</a>全基因组比对可视化</h2>
+<p>除局部区域外，<code>plotGenome()</code> 支持在全基因组尺度展示染色体级别的比对方向、易位和重排情况。可通过 <code>chromosomes</code> 指定目标染色体、<code>chromosome.bar.width</code> 调节染色体条带宽度，并用 <code>min.query.aligned.bp</code> 过滤短的比对片段：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">## 读取全基因组 PAF 比对文件</span>
+paf.file <span class="token operator">&lt;-</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"PTR_test.paf"</span><span class="token punctuation">,</span> package <span class="token operator">=</span> <span class="token string">"SVbyEye"</span><span class="token punctuation">)</span>
+paf.table <span class="token operator">&lt;-</span> readPaf<span class="token punctuation">(</span>paf.file <span class="token operator">=</span> paf.file<span class="token punctuation">)</span>
 
-## Add GC content as annotation heatmap
-addAnnotation(ggplot.obj = plt, annot.gr = gc.content, shape = 'rectangle',
-              fill.by = 'GC_nuc.freq', coordinate.space = 'query', annotation.label = 'GCcont')<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418008.png" alt="Pasted image 20250412170915" loading="lazy" decoding="async"></p>
-<h2 id="4-6-多序列比对结果"><a class="header-anchor" href="#4-6-多序列比对结果">¶</a>4.6 多序列比对结果</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Get PAF to plot
-paf.file &lt;- system.file("extdata", "test_ava.paf", package = "SVbyEye")
-
-## Read in PAF
-paf.table &lt;- readPaf(paf.file = paf.file, include.paf.tags = TRUE, restrict.paf.tags = "cg")
-
-plotAVA(paf.table = paf.table, binsize = 20000)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418009.png" alt="Pasted image 20250412171154" loading="lazy" decoding="async"></p>
-<h1 id="5-全基因组比对可视化">5 全基因组比对可视化</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">## Get PAF to plot ##
-paf.file &lt;- system.file("extdata", "PTR_test.paf", package = "SVbyEye")
-
-## Read in PAF
-paf.table &lt;- readPaf(paf.file = paf.file)
-
-## Color by alignment directionality
-
-plotGenome(paf.table = paf.table, chromosomes = paste0('chr', c(4, 5, 9, 12)), chromosome.bar.width = grid::unit(2, 'mm'), min.query.aligned.bp = 5000000)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418010.png" alt="Pasted image 20250412171533" loading="lazy" decoding="async"></p>
+<span class="token comment">## 绘制指定染色体的全基因组比对视图</span>
+plotGenome<span class="token punctuation">(</span>
+    paf.table <span class="token operator">=</span> paf.table<span class="token punctuation">,</span>
+    chromosomes <span class="token operator">=</span> paste0<span class="token punctuation">(</span><span class="token string">"chr"</span><span class="token punctuation">,</span> c<span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">,</span> <span class="token number">5</span><span class="token punctuation">,</span> <span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">12</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    chromosome.bar.width <span class="token operator">=</span> grid<span class="token operator">::</span>unit<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token string">"mm"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    min.query.aligned.bp <span class="token operator">=</span> <span class="token number">5000000</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202505091418010.png" alt="全基因组尺度染色体比对可视化" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -400,14 +447,14 @@ plotGenome(paf.table = paf.table, chromosomes = paste0('chr', c(4, 5, 9, 12)), c
       
       <a class="hig-nav-card" href="/article/braker/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">基因注释软件BRAKER学习笔记</span>
+        <span class="hig-nav-card-title">真核基因组注释工具 BRAKER3 原理与实战指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/pangenome-vg/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">泛基因组工具vg</span>
+        <span class="hig-nav-card-title">泛基因组工具 vg：变异图原理、格式转换与比对指南</span>
       </a>
       
     </nav>
@@ -417,9 +464,7 @@ plotGenome(paf.table = paf.table, chromosomes = paste0('chr', c(4, 5, 9, 12)), c
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#1-Introduction"><span class="toc-text">1 Introduction</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#GitHub%E5%9C%B0%E5%9D%80%E6%96%87%E7%AB%A0%E9%93%BE%E6%8E%A5%E4%BD%BF%E7%94%A8%E6%89%8B%E5%86%8C"><span class="toc-text">GitHub地址
-文章链接
-使用手册</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-PAF%E6%A0%BC%E5%BC%8F%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">2 PAF格式输入文件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-1-assembly-to-reference"><span class="toc-text">2.1 assembly-to-reference</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-2-sequence-to-sequence"><span class="toc-text">2.2 sequence-to-sequence</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-all-versus-all"><span class="toc-text">2.3 all-versus-all</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-%E8%AF%BB%E5%8F%96%E5%92%8C%E8%BF%87%E6%BB%A4PAF%E6%96%87%E4%BB%B6"><span class="toc-text">3 读取和过滤PAF文件</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-%E8%AF%BB%E5%8F%96"><span class="toc-text">3.1 读取</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-%E8%BF%87%E6%BB%A4"><span class="toc-text">3.2 过滤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E8%BD%AC%E6%8D%A2"><span class="toc-text">3.3 转换</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-sequence-to-sequence%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">4 sequence-to-sequence比对结果可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E6%B7%BB%E5%8A%A0%E6%B3%A8%E9%87%8A%E4%BF%A1%E6%81%AF"><span class="toc-text">4.1 添加注释信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-%E6%B7%BB%E5%8A%A0%E5%9F%BA%E5%9B%A0%E6%B3%A8%E9%87%8A%E4%BF%A1%E6%81%AF"><span class="toc-text">4.2 添加基因注释信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-%E5%BC%BA%E8%B0%83%E6%9F%90%E4%B8%AA%E9%83%A8%E5%88%86"><span class="toc-text">4.3 强调某个部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-4-%E6%8F%92%E5%85%A5%E5%92%8C%E7%BC%BA%E5%A4%B1%E6%A3%80%E6%B5%8B%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">4.4 插入和缺失检测与可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-%E7%83%AD%E5%9B%BE%E5%B1%95%E7%A4%BAGC%E5%90%AB%E9%87%8F"><span class="toc-text">4.5 热图展示GC含量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-6-%E5%A4%9A%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C"><span class="toc-text">4.6 多序列比对结果</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">5 全基因组比对可视化</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87-PAF-%E6%A0%BC%E5%BC%8F%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">准备 PAF 格式输入文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%84%E8%A3%85%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E5%88%B0%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84%EF%BC%88assembly-to-reference%EF%BC%89"><span class="toc-text">组装基因组比对到参考基因组（assembly-to-reference）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%AF%B9%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%EF%BC%88sequence-to-sequence%EF%BC%89"><span class="toc-text">序列对序列比对（sequence-to-sequence）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%AF%B9%E5%85%A8%E6%AF%94%E5%AF%B9%EF%BC%88all-versus-all%EF%BC%89"><span class="toc-text">全对全比对（all-versus-all）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96%E3%80%81%E8%BF%87%E6%BB%A4%E4%B8%8E%E8%BD%AC%E6%8D%A2-PAF-%E6%96%87%E4%BB%B6"><span class="toc-text">读取、过滤与转换 PAF 文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%BB%E5%8F%96-PAF-%E6%96%87%E4%BB%B6"><span class="toc-text">读取 PAF 文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%87%E6%BB%A4%E6%AF%94%E5%AF%B9%E7%89%87%E6%AE%B5"><span class="toc-text">过滤比对片段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BF%BB%E8%BD%AC%E6%AF%94%E5%AF%B9%E6%96%B9%E5%90%91"><span class="toc-text">翻转比对方向</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">序列比对可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%98%E5%9B%BE%E4%B8%8E%E9%85%8D%E8%89%B2%E8%AE%BE%E7%BD%AE"><span class="toc-text">基础绘图与配色设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E9%9D%B6%E5%BA%8F%E5%88%97%E4%B8%8E%E6%9F%A5%E8%AF%A2%E5%BA%8F%E5%88%97%E6%B3%A8%E9%87%8A"><span class="toc-text">添加靶序列与查询序列注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E5%9F%BA%E5%9B%A0%E7%BB%93%E6%9E%84%E6%B3%A8%E9%87%8A"><span class="toc-text">添加基因结构注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E4%BA%AE%E7%89%B9%E5%AE%9A%E6%AF%94%E5%AF%B9%E7%89%87%E6%AE%B5"><span class="toc-text">高亮特定比对片段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A3%80%E6%B5%8B%E5%B9%B6%E9%AB%98%E4%BA%AE%E6%8F%92%E5%85%A5%E4%B8%8E%E7%BC%BA%E5%A4%B1%E5%8F%98%E5%BC%82"><span class="toc-text">检测并高亮插入与缺失变异</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%A0%E5%8A%A0-GC-%E5%90%AB%E9%87%8F%E7%83%AD%E5%9B%BE"><span class="toc-text">叠加 GC 含量热图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E5%BA%8F%E5%88%97%E5%85%A8%E5%AF%B9%E5%85%A8%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">多序列全对全比对可视化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">全基因组比对可视化</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -477,7 +522,7 @@ plotGenome(paf.table = paf.table, chromosomes = paste0('chr', c(4, 5, 9, 12)), c
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Ubuntu安装Docker · 小蓝哥的知识荒原</title>
-  <meta name="description" content="在 Ubuntu 中安装 Docker 的步骤如下： 更新和升级现有软件包以确保您拥有更新的软件源列表。 安装 Docker 所需的软件包，可以使用以下命令完成： 添加 Docker GPG 密钥以保证软件包的真实性。 向您的 APT 软件源添加 Docker 软件源。 重新运行…">
+  <title>Docker 在 Ubuntu 与 WSL 下的安装、镜像加速与排错指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理 Ubuntu 与 Windows WSL2 环境下 Docker 的安装配置、阿里云镜像加速、自定义生信镜像构建推送，以及磁盘空间占满等常见问题的排查与清理方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">Ubuntu安装Docker</h1>
+    <h1 class="hig-article-title">Docker 在 Ubuntu 与 WSL 下的安装、镜像加速与排错指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,59 +183,169 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        170 字
+        1.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85/">#软件安装</a>
+      <a class="hig-tag-mini" href="/tags/Docker/">#Docker</a>
+      
+      <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      
+      <a class="hig-tag-mini" href="/tags/WSL/">#WSL</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F/">#镜像加速</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BF%90%E7%BB%B4%E6%8E%92%E9%94%99/">#运维排错</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E4%B8%8B%E5%AE%89%E8%A3%85-Docker-CE"><span class="toc-text">Ubuntu 下安装 Docker CE</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-APT-%E5%AE%98%E6%96%B9%E6%BA%90%E5%AE%89%E8%A3%85"><span class="toc-text">通过 APT 官方源安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E5%AE%89%E8%A3%85%E8%84%9A%E6%9C%AC%E4%B8%8E%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F"><span class="toc-text">使用安装脚本与国内镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Windows-WSL-%E7%8E%AF%E5%A2%83%E5%8D%87%E7%BA%A7%E4%B8%8E-Docker-%E5%90%AF%E5%8A%A8"><span class="toc-text">Windows WSL 环境升级与 Docker 启动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E-WSL1-%E5%8D%87%E7%BA%A7%E8%87%B3-WSL2"><span class="toc-text">从 WSL1 升级至 WSL2</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8-WSL-%E4%B8%AD%E5%90%AF%E5%8A%A8%E4%B8%8E%E8%BF%90%E8%A1%8C%E5%AE%B9%E5%99%A8"><span class="toc-text">在 WSL 中启动与运行容器</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E9%95%9C%E5%83%8F%E6%9E%84%E5%BB%BA"><span class="toc-text">镜像加速与自定义镜像构建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E9%98%BF%E9%87%8C%E4%BA%91%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E5%99%A8"><span class="toc-text">配置阿里云镜像加速器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%B9%B6%E6%8E%A8%E9%80%81%E8%87%AA%E5%AE%9A%E4%B9%89%E7%94%9F%E4%BF%A1%E9%95%9C%E5%83%8F"><span class="toc-text">构建并推送自定义生信镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E8%BF%90%E7%BB%B4%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%92%E9%94%99"><span class="toc-text">常见运维问题与排错</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E6%AE%8B%E7%95%99%E5%AF%BC%E8%87%B4%E6%A0%B9%E5%88%86%E5%8C%BA%E7%A9%BA%E9%97%B4%E8%80%97%E5%B0%BD"><span class="toc-text">容器残留导致根分区空间耗尽</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nextcloud-%E5%AE%B9%E5%99%A8%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E5%AE%9A%E4%BD%8D"><span class="toc-text">Nextcloud 容器配置文件定位</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>在 Ubuntu 中安装 Docker 的步骤如下：</p>
+      <p>本文汇总了在原生 Ubuntu 与 Windows WSL 环境中部署和运行 Docker 的完整流程，涵盖 APT 官方源及脚本安装、WSL1 升级 WSL2、镜像加速与自定义生信镜像构建，以及磁盘空间占满和容器配置定位等实战排错经验。</p>
+<h2 id="Ubuntu-下安装-Docker-CE"><a class="header-anchor" href="#Ubuntu-下安装-Docker-CE">¶</a>Ubuntu 下安装 Docker CE</h2>
+<p>在 Ubuntu 系统中，可通过 Docker 官方 APT 软件源手动安装，也可借助安装脚本配合国内镜像加速完成部署。</p>
+<h3 id="通过-APT-官方源安装"><a class="header-anchor" href="#通过-APT-官方源安装">¶</a>通过 APT 官方源安装</h3>
 <ol>
-<li>更新和升级现有软件包以确保您拥有更新的软件源列表。</li>
+<li>更新本地软件包索引并升级现有软件包，确保软件源列表处于最新状态：</li>
 </ol>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo apt-get update
-sudo apt-get upgrade<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> update
+<span class="token function">sudo</span> <span class="token function">apt-get</span> upgrade<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<ol start="2">
+<li>安装支持 HTTPS 传输与软件源管理的依赖包：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> apt-transport-https ca-certificates <span class="token function">curl</span> gnupg-agent software-properties-common<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="3">
+<li>导入 Docker 官方 GPG 密钥，用于校验软件包签名：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://download.docker.com/linux/ubuntu/gpg <span class="token operator">|</span> <span class="token function">sudo</span> apt-key <span class="token function">add</span> -<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="4">
+<li>将 Docker 稳定版 APT 仓库写入系统软件源：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> add-apt-repository <span class="token string">"deb [arch=amd64] https://download.docker.com/linux/ubuntu <span class="token variable"><span class="token variable">$(</span>lsb_release <span class="token parameter variable">-cs</span><span class="token variable">)</span></span> stable"</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="5">
+<li>刷新 APT 索引并安装 Docker CE 核心组件：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> update
+<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> docker-ce docker-ce-cli containerd.io<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<ol start="6">
+<li>运行测试容器验证安装结果：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">docker</span> run hello-world<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>若终端输出 <code>Hello from Docker!</code>，即表示 Docker 已安装成功并可正常运行。</p>
+<h3 id="使用安装脚本与国内镜像"><a class="header-anchor" href="#使用安装脚本与国内镜像">¶</a>使用安装脚本与国内镜像</h3>
+<p>参考 <a target="_blank" rel="noopener" href="https://yeasy.gitbook.io/docker_practice/install/ubuntu">Docker-从入门到实践</a>，也可以直接下载官方安装脚本并指定国内镜像源进行安装（<code>test.docker.com</code> 为测试通道脚本，<code>get.docker.com</code> 为正式通道脚本）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> test.docker.com <span class="token parameter variable">-o</span> get-docker.sh
+<span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> get.docker.com <span class="token parameter variable">-o</span> get-docker.sh
+<span class="token function">sudo</span> <span class="token function">sh</span> get-docker.sh <span class="token parameter variable">--mirror</span> Aliyun
+<span class="token function">sudo</span> <span class="token function">sh</span> get.docker.sh <span class="token parameter variable">--mirror</span> AzureChinaCloud<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="Windows-WSL-环境升级与-Docker-启动"><a class="header-anchor" href="#Windows-WSL-环境升级与-Docker-启动">¶</a>Windows WSL 环境升级与 Docker 启动</h2>
+<p>在 Windows 10/11 的 WSL（Windows Subsystem for Linux）中使用 Docker 时，系统版本与服务启动方式需要额外处理。</p>
+<h3 id="从-WSL1-升级至-WSL2"><a class="header-anchor" href="#从-WSL1-升级至-WSL2">¶</a>从 WSL1 升级至 WSL2</h3>
+<p>早期 <code>WSL1</code> 环境下 Docker 往往无法正常运行，将子系统升级为 <code>WSL2</code> 后可解决该兼容性问题（参考 <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/356397851">知乎：WSL1 升级为WSL2</a>）：</p>
 <ol>
-<li>安装 Docker 所需的软件包，可以使用以下命令完成：</li>
+<li>下载并安装适用于 x64 系统的 WSL2 Linux 内核更新包：<a href="https://link.zhihu.com/?target=https%3A//wslstorestorage.blob.core.windows.net/wslblob/wsl_update_x64.msi">点击下载</a>。</li>
+<li>以管理员身份打开 <code>CMD</code>，启用虚拟机平台功能：</li>
 </ol>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo apt-get install apt-transport-https ca-certificates curl gnupg-agent software-properties-common<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ol>
-<li>添加 Docker GPG 密钥以保证软件包的真实性。</li>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="3">
+<li>查看当前已安装的 Linux 发行版名称与 WSL 版本：</li>
 </ol>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ol>
-<li>向您的 APT 软件源添加 Docker 软件源。</li>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">wsl <span class="token parameter variable">-l</span> <span class="token parameter variable">-v</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="4">
+<li>将对应发行版（例如查看到的 <code>Ubuntu-20.04</code>）切换为 WSL2，完成后重启 WSL：</li>
 </ol>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ol>
-<li>重新运行更新操作以更新新加入的 Docker 软件源。</li>
-</ol>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo apt-get update<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ol>
-<li>现在，您可以安装 Docker CE 包。</li>
-</ol>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo apt-get install docker-ce docker-ce-cli containerd.io<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>以上是在 Ubuntu 中安装 Docker 的基本步骤。为了验证是否正确安装了 Docker，请运行以下命令：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo docker run hello-world<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>如果输出 <code>Hello from Docker!</code>，则代表已成功安装 Docker。</p>
-<p>希望这对您有所帮助！</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">wsl --set-version Ubuntu-20.04 <span class="token number">2</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="在-WSL-中启动与运行容器"><a class="header-anchor" href="#在-WSL-中启动与运行容器">¶</a>在 WSL 中启动与运行容器</h3>
+<p>Docker 服务默认需要 <code>root</code> 权限启动。在 Windows PowerShell 中可通过以下顺序重启 WSL、拉起 Docker 服务并切回普通用户（示例用户名为 <code>xiang</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">wsl <span class="token parameter variable">--shutdown</span> <span class="token comment"># 先关闭wsl</span>
+wsl <span class="token comment"># 启动WSL</span>
+<span class="token function">sudo</span> <span class="token function">su</span> <span class="token comment"># 进入root</span>
+<span class="token function">sudo</span> <span class="token function">service</span> <span class="token function">docker</span> start <span class="token comment"># 启动Docker</span>
+<span class="token function">su</span> xiang <span class="token comment"># 切换回用户（非root权限）</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>进入 WSL 终端后，也可以先检查系统服务状态，确认并启动 Docker 服务后挂载 Windows 目录运行容器：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">service</span> --status-all
+<span class="token function">sudo</span> <span class="token function">service</span> <span class="token function">docker</span> start
+<span class="token function">docker</span> run <span class="token parameter variable">-v</span> /mnt/:/work <span class="token parameter variable">-it</span> omicsclass/rnaseq<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p>说明：<code>-v /mnt/:/work</code> 中的容器内目标路径 <code>/work</code> 并非固定值，需结合具体镜像约定的工作目录进行调整。</p>
+</blockquote>
+<h2 id="镜像加速与自定义镜像构建"><a class="header-anchor" href="#镜像加速与自定义镜像构建">¶</a>镜像加速与自定义镜像构建</h2>
+<h3 id="配置阿里云镜像加速器"><a class="header-anchor" href="#配置阿里云镜像加速器">¶</a>配置阿里云镜像加速器</h3>
+<p>国内拉取 <a target="_blank" rel="noopener" href="https://hub.docker.com/">Docker Hub</a> 镜像较慢时，可登录 <a target="_blank" rel="noopener" href="https://cr.console.aliyun.com/cn-hangzhou/instances/mirrors">阿里云容器镜像服务控制台</a> 获取专属加速地址，随后编辑 Docker 守护进程配置文件：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">vi</span> /etc/docker/daemon.json<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>在文件中加入以下配置内容（将示例链接替换为个人专属加速地址）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">{
+  "registry-mirrors": ["https://xxxxxxx.mirror.aliyuncs.com"]
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="构建并推送自定义生信镜像"><a class="header-anchor" href="#构建并推送自定义生信镜像">¶</a>构建并推送自定义生信镜像</h3>
+<p>从 <a target="_blank" rel="noopener" href="https://hub.docker.com/">Docker Hub</a> 拉取官方 <code>Ubuntu</code> 基础镜像后，可在容器内安装分析所需的 Python 与 R 软件包，并将环境打包为新镜像。</p>
+<p>在容器内配置清华镜像源以加速 <code>pip</code> 安装：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">pip <span class="token function">install</span> django <span class="token parameter variable">-i</span> https://pypi.tuna.tsinghua.edu.cn/simple<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>在容器内的 R 环境中配置 CRAN 与 Bioconductor 清华镜像源：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">options<span class="token punctuation">(</span>repos<span class="token operator">=</span>structure<span class="token punctuation">(</span>c<span class="token punctuation">(</span>CRAN<span class="token operator">=</span><span class="token string">"https://mirrors.tuna.tsinghua.edu.cn/CRAN/"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+options<span class="token punctuation">(</span>BioC_mirror<span class="token operator">=</span><span class="token string">"https://mirrors.tuna.tsinghua.edu.cn/bioconductor"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>软件环境安装完成后，先在容器内执行 <code>exit</code> 退出，再通过 <code>docker commit</code> 基于目标容器 ID 生成新镜像，并推送至个人 Docker Hub 仓库：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> commit <span class="token parameter variable">-m</span> <span class="token string">" add some softwares for RNA-Seq"</span> <span class="token parameter variable">-a</span> <span class="token string">"xiangli"</span> 21bfa810c811 lixiang117423/rnaseq:v1
+<span class="token function">docker</span> push lixiang117423/rnaseq:v1<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="常见运维问题与排错"><a class="header-anchor" href="#常见运维问题与排错">¶</a>常见运维问题与排错</h2>
+<h3 id="容器残留导致根分区空间耗尽"><a class="header-anchor" href="#容器残留导致根分区空间耗尽">¶</a>容器残留导致根分区空间耗尽</h3>
+<p>在使用 Google <code>DeepVariant</code> 处理三代测序数据时，若反复执行容器而未及时清理已退出的容器实例，会导致根分区磁盘空间迅速耗尽：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">/dev/sda2       439G   439G  0G    0% /<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>根分区写满会引发一系列连锁故障：</p>
+<ul>
+<li>依赖系统盘写入的服务异常，例如 RStudio Server 无法使用（相关排错见 <a target="_blank" rel="noopener" href="https://www.web4xiang.com/blog/article/rstudioservererror/">RStudio Server 异常记录</a>）。</li>
+<li>即便 <code>conda</code> 安装在家目录下，创建新环境时仍会报错提示磁盘空间已满、无法写入。</li>
+<li>后台运行中的 Docker 任务直接中断，并抛出 <code>no space left on device</code> 错误：</li>
+</ul>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">docker: Error response from daemon: symlink ../83015c017c4cbeca7cbaf3248462fd13528f81549c038e88c26ec76507e77c5c-init/diff /var/lib/docker/overlay2/l/TD4TFUUO33QMTKMIODMQWLAJE4: no space left on device.
+See 'docker run --help'.
+docker: Error response from daemon: symlink ../5433420e38c356b530dda7918881973db38bb75628c30e7705e6f3d8eca2cd56-init/diff /var/lib/docker/overlay2/l/KD57PX56I2UU6VYEXXDTTUZ574: no space left on device.
+See 'docker run --help'.
+docker: Error response from daemon: symlink ../c9467a5a794bd582ec479484962214ef5b1d68b3ca1db78e4db2ee4234df9b3e-init/diff /var/lib/docker/overlay2/l/5VQY4MJCHU5OSCQPLUUFU2RU6A: no space left on device.
+See 'docker run --help'.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>逐级排查文件系统占用后，确认 <code>/var/lib/docker</code> 目录体积达到 <code>428G</code>。由于旧任务脚本未删除运行结束的容器，大量已终止容器的写入层持续占用存储。执行以下命令清理所有已停止的容器即可释放空间：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">docker</span> container prune<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>实际清理输出如下，共释放 <code>441.3GB</code> 磁盘空间：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">4e484d315349990e9d9e7f1af1bd73fab8b71c4bcb07385adce56df9c40c6fdb
+2a6418adfb0a4d80c6b1a4efcf7a28bc533bd68f4bc87f8bccf6a5ebea2ccb63
+52bbb6fb5e4c5f7032329a5fc12c3b2cf987880d6de0145781a399ab340a8085
+8cb62d49ec1de2d6add8bb84308b1b886eb22871bc60562f4e611ae1f941ed73
+49360b64b5fed645556812abbe497d3447032471a8f398dc4939a895e17dfc3b
+fc1c04824659a1486ef78bb6c48eeff4f7ef256164efbd1a548cff67b6961d40
+260db0bfffcd5952191ab62d33fad991be06bcc9d9f3d46bd7ce396bf6d56572
+6918be1fb05fba1d60c8be35ff89f62a8093d013d58e9aae4cebe1e008e389ec
+e88d0c5f0622f0cee1880d2ec4aa281664d1a2dbd3627c77a9fe6c4606084f4e
+92dfe46e3d82704b68e34be8cbabd52c46a1694954106bdc6ed3d03a99570b9e
+8afbcaad109db4472967c82cee7b1d9b9fbb07f4a487e89e63fa7fcc020c1b8c
+2f56fce34cd5b9499eee8ddecc4532ed9f08d5ef86d868993fe2158e3a0d4edf
+
+Total reclaimed space: 441.3GB<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="Nextcloud-容器配置文件定位"><a class="header-anchor" href="#Nextcloud-容器配置文件定位">¶</a>Nextcloud 容器配置文件定位</h3>
+<p>通过 Docker 部署 Nextcloud 后，若需要修改站点或信任域名等核心配置，可在容器内或挂载目录中检索 <code>config.php</code> 定位实际配置文件路径：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">find</span> /var <span class="token parameter variable">-name</span> <span class="token string">"config.php"</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 
     </div>
 
@@ -261,7 +371,7 @@ sudo apt-get upgrade<span aria-hidden="true" class="line-numbers-rows"><span></s
       
       <a class="hig-nav-card" href="/article/Rlearning/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">R语言学习资料推荐</span>
+        <span class="hig-nav-card-title">R 语言与科研数据分析精选学习资料推荐</span>
       </a>
       
 
@@ -275,6 +385,11 @@ sudo apt-get upgrade<span aria-hidden="true" class="line-numbers-rows"><span></s
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E4%B8%8B%E5%AE%89%E8%A3%85-Docker-CE"><span class="toc-text">Ubuntu 下安装 Docker CE</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-APT-%E5%AE%98%E6%96%B9%E6%BA%90%E5%AE%89%E8%A3%85"><span class="toc-text">通过 APT 官方源安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E5%AE%89%E8%A3%85%E8%84%9A%E6%9C%AC%E4%B8%8E%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F"><span class="toc-text">使用安装脚本与国内镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Windows-WSL-%E7%8E%AF%E5%A2%83%E5%8D%87%E7%BA%A7%E4%B8%8E-Docker-%E5%90%AF%E5%8A%A8"><span class="toc-text">Windows WSL 环境升级与 Docker 启动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E-WSL1-%E5%8D%87%E7%BA%A7%E8%87%B3-WSL2"><span class="toc-text">从 WSL1 升级至 WSL2</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8-WSL-%E4%B8%AD%E5%90%AF%E5%8A%A8%E4%B8%8E%E8%BF%90%E8%A1%8C%E5%AE%B9%E5%99%A8"><span class="toc-text">在 WSL 中启动与运行容器</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E4%B8%8E%E8%87%AA%E5%AE%9A%E4%B9%89%E9%95%9C%E5%83%8F%E6%9E%84%E5%BB%BA"><span class="toc-text">镜像加速与自定义镜像构建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E9%98%BF%E9%87%8C%E4%BA%91%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E5%99%A8"><span class="toc-text">配置阿里云镜像加速器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%B9%B6%E6%8E%A8%E9%80%81%E8%87%AA%E5%AE%9A%E4%B9%89%E7%94%9F%E4%BF%A1%E9%95%9C%E5%83%8F"><span class="toc-text">构建并推送自定义生信镜像</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E8%BF%90%E7%BB%B4%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%92%E9%94%99"><span class="toc-text">常见运维问题与排错</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%B9%E5%99%A8%E6%AE%8B%E7%95%99%E5%AF%BC%E8%87%B4%E6%A0%B9%E5%88%86%E5%8C%BA%E7%A9%BA%E9%97%B4%E8%80%97%E5%B0%BD"><span class="toc-text">容器残留导致根分区空间耗尽</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Nextcloud-%E5%AE%B9%E5%99%A8%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E5%AE%9A%E4%BD%8D"><span class="toc-text">Nextcloud 容器配置文件定位</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -331,7 +446,7 @@ sudo apt-get upgrade<span aria-hidden="true" class="line-numbers-rows"><span></s
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

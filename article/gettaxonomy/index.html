@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>从NCBI批量获取物种的分类信息 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="软件下载 从 NCBI 官方网站下载 datasets 和 dataformat ， chmod 修改为可执行文件即可。 输入文件 直接用拉丁名即可。但是不能是*Hordeum vulgare L.*这种格式，不然会报错： 输出文件 输出文件就是标准的 tsv 格式的：">
+  <title>从 NCBI 批量获取物种的分类信息 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍如何利用 NCBI 官方命令行工具 datasets 与 dataformat 根据物种拉丁学名批量获取分类学层级信息，并说明学名输入格式限制及输出的 TSV 字段结构。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Python/">Python</a>
       
     </nav>
 
-    <h1 class="hig-article-title">从NCBI批量获取物种的分类信息</h1>
+    <h1 class="hig-article-title">从 NCBI 批量获取物种的分类信息</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        72 字
+        539 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/NCBI/">#NCBI</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB/">#物种分类</a>
+      
+      <a class="hig-tag-mini" href="/tags/Taxonomy/">#Taxonomy</a>
       
     </div>
     
@@ -210,33 +216,41 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E4%B8%8B%E8%BD%BD"><span class="toc-text">软件下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">输入文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6"><span class="toc-text">输出文件</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%87%86%E5%A4%87"><span class="toc-text">工具下载与准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E5%AD%A6%E5%90%8D%E6%A0%BC%E5%BC%8F%E8%A6%81%E6%B1%82"><span class="toc-text">输入学名格式要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F%E4%B8%8E%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-text">输出文件格式与字段说明</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="软件下载"><a class="header-anchor" href="#软件下载">¶</a>软件下载</h2>
-<p>从<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/">NCBI</a>官方网站下载<a target="_blank" rel="noopener" href="https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets">datasets</a>和<a target="_blank" rel="noopener" href="https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat">dataformat</a>，<code>chmod</code>修改为可执行文件即可。</p>
-<h2 id="输入文件"><a class="header-anchor" href="#输入文件">¶</a>输入文件</h2>
-<p>直接用拉丁名即可。但是不能是*Hordeum vulgare L.*这种格式，不然会报错：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">The taxonomy name <span class="token string">'Hordeum vulgare L.'</span> is not exact. Try using one of the suggested taxids:
-Hordeum vulgare <span class="token punctuation">(</span>species, taxid: <span class="token number">4513</span><span class="token punctuation">)</span>
-Hordeum vulgare alphaendornavirus <span class="token punctuation">(</span>species, taxid: <span class="token number">1774276</span>, Hordeum vulgare endornavirus<span class="token punctuation">)</span>
-Hordeum vulgare subsp. vulgare <span class="token punctuation">(</span>subspecies, taxid: <span class="token number">112509</span>, Hordeum vulgare var. vulgare<span class="token punctuation">)</span>
-Hordeum vulgare var. distichon <span class="token punctuation">(</span>varietas, taxid: <span class="token number">1288821</span>, Hordeum vulgare var. distichum<span class="token punctuation">)</span>
-Hordeum vulgare var. coeleste <span class="token punctuation">(</span>varietas, taxid: <span class="token number">2881371</span><span class="token punctuation">)</span>
-Hordeum vulgare subsp. spontaneum <span class="token punctuation">(</span>subspecies, taxid: <span class="token number">77009</span><span class="token punctuation">)</span>
-Hordeum vulgare var. trifurcatum <span class="token punctuation">(</span>varietas, taxid: <span class="token number">2821315</span><span class="token punctuation">)</span>
-Hordeum vulgare var. hexastichon <span class="token punctuation">(</span>varietas, taxid: <span class="token number">1288822</span><span class="token punctuation">)</span>
-Hordeum vulgare f. agriocrithon <span class="token punctuation">(</span>forma, taxid: <span class="token number">191506</span><span class="token punctuation">)</span>
-Hordeum vulgare dicistro-like virus <span class="token number">1</span> <span class="token punctuation">(</span>species, taxid: <span class="token number">2872415</span><span class="token punctuation">)</span>
+      <p>在比较基因组学、系统发育或宏基因组注释分析中，经常需要根据一批物种名称批量获取对应的分类学编号（TaxID）以及界、门、纲、目、科、属、种等完整分类层级。借助 NCBI 官方提供的命令行工具 <code>datasets</code> 与 <code>dataformat</code>，可以在本地环境中直接查询并导出结构化的分类信息表。</p>
+<h2 id="工具下载与准备"><a class="header-anchor" href="#工具下载与准备">¶</a>工具下载与准备</h2>
+<p><code>datasets</code> 用于从 NCBI 接口检索并获取分类与基因组元数据，<code>dataformat</code> 则负责将检索结果解析为表格等结构化文本格式。前往 <a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/">NCBI Datasets 官方安装文档</a> 查看对应系统的安装指引，或直接下载 Linux x86_64 平台的预编译可执行文件：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets">datasets 下载地址</a></li>
+<li><a target="_blank" rel="noopener" href="https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat">dataformat 下载地址</a></li>
+</ul>
+<p>下载完成后，使用 <code>chmod</code> 为两个文件添加可执行权限，并将其放入系统 <code>PATH</code> 目录或通过路径直接调用即可使用（具体命令行调用参数可参考上述官方文档）。</p>
+<h2 id="输入学名格式要求"><a class="header-anchor" href="#输入学名格式要求">¶</a>输入学名格式要求</h2>
+<p>输入待查询的物种列表时，需使用标准的二名法拉丁学名（例如 <em>Hordeum vulgare</em>），<strong>不要附带命名人缩写</strong>（例如 <em>Hordeum vulgare</em> L.）。若包含命名人后缀，NCBI 接口无法实现精确匹配，命令会报错并退出，同时在提示信息中列出相近的候选 TaxID：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">The taxonomy name 'Hordeum vulgare L.' is not exact. Try using one of the suggested taxids:
+Hordeum vulgare (species, taxid: 4513)
+Hordeum vulgare alphaendornavirus (species, taxid: 1774276, Hordeum vulgare endornavirus)
+Hordeum vulgare subsp. vulgare (subspecies, taxid: 112509, Hordeum vulgare var. vulgare)
+Hordeum vulgare var. distichon (varietas, taxid: 1288821, Hordeum vulgare var. distichum)
+Hordeum vulgare var. coeleste (varietas, taxid: 2881371)
+Hordeum vulgare subsp. spontaneum (subspecies, taxid: 77009)
+Hordeum vulgare var. trifurcatum (varietas, taxid: 2821315)
+Hordeum vulgare var. hexastichon (varietas, taxid: 1288822)
+Hordeum vulgare f. agriocrithon (forma, taxid: 191506)
+Hordeum vulgare dicistro-like virus 1 (species, taxid: 2872415)
 
-No valid taxons provided <span class="token keyword">for</span> summary - exiting<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="输出文件"><a class="header-anchor" href="#输出文件">¶</a>输出文件</h2>
-<p>输出文件就是标准的<code>tsv</code>格式的：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">Query   Taxid   Tax name        Authority       Rank    Basionym        Basionym authority      Curator common name     Has <span class="token builtin class-name">type</span> material       Group name       Superkingdom name       Superkingdom taxid      Kingdom name    Kingdom taxid   Phylum name     Phylum taxid    Class name      Class taxid      Order name      Order taxid     Family name     Family taxid    Genus name      Genus taxid     Species name    Species taxid   Scientific name is formal
-Oryza minuta    <span class="token number">63629</span>   Oryza minuta    J.Presl, <span class="token number">1830</span>   SPECIES                         no      monocots        Eukaryota       <span class="token number">2759</span>    Viridiplantae    <span class="token number">33090</span>   Streptophyta    <span class="token number">35493</span>   Magnoliopsida   <span class="token number">3398</span>    Poales  <span class="token number">38820</span>   Poaceae <span class="token number">4479</span>    Oryza   <span class="token number">4527</span>    Oryza minuta    <span class="token number">63629</span>   TRUE<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+No valid taxons provided for summary - exiting<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>因此，在批量提交前建议先对物种名单进行清洗，去除学名末尾的命名人及年份信息；若存在亚种、变种或特殊株系名称，也可依据提示直接改用精确对应的 TaxID 进行检索。</p>
+<h2 id="输出文件格式与字段说明"><a class="header-anchor" href="#输出文件格式与字段说明">¶</a>输出文件格式与字段说明</h2>
+<p>工具最终生成标准的制表符分隔（TSV）文本文件，可直接导入 R 或 Python 进行后续关联分析。输出表记录了输入查询词（<code>Query</code>）、匹配到的 <code>Taxid</code>、标准学名（<code>Tax name</code>）、命名人信息（<code>Authority</code>）、分类阶元（<code>Rank</code>），以及从超界（Superkingdom）到种（Species）各级分类单元的名称与对应 TaxID。</p>
+<p>以 <em>Oryza minuta</em> 为例，输出结果示例如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Query   Taxid   Tax name        Authority       Rank    Basionym        Basionym authority      Curator common name     Has type material       Group name       Superkingdom name       Superkingdom taxid      Kingdom name    Kingdom taxid   Phylum name     Phylum taxid    Class name      Class taxid      Order name      Order taxid     Family name     Family taxid    Genus name      Genus taxid     Species name    Species taxid   Scientific name is formal
+Oryza minuta    63629   Oryza minuta    J.Presl, 1830   SPECIES                         no      monocots        Eukaryota       2759    Viridiplantae    33090   Streptophyta    35493   Magnoliopsida   3398    Poales  38820   Poaceae 4479    Oryza   4527    Oryza minuta    63629   TRUE<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -262,14 +276,14 @@ Oryza minuta    <span class="token number">63629</span>   Oryza minuta    J.Pres
       
       <a class="hig-nav-card" href="/article/biohelpers/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">R包biohelpers使用说明</span>
+        <span class="hig-nav-card-title">R 包 biohelpers 使用说明</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/dnamethylation/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">全基因组DNA甲基化分析流程</span>
+        <span class="hig-nav-card-title">全基因组 DNA 甲基化分析流程与 Bismark/methylKit 实战指南</span>
       </a>
       
     </nav>
@@ -279,7 +293,7 @@ Oryza minuta    <span class="token number">63629</span>   Oryza minuta    J.Pres
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E4%B8%8B%E8%BD%BD"><span class="toc-text">软件下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">输入文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6"><span class="toc-text">输出文件</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%87%86%E5%A4%87"><span class="toc-text">工具下载与准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E5%AD%A6%E5%90%8D%E6%A0%BC%E5%BC%8F%E8%A6%81%E6%B1%82"><span class="toc-text">输入学名格式要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F%E4%B8%8E%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-text">输出文件格式与字段说明</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -337,7 +351,7 @@ Oryza minuta    <span class="token number">63629</span>   Oryza minuta    J.Pres
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

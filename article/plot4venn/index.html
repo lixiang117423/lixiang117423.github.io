@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>韦恩图 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="在R语言中绘制韦恩图通常有两种方法，小于 5 个集合的用R包 VennDiagram 即可完成绘制；超过5个的使用R包 UpSetR 进行绘制。 VennDiagram 当集合很多的时候怎么办？ 下面这个图是2012年 Nature **上的图$^{[1]}$，看起来真的是好复杂…">
+  <title>R 语言韦恩图绘制：VennDiagram 与 UpSetR · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍在 R 语言中绘制多集合交集图的两种方案：集合数少于 5 个时使用 VennDiagram 绘制韦恩图，较多时使用 UpSetR 绘制 UpSet 图，并展示属性附图与自定义附图函数用法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">韦恩图</h1>
+    <h1 class="hig-article-title">R 语言韦恩图绘制：VennDiagram 与 UpSetR</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        297 字
+        693 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,7 +200,11 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
-      <a class="hig-tag-mini" href="/tags/R/">#R</a>
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/VennDiagram/">#VennDiagram</a>
+      
+      <a class="hig-tag-mini" href="/tags/UpSetR/">#UpSetR</a>
       
     </div>
     
@@ -212,119 +216,126 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#VennDiagram"><span class="toc-text">VennDiagram</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#UpSetR"><span class="toc-text">UpSetR</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-VennDiagram-%E7%BB%98%E5%88%B6%E9%9F%A6%E6%81%A9%E5%9B%BE"><span class="toc-text">使用 VennDiagram 绘制韦恩图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-UpSetR-%E7%BB%98%E5%88%B6%E5%A4%9A%E9%9B%86%E5%90%88%E4%BA%A4%E9%9B%86%E5%9B%BE"><span class="toc-text">使用 UpSetR 绘制多集合交集图</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E8%B5%84%E6%BA%90%E4%B8%8E%E5%9C%A8%E7%BA%BF%E5%B7%A5%E5%85%B7"><span class="toc-text">相关资源与在线工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%98%E5%9B%BE%E7%A4%BA%E4%BE%8B"><span class="toc-text">基础绘图示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E5%BC%8F%E5%AE%9A%E5%88%B6%E4%B8%8E%E5%86%85%E7%BD%AE%E5%B1%9E%E6%80%A7%E9%99%84%E5%9B%BE"><span class="toc-text">样式定制与内置属性附图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89-ggplot2-%E9%99%84%E5%9B%BE%E5%87%BD%E6%95%B0"><span class="toc-text">自定义 ggplot2 附图函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>在R语言中绘制韦恩图通常有两种方法，小于<strong>5</strong>个集合的用R包<code>VennDiagram</code>即可完成绘制；超过5个的使用R包<code>UpSetR</code>进行绘制。</p>
-<h1 id="VennDiagram"><code>VennDiagram</code></h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+      <p>在 R 语言中展示多个集合之间的交集关系，通常可根据集合数量选择两种可视化方案：当集合数量少于 5 个时，使用 <code>VennDiagram</code> 包绘制传统韦恩图即可直观呈现重叠情况；当集合数量较多时，传统韦恩图会因区域交错而难以辨识，此时更适合改用 <code>UpSetR</code> 包绘制 UpSet 图。</p>
+<h2 id="使用-VennDiagram-绘制韦恩图"><a class="header-anchor" href="#使用-VennDiagram-绘制韦恩图">¶</a>使用 VennDiagram 绘制韦恩图</h2>
+<p><code>VennDiagram::venn.diagram()</code> 接收一个命名列表（<code>list</code>）作为输入，列表中的每个元素代表一个待比较的集合，函数会自动计算各集合间的交集并输出图形文件。通过 <code>fill</code>、<code>alpha</code>、<code>lwd</code> 与 <code>cat.cex</code> 等参数可以调整填充色、透明度、边框线宽与标签字号，并可通过 <code>filename</code>、<code>width</code>、<code>height</code> 和 <code>resolution</code> 直接导出高分辨率 TIFF 图像。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-data.test = data.frame(A = rep(c('a','b','c'),c(10,23,17)),
-                       B = rep(c('b','c','e'),c(15,25,10)),
-                       C = rep(c('a','c','e'),c(18,12,20)),
-                       D = rep(c('a','c','d'),c(18,12,20)))
+data.test <span class="token operator">=</span> data.frame<span class="token punctuation">(</span>A <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'a'</span><span class="token punctuation">,</span><span class="token string">'b'</span><span class="token punctuation">,</span><span class="token string">'c'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">,</span><span class="token number">23</span><span class="token punctuation">,</span><span class="token number">17</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                       B <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'b'</span><span class="token punctuation">,</span><span class="token string">'c'</span><span class="token punctuation">,</span><span class="token string">'e'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">15</span><span class="token punctuation">,</span><span class="token number">25</span><span class="token punctuation">,</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                       C <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'a'</span><span class="token punctuation">,</span><span class="token string">'c'</span><span class="token punctuation">,</span><span class="token string">'e'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">18</span><span class="token punctuation">,</span><span class="token number">12</span><span class="token punctuation">,</span><span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                       D <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'a'</span><span class="token punctuation">,</span><span class="token string">'c'</span><span class="token punctuation">,</span><span class="token string">'d'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">18</span><span class="token punctuation">,</span><span class="token number">12</span><span class="token punctuation">,</span><span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(VennDiagram)                       
-# 计算重叠
+library<span class="token punctuation">(</span>VennDiagram<span class="token punctuation">)</span>                       
+<span class="token comment"># 计算重叠</span>
 
-venn.diagram(x = list(A = data.test$A,
-                      D = data.test$D,
-                      B = data.test$B,
-                      C = data.test$C),
-             height = 3000, # 高度
-             width = 3000, # 宽度
-             resolution = 500, # 分辨率
-             main = 'test', # 标题
-             main.cex = 4, # 标题字体大小
-             main.col = 'red', # 标题颜色
-             fill = c('red','blue','green','orange'), # 填充色
-             col = 'black',# 边框颜色
-             lwd = 2, # 线宽度
-             alpha = .5, # 透明度
-             cat.cex = 2, # 标签字体大小
-             filename = 'figures/venn.test.tiff'# 文件名
-             )
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202228008.png" alt="1" loading="lazy" decoding="async"></p>
-<p><em><em>当集合很多的时候怎么办？<strong>下面这个图是2012年</strong></em>Nature</em>**上的图$^{[1]}$，看起来真的是好复杂啊！这时候就该<code>UpSet</code>上场了。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202228016.png" alt="5" loading="lazy" decoding="async"></p>
-<h1 id="UpSetR"><code>UpSetR</code></h1>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202229533.png" alt="0" loading="lazy" decoding="async"></p>
-<p><code>UpSetR</code>有对应的网站：<a target="_blank" rel="noopener" href="http://caleydo.org/tools/upset/%E3%80%82%E8%BF%98%E6%9C%89Shiny">http://caleydo.org/tools/upset/。还有Shiny</a> APP：<a target="_blank" rel="noopener" href="https://gehlenborglab.shinyapps.io/upsetr/%E3%80%82R%E5%8C%85%E7%9A%84%E4%BD%BF%E7%94%A8%E5%8F%AF%E4%BB%A5%E5%8F%82%E8%80%83%E5%AF%B9%E5%BA%94%E7%9A%84GitHub%EF%BC%9Ahttps://github.com/hms-dbmi/UpSetR%E3%80%82%E4%B9%9F%E6%9C%89%E5%BC%80%E5%8F%91%E8%80%85%E4%BD%BF%E7%94%A8Python%E5%BC%80%E5%8F%91%E4%BA%86%E5%AF%B9%E5%BA%94%E7%9A%84Python%E5%BA%94%E7%94%A8%EF%BC%9Ahttps://github.com/ImSoErgodic/py-upset%E3%80%82">https://gehlenborglab.shinyapps.io/upsetr/。R包的使用可以参考对应的GitHub：https://github.com/hms-dbmi/UpSetR。也有开发者使用Python开发了对应的Python应用：https://github.com/ImSoErgodic/py-upset。</a></p>
-<p>其中，Shiny APP的示例视频是YouTube上的，我把它下载上传到腾讯视频了，点击观看即可。</p>
-<p>YouTube观看地址：<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=-IfF2wGw7Qk&amp;t=188s">https://www.youtube.com/watch?v=-IfF2wGw7Qk&amp;t=188s</a></p>
-<p>腾讯视频观看地址：<a target="_blank" rel="noopener" href="https://v.qq.com/x/page/l09525p5h4q.html">https://v.qq.com/x/page/l09525p5h4q.html</a></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(UpSetR)
-# 直接读取R包示例数据
-movies &lt;- read.csv( system.file("extdata", "movies.csv", 
-                                package = "UpSetR"), header=T, sep=";" )
-mutations &lt;- read.csv( system.file("extdata", "mutations.csv", 
-                                   package = "UpSetR"), header=T, sep = ",")
+venn.diagram<span class="token punctuation">(</span>x <span class="token operator">=</span> list<span class="token punctuation">(</span>A <span class="token operator">=</span> data.test<span class="token operator">$</span>A<span class="token punctuation">,</span>
+                      D <span class="token operator">=</span> data.test<span class="token operator">$</span>D<span class="token punctuation">,</span>
+                      B <span class="token operator">=</span> data.test<span class="token operator">$</span>B<span class="token punctuation">,</span>
+                      C <span class="token operator">=</span> data.test<span class="token operator">$</span>C<span class="token punctuation">)</span><span class="token punctuation">,</span>
+             height <span class="token operator">=</span> <span class="token number">3000</span><span class="token punctuation">,</span> <span class="token comment"># 高度</span>
+             width <span class="token operator">=</span> <span class="token number">3000</span><span class="token punctuation">,</span> <span class="token comment"># 宽度</span>
+             resolution <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">,</span> <span class="token comment"># 分辨率</span>
+             main <span class="token operator">=</span> <span class="token string">'test'</span><span class="token punctuation">,</span> <span class="token comment"># 标题</span>
+             main.cex <span class="token operator">=</span> <span class="token number">4</span><span class="token punctuation">,</span> <span class="token comment"># 标题字体大小</span>
+             main.col <span class="token operator">=</span> <span class="token string">'red'</span><span class="token punctuation">,</span> <span class="token comment"># 标题颜色</span>
+             fill <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'red'</span><span class="token punctuation">,</span><span class="token string">'blue'</span><span class="token punctuation">,</span><span class="token string">'green'</span><span class="token punctuation">,</span><span class="token string">'orange'</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token comment"># 填充色</span>
+             col <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span><span class="token comment"># 边框颜色</span>
+             lwd <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token comment"># 线宽度</span>
+             alpha <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span> <span class="token comment"># 透明度</span>
+             cat.cex <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token comment"># 标签字体大小</span>
+             filename <span class="token operator">=</span> <span class="token string">'figures/venn.test.tiff'</span><span class="token comment"># 文件名</span>
+             <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202228008.png" alt="VennDiagram 四集合韦恩图绘制结果" loading="lazy" decoding="async"></p>
+<p>当集合数量进一步增加时，传统韦恩图的几何切分区域会迅速变得拥挤。例如 2012 年发表于 <em>Nature</em> 的香蕉基因组研究中展示的多集合韦恩图 [1]，在集合较多时已非常复杂，这类场景更适合使用 <code>UpSet</code> 图替代。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202228016.png" alt="Nature 2012 多集合韦恩图示例" loading="lazy" decoding="async"></p>
+<h2 id="使用-UpSetR-绘制多集合交集图"><a class="header-anchor" href="#使用-UpSetR-绘制多集合交集图">¶</a>使用 UpSetR 绘制多集合交集图</h2>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202229533.png" alt="UpSetR 工具概览示意图" loading="lazy" decoding="async"></p>
+<h3 id="相关资源与在线工具"><a class="header-anchor" href="#相关资源与在线工具">¶</a>相关资源与在线工具</h3>
+<ul>
+<li>UpSet 官方网站：<a target="_blank" rel="noopener" href="http://caleydo.org/tools/upset/">http://caleydo.org/tools/upset/</a></li>
+<li>在线 Shiny 应用：<a target="_blank" rel="noopener" href="https://gehlenborglab.shinyapps.io/upsetr/">https://gehlenborglab.shinyapps.io/upsetr/</a></li>
+<li>R 包 GitHub 仓库：<a target="_blank" rel="noopener" href="https://github.com/hms-dbmi/UpSetR">https://github.com/hms-dbmi/UpSetR</a></li>
+<li>Python 实现（<code>py-upset</code>）：<a target="_blank" rel="noopener" href="https://github.com/ImSoErgodic/py-upset">https://github.com/ImSoErgodic/py-upset</a></li>
+<li>Shiny 应用示例视频：<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=-IfF2wGw7Qk&amp;t=188s">YouTube 原视频</a> / <a target="_blank" rel="noopener" href="https://v.qq.com/x/page/l09525p5h4q.html">腾讯视频备份</a></li>
+</ul>
+<h3 id="基础绘图示例"><a class="header-anchor" href="#基础绘图示例">¶</a>基础绘图示例</h3>
+<p><code>UpSetR::upset()</code> 以二元存在/缺失矩阵（每行代表一个元素，各集合列以 <code>0</code>/<code>1</code> 标记归属，其余列可存放数值属性）作为输入。以下示例直接读取包内自带的 <code>movies</code> 和 <code>mutations</code> 数据集，指定需要展示的集合列并按交集频次（<code>order.by = "freq"</code>）排序：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>UpSetR<span class="token punctuation">)</span>
+<span class="token comment"># 直接读取R包示例数据</span>
+movies <span class="token operator">&lt;-</span> read.csv<span class="token punctuation">(</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"movies.csv"</span><span class="token punctuation">,</span> 
+                                package <span class="token operator">=</span> <span class="token string">"UpSetR"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> header<span class="token operator">=</span>T<span class="token punctuation">,</span> sep<span class="token operator">=</span><span class="token string">";"</span> <span class="token punctuation">)</span>
+mutations <span class="token operator">&lt;-</span> read.csv<span class="token punctuation">(</span> system.file<span class="token punctuation">(</span><span class="token string">"extdata"</span><span class="token punctuation">,</span> <span class="token string">"mutations.csv"</span><span class="token punctuation">,</span> 
+                                   package <span class="token operator">=</span> <span class="token string">"UpSetR"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> header<span class="token operator">=</span>T<span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">","</span><span class="token punctuation">)</span>
 
-upset(mutations, 
-      sets = c("PTEN", "TP53", "EGFR", "PIK3R1", "RB1"), 
-      sets.bar.color = "#56B4E9",
-      order.by = "freq")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="D:/%25E6%2597%25A7%25E6%2596%2587%25E4%25BB%25B6/OneDrive%25E6%2597%25A7%25E6%2596%2587%25E4%25BB%25B6/4_GitHub/PLANTOMIX/2020/4/20200427%25E3%2580%2590R%25E8%25AF%25AD%25E8%25A8%2580%25E3%2580%2591%25E9%259F%25A6%25E6%2581%25A9%25E5%259B%25BE%25E7%25BB%2598%25E5%2588%25B6/figures/2.png" alt="" loading="lazy" decoding="async"></p>
-<p>下面这段代码可以展示更多内容：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">upset(movies, # 绘图数据集
-      sets.bar.color = "red", # 侧边柱子颜色
-      matrix.color = 'blue', # 相互关系连线（点）的颜色
-      main.bar.color = 'black', # 交互数量柱状图颜色及附图颜色
-      mainbar.y.label = 'Intersection Size', # 主柱状图Y轴标题
-      sets.x.label = '这是X轴标题', # 左侧柱状图X轴标题
-      point.size = 1.8, # 交互点的大小
-      line.size = 1.2, # 交互线的宽度
-      att.pos = 'bottom',
-      att.color = 'yellowgreen', # 变量展示图颜色
-      number.angles = 0, # 柱状图上数字旋转角度
-      group.by = 'degree', # 数据分组标准可以降序（degree)也可以按数据集（sets)
-      # 下面的代码主要是展示感兴趣的变量之间的关系
-      attribute.plots=list(gridrows=60,
-                           plots=list(list(plot=scatter_plot, 
-                                           x="ReleaseDate", 
-                                           y="AvgRating"),
-                                      list(plot=scatter_plot, 
-                                           x="ReleaseDate", 
-                                           y="Watches"),
-                                      list(plot=scatter_plot, 
-                                           x="Watches", 
-                                           y="AvgRating"),
-                                      list(plot=histogram, 
-                                           x="ReleaseDate")), 
-                           ncols = 2))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202229243.png" alt="3" loading="lazy" decoding="async"></p>
-<p>我觉得最酷炫的地方在于可以自定义下方附图函数，展示想要的任何图像：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 构建绘图函数
-plot.test = function(mydata,x,y){
-        library(ggplot2)
-        my.plot = (ggplot(data = mydata, aes(x = as.character(mydata[,x]),
-                                              y = mydata[,y], 
-                                              fill = as.character(mydata[,x])))+
-                            geom_boxplot()+
-                            theme_classic()+
-                            labs(x = x, y = y)+
-                            theme(legend.position = 'none'))
-}
+upset<span class="token punctuation">(</span>mutations<span class="token punctuation">,</span> 
+      sets <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"PTEN"</span><span class="token punctuation">,</span> <span class="token string">"TP53"</span><span class="token punctuation">,</span> <span class="token string">"EGFR"</span><span class="token punctuation">,</span> <span class="token string">"PIK3R1"</span><span class="token punctuation">,</span> <span class="token string">"RB1"</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+      sets.bar.color <span class="token operator">=</span> <span class="token string">"#56B4E9"</span><span class="token punctuation">,</span>
+      order.by <span class="token operator">=</span> <span class="token string">"freq"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p>注：此处原图（<code>mutations</code> 数据集基础 UpSet 绘图结果）曾链接至本地路径图片，已无法直接访问；运行上述代码即可重新生成对应图形。</p>
+</blockquote>
+<h3 id="样式定制与内置属性附图"><a class="header-anchor" href="#样式定制与内置属性附图">¶</a>样式定制与内置属性附图</h3>
+<p>除了主交集柱状图和矩阵点阵，<code>upset()</code> 还支持调整坐标轴标签、点线尺寸及分组方式，并通过 <code>attribute.plots</code> 在下方叠加散点图（<code>scatter_plot</code>）或直方图（<code>histogram</code>），以便同步查看各交集子集在连续变量上的分布：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">upset<span class="token punctuation">(</span>movies<span class="token punctuation">,</span> <span class="token comment"># 绘图数据集</span>
+      sets.bar.color <span class="token operator">=</span> <span class="token string">"red"</span><span class="token punctuation">,</span> <span class="token comment"># 侧边柱子颜色</span>
+      matrix.color <span class="token operator">=</span> <span class="token string">'blue'</span><span class="token punctuation">,</span> <span class="token comment"># 相互关系连线（点）的颜色</span>
+      main.bar.color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span> <span class="token comment"># 交互数量柱状图颜色及附图颜色</span>
+      mainbar.y.label <span class="token operator">=</span> <span class="token string">'Intersection Size'</span><span class="token punctuation">,</span> <span class="token comment"># 主柱状图Y轴标题</span>
+      sets.x.label <span class="token operator">=</span> <span class="token string">'这是X轴标题'</span><span class="token punctuation">,</span> <span class="token comment"># 左侧柱状图X轴标题</span>
+      point.size <span class="token operator">=</span> <span class="token number">1.8</span><span class="token punctuation">,</span> <span class="token comment"># 交互点的大小</span>
+      line.size <span class="token operator">=</span> <span class="token number">1.2</span><span class="token punctuation">,</span> <span class="token comment"># 交互线的宽度</span>
+      att.pos <span class="token operator">=</span> <span class="token string">'bottom'</span><span class="token punctuation">,</span>
+      att.color <span class="token operator">=</span> <span class="token string">'yellowgreen'</span><span class="token punctuation">,</span> <span class="token comment"># 变量展示图颜色</span>
+      number.angles <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token comment"># 柱状图上数字旋转角度</span>
+      group.by <span class="token operator">=</span> <span class="token string">'degree'</span><span class="token punctuation">,</span> <span class="token comment"># 数据分组标准可以降序（degree)也可以按数据集（sets)</span>
+      <span class="token comment"># 下面的代码主要是展示感兴趣的变量之间的关系</span>
+      attribute.plots<span class="token operator">=</span>list<span class="token punctuation">(</span>gridrows<span class="token operator">=</span><span class="token number">60</span><span class="token punctuation">,</span>
+                           plots<span class="token operator">=</span>list<span class="token punctuation">(</span>list<span class="token punctuation">(</span>plot<span class="token operator">=</span>scatter_plot<span class="token punctuation">,</span> 
+                                           x<span class="token operator">=</span><span class="token string">"ReleaseDate"</span><span class="token punctuation">,</span> 
+                                           y<span class="token operator">=</span><span class="token string">"AvgRating"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                                      list<span class="token punctuation">(</span>plot<span class="token operator">=</span>scatter_plot<span class="token punctuation">,</span> 
+                                           x<span class="token operator">=</span><span class="token string">"ReleaseDate"</span><span class="token punctuation">,</span> 
+                                           y<span class="token operator">=</span><span class="token string">"Watches"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                                      list<span class="token punctuation">(</span>plot<span class="token operator">=</span>scatter_plot<span class="token punctuation">,</span> 
+                                           x<span class="token operator">=</span><span class="token string">"Watches"</span><span class="token punctuation">,</span> 
+                                           y<span class="token operator">=</span><span class="token string">"AvgRating"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                                      list<span class="token punctuation">(</span>plot<span class="token operator">=</span>histogram<span class="token punctuation">,</span> 
+                                           x<span class="token operator">=</span><span class="token string">"ReleaseDate"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                           ncols <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202229243.png" alt="UpSetR 样式定制与内置属性附图效果" loading="lazy" decoding="async"></p>
+<h3 id="自定义-ggplot2-附图函数"><a class="header-anchor" href="#自定义-ggplot2-附图函数">¶</a>自定义 ggplot2 附图函数</h3>
+<p><code>attribute.plots</code> 支持传入自定义的绘图函数。只需定义一个接收 <code>mydata</code>、<code>x</code>、<code>y</code> 参数并返回 <code>ggplot2</code> 图形对象的函数，即可在 UpSet 图下方嵌入箱线图等任意自定义图像：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 构建绘图函数</span>
+plot.test <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span>mydata<span class="token punctuation">,</span>x<span class="token punctuation">,</span>y<span class="token punctuation">)</span><span class="token punctuation">{</span>
+        library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+        my.plot <span class="token operator">=</span> <span class="token punctuation">(</span>ggplot<span class="token punctuation">(</span>data <span class="token operator">=</span> mydata<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x <span class="token operator">=</span> as.character<span class="token punctuation">(</span>mydata<span class="token punctuation">[</span><span class="token punctuation">,</span>x<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                                              y <span class="token operator">=</span> mydata<span class="token punctuation">[</span><span class="token punctuation">,</span>y<span class="token punctuation">]</span><span class="token punctuation">,</span> 
+                                              fill <span class="token operator">=</span> as.character<span class="token punctuation">(</span>mydata<span class="token punctuation">[</span><span class="token punctuation">,</span>x<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">+</span>
+                            geom_boxplot<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">+</span>
+                            theme_classic<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">+</span>
+                            labs<span class="token punctuation">(</span>x <span class="token operator">=</span> x<span class="token punctuation">,</span> y <span class="token operator">=</span> y<span class="token punctuation">)</span><span class="token operator">+</span>
+                            theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
 
-# 使用绘图函数
-upset(movies,
-      sets = c("Action", "Adventure", "Children", "War", "Noir"),
-      attribute.plots=list(gridrows = 100, 
-                           ncols = 1, 
-                           plots = list(list(plot=plot.test, # 使用函数
-                                             x="ReleaseDate",
-                                             y="Watches",
-                                             queries=T))))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202229823.png" alt="4" loading="lazy" decoding="async"></p>
-<h1 id="参考文献">参考文献</h1>
+<span class="token comment"># 使用绘图函数</span>
+upset<span class="token punctuation">(</span>movies<span class="token punctuation">,</span>
+      sets <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"Action"</span><span class="token punctuation">,</span> <span class="token string">"Adventure"</span><span class="token punctuation">,</span> <span class="token string">"Children"</span><span class="token punctuation">,</span> <span class="token string">"War"</span><span class="token punctuation">,</span> <span class="token string">"Noir"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      attribute.plots<span class="token operator">=</span>list<span class="token punctuation">(</span>gridrows <span class="token operator">=</span> <span class="token number">100</span><span class="token punctuation">,</span> 
+                           ncols <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> 
+                           plots <span class="token operator">=</span> list<span class="token punctuation">(</span>list<span class="token punctuation">(</span>plot<span class="token operator">=</span>plot.test<span class="token punctuation">,</span> <span class="token comment"># 使用函数</span>
+                                             x<span class="token operator">=</span><span class="token string">"ReleaseDate"</span><span class="token punctuation">,</span>
+                                             y<span class="token operator">=</span><span class="token string">"Watches"</span><span class="token punctuation">,</span>
+                                             queries<span class="token operator">=</span>T<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201202229823.png" alt="UpSetR 结合自定义 ggplot2 箱线图附图效果" loading="lazy" decoding="async"></p>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
 <p>[1] D’hont, Angélique, et al. "The banana (Musa acuminata) genome and the evolution of monocotyledonous plants." <em>Nature</em> 488.7410 (2012): 213-217.</p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -348,16 +359,16 @@ upset(movies,
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/ubuntuinstallproj4/">
+      <a class="hig-nav-card" href="/article/dataanalysisa/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Ubuntu安装R包proj4</span>
+        <span class="hig-nav-card-title">数据分析技巧总结</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/pipacce/">
+      <a class="hig-nav-card is-next" href="/article/onebug4rnaseq/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">pip加速</span>
+        <span class="hig-nav-card-title">转录组计数全为 0 的排查记录：参考基因组与 GTF 染色体命名不一致</span>
       </a>
       
     </nav>
@@ -367,7 +378,7 @@ upset(movies,
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#VennDiagram"><span class="toc-text">VennDiagram</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#UpSetR"><span class="toc-text">UpSetR</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-VennDiagram-%E7%BB%98%E5%88%B6%E9%9F%A6%E6%81%A9%E5%9B%BE"><span class="toc-text">使用 VennDiagram 绘制韦恩图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-UpSetR-%E7%BB%98%E5%88%B6%E5%A4%9A%E9%9B%86%E5%90%88%E4%BA%A4%E9%9B%86%E5%9B%BE"><span class="toc-text">使用 UpSetR 绘制多集合交集图</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E8%B5%84%E6%BA%90%E4%B8%8E%E5%9C%A8%E7%BA%BF%E5%B7%A5%E5%85%B7"><span class="toc-text">相关资源与在线工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E7%BB%98%E5%9B%BE%E7%A4%BA%E4%BE%8B"><span class="toc-text">基础绘图示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E5%BC%8F%E5%AE%9A%E5%88%B6%E4%B8%8E%E5%86%85%E7%BD%AE%E5%B1%9E%E6%80%A7%E9%99%84%E5%9B%BE"><span class="toc-text">样式定制与内置属性附图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89-ggplot2-%E9%99%84%E5%9B%BE%E5%87%BD%E6%95%B0"><span class="toc-text">自定义 ggplot2 附图函数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -425,7 +436,7 @@ upset(movies,
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

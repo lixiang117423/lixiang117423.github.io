@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>细菌泛基因组分析工具panX · 小蓝哥的知识荒原</title>
-  <meta name="description" content="下载安装 Ding W, Baumdicker F, Neher R A. panX: pan-genome analysis and exploration[J]. Nucleic acids research, 2018, 46(1): e5-e5. 我是用 mamba 安装…">
+  <title>细菌泛基因组分析工具 panX · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍细菌泛基因组分析工具 panX 的环境配置、非 GenBank 格式（fna/faa）序列预处理、命令行运行流程及核心输出日志解析。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">细菌泛基因组分析工具panX</h1>
+    <h1 class="hig-article-title">细菌泛基因组分析工具 panX</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        373 字
+        820 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84/">#泛基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%86%E8%8F%8C%E5%9F%BA%E5%9B%A0%E7%BB%84/">#细菌基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/panX/">#panX</a>
       
     </div>
     
@@ -210,24 +216,25 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85"><span class="toc-text">下载安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E8%BF%90%E8%A1%8C"><span class="toc-text">开始运行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96"><span class="toc-text">其他</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">环境配置与安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E4%B8%8E%E6%B8%85%E6%B4%97"><span class="toc-text">输入数据准备与清洗</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">运行泛基因组分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%97%A5%E5%BF%97%E5%8F%82%E8%80%83"><span class="toc-text">运行日志参考</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307082143458.png" alt="" loading="lazy" decoding="async"></p>
-<h2 id="下载安装"><a class="header-anchor" href="#下载安装">¶</a>下载安装</h2>
+      <p>panX 是一款面向细菌和微生物群体的泛基因组（pan-genome）分析与交互式可视化工具，能够基于同源蛋白聚类与系统发育重建完成基因家族划分及进化特征探索。本文记录 panX 在 Python 2.7 环境下的依赖配置方法、无 GenBank（<code>.gbk</code>）文件时基于 <code>.fna</code>/<code>.faa</code> 序列的预处理流程，以及核心命令行参数与运行日志说明。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307082143458.png" alt="" loading="lazy" decoding="async"></p>
 <blockquote>
-<p><a target="_blank" rel="noopener" href="https://academic.oup.com/nar/article-abstract/46/1/e5/4564799?login=false">Ding W, Baumdicker F, Neher R A. panX: pan-genome analysis and exploration[J]. Nucleic acids research, 2018, 46(1): e5-e5.</a></p>
+<p>参考文献：<a target="_blank" rel="noopener" href="https://academic.oup.com/nar/article-abstract/46/1/e5/4564799?login=false">Ding W, Baumdicker F, Neher R A. panX: pan-genome analysis and exploration[J]. Nucleic acids research, 2018, 46(1): e5-e5.</a></p>
 </blockquote>
-<p>我是用<code>mamba</code>安装的：</p>
+<h2 id="环境配置与安装"><a class="header-anchor" href="#环境配置与安装">¶</a>环境配置与安装</h2>
+<p>panX 依赖 Python 2.7 环境以及一系列序列比对、聚类和建树工具。使用 <code>mamba</code> 创建独立环境并安装 Python 2.7.12：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mamba create <span class="token parameter variable">--name</span> panX
 mamba activate panX
 mamba <span class="token function">install</span> <span class="token parameter variable">-c</span> conda-forge <span class="token assign-left variable">python</span><span class="token operator">=</span><span class="token number">2.7</span>.12<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>然后依次安装这些软件就好：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">- <span class="token assign-left variable">python</span><span class="token operator">==</span><span class="token number">2.7</span>.*
-- python-dateutil<span class="token operator">&gt;=</span><span class="token number">2.5</span>.0
+<p>在激活的 <code>panX</code> 环境中依次安装以下依赖包（其中 <code>treetime</code> 可通过 <code>mamba install -c bioconda treetime==0.6.*</code> 安装，部分环境简写为 <code>mm</code>）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">- python==2.7.*
+- python-dateutil&gt;=2.5.0
 - biopython
 - numpy
 - scipy
@@ -237,14 +244,18 @@ mamba <span class="token function">install</span> <span class="token parameter v
 - mafft
 - mcl
 - raxml
-- <span class="token assign-left variable">treetime</span><span class="token operator">==</span><span class="token number">0.6</span>.*【mm <span class="token function">install</span> <span class="token parameter variable">-c</span> bioconda <span class="token assign-left variable">treetime</span><span class="token operator">==</span><span class="token number">0.6</span>.<span class="token punctuation">\</span>*】
+- treetime==0.6.*【mm install -c bioconda treetime==0.6.\*】
 - pip
 - pip: ete2<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>然后从<a target="_blank" rel="noopener" href="https://github.com/neherlab/pan-genome-analysis">官方地址</a>把项目克隆或者下载下来就好。</p>
-<h2 id="数据准备"><a class="header-anchor" href="#数据准备">¶</a>数据准备</h2>
-<p>官方的示例数据是NCBI的<code>gbk</code>格式，可是通常都是没有这种格式的，就在我要放弃的时候发现一个参数：``-ngbk<code>，当没有</code>gbk`文件的时候加上这个参数即可。</p>
-<p>需要的数据有基因核酸序列和蛋白序列，**而且两个文件的文件名称以及序列的ID必须完全一致，不然会报错！**核酸序列后缀是<code>fna</code>，蛋白序列的后缀是<code>faa</code>.</p>
-<p>由于是使用<code>DIAMOND</code>进行序列比对，因此在蛋白序列中不能出现<code>.</code>，ChatGPT帮忙写了个脚本去除蛋白序列中的<code>.</code>：</p>
+<p>依赖配置完成后，从 <a target="_blank" rel="noopener" href="https://github.com/neherlab/pan-genome-analysis">官方地址</a> 克隆或下载源码到本地路径即可使用。</p>
+<h2 id="输入数据准备与清洗"><a class="header-anchor" href="#输入数据准备与清洗">¶</a>输入数据准备与清洗</h2>
+<p>panX 官方示例默认采用 NCBI 的 GenBank（<code>.gbk</code>）格式作为输入，但实际分析（尤其是宏基因组组装分箱得到的 bin 或自定义注释结果）往往只有预测的核酸与蛋白序列。此时可通过 <code>-ngbk</code> 参数跳过 GenBank 解析，直接输入每个菌株/基因组对应的基因核酸序列（<code>.fna</code>）和蛋白序列（<code>.faa</code>）。</p>
+<p>输入文件需严格满足以下格式要求：</p>
+<ul>
+<li>同一菌株对应的 <code>.fna</code> 文件和 <code>.faa</code> 文件<strong>文件名主干必须一致</strong>，且两条序列文件中对应的<strong>序列 ID 也必须完全一致</strong>，否则后续步骤会报错中断。</li>
+<li>由于 panX 底层调用 <code>DIAMOND</code> 进行全蛋白序列比对（<code>blastp</code>），蛋白序列中<strong>不能包含终止密码子占位符 <code>.</code></strong>。</li>
+</ul>
+<p>针对部分基因预测软件在蛋白序列末尾或内部输出的 <code>.</code> 字符，可使用如下 Python 脚本进行清洗（去除末尾的 <code>.</code>，并过滤序列内部仍含有 <code>.</code> 的异常序列）：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">from</span> Bio <span class="token keyword">import</span> SeqIO
 <span class="token keyword">import</span> sys
 
@@ -264,21 +275,23 @@ output_file <span class="token operator">=</span> sys<span class="token punctuat
                 SeqIO<span class="token punctuation">.</span>write<span class="token punctuation">(</span>seq<span class="token punctuation">,</span> output_handle<span class="token punctuation">,</span> <span class="token string">"fasta"</span><span class="token punctuation">)</span>
         <span class="token keyword">else</span><span class="token punctuation">:</span>
             SeqIO<span class="token punctuation">.</span>write<span class="token punctuation">(</span>seq<span class="token punctuation">,</span> output_handle<span class="token punctuation">,</span> <span class="token string">"fasta"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>运行方式如下：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python3 上述脚本 输入文件 输出文件<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="开始运行"><a class="header-anchor" href="#开始运行">¶</a>开始运行</h2>
-<p>将核酸序列和蛋白序列放在一个文件夹下，加入我的文件名叫<code>project</code>，那就将核酸序列和蛋白序列全部放在这个文件夹下，然后进入这个文件夹，然后运行：</p>
+<h2 id="运行泛基因组分析"><a class="header-anchor" href="#运行泛基因组分析">¶</a>运行泛基因组分析</h2>
+<p>将清洗完成后的全部菌株 <code>.fna</code> 和 <code>.faa</code> 文件放入同一个工作目录（例如 <code>project</code>），进入该目录后调用 <code>panX.py</code> 启动分析：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">/path/to/panX/panX.py  <span class="token parameter variable">-fn</span> ./ <span class="token parameter variable">-sl</span> bin.2 <span class="token parameter variable">-ngbk</span> <span class="token parameter variable">-t</span> <span class="token number">65</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>常用参数说明：</p>
 <ul>
-<li><code>fn</code>表示文件夹路径，如果和核酸蛋白文件在一个目录就用<code>./</code>；</li>
-<li><code>sl</code>参数表示临时文件的名称；</li>
-<li><code>-ngbk</code>表示输入文件不是<code>gbk</code>格式；</li>
-<li><code>-t</code>：线程，越多越快。</li>
+<li><code>-fn</code>：输入数据所在目录路径；当工作目录与序列文件所在目录一致时，使用 <code>./</code> 即可。</li>
+<li><code>-sl</code>：菌株列表及输出/临时文件前缀标识（如示例中的 <code>bin.2</code>）。</li>
+<li><code>-ngbk</code>：声明输入为非 GenBank 格式，直接使用 <code>.fna</code> 与 <code>.faa</code> 文件。</li>
+<li><code>-t</code>：并行计算使用的线程数，按计算节点核心数适当调高可显著缩短 <code>DIAMOND</code> 比对和建树耗时。</li>
 </ul>
-<p>运行后就会有这些文件和文件夹：</p>
+<p>运行完成后，工作目录下会生成相应的中间目录与结果文件：</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202307082158552.png" alt="image-20230708215842946" loading="lazy" decoding="async"></p>
-<h2 id="其他"><a class="header-anchor" href="#其他">¶</a>其他</h2>
-<p>部分运行日志：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">Running panX in main folder: /home/user/project/sanqi.metagenomics/14.bins.pangenome/bin.2/
+<h2 id="运行日志参考"><a class="header-anchor" href="#运行日志参考">¶</a>运行日志参考</h2>
+<p>以下为实际运行 <code>panX.py</code> 时前几步的标准输出日志示例，记录了菌株列表加载、序列提取以及 <code>DIAMOND</code> 建库与全库比对的命令行参数和耗时（即使日志提示未找到外层 <code>*.faa</code> 的 <code>mv</code> 提示，流程仍会继续按内部目录执行后续步骤）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Running panX in main folder: /home/user/project/sanqi.metagenomics/14.bins.pangenome/bin.2/
 mv: 对 '/home/user/project/sanqi.metagenomics/14.bins.pangenome/bin.2/*.faa' 调用 stat 失败: 没有那个文件或目录
 ======  step01: strain list successfully loaded
 ======  starting step03: extract sequences from GenBank file
@@ -319,16 +332,16 @@ command line record: /home/user/mambaforge/envs/panX/bin/diamond blastp --sensit
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/starship/">
+      <a class="hig-nav-card" href="/article/GTDBTk/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">我的starship配置文件</span>
+        <span class="hig-nav-card-title">GTDB-Tk 数据库配置</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">
+      <a class="hig-nav-card is-next" href="/article/ncbi-batch-genome/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">如何批量从NCBI下载基因组数据</span>
+        <span class="hig-nav-card-title">批量从 NCBI 下载基因组数据与 FTP 目录结构指南</span>
       </a>
       
     </nav>
@@ -338,7 +351,7 @@ command line record: /home/user/mambaforge/envs/panX/bin/diamond blastp --sensit
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85"><span class="toc-text">下载安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E8%BF%90%E8%A1%8C"><span class="toc-text">开始运行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96"><span class="toc-text">其他</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">环境配置与安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E4%B8%8E%E6%B8%85%E6%B4%97"><span class="toc-text">输入数据准备与清洗</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">运行泛基因组分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%97%A5%E5%BF%97%E5%8F%82%E8%80%83"><span class="toc-text">运行日志参考</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -396,7 +409,7 @@ command line record: /home/user/mambaforge/envs/panX/bin/diamond blastp --sensit
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

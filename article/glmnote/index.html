@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>广义线性模型GLM学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="第一章：导论 定量变量可以叫做协变量，定性变量叫做因子。 因子需要进行数字化编码才能用在统计模型中，转换后叫做伪变量。 因子有 n 个水平时，伪变量至少需要 n-1 个。 合适的模型的标准：简单和准确。 第二章：线性回归模型 简介与回顾 线性回归模型是广义线性模型的一种特殊形式。…">
+  <title>广义线性模型（GLM）学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="梳理广义线性模型（GLM）中的变量类型与编码规则，阐述线性回归模型的数学定义、基本假设及先验权重含义，并给出简单线性回归的最小二乘估计与系数偏导数求解思路。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E5%AD%A6%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物学信息学</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">广义线性模型GLM学习笔记</h1>
+    <h1 class="hig-article-title">广义线性模型（GLM）学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        873 字
+        1.4k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 3 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E5%B9%BF%E4%B9%89%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B/">#广义线性模型</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92/">#线性回归</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95/">#最小二乘法</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E7%BB%9F%E8%AE%A1%E5%AD%A6/">#生物统计学</a>
       
     </div>
     
@@ -210,94 +216,79 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E5%AF%BC%E8%AE%BA"><span class="toc-text">第一章：导论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E7%AB%A0%EF%BC%9A%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B"><span class="toc-text">第二章：线性回归模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B%E4%B8%8E%E5%9B%9E%E9%A1%BE"><span class="toc-text">简介与回顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="toc-text">线性回归模型的定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E7%9A%84%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92"><span class="toc-text">简单的线性回归</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1"><span class="toc-text">最小二乘估计</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%B3%BB%E6%95%B0%E4%BC%B0%E8%AE%A1"><span class="toc-text">系数估计</span></a></li></ol></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E5%AF%BC%E8%AE%BA"><span class="toc-text">第一章：导论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E7%AB%A0%EF%BC%9A%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B"><span class="toc-text">第二章：线性回归模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B%E4%B8%8E%E5%9B%9E%E9%A1%BE"><span class="toc-text">简介与回顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="toc-text">线性回归模型的定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92"><span class="toc-text">简单线性回归</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1"><span class="toc-text">最小二乘估计</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%B3%BB%E6%95%B0%E4%BC%B0%E8%AE%A1"><span class="toc-text">系数估计</span></a></li></ol></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="第一章：导论"><a class="header-anchor" href="#第一章：导论">¶</a>第一章：导论</h2>
+      <p>本篇笔记记录广义线性模型（Generalized Linear Model, GLM）入门阶段的理论基础，重点围绕统计建模中的变量类型转换，以及作为 GLM 特例的线性回归模型定义、先验权重、核心假设和最小二乘参数估计展开整理。</p>
+<h2 id="第一章：导论"><a class="header-anchor" href="#第一章：导论">¶</a>第一章：导论</h2>
+<p>在构建统计模型前，需要区分自变量的数值性质并完成规范化编码，同时兼顾模型的简洁性与拟合准确度：</p>
 <ul>
-<li>定量变量可以叫做协变量，定性变量叫做因子。</li>
-<li>因子需要进行数字化编码才能用在统计模型中，转换后叫做伪变量。</li>
-<li>因子有<code>n</code>个水平时，伪变量至少需要<code>n-1</code>个。</li>
-<li>合适的模型的标准：简单和准确。</li>
+<li><strong>变量类型</strong>：定量变量（连续或离散数值）通常称为<strong>协变量（covariate）</strong>，定性变量（分类数据）称为<strong>因子（factor）</strong>。</li>
+<li><strong>因子编码</strong>：因子不能直接代入线性代数运算，需转换为数字化编码，转换后的变量称为<strong>伪变量（dummy variable，又称虚拟变量）</strong>。</li>
+<li><strong>自由度与编码数量</strong>：当一个因子包含 $n$ 个水平且模型中含有截距项时，至少需要 $n - 1$ 个伪变量即可唯一表示全部水平，避免参数冗余与完全共线性。</li>
+<li><strong>模型评价准则</strong>：一个合适的统计模型应在**简单（可解释性强、参数精简）<strong>与</strong>准确（良好刻画数据规律）**之间取得平衡。</li>
 </ul>
 <h2 id="第二章：线性回归模型"><a class="header-anchor" href="#第二章：线性回归模型">¶</a>第二章：线性回归模型</h2>
 <h3 id="简介与回顾"><a class="header-anchor" href="#简介与回顾">¶</a>简介与回顾</h3>
-<ul>
-<li>线性回归模型是广义线性模型的一种特殊形式。</li>
-</ul>
+<p>线性回归模型是广义线性模型在响应变量服从正态分布且连接函数为恒等函数时的特殊形式，也是理解后续广义线性建模框架的基础。</p>
 <h3 id="线性回归模型的定义"><a class="header-anchor" href="#线性回归模型的定义">¶</a>线性回归模型的定义</h3>
+<p>线性回归模型可表示为如下方差结构与均值结构的组合：</p>
 <p>$$<br>
 \begin{cases}<br>
-var[y_i] = \frac{\sigma^2}{w_i}\<br>
-\mu_i = \beta_0 + \sum_{j=1}^{p}\beta_jX_{ji}<br>
+\mathrm{var}[y_i] = \dfrac{\sigma^2}{w_i} \<br>
+\mu_i = \beta_0 + \sum_{j=1}^{p} \beta_j X_{ji}<br>
 \end{cases}<br>
 $$</p>
-<p>在上面这个公式中：</p>
+<p>公式中各项符号的含义如下：</p>
 <ul>
-<li>
-<p>$y_i$表示的是第<code>i</code>个响应变量，也就是第<code>i</code>个因变量；</p>
-</li>
-<li>
-<p>$\sigma^2$表示的是$y_i$的方差；</p>
-</li>
-<li>
-<p>$w_i$表示的先验权重，是已知的，<strong>比如观测值的数量，比如100个观测值里面，30个观测值都是一样的，这时候30就可以作为先验权重</strong>，通常来说一个观测值只会出现一次，所以呢这个先验权重都是1如果出现的次数大于一次，就不再是1了；</p>
-</li>
-<li>
-<p>$\beta_0$到$\beta_p$都需要从数据中进行推断，也就是未知的；</p>
-</li>
-<li>
-<p>$\beta_o$通常被叫做截距（<code>inercept</code>），也就是当所有的自主变量都为0的适量，因变量所对应的值；$\beta_1$到$\beta_p$被称为斜率（<code>slope</code>）。</p>
-</li>
-<li>
-<p>当只有一个自变量，也就是<code>p = 1</code>的时候，所得到的模型就是简单线性回归模型或者是简单回归模型；当<code>p &gt; 1</code>的时候，就是多元回归模型，或者是多元线性回归模型。</p>
-</li>
-<li>
-<p>当所有的先验权重都等于1的时候，就叫做普通回归模型；当所有的先验权重都不全是1的时候，就叫做加权的回归模型。</p>
-</li>
+<li>$y_i$：第 $i$ 个观测对应的响应变量（因变量）。</li>
+<li>$\sigma^2$：方差参数；当先验权重 $w_i = 1$ 时，$\sigma^2$ 即为 $y_i$ 的方差。</li>
+<li>$w_i$：已知的<strong>先验权重（prior weight）</strong>。例如，若 100 条观测中有 30 条取值完全相同并被合并为一条汇总记录，则可将 $30$ 作为该记录的先验权重 $w_i$；常规情况下每条独立观测只出现一次，此时 $w_i = 1$。</li>
+<li>$\beta_0, \beta_1, \dots, \beta_p$：未知的回归参数，需通过样本数据进行推断。</li>
+<li>$\beta_0$：通常称为<strong>截距（intercept）</strong>，表示所有自变量取值均为 $0$ 时响应变量的理论期望值；$\beta_1$ 到 $\beta_p$ 称为<strong>斜率（slope）</strong>，度量对应自变量每变化一个单位时均值的变化量。</li>
 </ul>
-<p>建模时需要满足的假设：</p>
+<p>根据自变量数量与权重设置的不同，模型可分为以下几类：</p>
 <ul>
-<li>适用性：相同的回归模型适用于所有观测值；</li>
-<li>线性：$\mu$和所有的定量变量之间的真实关系是线性的；</li>
-<li>独立性：响应变量<code>y</code>是恒定的。</li>
+<li><strong>简单线性回归 vs. 多元线性回归</strong>：当仅包含一个自变量（$p = 1$）时，称为简单线性回归模型（或简单回归模型）；当包含多个自变量（$p &gt; 1$）时，称为多元线性回归模型（或多元回归模型）。</li>
+<li><strong>普通回归 vs. 加权回归</strong>：当所有观测的先验权重均满足 $w_i = 1$ 时，称为普通回归模型；当先验权重不全为 $1$ 时，称为加权回归模型。</li>
 </ul>
-<h3 id="简单的线性回归"><a class="header-anchor" href="#简单的线性回归">¶</a>简单的线性回归</h3>
+<p>使用上述线性回归模型进行建模时，需满足三项基本假设：</p>
+<ul>
+<li><strong>适用性</strong>：相同的回归模型结构适用于全部观测样本。</li>
+<li><strong>线性</strong>：期望均值 $\mu_i$ 与所有定量自变量之间的真实关系是线性的。</li>
+<li><strong>独立性与方差结构</strong>：各观测的响应变量 $y_i$ 相互独立，且其方差遵循恒定的基础方差参数 $\sigma^2$（或按已知权重 $w_i$ 成反比缩放）。</li>
+</ul>
+<h3 id="简单线性回归"><a class="header-anchor" href="#简单线性回归">¶</a>简单线性回归</h3>
 <h4 id="最小二乘估计"><a class="header-anchor" href="#最小二乘估计">¶</a>最小二乘估计</h4>
-<p>先看公式：<br>
-$$<br>
+<p>当 $p = 1$ 时，简单线性回归模型的表达式简化为：</p>
+<p>$$<br>
 \begin{cases}<br>
-var[y_i] = \frac{\sigma^2}{w_i}\<br>
-\mu_i = \beta_0 + \beta_1x_{i}<br>
+\mathrm{var}[y_i] = \dfrac{\sigma^2}{w_i} \<br>
+\mu_i = \beta_0 + \beta_1 x_i<br>
 \end{cases}<br>
-$$<br>
-简单线性回归的公式主要的部分是第二部分。</p>
-<p>当我们给定一个$\beta_0$和一个$\beta_1$后，对每一个自变量，都可以得到一个模型计算后的理论观测值$\mu_i$. 既然是模型预测的，那肯定和实际的观测值有差异，我们可以用$e_i$来表示这个差异：<br>
-$$<br>
-e_i= y_i- \mu_i = y_i - \beta_0 - \beta_1x_i<br>
-$$<br>
-<strong>其实建模的过程就是找到合适的$\beta_0$和$\beta_1$，使得$e_i$最小</strong>。</p>
-<p>为了避免有负值的出现，常见的做法是对其进行平方：<br>
-$$<br>
-S(\beta_0,\beta_1) = \sum_{i=1}<sup>{n}w_ie_{i}</sup>2=\sum_{i=1}<sup>{n}w_i(y_i-\mu_i)</sup>2=\sum_{i=1}<sup>{n}w_i(y_i-\beta_0-\beta_1x_i)</sup>2<br>
-$$<br>
-<strong>当S越小的时候，说明拟合的线到观测值的距离的和最小，也就是拟合得到的那根线基本可以代表自变量<code>x</code>和因变量<code>y</code>的真实关系。</strong></p>
+$$</p>
+<p>其中第二式刻画了自变量与响应变量期望值之间的核心线性关系。给定一组参数 $\beta_0$ 和 $\beta_1$ 后，对每个自变量 $x_i$ 均可计算出模型预测的理论值 $\mu_i$。真实观测值 $y_i$ 与模型理论值 $\mu_i$ 之间的偏差定义为残差 $e_i$：</p>
+<p>$$<br>
+e_i = y_i - \mu_i = y_i - \beta_0 - \beta_1 x_i<br>
+$$</p>
+<p>**建模的核心目标就是寻找最优的 $\beta_0$ 和 $\beta_1$，使总体预测误差尽可能小。**为避免正负残差在求和时相互抵消，通常对残差取平方并结合先验权重累加，构造加权残差平方和目标函数 $S(\beta_0, \beta_1)$：</p>
+<p>$$<br>
+S(\beta_0, \beta_1) = \sum_{i=1}^{n} w_i e_i^2 = \sum_{i=1}^{n} w_i (y_i - \mu_i)^2 = \sum_{i=1}^{n} w_i (y_i - \beta_0 - \beta_1 x_i)^2<br>
+$$</p>
+<p>当 $S(\beta_0, \beta_1)$ 取得最小值时，拟合直线到各观测点的加权垂直距离平方和最小，此时的直线能够最佳地反映自变量 $x$ 与因变量 $y$ 之间的线性关系。</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301221530693.png" alt="image-20230122153029332" loading="lazy" decoding="async"></p>
 <h4 id="系数估计"><a class="header-anchor" href="#系数估计">¶</a>系数估计</h4>
-<p>现在的问题是怎么找到最适的$\beta_0$和$\beta_1$?<br>
-$$<br>
-S(\beta_0,\beta_1) = \sum_{i=1}<sup>{n}w_ie_{i}</sup>2=\sum_{i=1}<sup>{n}w_i(y_i-\mu_i)</sup>2=\sum_{i=1}<sup>{n}w_i(y_i-\beta_0-\beta_1x_i)</sup>2<br>
-$$<br>
-一个方法就是使用微积分计算得到最小的$S(\beta_0,\beta_1)$.<br>
-$$<br>
-\frac{\varphi S(\beta_0,\beta_1)}{\varphi \beta_0}=2\sum_{i=1}^{n}w_i(y_i-\mu_i)<br>
+<p>为求得使加权残差平方和 $S(\beta_0, \beta_1)$ 最小的 $\beta_0$ 与 $\beta_1$，可利用微积分分别对两个待估参数求偏导数，并令偏导数等于 $0$：</p>
+<p>$$<br>
+\frac{\partial S(\beta_0, \beta_1)}{\partial \beta_0} = -2 \sum_{i=1}^{n} w_i (y_i - \mu_i) = 0<br>
 $$</p>
 <p>$$<br>
-\frac{\varphi S(\beta_0,\beta_1)}{\varphi \beta_1}=2\sum_{i=1}^{n}w_ix_i(y_i-\mu_i)<br>
+\frac{\partial S(\beta_0, \beta_1)}{\partial \beta_1} = -2 \sum_{i=1}^{n} w_i x_i (y_i - \mu_i) = 0<br>
 $$</p>
+<p>消去常数因子 $-2$ 后，即可得到由两个未知数和两个线性方程组成的正规方程组（normal equations），联立求解即可获得截距 $\hat{\beta}_0$ 与斜率 $\hat{\beta}_1$ 的最小二乘估计值。</p>
 
     </div>
 
@@ -330,7 +321,7 @@ $$</p>
       
       <a class="hig-nav-card is-next" href="/article/JAimmunity/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">依赖茉莉酸的长久免疫记忆需要DNA甲基化的参与</span>
+        <span class="hig-nav-card-title">依赖茉莉酸的长久免疫记忆需要 DNA 甲基化的参与</span>
       </a>
       
     </nav>
@@ -340,7 +331,7 @@ $$</p>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E5%AF%BC%E8%AE%BA"><span class="toc-text">第一章：导论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E7%AB%A0%EF%BC%9A%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B"><span class="toc-text">第二章：线性回归模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B%E4%B8%8E%E5%9B%9E%E9%A1%BE"><span class="toc-text">简介与回顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="toc-text">线性回归模型的定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E7%9A%84%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92"><span class="toc-text">简单的线性回归</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1"><span class="toc-text">最小二乘估计</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%B3%BB%E6%95%B0%E4%BC%B0%E8%AE%A1"><span class="toc-text">系数估计</span></a></li></ol></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E7%AB%A0%EF%BC%9A%E5%AF%BC%E8%AE%BA"><span class="toc-text">第一章：导论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E7%AB%A0%EF%BC%9A%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B"><span class="toc-text">第二章：线性回归模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B%E4%B8%8E%E5%9B%9E%E9%A1%BE"><span class="toc-text">简介与回顾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="toc-text">线性回归模型的定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%80%E5%8D%95%E7%BA%BF%E6%80%A7%E5%9B%9E%E5%BD%92"><span class="toc-text">简单线性回归</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E4%BC%B0%E8%AE%A1"><span class="toc-text">最小二乘估计</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%B3%BB%E6%95%B0%E4%BC%B0%E8%AE%A1"><span class="toc-text">系数估计</span></a></li></ol></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -398,7 +389,7 @@ $$</p>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>代谢物鉴定函数 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="">
+  <title>差异代谢物多方法联合筛选函数 callDAMs · 小蓝哥的知识荒原</title>
+  <meta name="description" content="封装 OPLS-DA、log2FC、Wilcoxon 检验、DESeq2 及表型相关性与线性回归的 R 函数 callDAMs，用于多方法联合筛选差异代谢物并输出各方法结果与交集。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">代谢物鉴定函数</h1>
+    <h1 class="hig-article-title">差异代谢物多方法联合筛选函数 callDAMs</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,223 +183,265 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        0 字
+        716 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/OPLS-DA/">#OPLS-DA</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E4%BB%A3%E8%B0%A2%E7%BB%84%E5%AD%A6/">#代谢组学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%B7%AE%E5%BC%82%E4%BB%A3%E8%B0%A2%E7%89%A9/">#差异代谢物</a>
+      
+      <a class="hig-tag-mini" href="/tags/DESeq2/">#DESeq2</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E8%B0%83%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">输入数据结构与调用示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%9B%E9%80%89%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%87%BD%E6%95%B0%E6%BA%90%E7%A0%81"><span class="toc-text">筛选流程与函数源码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E7%AD%9B%E9%80%89%E9%80%BB%E8%BE%91"><span class="toc-text">内部筛选逻辑</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">完整实现代码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E4%B8%8E%E5%A4%8D%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用与复用注意事项</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">callDAMs(metabolites.table = metabolites.table,
-         phenotype.table = phenotype.table,
-         group.table = group.table,
-         use.lm = TRUE,
-         use.cor = TRUE,
-         lm.R2 = 0.5) -&gt; lx<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+      <p><code>callDAMs</code> 是一个面向代谢组学数据的 R 语言筛选函数，用于在两组样本比较场景下联合执行多种差异分析与表型关联检验。该函数依次整合 OPLS-DA（正交偏最小二乘判别分析）、<code>log2FC</code> 倍数变化、Wilcoxon 秩和检验与 <code>DESeq2</code> 差异分析，并支持按需叠加相关性分析与线性回归，最终返回各方法的筛选子集及交集列表。</p>
+<h2 id="输入数据结构与调用示例"><a class="header-anchor" href="#输入数据结构与调用示例">¶</a>输入数据结构与调用示例</h2>
+<p>运行 <code>callDAMs</code> 需准备三张以 <code>sample</code> 列作为样本主键的数据框：</p>
+<ul>
+<li><code>metabolites.table</code>：样本 × 代谢物丰度宽表，首列为 <code>sample</code>，其余各列为代谢物指标。</li>
+<li><code>group.table</code>：样本分组表，包含 <code>sample</code> 与 <code>group</code> 两列（默认以 <code>"CK"</code> 作为对照组水平）。</li>
+<li><code>phenotype.table</code>：样本表型表，包含 <code>sample</code> 与 <code>phenotype</code> 列（开启 <code>use.cor</code> 或 <code>use.lm</code> 时用于与代谢物丰度关联）。</li>
+</ul>
+<p>调用示例及运行结果预览如下：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">callDAMs<span class="token punctuation">(</span>metabolites.table <span class="token operator">=</span> metabolites.table<span class="token punctuation">,</span>
+         phenotype.table <span class="token operator">=</span> phenotype.table<span class="token punctuation">,</span>
+         group.table <span class="token operator">=</span> group.table<span class="token punctuation">,</span>
+         use.lm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span>
+         use.cor <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span>
+         lm.R2 <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> lx<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202406122140515.png" alt="image-20240612214038800" loading="lazy" decoding="async"></p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202406122140174.png" alt="image-20240612214054944" loading="lazy" decoding="async"></p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202406122141286.png" alt="image-20240612214115695" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">#' @name callDAMs
-#' @author Xiang LI &lt;lixiang117423@@foxmail.com&gt;
-#'
-#' @title DAMs using multiple methods.
-#'
-#' @export
-#'
-# load my functions
-# ggplot2 theme
+<h2 id="筛选流程与函数源码"><a class="header-anchor" href="#筛选流程与函数源码">¶</a>筛选流程与函数源码</h2>
+<h3 id="内部筛选逻辑"><a class="header-anchor" href="#内部筛选逻辑">¶</a>内部筛选逻辑</h3>
+<ol>
+<li><strong>多变量与差异分析</strong>：分别调用 <code>ropls::opls</code> 计算变量投影重要度（VIP）、基于分组均值计算 <code>log2FC</code>、通过 <code>rstatix::wilcox_test</code> 执行非参数检验，并对取整后的丰度矩阵调用 <code>DESeq2</code> 计算差异倍数、<em>P</em> 值与校正后 <code>padj</code>。</li>
+<li><strong>表型关联与线性拟合（可选）</strong>：当 <code>use.cor = TRUE</code> 时，调用 <code>WGCNA::corAndPvalue</code> 计算代谢物与表型的相关系数及显著性；当 <code>use.lm = TRUE</code> 时，以 <code>lm(value ~ phenotype)</code> 拟合线性模型并按校正 <em>R</em>² 与 <em>F</em> 检验 <em>P</em> 值过滤。</li>
+<li><strong>交集汇总</strong>：按启用分支对上述各方法的命中代谢物 <code>Index</code> 逐层取交集，与各方法明细表一并封装于列表返回。</li>
+</ol>
+<h3 id="完整实现代码"><a class="header-anchor" href="#完整实现代码">¶</a>完整实现代码</h3>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">#' @name callDAMs</span>
+<span class="token comment">#' @author Xiang LI &lt;lixiang117423@@foxmail.com&gt;</span>
+<span class="token comment">#'</span>
+<span class="token comment">#' @title DAMs using multiple methods.</span>
+<span class="token comment">#'</span>
+<span class="token comment">#' @export</span>
+<span class="token comment">#'</span>
+<span class="token comment"># load my functions</span>
+<span class="token comment"># ggplot2 theme</span>
 
-callDAMs &lt;- function(metabolites.table, 
-                     phenotype.table, 
-                     group.table,
-                     CK.group = "CK",
-                     use.oplsda = TRUE, 
-                     use.log2FC = TRUE, 
-                     use.wilcox = TRUE, 
-                     use.DESeq2 = TRUE, 
-                     use.lm = FALSE,
-                     use.cor = FALSE,
-                     VIP.value = 1,
-                     log2FC.value.abs = 1,
-                     Wilcokx.pvalue = 0.05,
-                     DESeq2.log2FC.abs = 1,
-                     DESeq2.pvalue = 0.05,
-                     DESeq2.qvalue = 0.05,
-                     lm.R2 = 0.9,
-                     lm.pvalue = 0.05,
-                     cor.method = "pearson",
-                     cor.value.abs = 0.6,
-                     cor.pvalue = 0.05) {
-  # OPLS-DA
-  group.table$group %&gt;%
-    factor(levels = c("CK", setdiff(unique(group.table$group), "CK"))) -&gt; group
+callDAMs <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>metabolites.table<span class="token punctuation">,</span> 
+                     phenotype.table<span class="token punctuation">,</span> 
+                     group.table<span class="token punctuation">,</span>
+                     CK.group <span class="token operator">=</span> <span class="token string">"CK"</span><span class="token punctuation">,</span>
+                     use.oplsda <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> 
+                     use.log2FC <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> 
+                     use.wilcox <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> 
+                     use.DESeq2 <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> 
+                     use.lm <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span>
+                     use.cor <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span>
+                     VIP.value <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+                     log2FC.value.abs <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+                     Wilcokx.pvalue <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span>
+                     DESeq2.log2FC.abs <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+                     DESeq2.pvalue <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span>
+                     DESeq2.qvalue <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span>
+                     lm.R2 <span class="token operator">=</span> <span class="token number">0.9</span><span class="token punctuation">,</span>
+                     lm.pvalue <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span>
+                     cor.method <span class="token operator">=</span> <span class="token string">"pearson"</span><span class="token punctuation">,</span>
+                     cor.value.abs <span class="token operator">=</span> <span class="token number">0.6</span><span class="token punctuation">,</span>
+                     cor.pvalue <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token comment"># OPLS-DA</span>
+  group.table<span class="token operator">$</span>group <span class="token percent-operator operator">%&gt;%</span>
+    factor<span class="token punctuation">(</span>levels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"CK"</span><span class="token punctuation">,</span> setdiff<span class="token punctuation">(</span>unique<span class="token punctuation">(</span>group.table<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">"CK"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> group
   
-  metabolites.table %&gt;% 
-    tibble::column_to_rownames(var = "sample") -&gt; df.meta
+  metabolites.table <span class="token percent-operator operator">%&gt;%</span> 
+    tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"sample"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.meta
   
-  ropls::opls(df.meta, group, crossvalI = 6, predI = 2, orthoI = 1) -&gt; opls.da
+  ropls<span class="token operator">::</span>opls<span class="token punctuation">(</span>df.meta<span class="token punctuation">,</span> group<span class="token punctuation">,</span> crossvalI <span class="token operator">=</span> <span class="token number">6</span><span class="token punctuation">,</span> predI <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">,</span> orthoI <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> opls.da
   
-  opls.da@vipVn %&gt;%
-    as.data.frame() %&gt;%
-    magrittr::set_names(c("VIP")) %&gt;%
-    dplyr::filter(VIP &gt;= VIP.value) %&gt;%
-    tibble::rownames_to_column(var = "Index") %&gt;% 
-    dplyr::rename(value = VIP) %&gt;% 
-    dplyr::mutate(method = "OPLS-DA") -&gt; df.vip
+  opls.da<span class="token operator">@</span>vipVn <span class="token percent-operator operator">%&gt;%</span>
+    as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"VIP"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>VIP <span class="token operator">&gt;=</span> VIP.value<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    tibble<span class="token operator">::</span>rownames_to_column<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"Index"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>rename<span class="token punctuation">(</span>value <span class="token operator">=</span> VIP<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>method <span class="token operator">=</span> <span class="token string">"OPLS-DA"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.vip
   
-  # log2FC
-  metabolites.table %&gt;% 
-    tidyr::pivot_longer(cols = 2:ncol(.)) %&gt;% 
-    dplyr::left_join(group.table) %&gt;% 
-    dplyr::group_by(group, name) %&gt;% 
-    dplyr::summarise(mean.value = mean(value)) %&gt;% 
-    dplyr::ungroup() %&gt;% 
-    tidyr::pivot_wider(names_from = group, values_from = mean.value) %&gt;% 
-    dplyr::select(name, CK, setdiff(unique(group.table$group), "CK")) %&gt;% 
-    magrittr::set_names(c("Index", "CK", "treatment")) %&gt;% 
-    dplyr::mutate(log2FC = (treatment / CK) %&gt;% log2()) %&gt;% 
-    dplyr::select(Index, log2FC) %&gt;% 
-    dplyr::filter(abs(log2FC) &gt; log2FC.value.abs) -&gt; df.log2FC
+  <span class="token comment"># log2FC</span>
+  metabolites.table <span class="token percent-operator operator">%&gt;%</span> 
+    tidyr<span class="token operator">::</span>pivot_longer<span class="token punctuation">(</span>cols <span class="token operator">=</span> <span class="token number">2</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>group.table<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>group<span class="token punctuation">,</span> name<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>summarise<span class="token punctuation">(</span>mean.value <span class="token operator">=</span> mean<span class="token punctuation">(</span>value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    tidyr<span class="token operator">::</span>pivot_wider<span class="token punctuation">(</span>names_from <span class="token operator">=</span> group<span class="token punctuation">,</span> values_from <span class="token operator">=</span> mean.value<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>name<span class="token punctuation">,</span> CK<span class="token punctuation">,</span> setdiff<span class="token punctuation">(</span>unique<span class="token punctuation">(</span>group.table<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">"CK"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"Index"</span><span class="token punctuation">,</span> <span class="token string">"CK"</span><span class="token punctuation">,</span> <span class="token string">"treatment"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>log2FC <span class="token operator">=</span> <span class="token punctuation">(</span>treatment <span class="token operator">/</span> CK<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> log2<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>Index<span class="token punctuation">,</span> log2FC<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>abs<span class="token punctuation">(</span>log2FC<span class="token punctuation">)</span> <span class="token operator">&gt;</span> log2FC.value.abs<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.log2FC
   
-  # Wilcox
-  metabolites.table %&gt;% 
-    tidyr::pivot_longer(cols = 2:ncol(.)) %&gt;% 
-    dplyr::left_join(group.table) %&gt;% 
-    dplyr::group_by(name) %&gt;% 
-    rstatix::wilcox_test(value ~ group) %&gt;% 
-    dplyr::ungroup() %&gt;% 
-    dplyr::filter(p &lt; Wilcokx.pvalue) %&gt;% 
-    dplyr::select(name, p) %&gt;% 
-    magrittr::set_names(c("Index", "Wilcox.pvalue")) -&gt; df.wilcox
+  <span class="token comment"># Wilcox</span>
+  metabolites.table <span class="token percent-operator operator">%&gt;%</span> 
+    tidyr<span class="token operator">::</span>pivot_longer<span class="token punctuation">(</span>cols <span class="token operator">=</span> <span class="token number">2</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>group.table<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>name<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    rstatix<span class="token operator">::</span>wilcox_test<span class="token punctuation">(</span>value <span class="token operator">~</span> group<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>p <span class="token operator">&lt;</span> Wilcokx.pvalue<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>name<span class="token punctuation">,</span> p<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"Index"</span><span class="token punctuation">,</span> <span class="token string">"Wilcox.pvalue"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.wilcox
   
-  # DESeq2
-  metabolites.table %&gt;% 
-    tibble::column_to_rownames(var = "sample") %&gt;% 
-    t() %&gt;% 
-    as.data.frame() %&gt;% 
-    round(0) -&gt; df.meta
+  <span class="token comment"># DESeq2</span>
+  metabolites.table <span class="token percent-operator operator">%&gt;%</span> 
+    tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"sample"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    t<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    round<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.meta
   
-  group.table %&gt;% 
-    dplyr::mutate(group = factor(group, level = c("CK", setdiff(unique(group.table$group), "CK")))) %&gt;% 
-    tibble::column_to_rownames(var = "sample") -&gt; df.group
+  group.table <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>group <span class="token operator">=</span> factor<span class="token punctuation">(</span>group<span class="token punctuation">,</span> level <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"CK"</span><span class="token punctuation">,</span> setdiff<span class="token punctuation">(</span>unique<span class="token punctuation">(</span>group.table<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">"CK"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"sample"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.group
   
-  DESeq2::DESeqDataSetFromMatrix(
-    countData = df.meta,
-    colData = df.group,
-    design = ~ group
-  ) %&gt;%
-    DESeq2::DESeq() %&gt;%
-    DESeq2::results() %&gt;%
-    as.data.frame() %&gt;% 
-    dplyr::mutate(signif.group = case_when(
-      log2FoldChange &gt; DESeq2.log2FC.abs &amp; pvalue &lt; DESeq2.pvalue ~ "Up",
-      log2FoldChange &lt; -DESeq2.log2FC.abs &amp; pvalue &lt; DESeq2.pvalue ~ "Down",
-      TRUE ~ "NS"
-    )) %&gt;%
-    tibble::rownames_to_column(var = "Index")  %&gt;% 
-    dplyr::filter(abs(log2FoldChange) &gt; DESeq2.log2FC.abs, pvalue &lt; DESeq2.pvalue, padj &lt; DESeq2.qvalue) -&gt; df.deseq2
+  DESeq2<span class="token operator">::</span>DESeqDataSetFromMatrix<span class="token punctuation">(</span>
+    countData <span class="token operator">=</span> df.meta<span class="token punctuation">,</span>
+    colData <span class="token operator">=</span> df.group<span class="token punctuation">,</span>
+    design <span class="token operator">=</span> <span class="token operator">~</span> group
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    DESeq2<span class="token operator">::</span>DESeq<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    DESeq2<span class="token operator">::</span>results<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>signif.group <span class="token operator">=</span> case_when<span class="token punctuation">(</span>
+      log2FoldChange <span class="token operator">&gt;</span> DESeq2.log2FC.abs <span class="token operator">&amp;</span> pvalue <span class="token operator">&lt;</span> DESeq2.pvalue <span class="token operator">~</span> <span class="token string">"Up"</span><span class="token punctuation">,</span>
+      log2FoldChange <span class="token operator">&lt;</span> <span class="token operator">-</span>DESeq2.log2FC.abs <span class="token operator">&amp;</span> pvalue <span class="token operator">&lt;</span> DESeq2.pvalue <span class="token operator">~</span> <span class="token string">"Down"</span><span class="token punctuation">,</span>
+      <span class="token boolean">TRUE</span> <span class="token operator">~</span> <span class="token string">"NS"</span>
+    <span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    tibble<span class="token operator">::</span>rownames_to_column<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"Index"</span><span class="token punctuation">)</span>  <span class="token percent-operator operator">%&gt;%</span> 
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>abs<span class="token punctuation">(</span>log2FoldChange<span class="token punctuation">)</span> <span class="token operator">&gt;</span> DESeq2.log2FC.abs<span class="token punctuation">,</span> pvalue <span class="token operator">&lt;</span> DESeq2.pvalue<span class="token punctuation">,</span> padj <span class="token operator">&lt;</span> DESeq2.qvalue<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.deseq2
   
-  if (use.cor) {
-    # 相关性
-    metabolites.table %&gt;% 
-      tibble::column_to_rownames(var = "sample") -&gt; df.meta
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>use.cor<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment"># 相关性</span>
+    metabolites.table <span class="token percent-operator operator">%&gt;%</span> 
+      tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"sample"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.meta
     
-    phenotype.table %&gt;% 
-      tibble::column_to_rownames(var = "sample") -&gt; df.phenotype
+    phenotype.table <span class="token percent-operator operator">%&gt;%</span> 
+      tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"sample"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.phenotype
     
-    WGCNA::corAndPvalue(df.meta, df.phenotype, method = cor.method) -&gt; cor.p
+    WGCNA<span class="token operator">::</span>corAndPvalue<span class="token punctuation">(</span>df.meta<span class="token punctuation">,</span> df.phenotype<span class="token punctuation">,</span> method <span class="token operator">=</span> cor.method<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> cor.p
     
-    cor.p$cor %&gt;% 
-      as.data.frame()  %&gt;% 
-      magrittr::set_names("cor") %&gt;% 
-      tibble::rownames_to_column(var = "Index") -&gt; df.cor
+    cor.p<span class="token operator">$</span>cor <span class="token percent-operator operator">%&gt;%</span> 
+      as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>  <span class="token percent-operator operator">%&gt;%</span> 
+      magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span><span class="token string">"cor"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      tibble<span class="token operator">::</span>rownames_to_column<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"Index"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.cor
     
-    cor.p$p %&gt;% 
-      as.data.frame() %&gt;% 
-      magrittr::set_names("p") %&gt;% 
-      tibble::rownames_to_column(var = "Index") %&gt;% 
-      dplyr::left_join(df.cor)  %&gt;% 
-      dplyr::select(Index, cor, p) %&gt;% 
-      dplyr::filter(abs(cor) &gt; cor.value.abs, p &lt; cor.pvalue)-&gt; df.cor.p
+    cor.p<span class="token operator">$</span>p <span class="token percent-operator operator">%&gt;%</span> 
+      as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span><span class="token string">"p"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      tibble<span class="token operator">::</span>rownames_to_column<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"Index"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>df.cor<span class="token punctuation">)</span>  <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>Index<span class="token punctuation">,</span> cor<span class="token punctuation">,</span> p<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>abs<span class="token punctuation">(</span>cor<span class="token punctuation">)</span> <span class="token operator">&gt;</span> cor.value.abs<span class="token punctuation">,</span> p <span class="token operator">&lt;</span> cor.pvalue<span class="token punctuation">)</span><span class="token operator">-&gt;</span> df.cor.p
     
-    # Intersection
-    intersect(df.vip$Index, df.log2FC$Index) %&gt;% 
-      intersect(df.wilcox$Index) %&gt;% 
-      intersect(df.deseq2$Index) %&gt;% 
-      intersect(df.cor.p$Index) -&gt; df.intersection.1
-  }else{
-    df.cor.p = NULL
-    # Intersection
-    intersect(df.vip$Index, df.log2FC$Index) %&gt;% 
-      intersect(df.wilcox$Index) %&gt;% 
-      intersect(df.deseq2$Index) -&gt; df.intersection.1
-  }
+    <span class="token comment"># Intersection</span>
+    intersect<span class="token punctuation">(</span>df.vip<span class="token operator">$</span>Index<span class="token punctuation">,</span> df.log2FC<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      intersect<span class="token punctuation">(</span>df.wilcox<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      intersect<span class="token punctuation">(</span>df.deseq2<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      intersect<span class="token punctuation">(</span>df.cor.p<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.intersection.<span class="token number">1</span>
+  <span class="token punctuation">}</span><span class="token keyword">else</span><span class="token punctuation">{</span>
+    df.cor.p <span class="token operator">=</span> <span class="token keyword">NULL</span>
+    <span class="token comment"># Intersection</span>
+    intersect<span class="token punctuation">(</span>df.vip<span class="token operator">$</span>Index<span class="token punctuation">,</span> df.log2FC<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      intersect<span class="token punctuation">(</span>df.wilcox<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      intersect<span class="token punctuation">(</span>df.deseq2<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.intersection.<span class="token number">1</span>
+  <span class="token punctuation">}</span>
   
-  if (use.lm) {
-    # lm
-    metabolites.table %&gt;% 
-      tidyr::pivot_longer(cols = 2:ncol(.)) %&gt;% 
-      dplyr::left_join(phenotype.table) -&gt; df.tmp
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>use.lm<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment"># lm</span>
+    metabolites.table <span class="token percent-operator operator">%&gt;%</span> 
+      tidyr<span class="token operator">::</span>pivot_longer<span class="token punctuation">(</span>cols <span class="token operator">=</span> <span class="token number">2</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>phenotype.table<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.tmp
     
-    all.lm = NULL
+    all.lm <span class="token operator">=</span> <span class="token keyword">NULL</span>
     
-    for (i in unique(df.tmp$name)) {
-      df.tmp %&gt;% 
-        dplyr::filter(name == i) -&gt; df.tmp.2
+    <span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> unique<span class="token punctuation">(</span>df.tmp<span class="token operator">$</span>name<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      df.tmp <span class="token percent-operator operator">%&gt;%</span> 
+        dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>name <span class="token operator">==</span> i<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.tmp.<span class="token number">2</span>
       
-      lm(value ~ phenotype, data = df.tmp.2) -&gt; fit
-    }
+      lm<span class="token punctuation">(</span>value <span class="token operator">~</span> phenotype<span class="token punctuation">,</span> data <span class="token operator">=</span> df.tmp.<span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> fit
+    <span class="token punctuation">}</span>
     
-    data.frame(R2 = summary(fit)$adj.r.squared %&gt;% round(3),
-               p.model = anova(fit)$`Pr(&gt;F)`[1]) %&gt;% 
-      dplyr::mutate(Index = i) %&gt;% 
-      dplyr::select(Index, R2, p.model) %&gt;% 
-      dplyr::bind_rows(all.lm) -&gt; all.lm 
+    data.frame<span class="token punctuation">(</span>R2 <span class="token operator">=</span> summary<span class="token punctuation">(</span>fit<span class="token punctuation">)</span><span class="token operator">$</span>adj.r.squared <span class="token percent-operator operator">%&gt;%</span> round<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+               p.model <span class="token operator">=</span> anova<span class="token punctuation">(</span>fit<span class="token punctuation">)</span><span class="token operator">$</span>`Pr<span class="token punctuation">(</span><span class="token operator">&gt;</span>F<span class="token punctuation">)</span>`<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>Index <span class="token operator">=</span> i<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>Index<span class="token punctuation">,</span> R2<span class="token punctuation">,</span> p.model<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>bind_rows<span class="token punctuation">(</span>all.lm<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> all.lm 
     
-    all.lm %&gt;% 
-      dplyr::filter(R2 &gt; lm.R2, p.model &lt; lm.pvalue) -&gt; df.lm
+    all.lm <span class="token percent-operator operator">%&gt;%</span> 
+      dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>R2 <span class="token operator">&gt;</span> lm.R2<span class="token punctuation">,</span> p.model <span class="token operator">&lt;</span> lm.pvalue<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.lm
     
-    intersect(df.intersection.1, df.lm$Index) -&gt; df.intersection.2
-  }else{
-    df.lm = NULL
-    df.intersection.1 -&gt; df.intersection.2
-  }
+    intersect<span class="token punctuation">(</span>df.intersection.<span class="token number">1</span><span class="token punctuation">,</span> df.lm<span class="token operator">$</span>Index<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.intersection.<span class="token number">2</span>
+  <span class="token punctuation">}</span><span class="token keyword">else</span><span class="token punctuation">{</span>
+    df.lm <span class="token operator">=</span> <span class="token keyword">NULL</span>
+    df.intersection.<span class="token number">1</span> <span class="token operator">-&gt;</span> df.intersection.<span class="token number">2</span>
+  <span class="token punctuation">}</span>
   
-  # # Intersection
-  # intersect(df.vip$Index, df.log2FC$Index) %&gt;% 
-  #   intersect(df.wilcox$Index) %&gt;% 
-  #   intersect(df.deseq2$Index) %&gt;% 
-  #   intersect(df.cor.p$Index) %&gt;% 
-  #   intersect(df.lm$Index) -&gt; df.intersection
-  # 
-  # 返回结果
-  reture.list = list(OPLS.DA = df.vip,
-                     log2FC = df.log2FC,
-                     Wilcox = df.wilcox,
-                     DESeq2 = df.deseq2,
-                     cor = df.cor.p,
-                     lm = df.lm,
-                     intersection = df.intersection.2
-                     )
+  <span class="token comment"># # Intersection</span>
+  <span class="token comment"># intersect(df.vip$Index, df.log2FC$Index) %&gt;% </span>
+  <span class="token comment">#   intersect(df.wilcox$Index) %&gt;% </span>
+  <span class="token comment">#   intersect(df.deseq2$Index) %&gt;% </span>
+  <span class="token comment">#   intersect(df.cor.p$Index) %&gt;% </span>
+  <span class="token comment">#   intersect(df.lm$Index) -&gt; df.intersection</span>
+  <span class="token comment"># </span>
+  <span class="token comment"># 返回结果</span>
+  reture.list <span class="token operator">=</span> list<span class="token punctuation">(</span>OPLS.DA <span class="token operator">=</span> df.vip<span class="token punctuation">,</span>
+                     log2FC <span class="token operator">=</span> df.log2FC<span class="token punctuation">,</span>
+                     Wilcox <span class="token operator">=</span> df.wilcox<span class="token punctuation">,</span>
+                     DESeq2 <span class="token operator">=</span> df.deseq2<span class="token punctuation">,</span>
+                     cor <span class="token operator">=</span> df.cor.p<span class="token punctuation">,</span>
+                     lm <span class="token operator">=</span> df.lm<span class="token punctuation">,</span>
+                     intersection <span class="token operator">=</span> df.intersection.<span class="token number">2</span>
+                     <span class="token punctuation">)</span>
   
-  return(reture.list)
-}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+  return<span class="token punctuation">(</span>reture.list<span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="使用与复用注意事项"><a class="header-anchor" href="#使用与复用注意事项">¶</a>使用与复用注意事项</h2>
+<p>实际将该函数迁移到其他代谢组项目时，建议留意源码中的以下实现细节并按需调整：</p>
+<ul>
+<li><strong>依赖包预加载</strong>：函数内部使用了 <code>%&gt;%</code> 管道符与 <code>case_when()</code>，调用前需加载 <code>magrittr</code>（或 <code>dplyr</code>）等 tidyverse 依赖，同时确保已安装 <code>ropls</code>、<code>rstatix</code>、<code>DESeq2</code> 与 <code>WGCNA</code>。</li>
+<li><strong>分组与参数生效范围</strong>：源码中对照组名称 <code>"CK"</code> 为硬编码，<code>CK.group</code> 及 <code>use.oplsda</code>、<code>use.log2FC</code>、<code>use.wilcox</code>、<code>use.DESeq2</code> 开关参数尚未接入条件分支；传入前需确保 <code>group.table$group</code> 包含 <code>"CK"</code> 且仅含两个组别，并注意 Wilcoxon 阈值参数名为 <code>Wilcokx.pvalue</code>。</li>
+<li><strong>DESeq2 与线性回归细节</strong>：<code>DESeq2</code> 分支通过 <code>round(0)</code> 对丰度矩阵取整以适配计数矩阵接口，使用连续型质谱峰面积数据时需评估其适用性；<code>use.lm = TRUE</code> 分支中，当前结果汇总语句位于 <code>for</code> 循环之外，实际仅记录循环最后一个代谢物的拟合结果，批量回归时需将 <code>all.lm</code> 拼接移入循环体内。</li>
+</ul>
 
     </div>
 
@@ -425,20 +467,25 @@ callDAMs &lt;- function(metabolites.table,
       
       <a class="hig-nav-card" href="/article/ncbi.bioproject/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">NCBI数据库BioProject中的Description</span>
+        <span class="hig-nav-card-title">批量抓取 NCBI BioProject 中的 Description 信息</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/jaspar/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">JASPAR爬取Class信息</span>
+        <span class="hig-nav-card-title">Python 批量爬取 JASPAR 转录因子 Class 信息</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E8%B0%83%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">输入数据结构与调用示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%9B%E9%80%89%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%87%BD%E6%95%B0%E6%BA%90%E7%A0%81"><span class="toc-text">筛选流程与函数源码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E7%AD%9B%E9%80%89%E9%80%BB%E8%BE%91"><span class="toc-text">内部筛选逻辑</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">完整实现代码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E4%B8%8E%E5%A4%8D%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用与复用注意事项</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -495,7 +542,7 @@ callDAMs &lt;- function(metabolites.table,
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>数据分析技巧总结 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="根据进化树的距离挖掘新的抗性基因： OsWRKY71, a rice transcription factor, is involved in rice defense response - ScienceDirect PLS-DA用于微生物组数据分析： Frontiers |…">
+  <meta name="description" content="梳理两篇学术文献中的实用生信分析技巧：通过系统发育树遗传距离筛选候选抗性转录因子基因，以及借助偏最小二乘判别分析（PLS-DA）识别不同组间的微生物组特征差异。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        67 字
+        684 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,22 +200,43 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
-      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE/">#文献</a>
+      <a class="hig-tag-mini" href="/tags/%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%88%86%E6%9E%90/">#系统发育分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84/">#微生物组</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E7%AC%94%E8%AE%B0/">#文献笔记</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E8%B7%9D%E7%A6%BB%E7%AD%9B%E9%80%89%E5%80%99%E9%80%89%E6%8A%97%E6%80%A7%E5%9F%BA%E5%9B%A0"><span class="toc-text">基于系统发育距离筛选候选抗性基因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E-PLS-DA-%E7%9A%84%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E7%BE%A4%E8%90%BD%E5%B7%AE%E5%BC%82%E5%88%86%E6%9E%90"><span class="toc-text">基于 PLS-DA 的微生物组群落差异分析</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>根据进化树的距离挖掘新的抗性基因：<a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/abs/pii/S0176161706001994">OsWRKY71, a rice transcription factor, is involved in rice defense response - ScienceDirect</a></li>
-<li>PLS-DA用于微生物组数据分析：<a target="_blank" rel="noopener" href="https://www.frontiersin.org/articles/10.3389/fcimb.2021.716867/full">Frontiers | Comparison of the Ocular Microbiomes of Dry Eye Patients With and Without Autoimmune Disease | Cellular and Infection Microbiology (frontiersin.org)</a></li>
-<li></li>
+      <p>本文整理了两项来自生物信息学与组学研究文献的实用分析思路，分别面向植物功能基因挖掘与微生物组群落比较研究。通过系统发育距离定位候选基因以及利用有监督多变量降维区分样本群落，可为同类课题的探索性数据分析提供直接参考。</p>
+<h2 id="基于系统发育距离筛选候选抗性基因"><a class="header-anchor" href="#基于系统发育距离筛选候选抗性基因">¶</a>基于系统发育距离筛选候选抗性基因</h2>
+<p>在基因家族分析或转录组筛选中，仅靠序列同源性比对往往难以缩小候选基因范围。借助已明确功能的参考基因，将其与目标物种的同源序列共同构建系统发育树，并计算进化枝距离与聚类关系，是一种常用的功能基因预测策略。</p>
+<ul>
+<li><strong>适用场景与输入</strong>：适用于拥有明确已知功能基因（如抗病、抗逆相关转录因子）的基因家族挖掘；核心输入为参考基因与目标物种同源基因的蛋白或编码区多序列比对结果及系统发育树。</li>
+<li><strong>分析要点</strong>：优先关注与已知抗性基因聚在同一高支持率分支、且遗传距离较近的成员，随后结合表达谱或实验验证进一步确认功能。</li>
+<li><strong>参考文献</strong>：<a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/abs/pii/S0176161706001994">OsWRKY71, a rice transcription factor, is involved in rice defense response - ScienceDirect</a></li>
 </ul>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<h2 id="基于-PLS-DA-的微生物组群落差异分析"><a class="header-anchor" href="#基于-PLS-DA-的微生物组群落差异分析">¶</a>基于 PLS-DA 的微生物组群落差异分析</h2>
+<p>微生物组数据（如 16S rRNA 扩增子或宏基因组丰度矩阵）通常具有高维度、稀疏性与组成型特征，无监督降维（如 PCA 或 PCoA）在组间变异小于组内个体差异时，可能无法清晰呈现分组分离趋势。偏最小二乘判别分析（PLS-DA，Partial Least Squares Discriminant Analysis）是一种有监督的多变量统计方法，可在降维投影的同时引入样本分组信息，用于放大组间区分度并识别关键差异特征。</p>
+<ul>
+<li><strong>适用场景与输入</strong>：适用于临床病例对照或不同处理条件下的微生物群落比较；核心输入为经过标准化或对数比转换的特征丰度表（如 OTU/ASV 或物种相对丰度矩阵）及对应的分组标签。</li>
+<li><strong>使用注意</strong>：由于有监督模型存在过拟合风险，实际分析中需配合交叉验证或置换检验评估模型稳健性，并结合 VIP（Variable Importance in Projection，变量投影重要度）等指标筛选驱动分组差异的核心菌群。</li>
+<li><strong>参考文献</strong>：<a target="_blank" rel="noopener" href="https://www.frontiersin.org/articles/10.3389/fcimb.2021.716867/full">Frontiers | Comparison of the Ocular Microbiomes of Dry Eye Patients With and Without Autoimmune Disease | Cellular and Infection Microbiology</a></li>
+</ul>
 
     </div>
 
@@ -246,15 +267,20 @@
       
 
       
-      <a class="hig-nav-card is-next" href="/article/ubuntuinstallproj4/">
+      <a class="hig-nav-card is-next" href="/article/plot4venn/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu安装R包proj4</span>
+        <span class="hig-nav-card-title">R 语言韦恩图绘制：VennDiagram 与 UpSetR</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E8%B7%9D%E7%A6%BB%E7%AD%9B%E9%80%89%E5%80%99%E9%80%89%E6%8A%97%E6%80%A7%E5%9F%BA%E5%9B%A0"><span class="toc-text">基于系统发育距离筛选候选抗性基因</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E-PLS-DA-%E7%9A%84%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E7%BE%A4%E8%90%BD%E5%B7%AE%E5%BC%82%E5%88%86%E6%9E%90"><span class="toc-text">基于 PLS-DA 的微生物组群落差异分析</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -311,7 +337,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

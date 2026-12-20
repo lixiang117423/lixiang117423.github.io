@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>生物信息学学习笔记-Willy出版社第四版 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="第九章-Molecular Evolution and Phylogenetic Analysis 在挑选序列构建系统发育树的时候不能只看序列的名字，更应该看序列之间的相似度。最常用的方法就是BLAST。 怎么看一个系统发育树： 在a中，分支长度是不重要的，支长并不代表分化程度，…">
+  <title>生物信息学学习笔记：Wiley 出版社第四版 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理第四版生物信息学教材第九章“分子进化与系统发育分析”学习笔记，涵盖基于 BLAST 的序列筛选、进化树拓扑与支长解读、序列一致性与相似性辨析、基因加倍与水平转移同源关系、系统发育噪音剔除及替代模型基础。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">生物信息学学习笔记-Willy出版社第四版</h1>
+    <h1 class="hig-article-title">生物信息学学习笔记：Wiley 出版社第四版</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        459 字
+        858 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9/">#序列比对</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%88%86%E6%9E%90/">#系统发育分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%88%86%E5%AD%90%E8%BF%9B%E5%8C%96/">#分子进化</a>
       
     </div>
     
@@ -210,36 +216,44 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E4%B9%9D%E7%AB%A0-Molecular-Evolution-and-Phylogenetic-Analysis"><span class="toc-text">第九章-Molecular Evolution and Phylogenetic Analysis</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B9%9D%E7%AB%A0%EF%BC%9AMolecular-Evolution-and-Phylogenetic-Analysis"><span class="toc-text">第九章：Molecular Evolution and Phylogenetic Analysis</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E5%BA%8F%E5%88%97%E7%9B%B8%E4%BC%BC%E6%80%A7%E7%AD%9B%E9%80%89%E5%BB%BA%E6%A0%91%E5%BA%8F%E5%88%97"><span class="toc-text">基于序列相似性筛选建树序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E8%A7%A3%E8%AF%BB%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91"><span class="toc-text">如何解读系统发育树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E4%B8%80%E8%87%B4%E6%80%A7%E4%B8%8E%E5%BA%8F%E5%88%97%E7%9B%B8%E4%BC%BC%E6%80%A7"><span class="toc-text">序列一致性与序列相似性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%8A%A0%E5%80%8D%E3%80%81%E6%B0%B4%E5%B9%B3%E5%9F%BA%E5%9B%A0%E8%BD%AC%E7%A7%BB%E4%B8%8E%E5%90%8C%E6%BA%90%E5%BA%8F%E5%88%97%E7%B1%BB%E5%9E%8B"><span class="toc-text">基因加倍、水平基因转移与同源序列类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%89%94%E9%99%A4%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%99%AA%E9%9F%B3%E4%B8%8E%E4%BF%9D%E7%95%99%E6%9C%89%E6%95%88%E4%BF%A1%E5%8F%B7"><span class="toc-text">剔除系统发育噪音与保留有效信号</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B"><span class="toc-text">进化替代模型</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="第九章-Molecular-Evolution-and-Phylogenetic-Analysis">第九章-Molecular Evolution and Phylogenetic Analysis</h1>
-<p>在挑选序列构建系统发育树的时候不能只看序列的名字，更应该看序列之间的相似度。最常用的方法就是BLAST。</p>
-<p>怎么看一个系统发育树：</p>
-<p>在a中，分支长度是不重要的，支长并不代表分化程度，展示的仅仅只是分支顺序。但是在b图中分支的长度就代表了分化程度。1+2+3表示的是Fly和Mouse之间的分化程度，1+2+4表示的是Fly和Human之间的分化程度。在b图中，只有水平的分支长度才有意义，垂直的分支只是为了好看。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A64%E7%89%88%E6%9C%AC-9-1.png" alt="" loading="lazy" decoding="async"></p>
-<p>区分两个概念：</p>
+      <p>本文记录第四版生物信息学教材第九章（<em>Molecular Evolution and Phylogenetic Analysis</em>）的核心学习笔记，重点梳理系统发育分析中的序列筛选原则、树形支长解读、同源序列分类、比对质量控制以及替代模型的基本概念。</p>
+<h2 id="第九章：Molecular-Evolution-and-Phylogenetic-Analysis"><a class="header-anchor" href="#第九章：Molecular-Evolution-and-Phylogenetic-Analysis">¶</a>第九章：Molecular Evolution and Phylogenetic Analysis</h2>
+<h3 id="基于序列相似性筛选建树序列"><a class="header-anchor" href="#基于序列相似性筛选建树序列">¶</a>基于序列相似性筛选建树序列</h3>
+<p>在挑选用于构建系统发育树的序列时，不能仅依赖基因或序列的注释名称来判断关系，而应以序列之间的实际相似度为依据。实际分析中最常用的同源序列检索工具是 BLAST（Basic Local Alignment Search Tool，局部序列比对搜索工具）。</p>
+<h3 id="如何解读系统发育树"><a class="header-anchor" href="#如何解读系统发育树">¶</a>如何解读系统发育树</h3>
+<p>阅读系统发育树时，需要区分仅展示拓扑结构的分支图（cladogram）与支长包含进化距离信息的进化树（phylogram）：</p>
 <ul>
-<li>序列一致性：完全对的上的序列；</li>
-<li>序列相似性：在序列一致性的基础上加上在化学性质上具有相似性的序列。同系物就是具有相似序列的两个或多个序列。</li>
+<li><strong>图 a（分支顺序优先）</strong>：分支长度不具有度量意义，支长并不代表分化程度，图形仅用于展示各分类单元之间的分支顺序与拓扑关系。</li>
+<li><strong>图 b（水平支长代表分化程度）</strong>：水平方向的分支长度表示序列或物种的进化分化程度，而垂直方向的连线仅用于视觉排版，本身不代表距离。例如，在图 b 中，Fly 与 Mouse 之间的分化程度对应水平支长之和 <code>1 + 2 + 3</code>，Fly 与 Human 之间的分化程度对应 <code>1 + 2 + 4</code>。</li>
 </ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/9-2.png" alt="" loading="lazy" decoding="async"></p>
-<p>出现基因加倍的情况的时候，选择过程会对同一个基因的不同拷贝施加不同的选择压，这样会导致同一个基因不同的拷贝出现不同的功能。</p>
-<p>与基因加倍相关的序列叫做旁系同源（paralogs）。</p>
-<p>什么叫水平基因转移呢？一个物种从另外一个物种中获得一个基因的过程。这时候不同的拷贝就叫xenologs。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202112111654810.png" alt="" loading="lazy" decoding="async"></p>
-<p>没有比对上的区域叫做系统发育噪音，应该剔除。大部分都比对上的区域才会含有更多的系统发育信号。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202112111707155.png" alt="" loading="lazy" decoding="async"></p>
-<p>几种模型：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A64%E7%89%88%E6%9C%AC-9-1.png" alt="无支长拓扑树与有支长进化树对比示意图" loading="lazy" decoding="async"></p>
+<h3 id="序列一致性与序列相似性"><a class="header-anchor" href="#序列一致性与序列相似性">¶</a>序列一致性与序列相似性</h3>
+<p>在序列比对与同源分析中，需要明确区分以下两个概念：</p>
 <ul>
-<li>替代（取代）模型：估计一个序列变成另外一个序列的可能性；同时也序列中不同位点全局变化的相对速率。</li>
+<li><strong>序列一致性（Sequence Identity）</strong>：指序列比对中对应位点残基完全相同的比例或程度。</li>
+<li><strong>序列相似性（Sequence Similarity）</strong>：在序列一致性的基础上，进一步纳入了化学性质相近残基（保守替代）的匹配程度。具有共同祖先的同源序列（同系物）通常会在序列比对中体现出显著的序列相似性。</li>
 </ul>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/9-2.png" alt="序列一致性与序列相似性示意图" loading="lazy" decoding="async"></p>
+<h3 id="基因加倍、水平基因转移与同源序列类型"><a class="header-anchor" href="#基因加倍、水平基因转移与同源序列类型">¶</a>基因加倍、水平基因转移与同源序列类型</h3>
+<p>不同演化事件会产生不同类型的同源序列，建树与功能注释时需注意区分：</p>
+<ul>
+<li><strong>旁系同源（Paralogs）</strong>：由基因加倍（gene duplication）事件产生。基因加倍后，自然选择往往会对同一基因的不同拷贝施加不同的选择压力，从而促使不同拷贝在长期演化中分化出新的功能。</li>
+<li><strong>异源同源（Xenologs）</strong>：由水平基因转移（horizontal gene transfer，即一个物种从另一个物种中获得基因）产生，对应跨物种转移形成的不同基因拷贝。</li>
+</ul>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202112111654810.png" alt="基因加倍与水平基因转移产生不同同源序列示意图" loading="lazy" decoding="async"></p>
+<h3 id="剔除系统发育噪音与保留有效信号"><a class="header-anchor" href="#剔除系统发育噪音与保留有效信号">¶</a>剔除系统发育噪音与保留有效信号</h3>
+<p>在多序列比对结果中，未能在多数序列间可靠对齐的区域通常被称为系统发育噪音（phylogenetic noise），在构建系统发育树前应予以剔除；相反，绝大多数序列均能稳定比对上的保守区域才包含更可靠、更丰富的系统发育信号（phylogenetic signal）。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202112111707155.png" alt="多序列比对中的系统发育信号与噪音区域示意图" loading="lazy" decoding="async"></p>
+<h3 id="进化替代模型"><a class="header-anchor" href="#进化替代模型">¶</a>进化替代模型</h3>
+<ul>
+<li><strong>替代（取代）模型（Substitution Model）</strong>：用于在系统发育推断中估计一条序列演变为另一条序列的概率，同时也刻画序列中不同位点在整体演化过程中的相对替换速率。</li>
+</ul>
 
     </div>
 
@@ -265,14 +279,14 @@
       
       <a class="hig-nav-card" href="/article/gffread/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">用gffread从基因组提取序列</span>
+        <span class="hig-nav-card-title">GFF3 注释文件处理、基因长度统计与 gffread 序列提取指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/githubee/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">git同时管理GitHub与Gitee</span>
+        <span class="hig-nav-card-title">Git 同时管理 GitHub 与 Gitee 远程仓库</span>
       </a>
       
     </nav>
@@ -282,7 +296,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E4%B9%9D%E7%AB%A0-Molecular-Evolution-and-Phylogenetic-Analysis"><span class="toc-text">第九章-Molecular Evolution and Phylogenetic Analysis</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B9%9D%E7%AB%A0%EF%BC%9AMolecular-Evolution-and-Phylogenetic-Analysis"><span class="toc-text">第九章：Molecular Evolution and Phylogenetic Analysis</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E5%BA%8F%E5%88%97%E7%9B%B8%E4%BC%BC%E6%80%A7%E7%AD%9B%E9%80%89%E5%BB%BA%E6%A0%91%E5%BA%8F%E5%88%97"><span class="toc-text">基于序列相似性筛选建树序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E8%A7%A3%E8%AF%BB%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91"><span class="toc-text">如何解读系统发育树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E4%B8%80%E8%87%B4%E6%80%A7%E4%B8%8E%E5%BA%8F%E5%88%97%E7%9B%B8%E4%BC%BC%E6%80%A7"><span class="toc-text">序列一致性与序列相似性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%8A%A0%E5%80%8D%E3%80%81%E6%B0%B4%E5%B9%B3%E5%9F%BA%E5%9B%A0%E8%BD%AC%E7%A7%BB%E4%B8%8E%E5%90%8C%E6%BA%90%E5%BA%8F%E5%88%97%E7%B1%BB%E5%9E%8B"><span class="toc-text">基因加倍、水平基因转移与同源序列类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%89%94%E9%99%A4%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%99%AA%E9%9F%B3%E4%B8%8E%E4%BF%9D%E7%95%99%E6%9C%89%E6%95%88%E4%BF%A1%E5%8F%B7"><span class="toc-text">剔除系统发育噪音与保留有效信号</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B"><span class="toc-text">进化替代模型</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -340,7 +354,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

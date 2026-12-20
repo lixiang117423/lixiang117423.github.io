@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>OPLS-DA在R语言中的实现 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="主成分分析（Principal Component Analysis，PCA）是一种无监督降维方法，能够有效对高维数据进行处理。但PCA对相关性较小的变量不敏感，而PLS-DA（Partial Least Squares-Discriminant Analysis，偏最小二乘判别…">
+  <title>R 语言 OPLS-DA 多元统计分析与批量建模函数实战 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="基于 R 语言 ropls 包对比 PCA、PLS-DA 与 OPLS-DA 的降维及判别效果，涵盖 VIP 差异变量筛选、训练集与测试集预测评估，以及面向多分组两两比较的批量建模与结果导出函数。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">OPLS-DA在R语言中的实现</h1>
+    <h1 class="hig-article-title">R 语言 OPLS-DA 多元统计分析与批量建模函数实战</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        683 字
+        1.5k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 5 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/OPLS-DA/">#OPLS-DA</a>
+      
+      <a class="hig-tag-mini" href="/tags/PLS-DA/">#PLS-DA</a>
+      
+      <a class="hig-tag-mini" href="/tags/ropls/">#ropls</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E4%BB%A3%E8%B0%A2%E7%BB%84%E5%AD%A6/">#代谢组学</a>
       
     </div>
     
@@ -210,270 +218,276 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%92%8C%E5%8A%A0%E8%BD%BD%E5%8C%85"><span class="toc-text">安装和加载包</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">示例数据</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PLS-DA"><span class="toc-text">PLS-DA</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#OPLS-DA%E5%88%86%E6%9E%90"><span class="toc-text">OPLS-DA分析</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83%E4%B8%8E%E9%A2%84%E6%B5%8B"><span class="toc-text">模型训练与预测</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B7%AE%E5%BC%82%E4%BB%A3%E8%B0%A2%E7%89%A9%E5%85%B6%E4%BB%96%E7%AD%9B%E9%80%89%E6%96%B9%E6%B3%95"><span class="toc-text">差异代谢物其他筛选方法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">环境准备与示例数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%B9%B6%E5%8A%A0%E8%BD%BD%E4%BE%9D%E8%B5%96%E5%8C%85"><span class="toc-text">安装并加载依赖包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BD-sacurine-%E4%BB%A3%E8%B0%A2%E7%BB%84%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-text">加载 sacurine 代谢组数据集</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A0%E7%9B%91%E7%9D%A3%E4%B8%8E%E6%9C%89%E7%9B%91%E7%9D%A3%E9%99%8D%E7%BB%B4%E5%AF%B9%E6%AF%94"><span class="toc-text">无监督与有监督降维对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PCA-%E6%97%A0%E7%9B%91%E7%9D%A3%E9%99%8D%E7%BB%B4%E5%88%86%E6%9E%90"><span class="toc-text">PCA 无监督降维分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PLS-DA-%E6%9C%89%E7%9B%91%E7%9D%A3%E5%88%A4%E5%88%AB%E4%B8%8E-VIP-%E7%AD%9B%E9%80%89"><span class="toc-text">PLS-DA 有监督判别与 VIP 筛选</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OPLS-DA-%E6%AD%A3%E4%BA%A4%E4%BF%A1%E5%8F%B7%E8%BF%87%E6%BB%A4%E4%B8%8E%E5%8F%98%E9%87%8F%E7%AD%9B%E9%80%89"><span class="toc-text">OPLS-DA 正交信号过滤与变量筛选</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83%E4%B8%8E%E6%B5%8B%E8%AF%95%E9%9B%86%E9%A2%84%E6%B5%8B%E8%AF%84%E4%BC%B0"><span class="toc-text">模型训练与测试集预测评估</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%92%E5%88%86%E8%AE%AD%E7%BB%83%E9%9B%86%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%8B%9F%E5%90%88"><span class="toc-text">划分训练集与模型拟合</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E9%9B%86%E4%B8%8E%E6%9C%AA%E7%9F%A5%E6%B5%8B%E8%AF%95%E9%9B%86%E5%87%86%E7%A1%AE%E7%8E%87%E6%A3%80%E9%AA%8C"><span class="toc-text">训练集与未知测试集准确率检验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%AE%E5%BC%82%E4%BB%A3%E8%B0%A2%E7%89%A9%E7%9A%84%E8%A1%A5%E5%85%85%E7%AD%9B%E9%80%89%E6%96%B9%E5%BC%8F"><span class="toc-text">差异代谢物的补充筛选方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E5%88%86%E7%BB%84%E6%89%B9%E9%87%8F-OPLS-DA-%E5%BB%BA%E6%A8%A1%E5%87%BD%E6%95%B0"><span class="toc-text">多分组批量 OPLS-DA 建模函数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%B8%8E%E8%BE%93%E5%87%BA%E8%AF%B4%E6%98%8E"><span class="toc-text">参数与输出说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>主成分分析（Principal Component Analysis，PCA）是一种无监督降维方法，能够有效对高维数据进行处理。但PCA对相关性较小的变量不敏感，而PLS-DA（Partial Least Squares-Discriminant Analysis，偏最小二乘判别分析）能够有效解决这个问题。而OPLS-DA（正交偏最小二乘判别分析）结合了正交信号和PLS-DA来筛选差异变量。</p>
-<span id="more"></span>
- 
-<p>图片来自：<a target="_blank" rel="noopener" href="https://www.r-bloggers.com/2013/07/orthogonal-partial-least-squares-opls-in-r/">https://www.r-bloggers.com/2013/07/orthogonal-partial-least-squares-opls-in-r/</a></p>
-<h1 id="安装和加载包">安装和加载包</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># install ropls
-if (F) {
-  if (!requireNamespace("BiocManager", quietly = TRUE))
-    install.packages("BiocManager")
+      <p>主成分分析（Principal Component Analysis，PCA）作为无监督降维方法，能够压缩高维组学数据，但当组间差异并非整体方差的主要来源时，样本往往难以有效分开。偏最小二乘判别分析（Partial Least Squares-Discriminant Analysis，PLS-DA）和正交偏最小二乘判别分析（Orthogonal PLS-DA，OPLS-DA）通过引入分组信息进行有监督建模，可在区分组别的同时利用变量投影重要度（VIP）定位关键差异变量。本文以 <code>ropls</code> 包为例，完整演示从环境配置、PCA/PLS-DA/OPLS-DA 建模与差异代谢物筛选、训练集/测试集泛化评估，到多分组批量自动建模函数的实现流程。</p>
+<p><img src="/img/posts/3f4f7ea1/p0_0.png" alt="OPLS-DA 原理示意图" loading="lazy" decoding="async"></p>
+<blockquote>
+<p>图片来源：<a target="_blank" rel="noopener" href="https://www.r-bloggers.com/2013/07/orthogonal-partial-least-squares-opls-in-r/">Orthogonal Partial Least Squares (OPLS) in R - R-bloggers</a></p>
+</blockquote>
+<h2 id="环境准备与示例数据"><a class="header-anchor" href="#环境准备与示例数据">¶</a>环境准备与示例数据</h2>
+<h3 id="安装并加载依赖包"><a class="header-anchor" href="#安装并加载依赖包">¶</a>安装并加载依赖包</h3>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># install ropls</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span>F<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>requireNamespace<span class="token punctuation">(</span><span class="token string">"BiocManager"</span><span class="token punctuation">,</span> quietly <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    install.packages<span class="token punctuation">(</span><span class="token string">"BiocManager"</span><span class="token punctuation">)</span>
   
-  BiocManager::install("ropls")
-}
+  BiocManager<span class="token operator">::</span>install<span class="token punctuation">(</span><span class="token string">"ropls"</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
 
-# load  packages
-library(ropls)
-library(ggplot2)
-library(ggsci)
-library(Cairo)
-library(tidyverse)
-library(extrafont)
-loadfonts()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="示例数据">示例数据</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># load data
-data(sacurine)
-names(sacurine)
+<span class="token comment"># load  packages</span>
+library<span class="token punctuation">(</span>ropls<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>Cairo<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>extrafont<span class="token punctuation">)</span>
+loadfonts<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="加载-sacurine-代谢组数据集"><a class="header-anchor" href="#加载-sacurine-代谢组数据集">¶</a>加载 <code>sacurine</code> 代谢组数据集</h3>
+<p>这里使用 <code>ropls</code> 内置的 <code>sacurine</code> 成人尿液代谢组数据集，包含 183 名受试者（涵盖不同年龄、性别与 BMI）的 109 种尿液代谢物浓度信息 [1]。后续演示以性别（<code>gender</code>）作为分组响应变量，依次对比三种多元统计方法对不同性别人群代谢物差异的刻画能力。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># load data</span>
+data<span class="token punctuation">(</span>sacurine<span class="token punctuation">)</span>
+names<span class="token punctuation">(</span>sacurine<span class="token punctuation">)</span>
 
-# view data information
-attach(sacurine)
-strF(dataMatrix)
-strF(sampleMetadata)
-strF(variableMetadata)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>这个数据集是不同年龄、性别和BMI的183个人的尿液中109种代谢物的浓度差异$^{[1]}$。下面的分析主要以性别为变量来研究不同性别人群尿液种代谢物的差异。下面的分析主要包含PCA、PLS-DA和OPLS-DA。</p>
-<p>#　PCA分析</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># PCA analysis
-pca = opls(dataMatrix)
-genderFc = sampleMetadata[, "gender"]
+<span class="token comment"># view data information</span>
+attach<span class="token punctuation">(</span>sacurine<span class="token punctuation">)</span>
+strF<span class="token punctuation">(</span>dataMatrix<span class="token punctuation">)</span>
+strF<span class="token punctuation">(</span>sampleMetadata<span class="token punctuation">)</span>
+strF<span class="token punctuation">(</span>variableMetadata<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="无监督与有监督降维对比"><a class="header-anchor" href="#无监督与有监督降维对比">¶</a>无监督与有监督降维对比</h2>
+<h3 id="PCA-无监督降维分析"><a class="header-anchor" href="#PCA-无监督降维分析">¶</a>PCA 无监督降维分析</h3>
+<p>先对 <code>dataMatrix</code> 进行不带分组标签的 PCA 建模，并按性别在得分图（<code>x-score</code>）上着色与绘制置信椭圆：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># PCA analysis</span>
+pca <span class="token operator">=</span> opls<span class="token punctuation">(</span>dataMatrix<span class="token punctuation">)</span>
+genderFc <span class="token operator">=</span> sampleMetadata<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token string">"gender"</span><span class="token punctuation">]</span>
 
-pdf(file = 'figures/PCA.pdf', width = 5, height = 5)
-plot(pca, typeVc = "x-score",
-     parAsColFcVn = genderFc, parEllipsesL = TRUE)
-dev.off()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+pdf<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'figures/PCA.pdf'</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span>
+plot<span class="token punctuation">(</span>pca<span class="token punctuation">,</span> typeVc <span class="token operator">=</span> <span class="token string">"x-score"</span><span class="token punctuation">,</span>
+     parAsColFcVn <span class="token operator">=</span> genderFc<span class="token punctuation">,</span> parEllipsesL <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
+dev.off<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/3f4f7ea1/p0_1.jpg" alt="PCA 得分图按性别分组" loading="lazy" decoding="async"></p>
+<p>从结果可见，仅使用无监督 PCA 时，不同性别样本在主成分空间中存在明显重叠，难以仅凭前几个主成分实现有效分离。</p>
+<h3 id="PLS-DA-有监督判别与-VIP-筛选"><a class="header-anchor" href="#PLS-DA-有监督判别与-VIP-筛选">¶</a>PLS-DA 有监督判别与 VIP 筛选</h3>
+<p>引入性别分组信息构建 PLS-DA 模型并输出得分图：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># PLSDA analysis</span>
+plsda <span class="token operator">=</span> opls<span class="token punctuation">(</span>dataMatrix<span class="token punctuation">,</span>genderFc<span class="token punctuation">)</span>
 
-<p>可以看到的是如果用PCA的话，不同性别的人群是混在一起的。</p>
-<h1 id="PLS-DA">PLS-DA</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># PLSDA analysis
-plsda = opls(dataMatrix,genderFc)
-
-# sample scores plot
-sample.score = plsda@scoreMN %&gt;% 
-  as.data.frame() %&gt;%
-  mutate(gender = sacurine[["sampleMetadata"]][["gender"]])
+<span class="token comment"># sample scores plot</span>
+sample.score <span class="token operator">=</span> plsda<span class="token operator">@</span>scoreMN <span class="token percent-operator operator">%&gt;%</span> 
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  mutate<span class="token punctuation">(</span>gender <span class="token operator">=</span> sacurine<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"sampleMetadata"</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"gender"</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
   
-p1 = ggplot(sample.score, aes(p1, p2, color = gender)) +
-  geom_hline(yintercept = 0, linetype = 'dashed', size = 0.5) +
-  geom_vline(xintercept = 0, linetype = 'dashed', size = 0.5) +
-  geom_point() +
-  geom_point(aes(-10,-10), color = 'white') +
-  labs(x = 'P1(10.0%)',y = 'P2(9%)') +
-  stat_ellipse(level = 0.95, linetype = 'solid', 
-               size = 1, show.legend = FALSE) +
-  scale_color_manual(values = c('#008000','#FFA74F')) +
-  theme_bw() +
-  theme(legend.position = c(0.9,0.8),
-    legend.text = element_text(color = 'black',size = 12, family = 'Arial', face = 'plain'),
-    panel.background = element_blank(),
-    panel.grid = element_blank(),
-    axis.text = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-    axis.title = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-    axis.ticks = element_line(color = 'black'))
-ggsave(p1, filename = 'figures/pls.pdf', 
-       width = 5, height = 5, device = cairo_pdf)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+p1 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>sample.score<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>p1<span class="token punctuation">,</span> p2<span class="token punctuation">,</span> color <span class="token operator">=</span> gender<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">10</span><span class="token punctuation">,</span><span class="token operator">-</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">'P1(10.0%)'</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">'P2(9%)'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  stat_ellipse<span class="token punctuation">(</span>level <span class="token operator">=</span> <span class="token number">0.95</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'solid'</span><span class="token punctuation">,</span> 
+               size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> show.legend <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_manual<span class="token punctuation">(</span>values <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'#008000'</span><span class="token punctuation">,</span><span class="token string">'#FFA74F'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.9</span><span class="token punctuation">,</span><span class="token number">0.8</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>p1<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'figures/pls.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/3f4f7ea1/p0_2.jpg" alt="PLS-DA 得分图与模型评估" loading="lazy" decoding="async"></p>
+<p>相比无监督 PCA，PLS-DA 的组间分离趋势明显增强。进一步筛选对分类贡献较大的差异变量，提取 VIP 值大于等于 1 的代谢物：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># VIP scores plot</span>
+vip.score <span class="token operator">=</span> as.data.frame<span class="token punctuation">(</span>plsda<span class="token operator">@</span>vipVn<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>vip.score<span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">'vip'</span>
+vip.score<span class="token operator">$</span>metabolites <span class="token operator">=</span> rownames<span class="token punctuation">(</span>vip.score<span class="token punctuation">)</span>
+vip.score <span class="token operator">=</span> vip.score<span class="token punctuation">[</span>order<span class="token punctuation">(</span><span class="token operator">-</span>vip.score<span class="token operator">$</span>vip<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token punctuation">]</span>
+vip.score<span class="token operator">$</span>metabolites <span class="token operator">=</span> factor<span class="token punctuation">(</span>vip.score<span class="token operator">$</span>metabolites<span class="token punctuation">,</span>
+                               levels <span class="token operator">=</span> vip.score<span class="token operator">$</span>metabolites<span class="token punctuation">)</span>
 
-<p>和PCA相比，PLS-DA的效果相对较好。PLS-DA分析的目的是找到差异变量（本例中的109种代谢物的某几种）。因此，需要找到VIP值大于1的变量（代谢物）：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># VIP scores plot
-vip.score = as.data.frame(plsda@vipVn)
-colnames(vip.score) = 'vip'
-vip.score$metabolites = rownames(vip.score)
-vip.score = vip.score[order(-vip.score$vip),]
-vip.score$metabolites = factor(vip.score$metabolites,
-                               levels = vip.score$metabolites)
+loading.score <span class="token operator">=</span> plsda<span class="token operator">@</span>loadingMN <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+loading.score<span class="token operator">$</span>metabolites <span class="token operator">=</span> rownames<span class="token punctuation">(</span>loading.score<span class="token punctuation">)</span>
 
-loading.score = plsda@loadingMN %&gt;% as.data.frame()
-loading.score$metabolites = rownames(loading.score)
+all.score <span class="token operator">=</span> merge<span class="token punctuation">(</span>vip.score<span class="token punctuation">,</span> loading.score<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">'metabolites'</span><span class="token punctuation">)</span>
 
-all.score = merge(vip.score, loading.score, by = 'metabolites')
+all.score<span class="token operator">$</span>cat <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">'A'</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token operator">:</span>nrow<span class="token punctuation">(</span>all.score<span class="token punctuation">)</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span>
 
-all.score$cat = paste('A',1:nrow(all.score), sep = '')
+p2 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>all.score<span class="token punctuation">[</span>all.score<span class="token operator">$</span>vip <span class="token operator">&gt;=</span> <span class="token number">1</span><span class="token punctuation">,</span><span class="token punctuation">]</span><span class="token punctuation">,</span> aes<span class="token punctuation">(</span>cat<span class="token punctuation">,</span> vip<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_segment<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>x <span class="token operator">=</span> cat<span class="token punctuation">,</span> xend <span class="token operator">=</span> cat<span class="token punctuation">,</span>
+                   y <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> yend <span class="token operator">=</span> vip<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>shape <span class="token operator">=</span> <span class="token number">21</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'#008000'</span> <span class="token punctuation">,</span>fill <span class="token operator">=</span> <span class="token string">'#008000'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2.5</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">'VIP value'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">,</span>
+        legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text.x <span class="token operator">=</span> element_text<span class="token punctuation">(</span>angle <span class="token operator">=</span> <span class="token number">90</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>p2<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'figures/pls_VIP.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>输出筛选得到的差异代谢物（VIP ≥ 1）列表：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token punctuation">(</span>gamma<span class="token punctuation">)</span>Glu<span class="token operator">-</span>Leu<span class="token operator">/</span>Ile                                                                  
+ <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token number">2</span><span class="token operator">-</span>acetamido<span class="token operator">-</span><span class="token number">4</span><span class="token operator">-</span>methylphenyl acetate                                                  
+ <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span> <span class="token number">2</span><span class="token operator">-</span>Methylhippuric acid                                                               
+ <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span> <span class="token number">3</span><span class="token operator">-</span>Methylcrotonylglycine                                                             
+ <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token number">3</span><span class="token punctuation">,</span><span class="token number">4</span><span class="token operator">-</span>Dihydroxybenzeneacetic acid                                                     
+ <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span> <span class="token number">3</span><span class="token punctuation">,</span><span class="token number">5</span><span class="token operator">-</span>dihydroxybenzoic acid<span class="token operator">/</span><span class="token number">3</span><span class="token punctuation">,</span><span class="token number">4</span><span class="token operator">-</span>dihydroxybenzoic acid                                 
+ <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span> <span class="token number">4</span><span class="token operator">-</span>Acetamidobutanoic acid isomer <span class="token number">3</span>                                                   
+ <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span> <span class="token number">6</span><span class="token operator">-</span><span class="token punctuation">(</span>carboxymethoxy<span class="token punctuation">)</span><span class="token operator">-</span>hexanoic acid                                                    
+ <span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span> Acetaminophen glucuronide                                                           
+<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span> Acetylphenylalanine                                                                 
+<span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span> alpha<span class="token operator">-</span>N<span class="token operator">-</span>Phenylacetyl<span class="token operator">-</span>glutamine                                                      
+<span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span> Asp<span class="token operator">-</span>Leu<span class="token operator">/</span>Ile isomer <span class="token number">1</span>                                                                
+<span class="token punctuation">[</span><span class="token number">13</span><span class="token punctuation">]</span> Citric acid                                                                         
+<span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span> Dehydroepiandrosterone <span class="token number">3</span><span class="token operator">-</span>glucuronide                                                
+<span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span> Dehydroepiandrosterone sulfate                                                      
+<span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">]</span> Gluconic acid and<span class="token operator">/</span>or isomers                                                        
+<span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span> Glucuronic acid and<span class="token operator">/</span>or isomers                                                      
+<span class="token punctuation">[</span><span class="token number">18</span><span class="token punctuation">]</span> Glyceric acid                                                                       
+<span class="token punctuation">[</span><span class="token number">19</span><span class="token punctuation">]</span> Hippuric acid                                                                       
+<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> Hydroxybenzyl alcohol isomer                                                        
+<span class="token punctuation">[</span><span class="token number">21</span><span class="token punctuation">]</span> Malic acid                                                                          
+<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span> Methyl <span class="token punctuation">(</span>hydroxymethyl<span class="token punctuation">)</span>pyrrolidine<span class="token operator">-</span>carboxylate<span class="token operator">/</span>Methyl <span class="token punctuation">(</span>hydroxy<span class="token punctuation">)</span>piperidine<span class="token operator">-</span>carboxylate
+<span class="token punctuation">[</span><span class="token number">23</span><span class="token punctuation">]</span> Monoethyl phthalate                                                                 
+<span class="token punctuation">[</span><span class="token number">24</span><span class="token punctuation">]</span> N<span class="token operator">-</span>Acetyl<span class="token operator">-</span>aspartic acid                                                              
+<span class="token punctuation">[</span><span class="token number">25</span><span class="token punctuation">]</span> Oxoglutaric acid                                                                    
+<span class="token punctuation">[</span><span class="token number">26</span><span class="token punctuation">]</span> p<span class="token operator">-</span>Anisic acid                                                                       
+<span class="token punctuation">[</span><span class="token number">27</span><span class="token punctuation">]</span> p<span class="token operator">-</span>Hydroxyhippuric acid                                                              
+<span class="token punctuation">[</span><span class="token number">28</span><span class="token punctuation">]</span> Pantothenic acid                                                                    
+<span class="token punctuation">[</span><span class="token number">29</span><span class="token punctuation">]</span> Pentose                                                                             
+<span class="token punctuation">[</span><span class="token number">30</span><span class="token punctuation">]</span> Phe<span class="token operator">-</span>Tyr<span class="token operator">-</span>Asp <span class="token punctuation">(</span>and isomers<span class="token punctuation">)</span>                                                           
+<span class="token punctuation">[</span><span class="token number">31</span><span class="token punctuation">]</span> Pyruvic acid                                                                        
+<span class="token punctuation">[</span><span class="token number">32</span><span class="token punctuation">]</span> Testosterone glucuronide                                                            
+<span class="token punctuation">[</span><span class="token number">33</span><span class="token punctuation">]</span> Threonic acid<span class="token operator">/</span>Erythronic acid                                                       
+<span class="token punctuation">[</span><span class="token number">34</span><span class="token punctuation">]</span> Valerylglycine isomer <span class="token number">1</span>                                                             
+<span class="token punctuation">[</span><span class="token number">35</span><span class="token punctuation">]</span> Valerylglycine isomer <span class="token number">2</span>                                                              <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>对入选代谢物的 VIP 值进行可视化展示（部分代谢物原始名称较长，在绘图中做了简化映射）：</p>
+<p><img src="/img/posts/3f4f7ea1/p0_3.jpg" alt="PLS-DA VIP 值筛选差异代谢物可视化" loading="lazy" decoding="async"></p>
+<h3 id="OPLS-DA-正交信号过滤与变量筛选"><a class="header-anchor" href="#OPLS-DA-正交信号过滤与变量筛选">¶</a>OPLS-DA 正交信号过滤与变量筛选</h3>
+<p>OPLS-DA 将与分组无关的正交变异分离出来，从而更集中地提取组间相关特征：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># OPLS-DA analysis</span>
+oplsda <span class="token operator">=</span> opls<span class="token punctuation">(</span>dataMatrix<span class="token punctuation">,</span> genderFc<span class="token punctuation">,</span> predI <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> orthoI <span class="token operator">=</span> <span class="token keyword">NA</span><span class="token punctuation">)</span>
 
-p2 = ggplot(all.score[all.score$vip &gt;= 1,], aes(cat, vip)) +
-  geom_segment(aes(x = cat, xend = cat,
-                   y = 0, yend = vip)) +
-  geom_point(shape = 21, size = 5, color = '#008000' ,fill = '#008000') +
-  geom_point(aes(1,2.5), color = 'white') +
-  geom_hline(yintercept = 1, linetype = 'dashed') +
-  scale_y_continuous(expand = c(0,0)) +
-  labs(x = '', y = 'VIP value') +
-  theme_bw() +
-  theme(legend.position = 'none',
-        legend.text = element_text(color = 'black',size = 12, family = 'Arial', face = 'plain'),
-        panel.background = element_blank(),
-        panel.grid = element_blank(),
-        axis.text = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.text.x = element_text(angle = 90),
-        axis.title = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.ticks = element_line(color = 'black'),
-        axis.ticks.x = element_blank())
-ggsave(p2, filename = 'figures/pls_VIP.pdf', 
-       width = 8, height = 5, device = cairo_pdf)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>下面这些物质就是差异代谢物（VIP值大于等于1）：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"> [1] (gamma)Glu-Leu/Ile                                                                  
- [2] 2-acetamido-4-methylphenyl acetate                                                  
- [3] 2-Methylhippuric acid                                                               
- [4] 3-Methylcrotonylglycine                                                             
- [5] 3,4-Dihydroxybenzeneacetic acid                                                     
- [6] 3,5-dihydroxybenzoic acid/3,4-dihydroxybenzoic acid                                 
- [7] 4-Acetamidobutanoic acid isomer 3                                                   
- [8] 6-(carboxymethoxy)-hexanoic acid                                                    
- [9] Acetaminophen glucuronide                                                           
-[10] Acetylphenylalanine                                                                 
-[11] alpha-N-Phenylacetyl-glutamine                                                      
-[12] Asp-Leu/Ile isomer 1                                                                
-[13] Citric acid                                                                         
-[14] Dehydroepiandrosterone 3-glucuronide                                                
-[15] Dehydroepiandrosterone sulfate                                                      
-[16] Gluconic acid and/or isomers                                                        
-[17] Glucuronic acid and/or isomers                                                      
-[18] Glyceric acid                                                                       
-[19] Hippuric acid                                                                       
-[20] Hydroxybenzyl alcohol isomer                                                        
-[21] Malic acid                                                                          
-[22] Methyl (hydroxymethyl)pyrrolidine-carboxylate/Methyl (hydroxy)piperidine-carboxylate
-[23] Monoethyl phthalate                                                                 
-[24] N-Acetyl-aspartic acid                                                              
-[25] Oxoglutaric acid                                                                    
-[26] p-Anisic acid                                                                       
-[27] p-Hydroxyhippuric acid                                                              
-[28] Pantothenic acid                                                                    
-[29] Pentose                                                                             
-[30] Phe-Tyr-Asp (and isomers)                                                           
-[31] Pyruvic acid                                                                        
-[32] Testosterone glucuronide                                                            
-[33] Threonic acid/Erythronic acid                                                       
-[34] Valerylglycine isomer 1                                                             
-[35] Valerylglycine isomer 2                                                              <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>将它们的VIP值得进行可视化（某些代谢物名称太长，进行转换表示）：</p>
+<span class="token comment"># sample scores plot</span>
+sample.score <span class="token operator">=</span> oplsda<span class="token operator">@</span>scoreMN <span class="token percent-operator operator">%&gt;%</span> 
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  mutate<span class="token punctuation">(</span>gender <span class="token operator">=</span> sacurine<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"sampleMetadata"</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"gender"</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+         o1 <span class="token operator">=</span> oplsda<span class="token operator">@</span>orthoScoreMN<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-<h1 id="OPLS-DA分析">OPLS-DA分析</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># OPLS-DA analysis
-oplsda = opls(dataMatrix, genderFc, predI = 1, orthoI = NA)
+p3 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>sample.score<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>p1<span class="token punctuation">,</span> o1<span class="token punctuation">,</span> color <span class="token operator">=</span> gender<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  <span class="token comment">#geom_point(aes(-10,-10), color = 'white') +</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">'P1(5.0%)'</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">'to1'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  stat_ellipse<span class="token punctuation">(</span>level <span class="token operator">=</span> <span class="token number">0.95</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'solid'</span><span class="token punctuation">,</span> 
+               size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> show.legend <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_manual<span class="token punctuation">(</span>values <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'#008000'</span><span class="token punctuation">,</span><span class="token string">'#FFA74F'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span><span class="token number">0.85</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>p3<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'figures/opls.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/3f4f7ea1/p0_4.jpg" alt="OPLS-DA 得分图与模型评估" loading="lazy" decoding="async"></p>
+<p>对比得分图可见，OPLS-DA 在性别分组上的分离效果较 PLS-DA 更进一步。随后按同样标准筛选核心差异代谢物：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># VIP scores plot</span>
+vip.score <span class="token operator">=</span> as.data.frame<span class="token punctuation">(</span>oplsda<span class="token operator">@</span>vipVn<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>vip.score<span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">'vip'</span>
+vip.score<span class="token operator">$</span>metabolites <span class="token operator">=</span> rownames<span class="token punctuation">(</span>vip.score<span class="token punctuation">)</span>
+vip.score <span class="token operator">=</span> vip.score<span class="token punctuation">[</span>order<span class="token punctuation">(</span><span class="token operator">-</span>vip.score<span class="token operator">$</span>vip<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token punctuation">]</span>
+vip.score<span class="token operator">$</span>metabolites <span class="token operator">=</span> factor<span class="token punctuation">(</span>vip.score<span class="token operator">$</span>metabolites<span class="token punctuation">,</span>
+                               levels <span class="token operator">=</span> vip.score<span class="token operator">$</span>metabolites<span class="token punctuation">)</span>
 
-# sample scores plot
-sample.score = oplsda@scoreMN %&gt;% 
-  as.data.frame() %&gt;%
-  mutate(gender = sacurine[["sampleMetadata"]][["gender"]],
-         o1 = oplsda@orthoScoreMN[,1])
+loading.score <span class="token operator">=</span> oplsda<span class="token operator">@</span>loadingMN <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+loading.score<span class="token operator">$</span>metabolites <span class="token operator">=</span> rownames<span class="token punctuation">(</span>loading.score<span class="token punctuation">)</span>
 
-p3 = ggplot(sample.score, aes(p1, o1, color = gender)) +
-  geom_hline(yintercept = 0, linetype = 'dashed', size = 0.5) +
-  geom_vline(xintercept = 0, linetype = 'dashed', size = 0.5) +
-  geom_point() +
-  #geom_point(aes(-10,-10), color = 'white') +
-  labs(x = 'P1(5.0%)',y = 'to1') +
-  stat_ellipse(level = 0.95, linetype = 'solid', 
-               size = 1, show.legend = FALSE) +
-  scale_color_manual(values = c('#008000','#FFA74F')) +
-  theme_bw() +
-  theme(legend.position = c(0.1,0.85),
-        legend.title = element_blank(),
-        legend.text = element_text(color = 'black',size = 12, family = 'Arial', face = 'plain'),
-        panel.background = element_blank(),
-        panel.grid = element_blank(),
-        axis.text = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.title = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.ticks = element_line(color = 'black'))
-ggsave(p3, filename = 'figures/opls.pdf', 
-       width = 5, height = 5, device = cairo_pdf)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+all.score <span class="token operator">=</span> merge<span class="token punctuation">(</span>vip.score<span class="token punctuation">,</span> loading.score<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">'metabolites'</span><span class="token punctuation">)</span>
 
-<p>可以看到的是OPLS-DA的效果比PLS-DA更好一些。</p>
-<p>同样进行差异代谢物筛选：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># VIP scores plot
-vip.score = as.data.frame(oplsda@vipVn)
-colnames(vip.score) = 'vip'
-vip.score$metabolites = rownames(vip.score)
-vip.score = vip.score[order(-vip.score$vip),]
-vip.score$metabolites = factor(vip.score$metabolites,
-                               levels = vip.score$metabolites)
+all.score<span class="token operator">$</span>cat <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">'A'</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token operator">:</span>nrow<span class="token punctuation">(</span>all.score<span class="token punctuation">)</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span>
 
-loading.score = oplsda@loadingMN %&gt;% as.data.frame()
-loading.score$metabolites = rownames(loading.score)
-
-all.score = merge(vip.score, loading.score, by = 'metabolites')
-
-all.score$cat = paste('A',1:nrow(all.score), sep = '')
-
-p4 = ggplot(all.score[all.score$vip &gt;= 1,], aes(cat, vip)) +
-  geom_segment(aes(x = cat, xend = cat,
-                   y = 0, yend = vip)) +
-  geom_point(shape = 21, size = 5, color = '#008000' ,fill = '#008000') +
-  geom_point(aes(1,2.5), color = 'white') +
-  geom_hline(yintercept = 1, linetype = 'dashed') +
-  scale_y_continuous(expand = c(0,0)) +
-  labs(x = '', y = 'VIP value') +
-  theme_bw() +
-  theme(legend.position = 'none',
-        legend.text = element_text(color = 'black',size = 12, family = 'Arial', face = 'plain'),
-        panel.background = element_blank(),
-        panel.grid = element_blank(),
-        axis.text = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.text.x = element_text(angle = 90),
-        axis.title = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.ticks = element_line(color = 'black'),
-        axis.ticks.x = element_blank())
+p4 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>all.score<span class="token punctuation">[</span>all.score<span class="token operator">$</span>vip <span class="token operator">&gt;=</span> <span class="token number">1</span><span class="token punctuation">,</span><span class="token punctuation">]</span><span class="token punctuation">,</span> aes<span class="token punctuation">(</span>cat<span class="token punctuation">,</span> vip<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_segment<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>x <span class="token operator">=</span> cat<span class="token punctuation">,</span> xend <span class="token operator">=</span> cat<span class="token punctuation">,</span>
+                   y <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> yend <span class="token operator">=</span> vip<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>shape <span class="token operator">=</span> <span class="token number">21</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'#008000'</span> <span class="token punctuation">,</span>fill <span class="token operator">=</span> <span class="token string">'#008000'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2.5</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">'VIP value'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">,</span>
+        legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text.x <span class="token operator">=</span> element_text<span class="token punctuation">(</span>angle <span class="token operator">=</span> <span class="token number">90</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 p4
-ggsave(p4, filename = 'figures/opls_VIP.pdf', 
-       width = 8, height = 5, device = cairo_pdf)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>下面的的是差异代谢物：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"> [1] (gamma)Glu-Leu/Ile                                                                  
- [2] 2-acetamido-4-methylphenyl acetate                                                  
- [3] 2-Methylhippuric acid                                                               
- [4] 3-Methylcrotonylglycine                                                             
- [5] 3,4-Dihydroxybenzeneacetic acid                                                     
- [6] 3,5-dihydroxybenzoic acid/3,4-dihydroxybenzoic acid                                 
- [7] 4-Acetamidobutanoic acid isomer 3                                                   
- [8] 6-(carboxymethoxy)-hexanoic acid                                                    
- [9] Acetaminophen glucuronide                                                           
-[10] Acetylphenylalanine                                                                 
-[11] alpha-N-Phenylacetyl-glutamine                                                      
-[12] Asp-Leu/Ile isomer 1                                                                
-[13] Citric acid                                                                         
-[14] Dehydroepiandrosterone 3-glucuronide                                                
-[15] Dehydroepiandrosterone sulfate                                                      
-[16] Gluconic acid and/or isomers                                                        
-[17] Glucuronic acid and/or isomers                                                      
-[18] Glyceric acid                                                                       
-[19] Hippuric acid                                                                       
-[20] Hydroxybenzyl alcohol isomer                                                        
-[21] Malic acid                                                                          
-[22] Methyl (hydroxymethyl)pyrrolidine-carboxylate/Methyl (hydroxy)piperidine-carboxylate
-[23] Monoethyl phthalate                                                                 
-[24] N-Acetyl-aspartic acid                                                              
-[25] Oxoglutaric acid                                                                    
-[26] p-Anisic acid                                                                       
-[27] p-Hydroxyhippuric acid                                                              
-[28] Pantothenic acid                                                                    
-[29] Pentose                                                                             
-[30] Phe-Tyr-Asp (and isomers)                                                           
-[31] Pyruvic acid                                                                        
-[32] Testosterone glucuronide                                                            
-[33] Threonic acid/Erythronic acid                                                       
-[34] Valerylglycine isomer 1                                                             
-[35] Valerylglycine isomer 2                                                             <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<h1 id="模型训练与预测">模型训练与预测</h1>
-<p>这些降维的方法都属于机器学习算法，那就可以对模型进行训练，并用这个模型去预测未知的数据。</p>
-<p>模型训练很简单：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># model training
-oplsda.2 = opls(dataMatrix, genderFc, predI = 1, orthoI = NA,subset = "odd") <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">OPLS-DA
+ggsave<span class="token punctuation">(</span>p4<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'figures/opls_VIP.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>输出并可视化 OPLS-DA 模型的差异代谢物结果：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"> <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token punctuation">(</span>gamma<span class="token punctuation">)</span>Glu<span class="token operator">-</span>Leu<span class="token operator">/</span>Ile                                                                  
+ <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token number">2</span><span class="token operator">-</span>acetamido<span class="token operator">-</span><span class="token number">4</span><span class="token operator">-</span>methylphenyl acetate                                                  
+ <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span> <span class="token number">2</span><span class="token operator">-</span>Methylhippuric acid                                                               
+ <span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span> <span class="token number">3</span><span class="token operator">-</span>Methylcrotonylglycine                                                             
+ <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token number">3</span><span class="token punctuation">,</span><span class="token number">4</span><span class="token operator">-</span>Dihydroxybenzeneacetic acid                                                     
+ <span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span> <span class="token number">3</span><span class="token punctuation">,</span><span class="token number">5</span><span class="token operator">-</span>dihydroxybenzoic acid<span class="token operator">/</span><span class="token number">3</span><span class="token punctuation">,</span><span class="token number">4</span><span class="token operator">-</span>dihydroxybenzoic acid                                 
+ <span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span> <span class="token number">4</span><span class="token operator">-</span>Acetamidobutanoic acid isomer <span class="token number">3</span>                                                   
+ <span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span> <span class="token number">6</span><span class="token operator">-</span><span class="token punctuation">(</span>carboxymethoxy<span class="token punctuation">)</span><span class="token operator">-</span>hexanoic acid                                                    
+ <span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span> Acetaminophen glucuronide                                                           
+<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span> Acetylphenylalanine                                                                 
+<span class="token punctuation">[</span><span class="token number">11</span><span class="token punctuation">]</span> alpha<span class="token operator">-</span>N<span class="token operator">-</span>Phenylacetyl<span class="token operator">-</span>glutamine                                                      
+<span class="token punctuation">[</span><span class="token number">12</span><span class="token punctuation">]</span> Asp<span class="token operator">-</span>Leu<span class="token operator">/</span>Ile isomer <span class="token number">1</span>                                                                
+<span class="token punctuation">[</span><span class="token number">13</span><span class="token punctuation">]</span> Citric acid                                                                         
+<span class="token punctuation">[</span><span class="token number">14</span><span class="token punctuation">]</span> Dehydroepiandrosterone <span class="token number">3</span><span class="token operator">-</span>glucuronide                                                
+<span class="token punctuation">[</span><span class="token number">15</span><span class="token punctuation">]</span> Dehydroepiandrosterone sulfate                                                      
+<span class="token punctuation">[</span><span class="token number">16</span><span class="token punctuation">]</span> Gluconic acid and<span class="token operator">/</span>or isomers                                                        
+<span class="token punctuation">[</span><span class="token number">17</span><span class="token punctuation">]</span> Glucuronic acid and<span class="token operator">/</span>or isomers                                                      
+<span class="token punctuation">[</span><span class="token number">18</span><span class="token punctuation">]</span> Glyceric acid                                                                       
+<span class="token punctuation">[</span><span class="token number">19</span><span class="token punctuation">]</span> Hippuric acid                                                                       
+<span class="token punctuation">[</span><span class="token number">20</span><span class="token punctuation">]</span> Hydroxybenzyl alcohol isomer                                                        
+<span class="token punctuation">[</span><span class="token number">21</span><span class="token punctuation">]</span> Malic acid                                                                          
+<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span> Methyl <span class="token punctuation">(</span>hydroxymethyl<span class="token punctuation">)</span>pyrrolidine<span class="token operator">-</span>carboxylate<span class="token operator">/</span>Methyl <span class="token punctuation">(</span>hydroxy<span class="token punctuation">)</span>piperidine<span class="token operator">-</span>carboxylate
+<span class="token punctuation">[</span><span class="token number">23</span><span class="token punctuation">]</span> Monoethyl phthalate                                                                 
+<span class="token punctuation">[</span><span class="token number">24</span><span class="token punctuation">]</span> N<span class="token operator">-</span>Acetyl<span class="token operator">-</span>aspartic acid                                                              
+<span class="token punctuation">[</span><span class="token number">25</span><span class="token punctuation">]</span> Oxoglutaric acid                                                                    
+<span class="token punctuation">[</span><span class="token number">26</span><span class="token punctuation">]</span> p<span class="token operator">-</span>Anisic acid                                                                       
+<span class="token punctuation">[</span><span class="token number">27</span><span class="token punctuation">]</span> p<span class="token operator">-</span>Hydroxyhippuric acid                                                              
+<span class="token punctuation">[</span><span class="token number">28</span><span class="token punctuation">]</span> Pantothenic acid                                                                    
+<span class="token punctuation">[</span><span class="token number">29</span><span class="token punctuation">]</span> Pentose                                                                             
+<span class="token punctuation">[</span><span class="token number">30</span><span class="token punctuation">]</span> Phe<span class="token operator">-</span>Tyr<span class="token operator">-</span>Asp <span class="token punctuation">(</span>and isomers<span class="token punctuation">)</span>                                                           
+<span class="token punctuation">[</span><span class="token number">31</span><span class="token punctuation">]</span> Pyruvic acid                                                                        
+<span class="token punctuation">[</span><span class="token number">32</span><span class="token punctuation">]</span> Testosterone glucuronide                                                            
+<span class="token punctuation">[</span><span class="token number">33</span><span class="token punctuation">]</span> Threonic acid<span class="token operator">/</span>Erythronic acid                                                       
+<span class="token punctuation">[</span><span class="token number">34</span><span class="token punctuation">]</span> Valerylglycine isomer <span class="token number">1</span>                                                             
+<span class="token punctuation">[</span><span class="token number">35</span><span class="token punctuation">]</span> Valerylglycine isomer <span class="token number">2</span>                                                             <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/3f4f7ea1/p0_5.jpg" alt="OPLS-DA VIP 值筛选差异代谢物可视化" loading="lazy" decoding="async"></p>
+<h2 id="模型训练与测试集预测评估"><a class="header-anchor" href="#模型训练与测试集预测评估">¶</a>模型训练与测试集预测评估</h2>
+<p>由于 PLS-DA 与 OPLS-DA 本质上属于有监督机器学习分类模型，仅看全样本拟合容易高估判别能力，更合理的做法是划分训练集与测试集，检验模型在未知样本上的泛化准确率。</p>
+<h3 id="划分训练集与模型拟合"><a class="header-anchor" href="#划分训练集与模型拟合">¶</a>划分训练集与模型拟合</h3>
+<p>在 <code>opls()</code> 中设置 <code>subset = "odd"</code>，抽取奇数索引样本作为训练集，建立包含 1 个预测成分和自动确定正交成分数的 OPLS-DA 模型：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># model training</span>
+oplsda.<span class="token number">2</span> <span class="token operator">=</span> opls<span class="token punctuation">(</span>dataMatrix<span class="token punctuation">,</span> genderFc<span class="token punctuation">,</span> predI <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> orthoI <span class="token operator">=</span> <span class="token keyword">NA</span><span class="token punctuation">,</span>subset <span class="token operator">=</span> <span class="token string">"odd"</span><span class="token punctuation">)</span> <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">OPLS-DA
 92 samples x 109 variables and 1 response
 standard scaling of predictors and response(s)
       R2X(cum) R2Y(cum) Q2(cum)
@@ -482,77 +496,140 @@ Total     0.26    0.825   0.608
 Total 0.213 0.341   1   2
 Warning message:
 'permI' set to 0 because train/test partition is selected.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>可以看到使用了92个样本进行训练。</p>
-<p>先看看模型在训练集上的准确率：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 模型在训练集上的准确率
-trainVi = getSubsetVi(oplsda.2)
-tab = table(genderFc[trainVi], fitted(oplsda.2))
-print(paste('模型准确率：',round(sum(diag(tab))/sum(tab)*100, 2),'%', sep = ''))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">   M  F
+<p>模型实际使用 92 个样本完成训练，拟合出 1 个预测成分与 2 个正交成分（累积解释度 <code>R2Y(cum) = 0.825</code>，交叉验证预测能力 <code>Q2(cum) = 0.608</code>）。</p>
+<h3 id="训练集与未知测试集准确率检验"><a class="header-anchor" href="#训练集与未知测试集准确率检验">¶</a>训练集与未知测试集准确率检验</h3>
+<p>首先查看模型在训练集上的回代准确率：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 模型在训练集上的准确率</span>
+trainVi <span class="token operator">=</span> getSubsetVi<span class="token punctuation">(</span>oplsda.<span class="token number">2</span><span class="token punctuation">)</span>
+tab <span class="token operator">=</span> table<span class="token punctuation">(</span>genderFc<span class="token punctuation">[</span>trainVi<span class="token punctuation">]</span><span class="token punctuation">,</span> fitted<span class="token punctuation">(</span>oplsda.<span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+print<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">'模型准确率：'</span><span class="token punctuation">,</span>round<span class="token punctuation">(</span>sum<span class="token punctuation">(</span>diag<span class="token punctuation">(</span>tab<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">/</span>sum<span class="token punctuation">(</span>tab<span class="token punctuation">)</span><span class="token operator">*</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">'%'</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">   M  F
   M 50  0
   F  0 42
 [1] "模型准确率：100%"<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>看模型在训练集上的准确率是没有什么意义的，要是在训练集的表现都不好，那模型一定不好。那看看模型在未知数据上的预测准确率吧：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># model on test data
-tab2 = table(genderFc[-trainVi],predict(oplsda.2, dataMatrix[-trainVi, ]))
-print(paste('模型准确率：',round(sum(diag(tab2))/sum(tab2)*100, 2),'%', sep = ''))<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">     M  F
+<p>训练集准确率达到 100% 仅能说明模型未出现严重欠拟合，不能直接代表真实预测性能。接下来使用 <code>predict()</code> 对未参与训练的测试集样本（<code>-trainVi</code>）进行预测：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># model on test data</span>
+tab2 <span class="token operator">=</span> table<span class="token punctuation">(</span>genderFc<span class="token punctuation">[</span><span class="token operator">-</span>trainVi<span class="token punctuation">]</span><span class="token punctuation">,</span>predict<span class="token punctuation">(</span>oplsda.<span class="token number">2</span><span class="token punctuation">,</span> dataMatrix<span class="token punctuation">[</span><span class="token operator">-</span>trainVi<span class="token punctuation">,</span> <span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+print<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">'模型准确率：'</span><span class="token punctuation">,</span>round<span class="token punctuation">(</span>sum<span class="token punctuation">(</span>diag<span class="token punctuation">(</span>tab2<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">/</span>sum<span class="token punctuation">(</span>tab2<span class="token punctuation">)</span><span class="token operator">*</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">'%'</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">     M  F
   M 43  7
   F  7 34
 [1] "模型准确率：84.62%"<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>这个准确率已经很棒了。</p>
-<h1 id="差异代谢物其他筛选方法">差异代谢物其他筛选方法</h1>
-<p>除了用(O)PLS-DA中的VIP值对代谢物进行筛选，还可以用别的方法进行筛选，如<code>log2FC</code>等。通常是绘制火山图。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># volcano plot
-df = dataMatrix %&gt;% as.data.frame()
-df$gender = sacurine[["sampleMetadata"]][["gender"]]
-df = df[order(df$gender),]
-df = df[,-110]
+<p>在独立的测试集上，模型取得了 84.62% 的判别准确率，表明该 OPLS-DA 模型在性别代谢物特征上具备较好的泛化能力。</p>
+<h2 id="差异代谢物的补充筛选方式"><a class="header-anchor" href="#差异代谢物的补充筛选方式">¶</a>差异代谢物的补充筛选方式</h2>
+<p>除基于 (O)PLS-DA 模型的 VIP 值进行多变量筛选外，常规代谢组学分析还常结合单变量统计指标，如倍比变化（<code>log2FC</code>）与假设检验显著性，并以火山图形式呈现：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># volcano plot</span>
+df <span class="token operator">=</span> dataMatrix <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+df<span class="token operator">$</span>gender <span class="token operator">=</span> sacurine<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"sampleMetadata"</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"gender"</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+df <span class="token operator">=</span> df<span class="token punctuation">[</span>order<span class="token punctuation">(</span>df<span class="token operator">$</span>gender<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token punctuation">]</span>
+df <span class="token operator">=</span> df<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">-</span><span class="token number">110</span><span class="token punctuation">]</span>
 
-M.mean = apply(df[1:100,],2,FUN = mean)
-F.mean = apply(df[101:183,],2,FUN = mean)
+M.mean <span class="token operator">=</span> apply<span class="token punctuation">(</span>df<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">100</span><span class="token punctuation">,</span><span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span>FUN <span class="token operator">=</span> mean<span class="token punctuation">)</span>
+F.mean <span class="token operator">=</span> apply<span class="token punctuation">(</span>df<span class="token punctuation">[</span><span class="token number">101</span><span class="token operator">:</span><span class="token number">183</span><span class="token punctuation">,</span><span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span>FUN <span class="token operator">=</span> mean<span class="token punctuation">)</span>
 
-FC = M.mean / F.mean
-log2FC = log(FC,2)
+FC <span class="token operator">=</span> M.mean <span class="token operator">/</span> F.mean
+log2FC <span class="token operator">=</span> log<span class="token punctuation">(</span>FC<span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">)</span>
 
-pvalue = apply(df, 2, function(x)
-  {t.test(x[1:100],x[101:183])$p.value})
+pvalue <span class="token operator">=</span> apply<span class="token punctuation">(</span>df<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span>
+  <span class="token punctuation">{</span>t.test<span class="token punctuation">(</span>x<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">100</span><span class="token punctuation">]</span><span class="token punctuation">,</span>x<span class="token punctuation">[</span><span class="token number">101</span><span class="token operator">:</span><span class="token number">183</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token operator">$</span>p.value<span class="token punctuation">}</span><span class="token punctuation">)</span>
 
-p.adj = p.adjust(pvalue, method = 'BH')
-p.adj.log = -log10(p.adj)
+p.adj <span class="token operator">=</span> p.adjust<span class="token punctuation">(</span>pvalue<span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">'BH'</span><span class="token punctuation">)</span>
+p.adj.log <span class="token operator">=</span> <span class="token operator">-</span>log10<span class="token punctuation">(</span>p.adj<span class="token punctuation">)</span>
 
-colcano.df = data.frame(log2FC,p.adj, p.adj.log)
-colcano.df$cat = ifelse(colcano.df$log2FC &gt;= 1 &amp; colcano.df$p.adj &lt; 0.05,'Up',
-                        ifelse(colcano.df$log2FC &lt;= -1 &amp; colcano.df$p.adj &lt; 0.05,'Down','NS'))
+colcano.df <span class="token operator">=</span> data.frame<span class="token punctuation">(</span>log2FC<span class="token punctuation">,</span>p.adj<span class="token punctuation">,</span> p.adj.log<span class="token punctuation">)</span>
+colcano.df<span class="token operator">$</span>cat <span class="token operator">=</span> ifelse<span class="token punctuation">(</span>colcano.df<span class="token operator">$</span>log2FC <span class="token operator">&gt;=</span> <span class="token number">1</span> <span class="token operator">&amp;</span> colcano.df<span class="token operator">$</span>p.adj <span class="token operator">&lt;</span> <span class="token number">0.05</span><span class="token punctuation">,</span><span class="token string">'Up'</span><span class="token punctuation">,</span>
+                        ifelse<span class="token punctuation">(</span>colcano.df<span class="token operator">$</span>log2FC <span class="token operator">&lt;=</span> <span class="token operator">-</span><span class="token number">1</span> <span class="token operator">&amp;</span> colcano.df<span class="token operator">$</span>p.adj <span class="token operator">&lt;</span> <span class="token number">0.05</span><span class="token punctuation">,</span><span class="token string">'Down'</span><span class="token punctuation">,</span><span class="token string">'NS'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-p5 = ggplot(colcano.df, aes(log2FC, p.adj.log)) +
-  geom_point() +
-  labs(y = '-log10(p-value.adj)') +
-  theme_bw() +
-  theme(legend.position = 'none',
-        legend.text = element_text(color = 'black',size = 12, family = 'Arial', face = 'plain'),
-        panel.background = element_blank(),
-        panel.grid = element_blank(),
-        axis.text = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.text.x = element_text(angle = 90),
-        axis.title = element_text(color = 'black',size = 15, family = 'Arial', face = 'plain'),
-        axis.ticks = element_line(color = 'black'),
-        axis.ticks.x = element_blank())
+p5 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>colcano.df<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>log2FC<span class="token punctuation">,</span> p.adj.log<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>y <span class="token operator">=</span> <span class="token string">'-log10(p-value.adj)'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">,</span>
+        legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text.x <span class="token operator">=</span> element_text<span class="token punctuation">(</span>angle <span class="token operator">=</span> <span class="token number">90</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 p5
-ggsave(p5, filename = '20201214PLSDA分析/figures/volcano.pdf', 
-       width = 5, height = 5, device = cairo_pdf)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<p>可能是这个例子中的代谢物太少了，导致算完以后都没有差异代谢物了。</p>
-<h1 id="参考文献">参考文献</h1>
-<blockquote>
-<p>[1] Thévenot E A, Roux A, Xu Y, et al. Analysis of the human adult urinary metabolome variations with age, body mass index, and gender by implementing a comprehensive workflow for univariate and OPLS statistical analyses[J]. <em><strong>Journal of proteome research</strong></em>, 2015, 14(8): 3322-3335.</p>
-</blockquote>
-<hr>
-<blockquote>
-<p>交流请联系：</p>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+ggsave<span class="token punctuation">(</span>p5<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'20201214PLSDA分析/figures/volcano.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/3f4f7ea1/p0_6.jpg" alt="基于 log2FC 与显著性检验的火山图" loading="lazy" decoding="async"></p>
+<p>在本示例中，由于纳入的代谢物总数较少且同时叠加严格阈值，最终没有代谢物同时满足全部筛选条件。实际项目中建议将多变量 VIP 值与单变量差异倍数、校正后显著性水平结合解读。</p>
+<h2 id="多分组批量-OPLS-DA-建模函数"><a class="header-anchor" href="#多分组批量-OPLS-DA-建模函数">¶</a>多分组批量 OPLS-DA 建模函数</h2>
+<p>当实验设计包含 3 个及以上分组时，手工编写两两比较的 <code>for</code> 循环既繁琐又容易在子集索引和结果保存时出错。下面封装的 <code>multi_opls()</code> 函数可自动遍历所有两两组别组合，完成子集提取、模型拟合与结果表导出：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">multi_opls <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>df<span class="token punctuation">,</span> group<span class="token punctuation">,</span> method<span class="token punctuation">)</span><span class="token punctuation">{</span>
+  <span class="token comment"># load  packages</span>
+  library<span class="token punctuation">(</span>ropls<span class="token punctuation">)</span>
+  colnames<span class="token punctuation">(</span>group<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span><span class="token string">'sample'</span><span class="token punctuation">,</span><span class="token string">'group_name'</span><span class="token punctuation">)</span>
+  group<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">=</span> as.character<span class="token punctuation">(</span>group<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+  group_num <span class="token operator">&lt;-</span> as.numeric<span class="token punctuation">(</span>length<span class="token punctuation">(</span>unique<span class="token punctuation">(</span>group<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  group_unique <span class="token operator">&lt;-</span> as.character<span class="token punctuation">(</span>unique<span class="token punctuation">(</span>group<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  
+  <span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>group_num <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span>j <span class="token keyword">in</span> <span class="token punctuation">(</span>i<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token operator">:</span>group_num<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      
+      dir.create<span class="token punctuation">(</span>paste<span class="token punctuation">(</span>group_unique<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token string">' VS '</span><span class="token punctuation">,</span>group_unique<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      selected_group <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>group_unique<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span>group_unique<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">)</span>
+      group_sub <span class="token operator">&lt;-</span> dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>group<span class="token punctuation">,</span> group_name <span class="token percent-operator operator">%in%</span> selected_group<span class="token punctuation">)</span>
+      df_sub <span class="token operator">&lt;-</span> df<span class="token punctuation">[</span>group_sub<span class="token operator">$</span>sample<span class="token punctuation">,</span><span class="token punctuation">]</span>
+      
+      <span class="token keyword">if</span> <span class="token punctuation">(</span>method <span class="token operator">==</span> <span class="token string">'opls'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        opls_res <span class="token operator">&lt;-</span> opls<span class="token punctuation">(</span>df_sub<span class="token punctuation">,</span>group_sub<span class="token operator">$</span>group_name<span class="token punctuation">)</span>
+        
+        sample_scores <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>opls_res<span class="token operator">@</span>scoreMN<span class="token punctuation">)</span>
+        loading_scores <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>opls_res<span class="token operator">@</span>loadingMN<span class="token punctuation">)</span>
+        modelDF <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>opls_res<span class="token operator">@</span>modelDF<span class="token punctuation">)</span>
+        vip_value <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>opls_res<span class="token operator">@</span>vipVn<span class="token punctuation">)</span>
+      <span class="token punctuation">}</span>
+      <span class="token keyword">else</span> <span class="token punctuation">{</span>
+        oplsda_res <span class="token operator">&lt;-</span> opls<span class="token punctuation">(</span>df_sub<span class="token punctuation">,</span>
+                           group_sub<span class="token operator">$</span>group_name<span class="token punctuation">,</span>
+                           predI <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+                           orthoI <span class="token operator">=</span> <span class="token keyword">NA</span><span class="token punctuation">)</span>
+        
+        sample_scores <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>oplsda_res<span class="token operator">@</span>scoreMN<span class="token punctuation">)</span>
+        loading_scores <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>oplsda_res<span class="token operator">@</span>loadingMN<span class="token punctuation">)</span>
+        modelDF <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>oplsda_res<span class="token operator">@</span>modelDF<span class="token punctuation">)</span>
+        vip_value <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>oplsda_res<span class="token operator">@</span>vipVn<span class="token punctuation">)</span>
+      <span class="token punctuation">}</span>
+      write.csv<span class="token punctuation">(</span>sample_scores<span class="token punctuation">,</span> 
+                file <span class="token operator">=</span> paste<span class="token punctuation">(</span>group_unique<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token string">' VS '</span><span class="token punctuation">,</span>group_unique<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">,</span>
+                             <span class="token string">'/'</span><span class="token punctuation">,</span>
+                             <span class="token string">'sample_scores.csv'</span><span class="token punctuation">,</span>sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      write.csv<span class="token punctuation">(</span>loading_scores<span class="token punctuation">,</span> 
+                file <span class="token operator">=</span> paste<span class="token punctuation">(</span>group_unique<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token string">' VS '</span><span class="token punctuation">,</span>group_unique<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">,</span>
+                             <span class="token string">'/'</span><span class="token punctuation">,</span>
+                             <span class="token string">'loading_scores.csv'</span><span class="token punctuation">,</span>sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      write.csv<span class="token punctuation">(</span>modelDF<span class="token punctuation">,</span> 
+                file <span class="token operator">=</span> paste<span class="token punctuation">(</span>group_unique<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token string">' VS '</span><span class="token punctuation">,</span>group_unique<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">,</span>
+                             <span class="token string">'/'</span><span class="token punctuation">,</span>
+                             <span class="token string">'modelDF.csv'</span><span class="token punctuation">,</span>sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+      write.csv<span class="token punctuation">(</span>vip_value<span class="token punctuation">,</span> 
+                file <span class="token operator">=</span> paste<span class="token punctuation">(</span>group_unique<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token string">' VS '</span><span class="token punctuation">,</span>group_unique<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">,</span>
+                             <span class="token string">'/'</span><span class="token punctuation">,</span>
+                             <span class="token string">'vip_value.csv'</span><span class="token punctuation">,</span>sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="参数与输出说明"><a class="header-anchor" href="#参数与输出说明">¶</a>参数与输出说明</h3>
+<ul>
+<li><strong><code>df</code></strong>：表达矩阵或数据框，行为样本（行名须与 <code>group</code> 第一列样本 ID 一致）、列为代谢物或特征变量。</li>
+<li><strong><code>group</code></strong>：两列数据框（第一列为样本 ID，第二列为分组名称），函数内部至少需要 2 个不同分组；调用前需确保已安装 <code>ropls</code> 与 <code>dplyr</code>。</li>
+<li><strong><code>method</code></strong>：传入 <code>'opls'</code> 时调用默认 <code>opls(df_sub, group_sub$group_name)</code> 执行自动/PLS-DA 建模；传入其他值（如 <code>'oplsda'</code>）时设置 <code>predI = 1, orthoI = NA</code> 执行 OPLS-DA 建模。</li>
+<li><strong>输出目录与文件</strong>：函数在当前工作目录下为每对比较创建 <code>&lt;组A&gt; VS &lt;组B&gt;</code> 文件夹，并在其中导出 4 份结果表：
+<ul>
+<li><code>sample_scores.csv</code>：样本得分矩阵（<code>@scoreMN</code>）</li>
+<li><code>loading_scores.csv</code>：变量载荷矩阵（<code>@loadingMN</code>）</li>
+<li><code>modelDF.csv</code>：模型各成分统计摘要（<code>@modelDF</code>）</li>
+<li><code>vip_value.csv</code>：各特征变量的 VIP 值（<code>@vipVn</code>）</li>
+</ul>
+</li>
+</ul>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
+<p>[1] Thévenot E A, Roux A, Xu Y, et al. Analysis of the human adult urinary metabolome variations with age, body mass index, and gender by implementing a comprehensive workflow for univariate and OPLS statistical analyses[J]. <em>Journal of proteome research</em>, 2015, 14(8): 3322-3335.</p>
 
     </div>
 
@@ -578,14 +655,14 @@ ggsave(p5, filename = '20201214PLSDA分析/figures/volcano.pdf',
       
       <a class="hig-nav-card" href="/article/6cdff7bd/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">文献检索、追踪、阅读等小总结</span>
+        <span class="hig-nav-card-title">科研文献检索、追踪、下载与阅读管理总结</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/926c2b5a/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Python英文文献爬虫</span>
+        <span class="hig-nav-card-title">Python 百度学术英文文献元数据爬虫</span>
       </a>
       
     </nav>
@@ -595,7 +672,7 @@ ggsave(p5, filename = '20201214PLSDA分析/figures/volcano.pdf',
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%92%8C%E5%8A%A0%E8%BD%BD%E5%8C%85"><span class="toc-text">安装和加载包</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">示例数据</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PLS-DA"><span class="toc-text">PLS-DA</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#OPLS-DA%E5%88%86%E6%9E%90"><span class="toc-text">OPLS-DA分析</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83%E4%B8%8E%E9%A2%84%E6%B5%8B"><span class="toc-text">模型训练与预测</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B7%AE%E5%BC%82%E4%BB%A3%E8%B0%A2%E7%89%A9%E5%85%B6%E4%BB%96%E7%AD%9B%E9%80%89%E6%96%B9%E6%B3%95"><span class="toc-text">差异代谢物其他筛选方法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">环境准备与示例数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%B9%B6%E5%8A%A0%E8%BD%BD%E4%BE%9D%E8%B5%96%E5%8C%85"><span class="toc-text">安装并加载依赖包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BD-sacurine-%E4%BB%A3%E8%B0%A2%E7%BB%84%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-text">加载 sacurine 代谢组数据集</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A0%E7%9B%91%E7%9D%A3%E4%B8%8E%E6%9C%89%E7%9B%91%E7%9D%A3%E9%99%8D%E7%BB%B4%E5%AF%B9%E6%AF%94"><span class="toc-text">无监督与有监督降维对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PCA-%E6%97%A0%E7%9B%91%E7%9D%A3%E9%99%8D%E7%BB%B4%E5%88%86%E6%9E%90"><span class="toc-text">PCA 无监督降维分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PLS-DA-%E6%9C%89%E7%9B%91%E7%9D%A3%E5%88%A4%E5%88%AB%E4%B8%8E-VIP-%E7%AD%9B%E9%80%89"><span class="toc-text">PLS-DA 有监督判别与 VIP 筛选</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OPLS-DA-%E6%AD%A3%E4%BA%A4%E4%BF%A1%E5%8F%B7%E8%BF%87%E6%BB%A4%E4%B8%8E%E5%8F%98%E9%87%8F%E7%AD%9B%E9%80%89"><span class="toc-text">OPLS-DA 正交信号过滤与变量筛选</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83%E4%B8%8E%E6%B5%8B%E8%AF%95%E9%9B%86%E9%A2%84%E6%B5%8B%E8%AF%84%E4%BC%B0"><span class="toc-text">模型训练与测试集预测评估</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%92%E5%88%86%E8%AE%AD%E7%BB%83%E9%9B%86%E4%B8%8E%E6%A8%A1%E5%9E%8B%E6%8B%9F%E5%90%88"><span class="toc-text">划分训练集与模型拟合</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E9%9B%86%E4%B8%8E%E6%9C%AA%E7%9F%A5%E6%B5%8B%E8%AF%95%E9%9B%86%E5%87%86%E7%A1%AE%E7%8E%87%E6%A3%80%E9%AA%8C"><span class="toc-text">训练集与未知测试集准确率检验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%AE%E5%BC%82%E4%BB%A3%E8%B0%A2%E7%89%A9%E7%9A%84%E8%A1%A5%E5%85%85%E7%AD%9B%E9%80%89%E6%96%B9%E5%BC%8F"><span class="toc-text">差异代谢物的补充筛选方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E5%88%86%E7%BB%84%E6%89%B9%E9%87%8F-OPLS-DA-%E5%BB%BA%E6%A8%A1%E5%87%BD%E6%95%B0"><span class="toc-text">多分组批量 OPLS-DA 建模函数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%B8%8E%E8%BE%93%E5%87%BA%E8%AF%B4%E6%98%8E"><span class="toc-text">参数与输出说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -653,7 +730,7 @@ ggsave(p5, filename = '20201214PLSDA分析/figures/volcano.pdf',
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

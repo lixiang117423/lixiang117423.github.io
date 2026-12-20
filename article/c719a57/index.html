@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>PCA在R语言中的实现 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="PCA 简介 PCA（ Principal Component Analysis ），即主成分分析。PCA是一种研究数据相似性或差异性的可视化方法，采取降维的思想，PCA 可以找到距离矩阵中最主要的坐标，把复杂的数据用一系列的特征值和特征向量进行排序后，选择主要的前几位特征值，来…">
+  <title>R 语言主成分分析（PCA）实战：计算、贡献度提取与 PERMANOVA 检验 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理 R 语言主成分分析（PCA）完整实战流程，涵盖 prcomp 与 FactoMineR 计算、碎石图与分组椭圆可视化、载荷及变量贡献度提取，以及基于 vegan 的 PERMANOVA 整体与两两显著性检验。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">PCA在R语言中的实现</h1>
+    <h1 class="hig-article-title">R 语言主成分分析（PCA）实战：计算、贡献度提取与 PERMANOVA 检验</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        293 字
+        1.4k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/PCA/">#PCA</a>
+      
+      <a class="hig-tag-mini" href="/tags/PERMANOVA/">#PERMANOVA</a>
       
     </div>
     
@@ -210,90 +216,194 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#PCA-%E7%AE%80%E4%BB%8B"><span class="toc-text">PCA 简介</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PCA%E7%AE%97%E6%B3%95"><span class="toc-text">PCA算法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PCA%E5%9C%A8R%E8%AF%AD%E8%A8%80%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="toc-text">PCA在R语言中的实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90"><span class="toc-text">代码生成</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#PCA-%E5%8E%9F%E7%90%86%E4%B8%8E%E9%99%8D%E7%BB%B4%E6%96%B9%E6%B3%95%E5%AF%B9%E6%AF%94"><span class="toc-text">PCA 原理与降维方法对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%AE%9E%E7%8E%B0%EF%BC%9A%E4%BD%BF%E7%94%A8-prcomp-%E5%AE%8C%E6%88%90-PCA-%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">基础实现：使用 prcomp() 完成 PCA 与可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9F%A9%E9%98%B5%E6%9E%84%E9%80%A0%E4%B8%8E-prcomp-%E8%AE%A1%E7%AE%97"><span class="toc-text">矩阵构造与 prcomp() 计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-ggplot2-%E7%BB%98%E5%88%B6%E6%A0%B7%E6%9C%AC%E6%A0%87%E7%AD%BE%E6%95%A3%E7%82%B9%E5%9B%BE"><span class="toc-text">使用 ggplot2 绘制样本标签散点图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%8F%98%E9%87%8F%E8%B4%A1%E7%8C%AE%E5%BA%A6%E4%B8%8E%E5%85%B3%E9%94%AE%E7%89%B9%E5%BE%81"><span class="toc-text">提取变量贡献度与关键特征</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9A%E5%9F%BA%E4%BA%8E-prcomp-%E7%9A%84-rotation-%E8%BD%BD%E8%8D%B7%E5%BE%97%E5%88%86"><span class="toc-text">方法一：基于 prcomp() 的 rotation 载荷得分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%9F%BA%E4%BA%8E-FactoMineR-%E4%B8%8E-factoextra-%E6%8F%90%E5%8F%96-contrib"><span class="toc-text">方法二：基于 FactoMineR 与 factoextra 提取 contrib</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AB%98%E7%BB%B4%E7%BE%A4%E8%90%BD%E5%AE%9E%E6%88%98%EF%BC%9APCA-%E7%BB%98%E5%9B%BE%E4%B8%8E-PERMANOVA-%E6%98%BE%E8%91%97%E6%80%A7%E6%A3%80%E9%AA%8C"><span class="toc-text">高维群落实战：PCA 绘图与 PERMANOVA 显著性检验</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%84%9A%E6%9C%AC%EF%BC%88PCA-%E7%A2%8E%E7%9F%B3%E5%9B%BE-%E6%95%B4%E4%BD%93%E5%8F%8A%E4%B8%A4%E4%B8%A4-PERMANOVA%EF%BC%89"><span class="toc-text">完整工作流脚本（PCA + 碎石图 + 整体及两两 PERMANOVA）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">运行注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E5%B7%A5%E5%85%B7%EF%BC%9A%E4%BB%A3%E7%A0%81%E5%B1%95%E7%A4%BA%E5%9B%BE%E7%94%9F%E6%88%90"><span class="toc-text">延伸工具：代码展示图生成</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="PCA-简介">PCA 简介</h1>
-<p>PCA（<em>Principal Component Analysis</em>），即主成分分析。PCA是一种研究数据相似性或差异性的可视化方法，采取降维的思想，PCA 可以找到距离矩阵中最主要的坐标，把复杂的数据用一系列的特征值和特征向量进行排序后，选择主要的前几位特征值，来表示样品之间的关系。通过 PCA 可以观察个体或群体间的差异。PC 后面的百分数表示对应特征向量对数据的解释量，此值越大越好。</p>
-<span id="more"></span>
-<p>和PCA类似的数据降维方法还有MDS和PCoA。它们三者之间的区别联系如下图。</p>
-<p>PCA creates plots based on correlations among samples.</p>
-<p>MDS and PCoA create plots based on distances among samples.</p>
+      <p>主成分分析（Principal Component Analysis, <em>PCA</em>）是生信与生态学研究中最常用的线性降维和样本聚类可视化方法。本文整合 R 语言下 PCA 的完整工作流，涵盖核心原理与常见排序方法对比、基于 <code>prcomp()</code> 的基础计算与可视化、变量载荷与贡献度提取，以及针对高维群落数据的 PERMANOVA 整体与两两显著性检验。</p>
+<h2 id="PCA-原理与降维方法对比"><a class="header-anchor" href="#PCA-原理与降维方法对比">¶</a>PCA 原理与降维方法对比</h2>
+<p>PCA 通过对高维数据矩阵进行正交线性变换，提取出一系列按方差贡献排序的特征值（eigenvalue）与特征向量（eigenvector），从而用前几个主成分（PC）来刻画样本间的相似性或差异性。主成分坐标轴上标注的百分比表示该特征向量对原始数据总方差的解释比例，解释量越高，说明该主成分保留的样本差异信息越多。</p>
+<p>在群落生态学与组学分析中，常与 PCA 并列使用的降维方法还有多维尺度分析（MDS）和主坐标分析（PCoA）。三者在底层构建逻辑上的核心差异如下：</p>
+<ul>
+<li><strong>PCA</strong>：基于样本间的相关性（correlations among samples）构建降维空间。</li>
+<li><strong>MDS 与 PCoA</strong>：基于样本间的距离矩阵（distances among samples）构建降维空间。</li>
+</ul>
 
-<h1 id="PCA算法">PCA算法</h1>
-<p>PCA的计算过程比较复杂，可以参考B站up主上传的YouTube上的视频（<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/av35447404?from=search&amp;seid=1532616759578227057">点击观看</a>）作为参考。PS：YouTube上的StatQuest系列视频及其通俗易懂，强推。</p>
-<h1 id="PCA在R语言中的实现">PCA在R语言中的实现</h1>
-<p>（R代码下载：<a target="_blank" rel="noopener" href="https://pan.baidu.com/s/1hLwiBLDvk2uiJBj-q1yFwg">点击下载</a>）</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">data.matrix &lt;- matrix(nrow = 100,ncol = 10) #创建一个100行10列的空矩阵
+<p>如需直观理解 PCA 的几何推导与方差分解过程，可参考 StatQuest 的经典讲解视频（B 站搬运）：<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/av35447404?from=search&amp;seid=1532616759578227057">点击观看 PCA 算法原理视频</a>。</p>
+<h2 id="基础实现：使用-prcomp-完成-PCA-与可视化"><a class="header-anchor" href="#基础实现：使用-prcomp-完成-PCA-与可视化">¶</a>基础实现：使用 prcomp() 完成 PCA 与可视化</h2>
+<p>本节以模拟的基因表达矩阵为例，演示如何使用 R 基础统计包中的 <code>prcomp()</code> 完成降维、碎石图（Scree Plot）绘制与 <code>ggplot2</code> 样本散点标注（原始示例脚本备份：<a target="_blank" rel="noopener" href="https://pan.baidu.com/s/1hLwiBLDvk2uiJBj-q1yFwg">点击下载 R 代码</a>）。</p>
+<h3 id="矩阵构造与-prcomp-计算"><a class="header-anchor" href="#矩阵构造与-prcomp-计算">¶</a>矩阵构造与 prcomp() 计算</h3>
+<p>在转录组等常见表达矩阵中，通常“行为基因、列为样本”。由于 <code>prcomp()</code> 默认对<strong>行</strong>执行降维聚类，因此在分析样本间关系前，必须先使用 <code>t()</code> 函数转置矩阵。<code>prcomp()</code> 返回结果中的三个核心对象分别为 <code>x</code>（各样本在主成分上的得分）、<code>sdev</code>（主成分标准差，其平方即为方差）和 <code>rotation</code>（各变量在主成分上的载荷矩阵）。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">data.matrix <span class="token operator">&lt;-</span> matrix<span class="token punctuation">(</span>nrow <span class="token operator">=</span> <span class="token number">100</span><span class="token punctuation">,</span> ncol <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">)</span> <span class="token comment"># 创建一个100行10列的空矩阵</span>
 
-colnames(data.matrix) &lt;- c(paste("wt",1:5,sep = ""),paste("ko",1:5,sep = "")) #命名矩阵的列
+colnames<span class="token punctuation">(</span>data.matrix<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">"wt"</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">5</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">,</span> paste<span class="token punctuation">(</span><span class="token string">"ko"</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">5</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment"># 命名矩阵的列</span>
+rownames<span class="token punctuation">(</span>data.matrix<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> paste<span class="token punctuation">(</span><span class="token string">"gene"</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">100</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span> <span class="token comment"># 命名矩阵的行</span>
 
-rownames(data.matrix) &lt;- paste("gene",1:100,sep = "") #命名矩阵的行
+<span class="token comment"># for循环填充矩阵</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  wt.values <span class="token operator">&lt;-</span> rpois<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> lambda <span class="token operator">=</span> sample<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token number">10</span><span class="token operator">:</span><span class="token number">1000</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  ko.values <span class="token operator">&lt;-</span> rpois<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> lambda <span class="token operator">=</span> sample<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token number">10</span><span class="token operator">:</span><span class="token number">1000</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  data.matrix<span class="token punctuation">[</span>i<span class="token punctuation">,</span> <span class="token punctuation">]</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>wt.values<span class="token punctuation">,</span> ko.values<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
 
-\# for循环填充矩阵
+pca <span class="token operator">&lt;-</span> prcomp<span class="token punctuation">(</span>t<span class="token punctuation">(</span>data.matrix<span class="token punctuation">)</span><span class="token punctuation">,</span> scale <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token comment"># t()函数将矩阵行列置换，本例中研究的是“样本”，不是“Gene”</span>
 
-for (i in 1:100) {
+<span class="token comment"># prcomp()的结果包含三个核心值：x、sdev和rotation，后续绘图与提取载荷都会用到</span>
+plot<span class="token punctuation">(</span>pca<span class="token operator">$</span>x<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> pca<span class="token operator">$</span>x<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-  wt.values &lt;- rpois(5,lambda = sample(x=10:1000,size = 1))
+pca.var <span class="token operator">&lt;-</span> pca<span class="token operator">$</span>sdev<span class="token operator">^</span><span class="token number">2</span> <span class="token comment"># 计算每个主成分对应的方差</span>
+pca.var.per <span class="token operator">&lt;-</span> round<span class="token punctuation">(</span>pca.var <span class="token operator">/</span> sum<span class="token punctuation">(</span>pca.var<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token comment"># 计算每个PC占所有PC方差总和的比例</span>
 
-  ko.values &lt;- rpois(5,lambda = sample(x=10:1000,size = 1))
+barplot<span class="token punctuation">(</span>pca.var.per<span class="token punctuation">,</span> main <span class="token operator">=</span> <span class="token string">"Sreen Plot"</span><span class="token punctuation">,</span> xlab <span class="token operator">=</span> <span class="token string">"Princioal Component"</span><span class="token punctuation">,</span> ylab <span class="token operator">=</span> <span class="token string">"percent Variation"</span><span class="token punctuation">)</span> <span class="token comment"># 柱状图显示每个PC所占的比例</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
-  data.matrix[i,] &lt;- c(wt.values,ko.values)
+<h3 id="使用-ggplot2-绘制样本标签散点图"><a class="header-anchor" href="#使用-ggplot2-绘制样本标签散点图">¶</a>使用 ggplot2 绘制样本标签散点图</h3>
+<p>提取 <code>pca$x</code> 的前两列作为坐标轴，并将各主成分方差解释度 <code>pca.var.per</code> 拼接到坐标轴标题中：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span> <span class="token comment"># 调用ggplot2</span>
 
-}
+pca.data <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>Sample <span class="token operator">=</span> rownames<span class="token punctuation">(</span>pca<span class="token operator">$</span>x<span class="token punctuation">)</span><span class="token punctuation">,</span> X <span class="token operator">=</span> pca<span class="token operator">$</span>x<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> Y <span class="token operator">=</span> pca<span class="token operator">$</span>x<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token comment"># 创建数据框</span>
 
-pca &lt;- prcomp(t(data.matrix),scale = TRUE) #t()函数的功能的将矩阵的行列位置进行置换，本例中研究的是“样本”，不是“Gene”
+<span class="token comment"># ggplot2绘图</span>
+ggplot<span class="token punctuation">(</span>data <span class="token operator">=</span> pca.data<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x <span class="token operator">=</span> X<span class="token punctuation">,</span> y <span class="token operator">=</span> Y<span class="token punctuation">,</span> label <span class="token operator">=</span> Sample<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_text<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  xlab<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">"PC1 - "</span><span class="token punctuation">,</span> pca.var.per<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">"%"</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  ylab<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">"PC2 - "</span><span class="token punctuation">,</span> pca.var.per<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">"%"</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  ggtitle<span class="token punctuation">(</span><span class="token string">"My PCA Graph"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
-\#prcomp()的结果是三个值：x,sdev和rotation。三个值在后面都会用到
-
-plot(pca$x[,1],pca$x[,2])
-
-pca.var &lt;- pca$sdev^2 # 计算原始数据中的每个数据在每个PC上的比重
-
-pca.var.per &lt;- round(pca.var/sum(pca.var)*100,1) #计算每个PC占所有PC的和的比列
-
-barplot(pca.var.per,main = "Sreen Plot",xlab = "Princioal Component",ylab = "percent Variation")#柱状图显示每个PC所占的比列<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(ggplot2)#调用ggplot2()
-
-pca.data &lt;- data.frame(Sample=rownames(pca$x),X=pca$x[,1],Y=pca$x[,2])#创建数据框
-
-\#ggplot2绘图
-
-ggplot(data = pca.data,aes(x=X,y=Y,label=Sample))+
-
-  geom_text()+
-
-  xlab(paste("PC1 - ",pca.var.per[1],"%",sep = ""))+
-
-  ylab(paste("PC2 - ",pca.var.per[2],"%",sep = ""))+
-
-  theme_bw()+
-
-  ggtitle("My PCA Graph")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">loading_scores &lt;- pca$rotation[,1] #查看PC1的loading scores
-
-gene_scores &lt;- abs(loading_scores) #计算loading score的绝对值
-
-gene_score_ranked &lt;- sort(gene_scores,decreasing = TRUE) #降序排列loading scores
-
-top_10_genes &lt;- names(gene_score_ranked[1:10])
+<h2 id="提取变量贡献度与关键特征"><a class="header-anchor" href="#提取变量贡献度与关键特征">¶</a>提取变量贡献度与关键特征</h2>
+<p>确定主成分的分离模式后，通常需要进一步追溯驱动样本分离的关键变量（例如差异贡献最大的基因或性状指标）。R 中主要有两种实现路径。</p>
+<h3 id="方法一：基于-prcomp-的-rotation-载荷得分"><a class="header-anchor" href="#方法一：基于-prcomp-的-rotation-载荷得分">¶</a>方法一：基于 prcomp() 的 rotation 载荷得分</h3>
+<p><code>pca$rotation</code> 记录了原始变量在各主成分上的载荷（loading scores）。对载荷取绝对值并降序排列，即可筛选出对特定主成分（如 PC1）贡献最显著的 Top 变量：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">loading_scores <span class="token operator">&lt;-</span> pca<span class="token operator">$</span>rotation<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span> <span class="token comment"># 查看PC1的loading scores</span>
+gene_scores <span class="token operator">&lt;-</span> abs<span class="token punctuation">(</span>loading_scores<span class="token punctuation">)</span> <span class="token comment"># 计算loading score的绝对值</span>
+gene_score_ranked <span class="token operator">&lt;-</span> sort<span class="token punctuation">(</span>gene_scores<span class="token punctuation">,</span> decreasing <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token comment"># 降序排列loading scores</span>
+top_10_genes <span class="token operator">&lt;-</span> names<span class="token punctuation">(</span>gene_score_ranked<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
 
 top_10_genes
+pca<span class="token operator">$</span>rotation<span class="token punctuation">[</span>top_10_genes<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="方法二：基于-FactoMineR-与-factoextra-提取-contrib"><a class="header-anchor" href="#方法二：基于-FactoMineR-与-factoextra-提取-contrib">¶</a>方法二：基于 FactoMineR 与 factoextra 提取 contrib</h3>
+<p>对于需要直接获取百分比贡献度（<code>contrib</code>）并绘制科研风格柱状图的场景，可使用 <code>FactoMineR::PCA()</code> 建模，并通过 <code>factoextra::fviz_pca_var()</code> 的返回数据提取变量贡献度，再配合 <code>ggprism</code> 进行可视化（以内置 <code>iris</code> 数据集为例；运行管道操作 <code>%&gt;%</code> 与 <code>dplyr::arrange()</code> 前需确保 <code>dplyr</code> 已加载）：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-pca$rotation[top_10_genes,2]<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="代码生成">代码生成</h1>
-<p>在网站<a target="_blank" rel="noopener" href="https://carbon.now.sh/?bg=rgba(13%2C78%2C165%2C1)&amp;t=blackboard&amp;wt=none&amp;l=r&amp;ds=true&amp;dsyoff=20px&amp;dsblur=68px&amp;wc=false&amp;wa=true&amp;pv=48px&amp;ph=32px&amp;ln=false&amp;fm=Hack&amp;fs=17px&amp;lh=133%25&amp;si=false&amp;es=2x&amp;wm=false">https://carbon.now.sh</a>上生成带感的代码图片。</p>
+library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>dplyr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggprism<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>FactoMineR<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>factoextra<span class="token punctuation">)</span>
 
-<hr>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+data<span class="token punctuation">(</span><span class="token string">"iris"</span><span class="token punctuation">)</span>
+
+res.pca <span class="token operator">&lt;-</span> PCA<span class="token punctuation">(</span>iris<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> graph <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+
+contribution <span class="token operator">&lt;-</span> fviz_pca_var<span class="token punctuation">(</span>res.pca<span class="token punctuation">,</span> col.var <span class="token operator">=</span> <span class="token string">"contrib"</span><span class="token punctuation">)</span>
+
+contribution<span class="token operator">$</span>data <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>arrange<span class="token punctuation">(</span><span class="token operator">-</span>contrib<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>slice<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">2</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>contrib<span class="token punctuation">,</span> name<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_bar<span class="token punctuation">(</span>stat <span class="token operator">=</span> <span class="token string">"identity"</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">0.6</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_prism<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  guides<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"prism_offset_minor"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"prism_offset"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"Contribution"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Variable"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_prism<span class="token punctuation">(</span>base_size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="高维群落实战：PCA-绘图与-PERMANOVA-显著性检验"><a class="header-anchor" href="#高维群落实战：PCA-绘图与-PERMANOVA-显著性检验">¶</a>高维群落实战：PCA 绘图与 PERMANOVA 显著性检验</h2>
+<p>在 PCA 散点图中，不同处理组在视觉上往往呈现出明显的分离趋势，如下所示：</p>
+<p><img src="/img/posts/c719a57/p1_1.png" alt="PCA 分组散点图示例" loading="lazy" decoding="async"></p>
+<p>但图形上的分离无法替代统计学显著性检验。对于 16S 扩增子等通常包含数千个 OTU 的高维群落矩阵，传统的单变量方差分析（ANOVA）无法直接处理多维响应变量，此时需要使用 <strong>PERMANOVA</strong>（置换多元方差分析，又称 NPMANOVA 或 Adonis 分析）。PERMANOVA 以样本间距离矩阵为分析对象，能够检验不同分组对群落结构变异的解释度（<code>R2</code>）及统计显著性（<code>Pr(&gt;F)</code>）。</p>
+<h3 id="完整工作流脚本（PCA-碎石图-整体及两两-PERMANOVA）"><a class="header-anchor" href="#完整工作流脚本（PCA-碎石图-整体及两两-PERMANOVA）">¶</a>完整工作流脚本（PCA + 碎石图 + 整体及两两 PERMANOVA）</h3>
+<p>以下代码整合了从读取 OTU 表（<code>data/otu.txt</code>）、绘制 <code>ggplot2</code> 碎石图与带 68% 置信椭圆（<code>stat_ellipse(level = 0.68)</code>）的 PCA 分组散点图，到基于 <code>vegan</code> 计算 Bray-Curtis 距离矩阵并执行 PERMANOVA 整体检验与分组两两比较的完整流程：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+library<span class="token punctuation">(</span>dplyr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+
+data <span class="token operator">=</span> read.table<span class="token punctuation">(</span><span class="token string">'data/otu.txt'</span><span class="token punctuation">,</span> header <span class="token operator">=</span> T<span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  t<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  mutate<span class="token punctuation">(</span>group <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'AAS'</span><span class="token punctuation">,</span> <span class="token string">'ANS'</span><span class="token punctuation">,</span> <span class="token string">'NAS'</span><span class="token punctuation">,</span> <span class="token string">'NNS'</span><span class="token punctuation">)</span><span class="token punctuation">,</span> each <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+pca <span class="token operator">=</span> prcomp<span class="token punctuation">(</span>data<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> scale. <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
+
+<span class="token comment"># 计算原始数据中的每个数据在每个 PC 上的比重</span>
+pca.var <span class="token operator">=</span> pca<span class="token operator">$</span>sdev<span class="token operator">^</span><span class="token number">2</span>
+
+<span class="token comment"># 计算每个 PC 占所有 PC 的和的比例</span>
+pca.var.per <span class="token operator">=</span> round<span class="token punctuation">(</span>pca.var <span class="token operator">/</span> sum<span class="token punctuation">(</span>pca.var<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span>
+
+<span class="token comment"># 柱状图显示每个PC所占的比例</span>
+data.frame<span class="token punctuation">(</span>PC <span class="token operator">=</span> as.character<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">'PC'</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span>nrow<span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+           value <span class="token operator">=</span> pca.var.per<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>PC<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_bar<span class="token punctuation">(</span>stat <span class="token operator">=</span> <span class="token string">'identity'</span><span class="token punctuation">,</span> fill <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> pca.var.per<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">*</span> <span class="token number">1.1</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_x_discrete<span class="token punctuation">(</span>limits <span class="token operator">=</span> c<span class="token punctuation">(</span>paste<span class="token punctuation">(</span><span class="token string">'PC'</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span>nrow<span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_classic<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_text<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>y <span class="token operator">=</span> value <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> label <span class="token operator">=</span> paste<span class="token punctuation">(</span>value<span class="token punctuation">,</span> <span class="token string">'%'</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">2.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span> title <span class="token operator">=</span> <span class="token string">'ScreePlot'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">11</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        plot.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>hjust <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token comment"># ggplot2绘图</span>
+as.data.frame<span class="token punctuation">(</span>pca<span class="token operator">$</span>x<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  mutate<span class="token punctuation">(</span>group <span class="token operator">=</span> data<span class="token operator">$</span>group<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>PC1<span class="token punctuation">,</span> PC2<span class="token punctuation">,</span> color <span class="token operator">=</span> group<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_classic<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">'PC1('</span><span class="token punctuation">,</span> pca.var.per<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">'%)'</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+       y <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">'PC2('</span><span class="token punctuation">,</span> pca.var.per<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token string">'%)'</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  stat_ellipse<span class="token punctuation">(</span>level <span class="token operator">=</span> <span class="token number">0.68</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">11</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        plot.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>hjust <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token comment">###############################################################</span>
+<span class="token comment">###############################PERMANOVA分析###################</span>
+<span class="token comment">###############################################################</span>
+otu <span class="token operator">=</span> data<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span>
+
+dist <span class="token operator">=</span> vegdist<span class="token punctuation">(</span>otu<span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">'bray'</span><span class="token punctuation">)</span> <span class="token comment"># 计算距离</span>
+
+<span class="token comment"># 分组信息</span>
+site <span class="token operator">=</span> data.frame<span class="token punctuation">(</span>sample <span class="token operator">=</span> rownames<span class="token punctuation">(</span>data<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                  group <span class="token operator">=</span> data<span class="token operator">$</span>group<span class="token punctuation">)</span>
+
+<span class="token comment"># PERMANOVA分析</span>
+<span class="token comment"># 整体水平比较</span>
+adonis_result_dis <span class="token operator">=</span> adonis<span class="token punctuation">(</span>dist <span class="token operator">~</span> group<span class="token punctuation">,</span> site<span class="token punctuation">,</span> permutations <span class="token operator">=</span> <span class="token number">999</span><span class="token punctuation">)</span>
+adonis_result_dis
+
+<span class="token comment"># 两两比较</span>
+group_name <span class="token operator">=</span> unique<span class="token punctuation">(</span>site<span class="token operator">$</span>group<span class="token punctuation">)</span>
+
+result <span class="token operator">=</span> data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>length<span class="token punctuation">(</span>group_name<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span>j <span class="token keyword">in</span> <span class="token punctuation">(</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token operator">:</span>length<span class="token punctuation">(</span>group_name<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    group_ij <span class="token operator">=</span> subset<span class="token punctuation">(</span>site<span class="token punctuation">,</span> group <span class="token percent-operator operator">%in%</span> c<span class="token punctuation">(</span>as.character<span class="token punctuation">(</span>group_name<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> as.character<span class="token punctuation">(</span>group_name<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    otu_ij <span class="token operator">=</span> otu<span class="token punctuation">[</span>group_ij<span class="token operator">$</span>sample<span class="token punctuation">,</span> <span class="token punctuation">]</span>
+    adonis_result_otu_ij <span class="token operator">=</span> adonis<span class="token punctuation">(</span>otu_ij <span class="token operator">~</span> group<span class="token punctuation">,</span> group_ij<span class="token punctuation">,</span> permutations <span class="token operator">=</span> <span class="token number">999</span><span class="token punctuation">,</span> distance <span class="token operator">=</span> <span class="token string">'bray'</span><span class="token punctuation">)</span>
+    res.temp <span class="token operator">=</span> as.data.frame<span class="token punctuation">(</span>adonis_result_otu_ij<span class="token operator">$</span>aov.tab<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token punctuation">]</span>
+    rownames<span class="token punctuation">(</span>res.temp<span class="token punctuation">)</span> <span class="token operator">=</span> paste<span class="token punctuation">(</span>as.character<span class="token punctuation">(</span>group_name<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">'/'</span><span class="token punctuation">,</span> as.character<span class="token punctuation">(</span>group_name<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    result <span class="token operator">=</span> rbind<span class="token punctuation">(</span>result<span class="token punctuation">,</span> res.temp<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+head<span class="token punctuation">(</span>result<span class="token punctuation">,</span> nrow<span class="token punctuation">(</span>result<span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="运行注意事项"><a class="header-anchor" href="#运行注意事项">¶</a>运行注意事项</h3>
+<ul>
+<li><strong>索引括号优先级</strong>：在 R 语言中，冒号操作符 <code>:</code> 的优先级高于减号 <code>-</code>。<code>1:ncol(data)-1</code> 实际等价于 <code>(1:ncol(data)) - 1</code>（生成 <code>0, 1, ..., ncol(data) - 1</code>，虽然 R 会忽略下标 <code>0</code>，但可读性与边界安全性较差）；在编写新脚本时建议显式加括号写作 <code>1:(ncol(data) - 1)</code> 以精确剔除最后一列 <code>group</code>。</li>
+<li><strong>函数版本兼容</strong>：较新版本的 <code>vegan</code> 包已逐步推荐使用 <code>adonis2()</code> 替代旧版 <code>adonis()</code>；若当前运行环境提示 <code>adonis()</code> 已弃用，可将整体检验与循环内的调用替换为 <code>adonis2()</code> 并相应调整结果表提取方式。</li>
+</ul>
+<h2 id="延伸工具：代码展示图生成"><a class="header-anchor" href="#延伸工具：代码展示图生成">¶</a>延伸工具：代码展示图生成</h2>
+<p>若需将上述 R 脚本制作成高对比度的技术分享代码配图，可使用在线代码截图工具 <a target="_blank" rel="noopener" href="https://carbon.now.sh/?bg=rgba(13%2C78%2C165%2C1)&amp;t=blackboard&amp;wt=none&amp;l=r&amp;ds=true&amp;dsyoff=20px&amp;dsblur=68px&amp;wc=false&amp;wa=true&amp;pv=48px&amp;ph=32px&amp;ln=false&amp;fm=Hack&amp;fs=17px&amp;lh=133%25&amp;si=false&amp;es=2x&amp;wm=false">carbon.now.sh</a> 生成样式图。</p>
+
 
     </div>
 
@@ -336,7 +446,7 @@ pca$rotation[top_10_genes,2]<span aria-hidden="true" class="line-numbers-rows"><
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#PCA-%E7%AE%80%E4%BB%8B"><span class="toc-text">PCA 简介</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PCA%E7%AE%97%E6%B3%95"><span class="toc-text">PCA算法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PCA%E5%9C%A8R%E8%AF%AD%E8%A8%80%E4%B8%AD%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="toc-text">PCA在R语言中的实现</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90"><span class="toc-text">代码生成</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#PCA-%E5%8E%9F%E7%90%86%E4%B8%8E%E9%99%8D%E7%BB%B4%E6%96%B9%E6%B3%95%E5%AF%B9%E6%AF%94"><span class="toc-text">PCA 原理与降维方法对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%AE%9E%E7%8E%B0%EF%BC%9A%E4%BD%BF%E7%94%A8-prcomp-%E5%AE%8C%E6%88%90-PCA-%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">基础实现：使用 prcomp() 完成 PCA 与可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9F%A9%E9%98%B5%E6%9E%84%E9%80%A0%E4%B8%8E-prcomp-%E8%AE%A1%E7%AE%97"><span class="toc-text">矩阵构造与 prcomp() 计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-ggplot2-%E7%BB%98%E5%88%B6%E6%A0%B7%E6%9C%AC%E6%A0%87%E7%AD%BE%E6%95%A3%E7%82%B9%E5%9B%BE"><span class="toc-text">使用 ggplot2 绘制样本标签散点图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%8F%98%E9%87%8F%E8%B4%A1%E7%8C%AE%E5%BA%A6%E4%B8%8E%E5%85%B3%E9%94%AE%E7%89%B9%E5%BE%81"><span class="toc-text">提取变量贡献度与关键特征</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9A%E5%9F%BA%E4%BA%8E-prcomp-%E7%9A%84-rotation-%E8%BD%BD%E8%8D%B7%E5%BE%97%E5%88%86"><span class="toc-text">方法一：基于 prcomp() 的 rotation 载荷得分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9A%E5%9F%BA%E4%BA%8E-FactoMineR-%E4%B8%8E-factoextra-%E6%8F%90%E5%8F%96-contrib"><span class="toc-text">方法二：基于 FactoMineR 与 factoextra 提取 contrib</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AB%98%E7%BB%B4%E7%BE%A4%E8%90%BD%E5%AE%9E%E6%88%98%EF%BC%9APCA-%E7%BB%98%E5%9B%BE%E4%B8%8E-PERMANOVA-%E6%98%BE%E8%91%97%E6%80%A7%E6%A3%80%E9%AA%8C"><span class="toc-text">高维群落实战：PCA 绘图与 PERMANOVA 显著性检验</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%84%9A%E6%9C%AC%EF%BC%88PCA-%E7%A2%8E%E7%9F%B3%E5%9B%BE-%E6%95%B4%E4%BD%93%E5%8F%8A%E4%B8%A4%E4%B8%A4-PERMANOVA%EF%BC%89"><span class="toc-text">完整工作流脚本（PCA + 碎石图 + 整体及两两 PERMANOVA）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">运行注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%B6%E4%BC%B8%E5%B7%A5%E5%85%B7%EF%BC%9A%E4%BB%A3%E7%A0%81%E5%B1%95%E7%A4%BA%E5%9B%BE%E7%94%9F%E6%88%90"><span class="toc-text">延伸工具：代码展示图生成</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -394,7 +504,7 @@ pca$rotation[top_10_genes,2]<span aria-hidden="true" class="line-numbers-rows"><
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>WSL部署JBrowse · 小蓝哥的知识荒原</title>
-  <meta name="description" content="更新软件列表 安装 Node.js 和 npm 安装 JBrowse 2 命令行工具和依赖 创建 JBrowse 项目目录 格式化参考基因组 添加Track文件 启动 PowerShell端口转发 防火墙配置允许访问3000端口 打开高级安全 Windows Defender 防…">
+  <title>WSL 部署 JBrowse 2 基因组浏览器 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍在 Windows WSL 下部署 JBrowse 2 基因组浏览器的流程，包括 Node.js 与 CLI 安装、参考基因组索引构建、BAM/VCF 轨道挂载及端口转发配置。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">WSL部署JBrowse</h1>
+    <h1 class="hig-article-title">WSL 部署 JBrowse 2 基因组浏览器</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        222 字
+        846 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/WSL/">#WSL</a>
+      
+      <a class="hig-tag-mini" href="/tags/JBrowse-2/">#JBrowse 2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%B5%8F%E8%A7%88%E5%99%A8/">#基因组浏览器</a>
       
     </div>
     
@@ -210,90 +216,87 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E8%BD%AF%E4%BB%B6%E5%88%97%E8%A1%A8"><span class="toc-text">更新软件列表</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Node.js-%E5%92%8C-npm"><span class="toc-text">安装 Node.js 和 npm</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-JBrowse-2-%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%B7%A5%E5%85%B7%E5%92%8C%E4%BE%9D%E8%B5%96"><span class="toc-text">安装 JBrowse 2 命令行工具和依赖</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA-JBrowse-%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-text">创建 JBrowse 项目目录</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">格式化参考基因组</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0Track%E6%96%87%E4%BB%B6"><span class="toc-text">添加Track文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8"><span class="toc-text">启动</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PowerShell%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">PowerShell端口转发</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%98%B2%E7%81%AB%E5%A2%99%E9%85%8D%E7%BD%AE%E5%85%81%E8%AE%B8%E8%AE%BF%E9%97%AE3000%E7%AB%AF%E5%8F%A3"><span class="toc-text">防火墙配置允许访问3000端口</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E4%BE%9D%E8%B5%96%E5%AE%89%E8%A3%85"><span class="toc-text">环境准备与依赖安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6%E5%8C%85"><span class="toc-text">更新系统软件包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Node-js-%E4%B8%8E-npm"><span class="toc-text">安装 Node.js 与 npm</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-JBrowse-2-CLI-%E4%B8%8E%E7%94%9F%E4%BF%A1%E4%BE%9D%E8%B5%96"><span class="toc-text">安装 JBrowse 2 CLI 与生信依赖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE"><span class="toc-text">初始化项目与准备数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA-JBrowse-%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-text">创建 JBrowse 项目目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">格式化参考基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BD%E5%9F%BA%E5%9B%A0%E7%BB%84%E4%B8%8E%E8%BD%A8%E9%81%93%E6%96%87%E4%BB%B6"><span class="toc-text">加载基因组与轨道文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E6%9C%8D%E5%8A%A1%E4%B8%8E%E8%B7%A8%E4%B8%BB%E6%9C%BA%E8%AE%BF%E9%97%AE%E9%85%8D%E7%BD%AE"><span class="toc-text">启动服务与跨主机访问配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E9%9D%99%E6%80%81-HTTP-%E6%9C%8D%E5%8A%A1"><span class="toc-text">启动静态 HTTP 服务</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">Windows 端口转发</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Windows-%E9%98%B2%E7%81%AB%E5%A2%99%E5%85%A5%E7%AB%99%E8%A7%84%E5%88%99"><span class="toc-text">配置 Windows 防火墙入站规则</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="更新软件列表">更新软件列表</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo apt update
-sudo apt upgrade<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h1 id="安装-Node.js-和-npm">安装 Node.js 和 npm</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 安装 nvm (Node Version Manager)，这是管理Node.js版本的最佳方式
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+      <p>JBrowse 2 是一款基于现代 Web 技术架构的基因组浏览器，支持本地参考基因组、比对结果（BAM）与变异位点（VCF）等多维度数据的交互式可视化。在 Windows 环境下，借助 WSL（Windows Subsystem for Linux）即可完成依赖配置与静态服务部署，并通过端口转发实现宿主机及局域网浏览器的访问。</p>
+<h2 id="环境准备与依赖安装"><a class="header-anchor" href="#环境准备与依赖安装">¶</a>环境准备与依赖安装</h2>
+<h3 id="更新系统软件包"><a class="header-anchor" href="#更新系统软件包">¶</a>更新系统软件包</h3>
+<p>在安装运行环境与生信工具前，先更新 WSL（以 Ubuntu/Debian 为例）的软件源索引并升级已安装的软件包：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> update
+<span class="token function">sudo</span> <span class="token function">apt</span> upgrade<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="安装-Node-js-与-npm"><a class="header-anchor" href="#安装-Node-js-与-npm">¶</a>安装 Node.js 与 npm</h3>
+<p>JBrowse 2 命令行工具基于 Node.js 运行。通过 <code>nvm</code>（Node Version Manager）管理 Node.js 版本可避免全局安装时的系统权限冲突，也便于后续切换版本：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 安装 nvm (Node Version Manager)，这是管理Node.js版本的最佳方式</span>
+<span class="token function">curl</span> -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh <span class="token operator">|</span> <span class="token function">bash</span>
 
-# 让 nvm 生效 (或者直接重启WSL终端)
-source ~/.bashrc
+<span class="token comment"># 让 nvm 生效 (或者直接重启WSL终端)</span>
+<span class="token builtin class-name">source</span> ~/.bashrc
 
-# 安装最新的长期支持版 (LTS) Node.js
-nvm install --lts
+<span class="token comment"># 安装最新的长期支持版 (LTS) Node.js</span>
+nvm <span class="token function">install</span> <span class="token parameter variable">--lts</span>
 
-# 验证安装成功
-node -v  # 应该会显示一个版本号，如 v20.x.x
-npm -v   # 应该也会显示一个版本号<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="安装-JBrowse-2-命令行工具和依赖">安装 JBrowse 2 命令行工具和依赖</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 使用 npm 全局安装 JBrowse CLI
-npm install -g @jbrowse/cli
+<span class="token comment"># 验证安装成功</span>
+<span class="token function">node</span> <span class="token parameter variable">-v</span>  <span class="token comment"># 应该会显示一个版本号，如 v20.x.x</span>
+<span class="token function">npm</span> <span class="token parameter variable">-v</span>   <span class="token comment"># 应该也会显示一个版本号</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="安装-JBrowse-2-CLI-与生信依赖"><a class="header-anchor" href="#安装-JBrowse-2-CLI-与生信依赖">¶</a>安装 JBrowse 2 CLI 与生信依赖</h3>
+<p>使用 <code>npm</code> 全局安装 <code>@jbrowse/cli</code> 与静态文件服务器 <code>serve</code>，并通过 <code>apt</code> 安装用于基因组序列和变异文件建索引的工具 <code>samtools</code>、<code>bcftools</code> 及 <code>tabix</code>（包含 <code>bgzip</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 使用 npm 全局安装 JBrowse CLI</span>
+<span class="token function">npm</span> <span class="token function">install</span> <span class="token parameter variable">-g</span> @jbrowse/cli
 
-sudo apt install samtools bcftools tabix
+<span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> samtools bcftools tabix
 
-npm install -g serve<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="创建-JBrowse-项目目录">创建 JBrowse 项目目录</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 在你的主目录下创建一个 jbrowse 文件夹
-mkdir ~/jbrowse
-cd ~/jbrowse
+<span class="token function">npm</span> <span class="token function">install</span> <span class="token parameter variable">-g</span> serve<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="初始化项目与准备数据"><a class="header-anchor" href="#初始化项目与准备数据">¶</a>初始化项目与准备数据</h2>
+<h3 id="创建-JBrowse-项目目录"><a class="header-anchor" href="#创建-JBrowse-项目目录">¶</a>创建 JBrowse 项目目录</h3>
+<p>在用户主目录下新建项目目录并初始化 JBrowse 2 实例。如果在线拉取发布包受限或需离线部署，可提前下载离线压缩包并通过 <code>--url</code> 参数指定本地路径进行初始化：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 在你的主目录下创建一个 jbrowse 文件夹</span>
+<span class="token function">mkdir</span> ~/jbrowse
+<span class="token builtin class-name">cd</span> ~/jbrowse
 
-# 初始化一个新的 JBrowse 实例，这会在当前目录生成一些配置文件
-jbrowse create .
+<span class="token comment"># 初始化一个新的 JBrowse 实例，这会在当前目录生成一些配置文件</span>
+jbrowse create <span class="token builtin class-name">.</span>
 
-# 手动下载文件后本地创建环境
-jbrowse create . --url ./jbrowse-web-v3.6.5.zip --force<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="格式化参考基因组">格式化参考基因组</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 假设你的基因组文件是 Erysimum_cheiranthoides_chromosomes.fna
+<span class="token comment"># 手动下载文件后本地创建环境</span>
+jbrowse create <span class="token builtin class-name">.</span> <span class="token parameter variable">--url</span> ./jbrowse-web-v3.6.5.zip <span class="token parameter variable">--force</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="格式化参考基因组"><a class="header-anchor" href="#格式化参考基因组">¶</a>格式化参考基因组</h3>
+<p>JBrowse 2 加载 FASTA 参考基因组需要先进行 BGZF 块压缩并构建 <code>.fai</code> 与 <code>.gzi</code> 索引。以 <code>Erysimum_cheiranthoides_chromosomes.fna</code> 为例，依次使用 <code>bgzip</code> 与 <code>samtools faidx</code> 处理：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 假设你的基因组文件是 Erysimum_cheiranthoides_chromosomes.fna</span>
 bgzip Erysimum_cheiranthoides_chromosomes.fna
-# 上一步会生成 .fna.gz 文件
+<span class="token comment"># 上一步会生成 .fna.gz 文件</span>
 
 samtools faidx Erysimum_cheiranthoides_chromosomes.fna.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="添加Track文件">添加Track文件</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 添加参考基因组
-jbrowse add-assembly Erysimum_cheiranthoides_chromosomes.fna.gz --name "Echeiranthoides_v1" --load copy
-# --name: 给基因组起个好记的名字
-# --load copy: 会把文件复制到 JBrowse 目录中，便于管理
+<h3 id="加载基因组与轨道文件"><a class="header-anchor" href="#加载基因组与轨道文件">¶</a>加载基因组与轨道文件</h3>
+<p>完成参考基因组索引后，使用 <code>jbrowse add-assembly</code> 注册基因组组装，随后通过 <code>jbrowse add-track</code> 挂载排序建索引后的 BAM 比对轨道与压缩建索引后的 VCF 变异轨道。指定 <code>--load copy</code> 会将文件复制到当前 JBrowse 目录中统一管理：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 添加参考基因组</span>
+jbrowse add-assembly Erysimum_cheiranthoides_chromosomes.fna.gz <span class="token parameter variable">--name</span> <span class="token string">"Echeiranthoides_v1"</span> <span class="token parameter variable">--load</span> copy
+<span class="token comment"># --name: 给基因组起个好记的名字</span>
+<span class="token comment"># --load copy: 会把文件复制到 JBrowse 目录中，便于管理</span>
 
-# 添加你的 BAM 文件轨迹 (Track)
-jbrowse add-track /path/to/your/sample1.sorted.bam --name "Sample1_BAM" --assembly "Echeiranthoides_v1" --load copy
-jbrowse add-track /path/to/your/sample2.sorted.bam --name "Sample2_BAM" --assembly "Echeiranthoides_v1" --load copy
+<span class="token comment"># 添加你的 BAM 文件轨迹 (Track)</span>
+jbrowse add-track /path/to/your/sample1.sorted.bam <span class="token parameter variable">--name</span> <span class="token string">"Sample1_BAM"</span> <span class="token parameter variable">--assembly</span> <span class="token string">"Echeiranthoides_v1"</span> <span class="token parameter variable">--load</span> copy
+jbrowse add-track /path/to/your/sample2.sorted.bam <span class="token parameter variable">--name</span> <span class="token string">"Sample2_BAM"</span> <span class="token parameter variable">--assembly</span> <span class="token string">"Echeiranthoides_v1"</span> <span class="token parameter variable">--load</span> copy
 
-# 添加 VCF 文件轨迹 (Track)
-jbrowse add-track /path/to/your/variants.vcf.gz --name "All_Variants" --assembly "Echeiranthoides_v1" --load copy<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="启动">启动</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">serve -l tcp://0.0.0.0:3000<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h1 id="PowerShell端口转发">PowerShell端口转发</h1>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">netsh interface portproxy add v4tov4 listenport=3000 listenaddress=0.0.0.0 connectport=3000 connectaddress=172.31.42.200<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h1 id="防火墙配置允许访问3000端口">防火墙配置允许访问3000端口</h1>
+<span class="token comment"># 添加 VCF 文件轨迹 (Track)</span>
+jbrowse add-track /path/to/your/variants.vcf.gz <span class="token parameter variable">--name</span> <span class="token string">"All_Variants"</span> <span class="token parameter variable">--assembly</span> <span class="token string">"Echeiranthoides_v1"</span> <span class="token parameter variable">--load</span> copy<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="启动服务与跨主机访问配置"><a class="header-anchor" href="#启动服务与跨主机访问配置">¶</a>启动服务与跨主机访问配置</h2>
+<h3 id="启动静态-HTTP-服务"><a class="header-anchor" href="#启动静态-HTTP-服务">¶</a>启动静态 HTTP 服务</h3>
+<p>在 <code>~/jbrowse</code> 目录下运行 <code>serve</code>，监听 <code>0.0.0.0:3000</code> 以接收来自 WSL 外部的访问请求：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">serve <span class="token parameter variable">-l</span> tcp://0.0.0.0:3000<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="Windows-端口转发"><a class="header-anchor" href="#Windows-端口转发">¶</a>Windows 端口转发</h3>
+<p>若需通过 Windows 宿主机 IP 或从局域网其他设备访问该服务，请在管理员权限的 Windows PowerShell 或命令提示符中配置 <code>netsh</code> 端口转发规则。示例中的 <code>172.31.42.200</code> 为 WSL 虚拟网卡地址，实际执行时需先在 WSL 中通过 <code>hostname -I</code> 确认并替换为当前实例的真实 IP：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">netsh interface portproxy add v4tov4 listenport=3000 listenaddress=0.0.0.0 connectport=3000 connectaddress=172.31.42.200<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="配置-Windows-防火墙入站规则"><a class="header-anchor" href="#配置-Windows-防火墙入站规则">¶</a>配置 Windows 防火墙入站规则</h3>
+<p>完成端口转发后，需在 Windows 防火墙中放行 <code>3000</code> 端口的 TCP 入站连接：</p>
 <ol>
-<li><strong>打开高级安全 Windows Defender 防火墙</strong>:
-<ul>
-<li>在 Windows 搜索框中输入 "防火墙"。</li>
-<li>选择 "高级安全 Windows Defender 防火墙"。</li>
-</ul>
-</li>
-<li><strong>创建入站规则</strong>:
-<ul>
-<li>在左侧面板点击 "入站规则"。</li>
-<li>在右侧面板点击 "新建规则…"。</li>
-</ul>
-</li>
-<li><strong>配置规则</strong>:
-<ul>
-<li><strong>规则类型</strong>: 选择 "<strong>端口</strong>"，点击 "下一步"。</li>
-<li><strong>协议和端口</strong>: 选择 "<strong>TCP</strong>"，然后在 "特定本地端口" 中输入 <code>3000</code>，点击 "下一步"。</li>
-<li><strong>操作</strong>: 选择 "<strong>允许连接</strong>"，点击 "下一步"。</li>
-<li><strong>配置文件</strong>: 将 "域"、"专用"、"公用" 三个都勾选上，点击 "下一步"。</li>
-<li><strong>名称</strong>: 给规则起一个名字，例如 <code>JBrowse WSL Port</code>，然后点击 "完成"。</li>
-</ul>
-</li>
+<li><strong>打开高级安全 Windows Defender 防火墙</strong>：在 Windows 搜索框中输入“防火墙”，选择“高级安全 Windows Defender 防火墙”。</li>
+<li><strong>创建入站规则</strong>：在左侧面板点击“入站规则”，然后在右侧面板点击“新建规则…”。</li>
+<li><strong>配置端口与协议</strong>：规则类型选择“端口”并点击“下一步”；协议和端口选择“TCP”，在“特定本地端口”中输入 <code>3000</code>，点击“下一步”。</li>
+<li><strong>允许连接并设置配置文件</strong>：操作选择“允许连接”后点击“下一步”；配置文件将“域”、“专用”和“公用”全部勾选，点击“下一步”。</li>
+<li><strong>命名并完成</strong>：为规则命名（例如 <code>JBrowse WSL Port</code>），点击“完成”即可生效。</li>
 </ol>
 
     </div>
@@ -320,14 +323,14 @@ jbrowse add-track /path/to/your/variants.vcf.gz --name "All_Variants" --assembly
       
       <a class="hig-nav-card" href="/article/natureNLR/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Nature文章的NLR分析方法</span>
+        <span class="hig-nav-card-title">Nature 论文中的 NLR 抗病基因分析流程解析</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/bioinfinone/">
+      <a class="hig-nav-card is-next" href="/article/gvcfVSvcf/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">生物信息学常用的分析方法和相应的软件及代码</span>
+        <span class="hig-nav-card-title">关于 VCF 与 gVCF：多样本变异检测的联合分型与合并策略</span>
       </a>
       
     </nav>
@@ -337,7 +340,7 @@ jbrowse add-track /path/to/your/variants.vcf.gz --name "All_Variants" --assembly
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E8%BD%AF%E4%BB%B6%E5%88%97%E8%A1%A8"><span class="toc-text">更新软件列表</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Node.js-%E5%92%8C-npm"><span class="toc-text">安装 Node.js 和 npm</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-JBrowse-2-%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%B7%A5%E5%85%B7%E5%92%8C%E4%BE%9D%E8%B5%96"><span class="toc-text">安装 JBrowse 2 命令行工具和依赖</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA-JBrowse-%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-text">创建 JBrowse 项目目录</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">格式化参考基因组</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0Track%E6%96%87%E4%BB%B6"><span class="toc-text">添加Track文件</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8"><span class="toc-text">启动</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PowerShell%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">PowerShell端口转发</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%98%B2%E7%81%AB%E5%A2%99%E9%85%8D%E7%BD%AE%E5%85%81%E8%AE%B8%E8%AE%BF%E9%97%AE3000%E7%AB%AF%E5%8F%A3"><span class="toc-text">防火墙配置允许访问3000端口</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E4%BE%9D%E8%B5%96%E5%AE%89%E8%A3%85"><span class="toc-text">环境准备与依赖安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9B%B4%E6%96%B0%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6%E5%8C%85"><span class="toc-text">更新系统软件包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Node-js-%E4%B8%8E-npm"><span class="toc-text">安装 Node.js 与 npm</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-JBrowse-2-CLI-%E4%B8%8E%E7%94%9F%E4%BF%A1%E4%BE%9D%E8%B5%96"><span class="toc-text">安装 JBrowse 2 CLI 与生信依赖</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E9%A1%B9%E7%9B%AE%E4%B8%8E%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE"><span class="toc-text">初始化项目与准备数据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA-JBrowse-%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-text">创建 JBrowse 项目目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%BC%E5%BC%8F%E5%8C%96%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">格式化参考基因组</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BD%E5%9F%BA%E5%9B%A0%E7%BB%84%E4%B8%8E%E8%BD%A8%E9%81%93%E6%96%87%E4%BB%B6"><span class="toc-text">加载基因组与轨道文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E6%9C%8D%E5%8A%A1%E4%B8%8E%E8%B7%A8%E4%B8%BB%E6%9C%BA%E8%AE%BF%E9%97%AE%E9%85%8D%E7%BD%AE"><span class="toc-text">启动服务与跨主机访问配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E9%9D%99%E6%80%81-HTTP-%E6%9C%8D%E5%8A%A1"><span class="toc-text">启动静态 HTTP 服务</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">Windows 端口转发</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Windows-%E9%98%B2%E7%81%AB%E5%A2%99%E5%85%A5%E7%AB%99%E8%A7%84%E5%88%99"><span class="toc-text">配置 Windows 防火墙入站规则</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -395,7 +398,7 @@ jbrowse add-track /path/to/your/variants.vcf.gz --name "All_Variants" --assembly
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

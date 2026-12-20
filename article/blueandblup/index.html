@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>BLUP和BLUE · 小蓝哥的知识荒原</title>
-  <meta name="description" content="为何要计算 BLUE 值？ 一年多点或者多年多点的植物数据中，一个基因型（品种）往往有多个表型数据，但只有一个基因型，在 GWAS 关联分析中，就需要一个基因型对应一个表型数据。 之所以有多个表型数据的原因： 或者是多个重复 或者是多个地点的数据 或者是多个年份的数据 问题：如何…">
+  <title>BLUP 与 BLUE：概念辨析与 GWAS 多点表型建模思路 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文辨析了混合线性模型中 BLUE 与 BLUP 的核心差异及适用场景，重点说明 GWAS 多地点、多年份重复表型数据采用 BLUE 校正的原因，并梳理了从无重复到异质方差模型的递进建模思路。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">BLUP和BLUE</h1>
+    <h1 class="hig-article-title">BLUP 与 BLUE：概念辨析与 GWAS 多点表型建模思路</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,71 +183,98 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        674 字
+        1.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/GWAS/">#GWAS</a>
+      
+      <a class="hig-tag-mini" href="/tags/BLUE/">#BLUE</a>
+      
+      <a class="hig-tag-mini" href="/tags/BLUP/">#BLUP</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%B7%B7%E5%90%88%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B/">#混合线性模型</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E8%AE%A1%E7%AE%97-BLUE-%E5%80%BC"><span class="toc-text">为什么需要计算 BLUE 值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS-%E4%B8%AD%E4%B8%BA%E4%BD%95%E9%80%9A%E5%B8%B8%E9%80%89%E7%94%A8-BLUE-%E8%80%8C%E9%9D%9E-BLUP"><span class="toc-text">GWAS 中为何通常选用 BLUE 而非 BLUP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%B9%B4%E5%A4%9A%E7%82%B9%E6%95%B0%E6%8D%AE%E8%AE%A1%E7%AE%97-BLUE-%E5%80%BC%E7%9A%84%E9%80%92%E8%BF%9B%E5%BB%BA%E6%A8%A1%E6%80%9D%E8%B7%AF"><span class="toc-text">一年多点数据计算 BLUE 值的递进建模思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E5%89%A5%E7%A6%BB%E5%9C%B0%E7%82%B9%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94"><span class="toc-text">1. 基础模型：剥离地点随机效应</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%9B%E9%98%B6%E6%A8%A1%E5%9E%8B%EF%BC%9A%E7%BA%B3%E5%85%A5%E5%9F%BA%E5%9B%A0%E5%9E%8B%E4%B8%8E%E7%8E%AF%E5%A2%83%E4%BA%92%E4%BD%9C%EF%BC%88G%C3%97E%EF%BC%89"><span class="toc-text">2. 进阶模型：纳入基因型与环境互作（G×E）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%AB%98%E9%98%B6%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%94%BE%E5%AE%BD%E6%96%B9%E5%B7%AE%E9%BD%90%E6%80%A7%E5%81%87%E8%AE%BE"><span class="toc-text">3. 高阶模型：放宽方差齐性假设</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E4%B8%93%E9%A2%98%E8%A7%84%E5%88%92"><span class="toc-text">后续专题规划</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <h2 id="为何要计算-BLUE-值？"><a class="header-anchor" href="#为何要计算-BLUE-值？">¶</a>为何要计算 BLUE 值？</h2>
-<p>一年多点或者多年多点的植物数据中，一个基因型（品种）往往有多个表型数据，但只有一个基因型，在 GWAS 关联分析中，就需要一个基因型对应一个表型数据。</p>
-<p><strong>之所以有多个表型数据的原因：</strong></p>
+      <p>在植物多环境田间试验中，同一品种（基因型）通常包含多年、多点或多次重复的表型观测，而全基因组关联分析（GWAS，Genome-Wide Association Study）要求每个基因型对应唯一一个表型输入值。本文辨析混合线性模型中最佳线性无偏估计（BLUE）与最佳线性无偏预测（BLUP）的核心区别，并梳理一年多点表型数据计算 BLUE 值的递进建模思路。</p>
+<h2 id="为什么需要计算-BLUE-值"><a class="header-anchor" href="#为什么需要计算-BLUE-值">¶</a>为什么需要计算 BLUE 值</h2>
+<p>在一年多点或多年多点的植物田间试验中，一个基因型往往对应多个表型观测值，但测序获得的基因型数据只有一份。进行 GWAS 关联分析时，必须将多条表型记录合并为每个基因型对应的单一代表值。</p>
+<p>造成同一基因型出现多组表型数据的常见原因包括：</p>
 <ul>
-<li>或者是多个重复</li>
-<li>或者是多个地点的数据</li>
-<li>或者是多个年份的数据</li>
+<li>同一试验内的多个生物学重复或区组重复；</li>
+<li>多个试验地点的环境观测数据；</li>
+<li>多个试验年份的跨年观测数据。</li>
 </ul>
-<p><strong>问题：如何计算得到一个表型数据呢？</strong></p>
-<p><strong>解答：可以使用多个表型值的平均值，作为品种的表型值，现在有更好的方法：BLUE 值。</strong></p>
-<h2 id="为何使用-BLUE-值？"><a class="header-anchor" href="#为何使用-BLUE-值？">¶</a>为何使用 BLUE 值？</h2>
-<p>一般，有两个选择，BLUE 值或者 BLUP 值，在 GWAS 中大都使用的 BLUE 值。</p>
-<p><strong>BLUE 和 BLUP 的区别：</strong></p>
+<p>最直观的做法是直接计算各观测值的算术平均值作为品种表型值，但简单均值无法剥离年份、地点及区组等环境因素的系统性偏差。相比之下，利用混合线性模型（Mixed Linear Model, MLM）估算的 BLUE 值能够对环境效应进行有效校正，是更可靠的表型输入选择。</p>
+<h2 id="GWAS-中为何通常选用-BLUE-而非-BLUP"><a class="header-anchor" href="#GWAS-中为何通常选用-BLUE-而非-BLUP">¶</a>GWAS 中为何通常选用 BLUE 而非 BLUP</h2>
+<p>在混合线性模型框架下，通常可以得到 BLUE（Best Linear Unbiased Estimation，最佳线性无偏估计）和 BLUP（Best Linear Unbiased Prediction，最佳线性无偏预测）两类估计值，但在 GWAS 分析中普遍优先采用 BLUE 值。两者的核心差异体现在以下三个维度：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">对比维度</th>
+<th style="text-align:left">BLUE</th>
+<th style="text-align:left">BLUP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">模型因子设定</td>
+<td style="text-align:left">混合线性模型中<strong>固定因子</strong>的估计效应值</td>
+<td style="text-align:left">混合线性模型中<strong>随机因子</strong>的估计效应值</td>
+</tr>
+<tr>
+<td style="text-align:left">分析侧重点</td>
+<td style="text-align:left">侧重评估品种<strong>当前观测条件下</strong>的真实表现</td>
+<td style="text-align:left">侧重预测品种<strong>未来或跨环境</strong>的遗传潜力</td>
+</tr>
+<tr>
+<td style="text-align:left">数据尺度与方差</td>
+<td style="text-align:left">仅依据地点、年份等环境因子进行校正，结果与原始表型保持同一量纲和尺度</td>
+<td style="text-align:left">会对表型分布产生向总体均值收缩的压缩效应（shrinkage）</td>
+</tr>
+</tbody>
+</table></div>
+<p>由于 GWAS 关注的是当前群体的表型变异与基因型变异之间的关联，BLUE 在扣除环境噪音的同时保留了原始表型的尺度与方差结构，避免了对极端表型值的过度压缩，因此更适合作为关联分析的输入表型。</p>
+<h2 id="一年多点数据计算-BLUE-值的递进建模思路"><a class="header-anchor" href="#一年多点数据计算-BLUE-值的递进建模思路">¶</a>一年多点数据计算 BLUE 值的递进建模思路</h2>
+<p>针对一年多点田间试验数据，如何构建更合理的混合线性模型来提取 BLUE 值，可以按试验设计与方差结构分为三个递进层次：</p>
+<h3 id="1-基础模型：剥离地点随机效应"><a class="header-anchor" href="#1-基础模型：剥离地点随机效应">¶</a>1. 基础模型：剥离地点随机效应</h3>
+<p>在常规建模策略中，将品种（基因型）设为固定因子，将地点设为随机因子，由此估计各品种的 BLUE 值并输入 GWAS 分析。该做法能够校正不同地点间的环境基线差异，准确度明显优于直接取原始平均值。</p>
+<h3 id="2-进阶模型：纳入基因型与环境互作（G×E）"><a class="header-anchor" href="#2-进阶模型：纳入基因型与环境互作（G×E）">¶</a>2. 进阶模型：纳入基因型与环境互作（G×E）</h3>
+<p>当一年多点试验在各地点内还设置了区组重复时，可将“品种 × 地点”互作项纳入模型。通过显式拟合基因型与环境互作（G×E），提取出的 BLUE 值剥离了特定环境下的互作偏差，能更准确地反映品种本身的遗传真值。</p>
+<h3 id="3-高阶模型：放宽方差齐性假设"><a class="header-anchor" href="#3-高阶模型：放宽方差齐性假设">¶</a>3. 高阶模型：放宽方差齐性假设</h3>
+<p>常规联合方差分析默认各试验地点的残差方差齐次（方差齐性）。但在实际多点田间试验中，不同地点的试验误差及遗传表达变异往往并不一致；若违背方差齐性假设，直接进行常规联合分析会产生偏差。此时可在模型中分别设定残差异质（heterogeneous residual variance）以及基因型与环境互作异质方差，通过模型比较筛选最优模型，并基于最优模型计算最终的 BLUE 值。</p>
+<h2 id="后续专题规划"><a class="header-anchor" href="#后续专题规划">¶</a>后续专题规划</h2>
+<p>围绕一年多点表型数据的不同试验结构，后续专题将依次展开具体计算流程与实现细节：</p>
 <ul>
-<li>BLUE 值是混合线性模型中固定因子的估计效应值</li>
-<li>BLUP 值是混合线性模型中随机因子的估计效应值</li>
-</ul>
-<p><strong>BLUE 和 BLUP 的代表：</strong></p>
-<ul>
-<li>BLUE 值着重在于评估品种现在的表现</li>
-<li>BLUP 值着重在于预测品种将来的表现</li>
-</ul>
-<p><strong>BLUE 和 BLUP 的方差变化</strong></p>
-<ul>
-<li>BLUE 只是对表型值根据地点，年份进行矫正，得到的数据和原来数据尺度一样</li>
-<li>BLUP 值会对表型数据进行压缩</li>
-</ul>
-<p>一年多点的数据，如何更好的计算 BLUE 值进行 GWAS 分析？</p>
-<p>常规的方法，是将品种作为固定因子，将地点作为随机因子，计算品种的 BLUE 值，然后将其作为表型数据进行 GWAS 分析。这样是有作用的，起码比平均值要准确。</p>
-<p>其实，还有更高级的模型，比如一年多点的数据，如果地点有重复（区组），可以将品种与地点互作考虑到模型中，这样计算出的 BLUE 值是排除基因与环境互作后的，更能代表品种的真值。</p>
-<p>最后，还有更高级的玩法，比如一年多点的数据，默认的是方差齐次，如果不齐次就不能进行联合方差分析，这时候可以将设置残差异质，包括基因与环境互作的异质，这样通过不同模型的比较，选择最优模型，这时候计算的 BLUE 值才是最优的。</p>
-<p>后面几章，会系统介绍一下一年多点数据如何计算 BLUE 值，分别是：</p>
-<ul>
-<li>
-<p>一年多点数据，没有重复时，如何计算 BLUE 值？</p>
-</li>
-<li>
-<p>一年多点的数据，有重复时，进行联合方差分析计算 BLUE 值</p>
-</li>
-<li>
-<p>一年多点的数据，有重复时，通过设置残差异质以及互作异质，比较最优模型，计算 BLUE 值。</p>
-</li>
+<li>一年多点、无田间重复时的 BLUE 值计算方法；</li>
+<li>一年多点、有重复条件下基于联合方差分析的 BLUE 值计算；</li>
+<li>一年多点、有重复条件下设置残差异质与 G×E 互作异质方差，并通过模型比较筛选最优模型以计算 BLUE 值。</li>
 </ul>
 
     </div>
@@ -274,20 +301,25 @@
       
       <a class="hig-nav-card" href="/article/downloadfastq/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">自动下载校验fastq文件</span>
+        <span class="hig-nav-card-title">SRA 与 FASTQ 测序数据批量下载、校验及并行转换指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/positronshortcuts/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Positron设置快捷键</span>
+        <span class="hig-nav-card-title">Positron 自定义快捷键：配置 keybindings.json 快速输入 R 常用符号</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E8%AE%A1%E7%AE%97-BLUE-%E5%80%BC"><span class="toc-text">为什么需要计算 BLUE 值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS-%E4%B8%AD%E4%B8%BA%E4%BD%95%E9%80%9A%E5%B8%B8%E9%80%89%E7%94%A8-BLUE-%E8%80%8C%E9%9D%9E-BLUP"><span class="toc-text">GWAS 中为何通常选用 BLUE 而非 BLUP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%B9%B4%E5%A4%9A%E7%82%B9%E6%95%B0%E6%8D%AE%E8%AE%A1%E7%AE%97-BLUE-%E5%80%BC%E7%9A%84%E9%80%92%E8%BF%9B%E5%BB%BA%E6%A8%A1%E6%80%9D%E8%B7%AF"><span class="toc-text">一年多点数据计算 BLUE 值的递进建模思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E6%A8%A1%E5%9E%8B%EF%BC%9A%E5%89%A5%E7%A6%BB%E5%9C%B0%E7%82%B9%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94"><span class="toc-text">1. 基础模型：剥离地点随机效应</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%9B%E9%98%B6%E6%A8%A1%E5%9E%8B%EF%BC%9A%E7%BA%B3%E5%85%A5%E5%9F%BA%E5%9B%A0%E5%9E%8B%E4%B8%8E%E7%8E%AF%E5%A2%83%E4%BA%92%E4%BD%9C%EF%BC%88G%C3%97E%EF%BC%89"><span class="toc-text">2. 进阶模型：纳入基因型与环境互作（G×E）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%AB%98%E9%98%B6%E6%A8%A1%E5%9E%8B%EF%BC%9A%E6%94%BE%E5%AE%BD%E6%96%B9%E5%B7%AE%E9%BD%90%E6%80%A7%E5%81%87%E8%AE%BE"><span class="toc-text">3. 高阶模型：放宽方差齐性假设</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E4%B8%93%E9%A2%98%E8%A7%84%E5%88%92"><span class="toc-text">后续专题规划</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -344,7 +376,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

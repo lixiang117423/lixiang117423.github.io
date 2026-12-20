@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>MCScanX遇到的一个坑 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="输入一个巨大的基因组都没有得到结果，最后发现 gff 文件需要整理成这样的才行：">
+  <title>MCScanX 编译安装与共线性分析常见排错指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理 MCScanX 的下载与编译安装流程、内存不足引发 g++ 编译终止的排查方向，以及共线性分析输入 GFF 文件的四列简化格式规范，适用于比较基因组学分析的软件部署与无结果问题排查。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">MCScanX遇到的一个坑</h1>
+    <h1 class="hig-article-title">MCScanX 编译安装与共线性分析常见排错指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,40 +183,105 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        34 字
+        546 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8/">#软件使用</a>
+      <a class="hig-tag-mini" href="/tags/MCScanX/">#MCScanX</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%85%B1%E7%BA%BF%E6%80%A7%E5%88%86%E6%9E%90/">#共线性分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BC%96%E8%AF%91%E5%AE%89%E8%A3%85/">#编译安装</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%AF%94%E8%BE%83%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%AD%A6/">#比较基因组学</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E7%BC%96%E8%AF%91%E5%AE%89%E8%A3%85"><span class="toc-text">下载与编译安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81%E5%B9%B6%E7%BC%96%E8%AF%91"><span class="toc-text">获取源码并编译</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E7%BC%96%E8%AF%91%E6%8A%A5%E9%94%99%EF%BC%9Acc1plus-%E8%BF%9B%E7%A8%8B%E8%A2%AB%E7%BB%88%E6%AD%A2"><span class="toc-text">常见编译报错：cc1plus 进程被终止</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B1%E7%BA%BF%E6%80%A7%E5%88%86%E6%9E%90%E8%BE%93%E5%85%A5%E6%8E%92%E6%9F%A5%EF%BC%9AGFF-%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">共线性分析输入排查：GFF 文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%97%E6%AE%B5%E7%BB%93%E6%9E%84%E8%AF%B4%E6%98%8E"><span class="toc-text">字段结构说明</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>输入一个巨大的基因组都没有得到结果，最后发现<code>gff</code>文件需要整理成这样的才行：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">1_352   Zm00001eb015320_T001    <span class="token number">52489256</span>        <span class="token number">52490901</span>
-1_352   Zm00001eb015320_T002    <span class="token number">52489256</span>        <span class="token number">52490901</span>
-1_352   Zm00001eb015320_T003    <span class="token number">52489489</span>        <span class="token number">52490901</span>
-1_352   Zm00001eb020400_T001    <span class="token number">75800802</span>        <span class="token number">75801504</span>
-1_352   Zm00001eb025220_T001    <span class="token number">107564069</span>       <span class="token number">107566034</span>
-1_352   Zm00001eb030990_T001    <span class="token number">171853294</span>       <span class="token number">171855490</span>
-1_352   Zm00001eb030990_T002    <span class="token number">171853349</span>       <span class="token number">171855490</span>
-1_352   Zm00001eb042020_T001    <span class="token number">221467932</span>       <span class="token number">221469468</span>
-1_352   Zm00001eb051120_T002    <span class="token number">259960362</span>       <span class="token number">259963720</span>
-1_352   Zm00001eb051120_T001    <span class="token number">259960362</span>       <span class="token number">259963720</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+      <p>本文汇总 MCScanX 在 Linux 环境下的源码编译安装步骤、编译内存不足的排错方案，以及共线性分析中因 <code>.gff</code> 输入文件格式未整理导致无结果的解决方法，供比较基因组共线性分析部署与排查参考。</p>
+<h2 id="下载与编译安装"><a class="header-anchor" href="#下载与编译安装">¶</a>下载与编译安装</h2>
+<h3 id="获取源码并编译"><a class="header-anchor" href="#获取源码并编译">¶</a>获取源码并编译</h3>
+<p>前往 <a target="_blank" rel="noopener" href="https://blog.web4xiang.top/posts/software/">软件压缩包下载页面</a> 下载 MCScanX 安装包。下载完成后解压压缩包并进入解压后的源码目录，执行编译命令：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">make</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="常见编译报错：cc1plus-进程被终止"><a class="header-anchor" href="#常见编译报错：cc1plus-进程被终止">¶</a>常见编译报错：<code>cc1plus</code> 进程被终止</h3>
+<p>在内存受限的机器或虚拟机上执行 <code>make</code> 时，可能会遇到如下编译中断报错：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">g++: fatal error: 已终止 signal terminated program cc1plus<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>该报错通常由系统可用内存不足触发内核终止编译进程所致。可通过适当调大系统虚拟内存（Swap）后重新执行 <code>make</code> 编译，具体配置方法可参考 <a target="_blank" rel="noopener" href="https://blog.web4xiang.top/posts/ubuntumemary/">Ubuntu 虚拟内存调整参考</a>。</p>
+<h2 id="共线性分析输入排查：GFF-文件格式"><a class="header-anchor" href="#共线性分析输入排查：GFF-文件格式">¶</a>共线性分析输入排查：GFF 文件格式</h2>
+<p>在输入大型基因组数据进行共线性分析时，如果直接传入未处理的原始注释文件，可能会出现程序运行结束后无任何输出结果的状况。MCScanX 要求将输入的 <code>.gff</code> 注释文件整理为简洁的四列制表符分隔格式，示例如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">1_352   Zm00001eb015320_T001    52489256        52490901
+1_352   Zm00001eb015320_T002    52489256        52490901
+1_352   Zm00001eb015320_T003    52489489        52490901
+1_352   Zm00001eb020400_T001    75800802        75801504
+1_352   Zm00001eb025220_T001    107564069       107566034
+1_352   Zm00001eb030990_T001    171853294       171855490
+1_352   Zm00001eb030990_T002    171853349       171855490
+1_352   Zm00001eb042020_T001    221467932       221469468
+1_352   Zm00001eb051120_T002    259960362       259963720
+1_352   Zm00001eb051120_T001    259960362       259963720<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="字段结构说明"><a class="header-anchor" href="#字段结构说明">¶</a>字段结构说明</h3>
+<p>对比标准 9 列 GFF3 文件，整理后的 MCScanX 输入 <code>.gff</code> 仅保留以下 4 个核心字段：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">列序</th>
+<th style="text-align:left">示例值</th>
+<th style="text-align:left">字段含义</th>
+<th style="text-align:left">注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">第 1 列</td>
+<td style="text-align:left"><code>1_352</code></td>
+<td style="text-align:left">染色体或序列编号</td>
+<td style="text-align:left">建议带有物种前缀，避免多物种合并时染色体名称冲突</td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 列</td>
+<td style="text-align:left"><code>Zm00001eb015320_T001</code></td>
+<td style="text-align:left">基因或转录本编号</td>
+<td style="text-align:left">需与同源比对结果中的序列名称保持一致</td>
+</tr>
+<tr>
+<td style="text-align:left">第 3 列</td>
+<td style="text-align:left"><code>52489256</code></td>
+<td style="text-align:left">起始位置坐标</td>
+<td style="text-align:left">对应注释中的起始坐标</td>
+</tr>
+<tr>
+<td style="text-align:left">第 4 列</td>
+<td style="text-align:left"><code>52490901</code></td>
+<td style="text-align:left">终止位置坐标</td>
+<td style="text-align:left">对应注释中的终止坐标</td>
+</tr>
+</tbody>
+</table></div>
+<p>当分析结果为空时，应优先检查 <code>.gff</code> 文件是否已精简为上述四列结构，并确认第 2 列标识符与上游比对文件能够精确匹配。</p>
 
     </div>
 
@@ -249,13 +314,18 @@
       
       <a class="hig-nav-card is-next" href="/article/notung/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Notung推断基因的丢失和复制事件</span>
+        <span class="hig-nav-card-title">Notung 推断基因丢失与复制事件</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E7%BC%96%E8%AF%91%E5%AE%89%E8%A3%85"><span class="toc-text">下载与编译安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81%E5%B9%B6%E7%BC%96%E8%AF%91"><span class="toc-text">获取源码并编译</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E7%BC%96%E8%AF%91%E6%8A%A5%E9%94%99%EF%BC%9Acc1plus-%E8%BF%9B%E7%A8%8B%E8%A2%AB%E7%BB%88%E6%AD%A2"><span class="toc-text">常见编译报错：cc1plus 进程被终止</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B1%E7%BA%BF%E6%80%A7%E5%88%86%E6%9E%90%E8%BE%93%E5%85%A5%E6%8E%92%E6%9F%A5%EF%BC%9AGFF-%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">共线性分析输入排查：GFF 文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%97%E6%AE%B5%E7%BB%93%E6%9E%84%E8%AF%B4%E6%98%8E"><span class="toc-text">字段结构说明</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -312,7 +382,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

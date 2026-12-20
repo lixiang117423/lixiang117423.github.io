@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>自动备份conda环境信息和配置文件 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="">
+  <title>自动备份 Conda 环境信息与 Shell 配置文件 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="使用 Python 脚本自动获取并导出所有非 base 的 Conda 环境为无构建号 YAML 文件，同时按日期归档备份 ~/.zshrc 配置文件，便于科研与开发环境的迁移与复现。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">自动备份conda环境信息和配置文件</h1>
+    <h1 class="hig-article-title">自动备份 Conda 环境信息与 Shell 配置文件</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        0 字
+        472 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,15 +198,41 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
+      
+      <a class="hig-tag-mini" href="/tags/Conda/">#Conda</a>
+      
+      <a class="hig-tag-mini" href="/tags/Zsh/">#Zsh</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%8E%AF%E5%A2%83%E5%A4%87%E4%BB%BD/">#环境备份</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E5%8A%9F%E8%83%BD%E4%B8%8E%E5%AE%9E%E7%8E%B0%E9%80%BB%E8%BE%91"><span class="toc-text">脚本功能与实现逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%A4%87%E4%BB%BD%E8%84%9A%E6%9C%AC"><span class="toc-text">完整备份脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">运行与使用说明</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> os
+      <p>在长期使用 Conda 管理多套生物信息学或 Python 分析环境时，定期导出环境依赖和终端配置是保障分析流程可复现、降低重装成本的重要习惯。本文提供一个纯 Python 标准库编写的自动化脚本，可按当前日期创建归档目录，批量导出全部非 <code>base</code> 的 Conda 环境并同步备份 <code>~/.zshrc</code> 配置文件。</p>
+<h2 id="脚本功能与实现逻辑"><a class="header-anchor" href="#脚本功能与实现逻辑">¶</a>脚本功能与实现逻辑</h2>
+<p>该脚本仅依赖 Python 标准库（<code>os</code>、<code>json</code>、<code>subprocess</code>、<code>sys</code>、<code>datetime</code>、<code>shutil</code>）以及系统环境变量 <code>PATH</code> 中可用的 <code>conda</code> 命令，主要执行以下步骤：</p>
+<ol>
+<li><strong>按日期生成备份目录</strong>：读取系统当前日期（<code>YYYY-MM-DD</code>），在当前工作目录下创建 <code>conda_env_backups/YYYY-MM-DD/</code> 归档目录。</li>
+<li><strong>遍历并导出 Conda 环境</strong>：调用 <code>conda env list --json</code> 解析本地全部环境路径；自动跳过 <code>base</code> 环境，对 <code>envs</code> 目录下的其余环境执行 <code>conda env export -n &lt;env_name&gt; --no-builds</code>，通过 <code>--no-builds</code> 去除平台相关的构建号以提升跨系统迁移的兼容性，并分别保存为 <code>&lt;env_name&gt;.yml</code>。</li>
+<li><strong>备份 Shell 配置文件</strong>：定位用户主目录下的 <code>~/.zshrc</code> 文件，若文件存在则使用 <code>shutil.copy2</code> 将其复制至当日备份目录并保留原始时间戳等元数据；若不存在则跳过并输出提示。</li>
+</ol>
+<h2 id="完整备份脚本"><a class="header-anchor" href="#完整备份脚本">¶</a>完整备份脚本</h2>
+<p>将以下代码保存为本地脚本（例如 <code>backup_conda_envs.py</code>）：</p>
+<div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> os
 <span class="token keyword">import</span> json
 <span class="token keyword">import</span> subprocess
 <span class="token keyword">import</span> sys
@@ -302,6 +328,10 @@ BASE_OUTPUT_DIR <span class="token operator">=</span> <span class="token string"
 
 <span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">"__main__"</span><span class="token punctuation">:</span>
     main<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="运行与使用说明"><a class="header-anchor" href="#运行与使用说明">¶</a>运行与使用说明</h2>
+<p>确保终端中可直接调用 <code>conda</code> 与 <code>python3</code> 后，在目标存储路径下执行脚本即可：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python3 backup_conda_envs.py<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>运行完成后，脚本会在当前目录下生成 <code>conda_env_backups/&lt;YYYY-MM-DD&gt;/</code> 文件夹，其中包含各独立 Conda 环境对应的 <code>.yml</code> 依赖清单以及备份的 <code>.zshrc</code> 文件。如需调整主归档目录位置，可修改脚本顶部的 <code>BASE_OUTPUT_DIR</code> 常量。</p>
 
     </div>
 
@@ -327,20 +357,25 @@ BASE_OUTPUT_DIR <span class="token operator">=</span> <span class="token string"
       
       <a class="hig-nav-card" href="/article/cnvs/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">关于拷贝数变异CNVs</span>
+        <span class="hig-nav-card-title">关于拷贝数变异（CNV）：从传统检测到泛基因组分析</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/fpkm_tpm/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">关于FPKM和TPM</span>
+        <span class="hig-nav-card-title">关于 FPKM 和 TPM：原理、差异与适用场景</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E5%8A%9F%E8%83%BD%E4%B8%8E%E5%AE%9E%E7%8E%B0%E9%80%BB%E8%BE%91"><span class="toc-text">脚本功能与实现逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%A4%87%E4%BB%BD%E8%84%9A%E6%9C%AC"><span class="toc-text">完整备份脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">运行与使用说明</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -397,7 +432,7 @@ BASE_OUTPUT_DIR <span class="token operator">=</span> <span class="token string"
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

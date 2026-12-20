@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>QIIME2学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="安装 直接用Docker安装。 官方教程： https://docs.docker.com/engine/install/ubuntu/ 数据 QIIME2中的数据： 测序数据： .qza 格式。因此需要先将测序下机的 .fasta 格式的文件转换成 .qza 格式的文件。同样，…">
+  <title>QIIME2 学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="梳理 QIIME2 的数据类型（.qza/.qzv）与扩增子分析核心流程，并结合官方单末端测序案例演示从数据导入、样本拆分、DADA2/Deblur 去噪到系统发育树构建、多样性统计与物种注释的完整命令。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">QIIME2学习笔记</h1>
+    <h1 class="hig-article-title">QIIME2 学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        689 字
+        2.1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 6 分钟
       </span>
     </div>
 
@@ -204,6 +204,8 @@
       
       <a class="hig-tag-mini" href="/tags/%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84%E5%AD%A6/">#微生物组学</a>
       
+      <a class="hig-tag-mini" href="/tags/16S-rRNA/">#16S rRNA</a>
+      
     </div>
     
 
@@ -214,192 +216,159 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE"><span class="toc-text">数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#QIIME%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">QIIME工作流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E6%9C%AB%E7%AB%AF%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E6%A1%88%E4%BE%8B"><span class="toc-text">单末端数据分析案例</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">环境安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B"><span class="toc-text">核心数据类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#QIIME2-%E6%A0%87%E5%87%86%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">QIIME2 标准工作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E6%9C%AC%E6%8B%86%E5%88%86%EF%BC%88Demultiplexing%EF%BC%89"><span class="toc-text">样本拆分（Demultiplexing）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%8E%BB%E5%99%AA%EF%BC%88Denoising%EF%BC%89"><span class="toc-text">序列去噪（Denoising）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%81%9A%E7%B1%BB%E4%B8%8E%E7%89%A9%E7%A7%8D%E6%B3%A8%E9%87%8A"><span class="toc-text">聚类与物种注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%B9%E5%BE%81%E8%A1%A8%E4%B8%8E%E4%B8%8B%E6%B8%B8%E5%88%86%E6%9E%90"><span class="toc-text">特征表与下游分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E6%9C%AB%E7%AB%AF%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B"><span class="toc-text">单末端数据分析实战案例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E4%B8%8E%E5%AF%BC%E5%85%A5"><span class="toc-text">数据准备与导入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E6%9C%AC%E6%8B%86%E5%88%86%E4%B8%8E%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-text">样本拆分与质量评估</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E8%B4%A8%E6%8E%A7%E4%B8%8E%E5%8E%BB%E5%99%AA"><span class="toc-text">序列质控与去噪</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%9ADADA2-%E5%8E%BB%E5%99%AA"><span class="toc-text">方案一：DADA2 去噪</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%9ADeblur-%E5%8E%BB%E5%99%AA"><span class="toc-text">方案二：Deblur 去噪</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%B9%E5%BE%81%E8%A1%A8%E4%B8%8E%E4%BB%A3%E8%A1%A8%E6%80%A7%E5%BA%8F%E5%88%97%E6%B1%87%E6%80%BB"><span class="toc-text">特征表与代表性序列汇总</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91"><span class="toc-text">构建系统发育树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%A4%9A%E6%A0%B7%E6%80%A7%E6%8C%87%E6%A0%87%E8%AE%A1%E7%AE%97"><span class="toc-text">核心多样性指标计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%BB%84%E5%A4%9A%E6%A0%B7%E6%80%A7%E6%98%BE%E8%91%97%E6%80%A7%E6%A3%80%E9%AA%8C%E4%B8%8E-PCoA-%E7%BB%98%E5%9B%BE"><span class="toc-text">分组多样性显著性检验与 PCoA 绘图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#alpha-%E7%A8%80%E9%87%8A%E6%9B%B2%E7%BA%BF%E5%88%86%E6%9E%90"><span class="toc-text">$\alpha$ 稀释曲线分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB%E6%B3%A8%E9%87%8A"><span class="toc-text">物种分类注释</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="安装"><a class="header-anchor" href="#安装">¶</a>安装</h2>
-<p>直接用Docker安装。</p>
-<p>官方教程：<a target="_blank" rel="noopener" href="https://docs.docker.com/engine/install/ubuntu/">https://docs.docker.com/engine/install/ubuntu/</a></p>
-<h2 id="数据"><a class="header-anchor" href="#数据">¶</a>数据</h2>
-<p>QIIME2中的数据：</p>
+      <p>QIIME2 是微生物组扩增子测序数据分析的主流平台，通过统一的数据封装格式追踪每一步分析的溯源信息。本文整理了 QIIME2 的基础环境准备、核心数据类型与标准分析流程，并结合官方单末端测序案例演示常用命令的输入、参数含义与输出可视化方式。</p>
+<h2 id="环境安装"><a class="header-anchor" href="#环境安装">¶</a>环境安装</h2>
+<p>在 Linux 环境中，使用 Docker 部署 QIIME2 可以避免复杂的依赖冲突。具体安装步骤可参考 <a target="_blank" rel="noopener" href="https://docs.docker.com/engine/install/ubuntu/">Docker 官方 Ubuntu 安装指南</a>，完成 Docker 环境配置后即可拉取对应版本的 QIIME2 镜像运行分析命令。</p>
+<h2 id="核心数据类型"><a class="header-anchor" href="#核心数据类型">¶</a>核心数据类型</h2>
+<p>QIIME2 对分析过程中的数据和结果文件进行了严格封装，主要涉及以下三类文件：</p>
 <ul>
-<li>测序数据：<code>.qza</code>格式。因此需要先将测序下机的<code>.fasta</code>格式的文件转换成<code>.qza</code>格式的文件。同样，<code>.qza</code>格式文件也可以导出成其他格式。</li>
-<li>样品信息（metadata）</li>
-<li>可视化数据：<code>.qzv</code>格式。这个文件是分析过程中产生的临时文件。这中类型的数据是不能用作其他分析的输入数据的 。</li>
+<li><strong><code>.qza</code>（QIIME 2 Artifact）</strong>：用于存储中间数据和输入输出的标准化压缩包。原始下机测序文件（如 <code>.fastq</code> 或 <code>.fasta</code>）需先导入转换为 <code>.qza</code> 格式，分析生成的 <code>.qza</code> 文件也可以在需要时导出为通用文本或序列格式。</li>
+<li><strong>样本信息表（Metadata）</strong>：通常为制表符分隔的文本文件（如 <code>sample-metadata.tsv</code>），记录样本编号、barcode 序列以及分组、采样时间等实验变量，贯穿样本拆分、统计检验与可视化全过程。</li>
+<li><strong><code>.qzv</code>（QIIME 2 Visualization）</strong>：交互式可视化结果文件，仅用于在浏览器或 QIIME 2 View 中查看图表和统计汇总表，不能作为下游分析步骤的输入文件。</li>
 </ul>
-<h2 id="QIIME工作流程"><a class="header-anchor" href="#QIIME工作流程">¶</a>QIIME工作流程</h2>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608197.png" alt="image-20220104165930914" loading="lazy" decoding="async"></p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608403.png" alt="image-20220104170132235" loading="lazy" decoding="async"></p>
+<h2 id="QIIME2-标准工作流程"><a class="header-anchor" href="#QIIME2-标准工作流程">¶</a>QIIME2 标准工作流程</h2>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608197.png" alt="QIIME2 扩增子分析总览图" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608403.png" alt="QIIME2 数据流与插件模块关系图" loading="lazy" decoding="async"></p>
+<h3 id="样本拆分（Demultiplexing）"><a class="header-anchor" href="#样本拆分（Demultiplexing）">¶</a>样本拆分（Demultiplexing）</h3>
+<p>现代高通量测序仪通常在单个 lane 或 run 中对成百上千个混样文库同时测序，因此上游处理的第一步是根据每个样本对应的接头标签序列（barcode）将混合读段拆分回独立样本。QIIME2 中常用 <code>q2-demux</code> 或 <code>q2-cutadapt</code> 插件执行拆分；当测序序列中仍包含扩增引物序列时，通常选用 <code>q2-cutadapt</code> 一并切除引物。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608513.png" alt="样本拆分示意图" loading="lazy" decoding="async"></p>
+<h3 id="序列去噪（Denoising）"><a class="header-anchor" href="#序列去噪（Denoising）">¶</a>序列去噪（Denoising）</h3>
+<p>去噪步骤旨在校正测序错误、去除嵌合体并合并重复序列，从而生成高分辨率的扩增子序列变体（ASV）或特征表（Feature Table）以及代表性序列（Representative Sequences）。常用方法包括：</p>
 <ul>
-<li>拆分</li>
+<li><strong>DADA2</strong>：通过构建测序错误模型对原始序列进行纠错、截断和合并。</li>
+<li><strong>Deblur</strong>：基于预设的错误率分布模型进行序列去噪，运行前需先经过<a target="_blank" rel="noopener" href="https://www.nature.com/articles/nmeth.2276">基于质量分数的过滤步骤（basic quality-score-based filtering）</a>。</li>
 </ul>
-<p>为什么要拆分样品呢？现代的测序仪在一个lane/run中能够对成百上千个样品进行测序，因此需要按照样品将它们分开。如何区分不同的样品呢？用barcode进行区分，也就是接头序列。q2-demux或者q2-cutadapt。如果序列中含有引物序列的时候用第二个程序。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608513.png" alt="image-20220104172818044" loading="lazy" decoding="async"></p>
+<h3 id="聚类与物种注释"><a class="header-anchor" href="#聚类与物种注释">¶</a>聚类与物种注释</h3>
+<p>当采用基于序列比对或分类器的注释策略时，可根据数据特点选择不同工具：</p>
 <ul>
-<li>
-<p>去噪</p>
+<li><strong>基于比对的一致性注释</strong>：<code>classify-consensus-blast</code> 与 <code>classify-consensus-vsearch</code> 均属于基于序列比对的方法，通过检索前 $N$ 个最佳命中（top hits）并求取一致性分类结果。</li>
+<li><strong>基于机器学习的注释</strong>：若使用朴素贝叶斯等机器学习方法进行分类，则需提前准备或自行训练针对特定扩增区域的参考基因分类器。</li>
+</ul>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201041750055.png" alt="序列聚类与特征构建流程" loading="lazy" decoding="async"></p>
+<h3 id="特征表与下游分析"><a class="header-anchor" href="#特征表与下游分析">¶</a>特征表与下游分析</h3>
+<p>特征表（Feature Table，即样本 $\times$ 观测特征计数矩阵）和代表性序列是后续生态学统计的基础，几乎参与所有下游模块：</p>
 <ul>
-<li>DADA2</li>
-<li>Deblur
+<li><strong>物种分类注释</strong>：将代表性序列注释到门、纲、目、科、属、种等不同分类层级。</li>
+</ul>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608679.png" alt="物种分类注释示意图" loading="lazy" decoding="async"></p>
 <ul>
-<li>需要用到<a target="_blank" rel="noopener" href="https://www.nature.com/articles/nmeth.2276">basic quality-score-based filtering</a></li>
+<li><strong>多样性分析</strong>：包括评估样本内群落丰富度与均匀度的 $\alpha$ 多样性，以及比较样本间群落结构差异的 $\beta$ 多样性。</li>
+<li><strong>系统发育相关分析</strong>：基于 16S rRNA 基因序列构建系统发育树，进而计算 UniFrac 等考虑演化距离的多样性指标。</li>
+<li><strong>差异丰度分析</strong>：结合样本分组元数据检验不同处理组间显著富集或耗竭的微生物类群。</li>
 </ul>
-</li>
-</ul>
-</li>
-<li>
-<p>聚类</p>
-<p><code>classify-consensus-blast</code> and <code>classify-consensus-vsearch</code> are both alignment-based methods that find a consensus assignment across N top hits.</p>
-<p>如果用机器学习进行分类的话，需要自行训练参考基因集。</p>
-</li>
-</ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201041750055.png" alt="../../_images/clustering.png" loading="lazy" decoding="async"></p>
-<ul>
-<li>
-<p>ASV或OTU表</p>
-<ul>
-<li>降低测序错误</li>
-<li>去除重复序列</li>
-</ul>
-</li>
-<li>
-<p>特征表：样品x观测值。几乎参与了所有的分析步骤。</p>
-<ul>
-<li>序列分类，门纲目科属种</li>
-</ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608679.png" alt="../../_images/taxonomy.png" loading="lazy" decoding="async"></p>
-<ul>
-<li>$\alpha$多样性（样品内）和$\beta$多样性分析（样品间）</li>
-<li>以系统发育相似度为基础的其他多样性分析，如16sRNA基因为基础的系统发育关系分析</li>
-<li>差异丰度分析</li>
-</ul>
-</li>
-<li>
-<p>代表性序列</p>
-</li>
-</ul>
-<h2 id="单末端数据分析案例"><a class="header-anchor" href="#单末端数据分析案例">¶</a>单末端数据分析案例</h2>
-<p>教程地址：<a target="_blank" rel="noopener" href="https://docs.qiime2.org/2021.11/tutorials/atacama-soils/">https://docs.qiime2.org/2021.11/tutorials/atacama-soils/</a></p>
-<ul>
-<li>数据下载</li>
-</ul>
-<p>将barcode和sequences序列放在同一个文件夹下。</p>
-<ul>
-<li>import数据</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime tools <span class="token function">import</span> <span class="token parameter variable">--type</span> EMPSingleEndSequences --input-path data --output-path step1_import/data.qza<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>metadata不能和这两个序列文件放在一起，不然会报错。</p>
-<ul>
-<li>检查数据的类型等</li>
-</ul>
+<h2 id="单末端数据分析实战案例"><a class="header-anchor" href="#单末端数据分析实战案例">¶</a>单末端数据分析实战案例</h2>
+<p>以下流程依据 <a target="_blank" rel="noopener" href="https://docs.qiime2.org/2021.11/tutorials/atacama-soils/">QIIME2 官方 Atacama 土壤单末端教程</a> 整理，输入为单末端 FASTQ 测序文件、对应的 barcode 文件与样本元数据表 <code>sample-metadata.tsv</code>。</p>
+<h3 id="数据准备与导入"><a class="header-anchor" href="#数据准备与导入">¶</a>数据准备与导入</h3>
+<p>将 <code>barcodes.fastq.gz</code> 与 <code>sequences.fastq.gz</code> 放入同一个输入目录（如 <code>data/</code>）中。需要注意，<code>sample-metadata.tsv</code> 不能与这两个序列文件放在同一目录下，否则导入命令会因目录格式校验失败而报错。</p>
+<p>使用 <code>qiime tools import</code> 将原始序列打包为 <code>.qza</code> 文件：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime tools <span class="token function">import</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--type</span> EMPSingleEndSequences <span class="token punctuation">\</span>
+  --input-path data <span class="token punctuation">\</span>
+  --output-path step1_import/data.qza<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>导入完成后，可通过 <code>qiime tools peek</code> 查看 Artifact 的 UUID、数据类型及底层格式：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime tools peek step1_import/data.qza<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">UUID:        5ad2f6a5-cfff-4d1d-a9db-c22ae4763487
+<p>典型输出如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">UUID:        5ad2f6a5-cfff-4d1d-a9db-c22ae4763487
 Type:        EMPSingleEndSequences
 Data format: EMPSingleEndDirFmt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="样本拆分与质量评估"><a class="header-anchor" href="#样本拆分与质量评估">¶</a>样本拆分与质量评估</h3>
+<p>根据元数据表中的 <code>barcode-sequence</code> 列对混合序列进行样本拆分，并生成可视化报告以评估每个样本的测序深度和各位置碱基质量：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime demux emp-single <span class="token punctuation">\</span>
+  --i-seqs step1_import/data.qza <span class="token punctuation">\</span>
+  --m-barcodes-file sample-metadata.tsv <span class="token punctuation">\</span>
+  --m-barcodes-column barcode-sequence <span class="token punctuation">\</span>
+  --o-per-sample-sequences step2_demux/demux.qza <span class="token punctuation">\</span>
+  --o-error-correction-details step2_demux/demux-details.qza
+
+qiime demux summarize <span class="token punctuation">\</span>
+  --i-data step2_demux/demux.qza <span class="token punctuation">\</span>
+  --o-visualization step2_demux/demux.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>生成的 <code>demux.qzv</code> 文件可在浏览器或 QIIME 2 View 中打开查看拆分统计与质量分布：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608122.png" alt="序列拆分统计概览" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608660.png" alt="测序碱基质量箱线图" loading="lazy" decoding="async"></p>
+<h3 id="序列质控与去噪"><a class="header-anchor" href="#序列质控与去噪">¶</a>序列质控与去噪</h3>
+<h4 id="方案一：DADA2-去噪"><a class="header-anchor" href="#方案一：DADA2-去噪">¶</a>方案一：DADA2 去噪</h4>
+<p>DADA2 的两个核心裁剪参数如下：</p>
 <ul>
-<li>按样品拆分序列</li>
+<li><code>--p-trim-left m</code>：从序列 5’ 端切除前 <code>m</code> 个碱基。</li>
+<li><code>--p-trunc-len n</code>：在序列第 <code>n</code> 个碱基处截断，丢弃更短的读段并切除末端低质量区域。</li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime demux emp-single --i-seqs step1_import/data.qza --m-barcodes-file sample-metadata.tsv --m-barcodes-column barcode-sequence --o-per-sample-sequences step2_demux/demux.qza --o-error-correction-details step2_demux/demux-details.qza<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>查看序列拆分情况</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime demux summarize --i-data step2_demux/demux.qza --o-visualization step2_demux/demux.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>生成的文件需要浏览器才能打开。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608122.png" alt="image-20220104193100900" style="zoom:50%;" loading="lazy" decoding="async">
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608660.png" alt="image-20220104195210030" style="zoom: 67%;" loading="lazy" decoding="async">
-<ul>
-<li>
-<p>序列质控</p>
-<ul>
-<li>
-<p>DADA2：两个参数</p>
-<ul>
-<li><code>--p-trunc-len n</code> 在位置n的地方截断序列</li>
-<li><code>--p-trim-left m</code> 切除最开始的m个碱基</li>
-</ul>
-<p>从上面的图可以看出的是，起始序列的质量是很OK的，在120bp位置左右，序列的质量出现明显的下降。因此就不对起始序列进行裁剪，然后在120bp位置进行裁剪。</p>
+<p>从上方的碱基质量箱线图可以看出，序列起始端质量稳定，而在约 120 bp 位置之后质量明显下滑。因此本例设置 <code>--p-trim-left 0</code> 保留起始碱基，并设置 <code>--p-trunc-len 120</code> 截断低质量末端：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime dada2 denoise-single <span class="token punctuation">\</span>
---i-demultiplexed-seqs step2_demux/demux.qza <span class="token punctuation">\</span>
---p-trim-left <span class="token number">0</span> <span class="token punctuation">\</span>
---p-trunc-len <span class="token number">120</span> <span class="token punctuation">\</span>
---o-representative-sequences step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
---o-table step3_dada2/table-dada2.qza <span class="token punctuation">\</span>
---o-denoising-stats step3_dada2/stats-dada2.qza
+  --i-demultiplexed-seqs step2_demux/demux.qza <span class="token punctuation">\</span>
+  --p-trim-left <span class="token number">0</span> <span class="token punctuation">\</span>
+  --p-trunc-len <span class="token number">120</span> <span class="token punctuation">\</span>
+  --o-representative-sequences step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
+  --o-table step3_dada2/table-dada2.qza <span class="token punctuation">\</span>
+  --o-denoising-stats step3_dada2/stats-dada2.qza
 
 qiime metadata tabulate <span class="token punctuation">\</span>
---m-input-file step3_dada2/stats-dada2.qza <span class="token punctuation">\</span>
---o-visualization step3_dada2/stats-dada2.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>生成的<code>.qzv</code>文件直接拖入到QIIME2官网即可查看。</p>
-</li>
-<li>
-<p>Deblur</p>
-<ul>
-<li>
-<p>质量控制</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime quality-filter q-score --i-demux step2_demux/demux.qza --o-filtered-sequences step4_deblur/demux-filtered.qza --o-filter-stats step4_deblur/demux-filter-stats.qza<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p>正式程序</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">/data<span class="token comment"># qiime deblur denoise-16S \</span>
-<span class="token operator">&gt;</span> --i-demultiplexed-seqs step4_deblur/demux-filtered.qza <span class="token punctuation">\</span>
-<span class="token operator">&gt;</span> --p-trim-length <span class="token number">120</span> <span class="token punctuation">\</span>
-<span class="token operator">&gt;</span> --o-representative-sequences step4_deblur/rep-seqs-deblus.qza <span class="token punctuation">\</span>
-<span class="token operator">&gt;</span> --o-table step4_deblur/table-deblur.qza <span class="token punctuation">\</span>
-<span class="token operator">&gt;</span> --p-sample-stats <span class="token punctuation">\</span>
-<span class="token operator">&gt;</span> --o-stats step4_deblur/deblur-stats.qza<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>可视化结果</p>
+  --m-input-file step3_dada2/stats-dada2.qza <span class="token punctuation">\</span>
+  --o-visualization step3_dada2/stats-dada2.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>生成的 <code>.qzv</code> 文件可直接拖入 QIIME 2 View 官网查看各样本在过滤、去噪、去嵌合体各阶段的序列保留比例。</p>
+<h4 id="方案二：Deblur-去噪"><a class="header-anchor" href="#方案二：Deblur-去噪">¶</a>方案二：Deblur 去噪</h4>
+<p>Deblur 流程分为三步：先按质量分数进行预过滤，再运行 <code>denoise-16S</code> 去噪并统一序列长度，最后导出过滤与去噪统计可视化文件。</p>
+<p>第一步，质量过滤：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime quality-filter q-score <span class="token punctuation">\</span>
+  --i-demux step2_demux/demux.qza <span class="token punctuation">\</span>
+  --o-filtered-sequences step4_deblur/demux-filtered.qza <span class="token punctuation">\</span>
+  --o-filter-stats step4_deblur/demux-filter-stats.qza<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>第二步，运行 Deblur 主程序（此处同样统一修剪至 120 bp）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime deblur denoise-16S <span class="token punctuation">\</span>
+  --i-demultiplexed-seqs step4_deblur/demux-filtered.qza <span class="token punctuation">\</span>
+  --p-trim-length <span class="token number">120</span> <span class="token punctuation">\</span>
+  --o-representative-sequences step4_deblur/rep-seqs-deblus.qza <span class="token punctuation">\</span>
+  --o-table step4_deblur/table-deblur.qza <span class="token punctuation">\</span>
+  --p-sample-stats <span class="token punctuation">\</span>
+  --o-stats step4_deblur/deblur-stats.qza<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>第三步，可视化质控与去噪统计结果：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime metadata tabulate <span class="token punctuation">\</span>
---m-input-file step4_deblur/demux-filter-stats.qza <span class="token punctuation">\</span>
---o-visualization step4_deblur/demux-filter-stats.qzv
+  --m-input-file step4_deblur/demux-filter-stats.qza <span class="token punctuation">\</span>
+  --o-visualization step4_deblur/demux-filter-stats.qzv
 
-qiime deblur  visualize-stats <span class="token punctuation">\</span>
---i-deblur-stats step4_deblur/deblur-stats.qza <span class="token punctuation">\</span>
---o-visualization step4_deblur/deblur-stats.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-<li>
-<p>特征表和特征序列</p>
-<ul>
-<li>
-<p>DADA2</p>
+qiime deblur visualize-stats <span class="token punctuation">\</span>
+  --i-deblur-stats step4_deblur/deblur-stats.qza <span class="token punctuation">\</span>
+  --o-visualization step4_deblur/deblur-stats.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="特征表与代表性序列汇总"><a class="header-anchor" href="#特征表与代表性序列汇总">¶</a>特征表与代表性序列汇总</h3>
+<p>以 DADA2 输出结果为例，生成特征表分布汇总（关联样本元数据）以及代表性序列碱基信息表：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime feature-table summarize <span class="token punctuation">\</span>
---i-table step3_dada2/table-dada2.qza <span class="token punctuation">\</span>
---o-visualization step5_feature_counts_and_seqs/table_dada2.qzv <span class="token punctuation">\</span>
---m-sample-metadata-file sample-metadata.tsv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608958.png" alt="image-20220104203046481" loading="lazy" decoding="async"></p>
+  --i-table step3_dada2/table-dada2.qza <span class="token punctuation">\</span>
+  --o-visualization step5_feature_counts_and_seqs/table_dada2.qzv <span class="token punctuation">\</span>
+  --m-sample-metadata-file sample-metadata.tsv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608958.png" alt="特征表样本频数与特征分布汇总" loading="lazy" decoding="async"></p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime feature-table tabulate-seqs <span class="token punctuation">\</span>
---i-data step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
---o-visualization step5_feature_counts_and_seqs/rep-seqs-dada2.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608994.png" alt="image-20220104203012726" loading="lazy" decoding="async"></p>
-</li>
-</ul>
-</li>
-<li>
-<p>进化树构建</p>
+  --i-data step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
+  --o-visualization step5_feature_counts_and_seqs/rep-seqs-dada2.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608994.png" alt="代表性序列详情可视化" loading="lazy" decoding="async"></p>
+<h3 id="构建系统发育树"><a class="header-anchor" href="#构建系统发育树">¶</a>构建系统发育树</h3>
+<p>使用 <code>mafft</code> 进行多序列比对、过滤高变区域后通过 <code>fasttree</code> 构建无根树并中点定根（rooted tree），为后续 UniFrac 等系统发育多样性指标计算提供输入：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime phylogeny align-to-tree-mafft-fasttree <span class="token punctuation">\</span>
---i-sequences step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
---o-alignment step6_tree/aligned-rep-seqs.qza <span class="token punctuation">\</span>
---o-masked-alignment step6_tree/masked-aligned-rep-seqs.qza <span class="token punctuation">\</span>
---o-tree step6_tree/unrooted-tree.qza <span class="token punctuation">\</span>
---o-rooted-tree step6_tree/rooted-tree.qza<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>多样性</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime diversity core-metrics-phylogenetic --i-phylogeny step6_tree/rooted-tree.qza --i-table step3_dada2/table-dada2.qza --p-sampling-depth <span class="token number">1103</span> --m-metadata-file sample-metadata.tsv --output-dir step7_diversity<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>参数1103选择的原因。</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">Here we <span class="token builtin class-name">set</span> the --p-sampling-depth parameter to <span class="token number">1103</span>. This value was chosen based on the number of sequences <span class="token keyword">in</span> the L3S313 sample because it’s close to the number of sequences <span class="token keyword">in</span> the next few samples that have higher sequence counts, and because it is considerably higher <span class="token punctuation">(</span>relatively<span class="token punctuation">)</span> than the number of sequences <span class="token keyword">in</span> the samples that have fewer sequences.<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608065.png" alt="image-20220104205104251" loading="lazy" decoding="async"></p>
-</li>
-<li>
-<p>分组计算多样性</p>
+  --i-sequences step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
+  --o-alignment step6_tree/aligned-rep-seqs.qza <span class="token punctuation">\</span>
+  --o-masked-alignment step6_tree/masked-aligned-rep-seqs.qza <span class="token punctuation">\</span>
+  --o-tree step6_tree/unrooted-tree.qza <span class="token punctuation">\</span>
+  --o-rooted-tree step6_tree/rooted-tree.qza<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="核心多样性指标计算"><a class="header-anchor" href="#核心多样性指标计算">¶</a>核心多样性指标计算</h3>
+<p><code>core-metrics-phylogenetic</code> 会按指定抽平深度（<code>--p-sampling-depth</code>）对特征表重抽样，并一次性计算多种常用 $\alpha$ 多样性与 $\beta$ 多样性矩阵及 PCoA 坐标：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime diversity core-metrics-phylogenetic <span class="token punctuation">\</span>
+  --i-phylogeny step6_tree/rooted-tree.qza <span class="token punctuation">\</span>
+  --i-table step3_dada2/table-dada2.qza <span class="token punctuation">\</span>
+  --p-sampling-depth <span class="token number">1103</span> <span class="token punctuation">\</span>
+  --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
+  --output-dir step7_diversity<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>关于抽平深度 <code>1103</code> 的选取依据，官方教程给出的原则是在尽量保留绝大多数样本的同时获得较高的序列覆盖深度：</p>
+<blockquote>
+<p>Here we set the <code>--p-sampling-depth</code> parameter to <code>1103</code>. This value was chosen based on the number of sequences in the <code>L3S313</code> sample because it’s close to the number of sequences in the next few samples that have higher sequence counts, and because it is considerably higher (relatively) than the number of sequences in the samples that have fewer sequences.</p>
+</blockquote>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608065.png" alt="不同抽平深度下保留样本与序列数交互图" loading="lazy" decoding="async"></p>
+<h3 id="分组多样性显著性检验与-PCoA-绘图"><a class="header-anchor" href="#分组多样性显著性检验与-PCoA-绘图">¶</a>分组多样性显著性检验与 PCoA 绘图</h3>
+<p>针对 $\alpha$ 多样性向量（如 Faith’s PD 和均匀度指数），检验不同元数据分组间的统计差异：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime diversity alpha-group-significance <span class="token punctuation">\</span>
   --i-alpha-diversity core-metrics-results/faith_pd_vector.qza <span class="token punctuation">\</span>
   --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
@@ -409,6 +378,7 @@ qiime diversity alpha-group-significance <span class="token punctuation">\</span
   --i-alpha-diversity core-metrics-results/evenness_vector.qza <span class="token punctuation">\</span>
   --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
   --o-visualization core-metrics-results/evenness-group-significance.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>针对 $\beta$ 多样性距离矩阵（如 Unweighted UniFrac），按 <code>body-site</code> 和 <code>subject</code> 分组进行显著性检验并启用两两比较（<code>--p-pairwise</code>）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime diversity beta-group-significance <span class="token punctuation">\</span>
   --i-distance-matrix core-metrics-results/unweighted_unifrac_distance_matrix.qza <span class="token punctuation">\</span>
   --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
@@ -422,9 +392,7 @@ qiime diversity beta-group-significance <span class="token punctuation">\</span>
   --m-metadata-column subject <span class="token punctuation">\</span>
   --o-visualization core-metrics-results/unweighted-unifrac-subject-group-significance.qzv <span class="token punctuation">\</span>
   --p-pairwise<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>PCoA</p>
+<p>利用 Emperor 绘制交互式三维 PCoA 排序图，并将实验时间列 <code>days-since-experiment-start</code> 设为自定义坐标轴以观察群落随时间的演替趋势：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime emperor plot <span class="token punctuation">\</span>
   --i-pcoa core-metrics-results/unweighted_unifrac_pcoa_results.qza <span class="token punctuation">\</span>
   --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
@@ -436,35 +404,25 @@ qiime emperor plot <span class="token punctuation">\</span>
   --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
   --p-custom-axes days-since-experiment-start <span class="token punctuation">\</span>
   --o-visualization core-metrics-results/bray-curtis-emperor-days-since-experiment-start.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>$\alpha$稀释曲线</p>
+<h3 id="alpha-稀释曲线分析"><a class="header-anchor" href="#alpha-稀释曲线分析">¶</a>$\alpha$ 稀释曲线分析</h3>
+<p>绘制随测序深度递增（上限设为 <code>4000</code>）的 $\alpha$ 稀释曲线，用于评估当前测序深度是否已足以覆盖样本中的主要微生物类群：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime diversity alpha-rarefaction <span class="token punctuation">\</span>
   --i-table table.qza <span class="token punctuation">\</span>
   --i-phylogeny rooted-tree.qza <span class="token punctuation">\</span>
   --p-max-depth <span class="token number">4000</span> <span class="token punctuation">\</span>
   --m-metadata-file sample-metadata.tsv <span class="token punctuation">\</span>
   --o-visualization alpha-rarefaction.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608338.png" alt="image-20220104210144896" style="zoom: 50%;" loading="lazy" decoding="async">
-</li>
-<li>
-<p>分类</p>
-<ul>
-<li>
-<p>下载分类器</p>
-</li>
-<li>
-<p>分类</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime feature-classifier classify-sklearn --i-classifier classifier_db/gg-13-8-99-515-806-nb-classifier.qza --i-reads step3_dada2/rep-seqs-dada2.qza --o-classification step8_classify/taxonomy.qza
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201051608338.png" alt="Alpha 稀释曲线可视化" loading="lazy" decoding="async"></p>
+<h3 id="物种分类注释"><a class="header-anchor" href="#物种分类注释">¶</a>物种分类注释</h3>
+<p>从官方资源库下载与测序引物区域匹配的预训练朴素贝叶斯分类器（如基于 Greengenes 13_8 99% OTU 515F/806R 区域训练的 <code>gg-13-8-99-515-806-nb-classifier.qza</code>），随后对代表性序列进行物种注释并将结果转为可视化表格：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">qiime feature-classifier classify-sklearn <span class="token punctuation">\</span>
+  --i-classifier classifier_db/gg-13-8-99-515-806-nb-classifier.qza <span class="token punctuation">\</span>
+  --i-reads step3_dada2/rep-seqs-dada2.qza <span class="token punctuation">\</span>
+  --o-classification step8_classify/taxonomy.qza
 
-qiime metadata tabulate --m-input-file step8_classify/taxonomy.qza --o-visualization step8_classify/taxonomy.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-</li>
-</ul>
-</li>
-</ul>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+qiime metadata tabulate <span class="token punctuation">\</span>
+  --m-input-file step8_classify/taxonomy.qza <span class="token punctuation">\</span>
+  --o-visualization step8_classify/taxonomy.qzv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -495,9 +453,9 @@ qiime metadata tabulate --m-input-file step8_classify/taxonomy.qza --o-visualiza
       
 
       
-      <a class="hig-nav-card is-next" href="/article/ubuntuip/">
+      <a class="hig-nav-card is-next" href="/article/frps2net/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu服务器配置静态IP</span>
+        <span class="hig-nav-card-title">frp 内网穿透配置与 systemd 开机自启实战指南</span>
       </a>
       
     </nav>
@@ -507,7 +465,7 @@ qiime metadata tabulate --m-input-file step8_classify/taxonomy.qza --o-visualiza
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE"><span class="toc-text">数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#QIIME%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">QIIME工作流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E6%9C%AB%E7%AB%AF%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E6%A1%88%E4%BE%8B"><span class="toc-text">单末端数据分析案例</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">环境安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B"><span class="toc-text">核心数据类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#QIIME2-%E6%A0%87%E5%87%86%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">QIIME2 标准工作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E6%9C%AC%E6%8B%86%E5%88%86%EF%BC%88Demultiplexing%EF%BC%89"><span class="toc-text">样本拆分（Demultiplexing）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%8E%BB%E5%99%AA%EF%BC%88Denoising%EF%BC%89"><span class="toc-text">序列去噪（Denoising）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%81%9A%E7%B1%BB%E4%B8%8E%E7%89%A9%E7%A7%8D%E6%B3%A8%E9%87%8A"><span class="toc-text">聚类与物种注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%B9%E5%BE%81%E8%A1%A8%E4%B8%8E%E4%B8%8B%E6%B8%B8%E5%88%86%E6%9E%90"><span class="toc-text">特征表与下游分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E6%9C%AB%E7%AB%AF%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B"><span class="toc-text">单末端数据分析实战案例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87%E4%B8%8E%E5%AF%BC%E5%85%A5"><span class="toc-text">数据准备与导入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B7%E6%9C%AC%E6%8B%86%E5%88%86%E4%B8%8E%E8%B4%A8%E9%87%8F%E8%AF%84%E4%BC%B0"><span class="toc-text">样本拆分与质量评估</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E8%B4%A8%E6%8E%A7%E4%B8%8E%E5%8E%BB%E5%99%AA"><span class="toc-text">序列质控与去噪</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%9ADADA2-%E5%8E%BB%E5%99%AA"><span class="toc-text">方案一：DADA2 去噪</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%9ADeblur-%E5%8E%BB%E5%99%AA"><span class="toc-text">方案二：Deblur 去噪</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%B9%E5%BE%81%E8%A1%A8%E4%B8%8E%E4%BB%A3%E8%A1%A8%E6%80%A7%E5%BA%8F%E5%88%97%E6%B1%87%E6%80%BB"><span class="toc-text">特征表与代表性序列汇总</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91"><span class="toc-text">构建系统发育树</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%A4%9A%E6%A0%B7%E6%80%A7%E6%8C%87%E6%A0%87%E8%AE%A1%E7%AE%97"><span class="toc-text">核心多样性指标计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%BB%84%E5%A4%9A%E6%A0%B7%E6%80%A7%E6%98%BE%E8%91%97%E6%80%A7%E6%A3%80%E9%AA%8C%E4%B8%8E-PCoA-%E7%BB%98%E5%9B%BE"><span class="toc-text">分组多样性显著性检验与 PCoA 绘图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#alpha-%E7%A8%80%E9%87%8A%E6%9B%B2%E7%BA%BF%E5%88%86%E6%9E%90"><span class="toc-text">$\alpha$ 稀释曲线分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB%E6%B3%A8%E9%87%8A"><span class="toc-text">物种分类注释</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -565,7 +523,7 @@ qiime metadata tabulate --m-input-file step8_classify/taxonomy.qza --o-visualiza
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>
@@ -588,6 +546,21 @@ qiime metadata tabulate --m-input-file step8_classify/taxonomy.qza --o-visualiza
 
   <script defer src="/js/apple-hig.js"></script>
 
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   
 
   

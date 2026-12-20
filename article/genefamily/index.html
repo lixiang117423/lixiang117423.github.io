@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>基因家族分析 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="基因家族分析是一种常见的生物信息学分析套路，也是生物信息学数据挖掘发表小文章常用的分析方法，和GEO挖掘等类似。基因家族的分析鉴定可以用 pfam 上的 hmm 文件进行基因家族的检索鉴定，也可以用 blast 的方法进行比对鉴定，通常是适用拟南芥对应的基因家族进行比对鉴定。 植…">
+  <title>基因家族生物信息学分析全流程 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理基因家族生物信息学分析的标准流程，涵盖参考基因组数据准备、HMMER结构域双重检索与成员鉴定、系统发育与顺式作用元件分析，以及基于MCScanX和Circos的共线性与基因加倍可视化方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">基因家族分析</h1>
+    <h1 class="hig-article-title">基因家族生物信息学分析全流程</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,26 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1.4k 字
+        1.9k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 4 分钟
+        约 6 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
-      
-      <a class="hig-tag-mini" href="/tags/%E5%88%86%E5%AD%90%E7%94%9F%E7%89%A9%E5%AD%A6/">#分子生物学</a>
+      <a class="hig-tag-mini" href="/tags/MCScanX/">#MCScanX</a>
       
       <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F/">#基因家族</a>
+      
+      <a class="hig-tag-mini" href="/tags/HMMER/">#HMMER</a>
+      
+      <a class="hig-tag-mini" href="/tags/Circos/">#Circos</a>
       
     </div>
     
@@ -214,208 +216,173 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E5%88%86%E6%9E%90%E6%80%9D%E8%B7%AF%E5%8F%8A%E6%96%87%E7%AB%A0%E6%92%B0%E5%86%99%E6%80%9D%E8%B7%AF"><span class="toc-text">基因家族分析思路及文章撰写思路</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%87%86%E5%A4%87"><span class="toc-text">软件准备</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E8%BF%87%E7%A8%8B"><span class="toc-text">分析过程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E7%BA%BF%E6%80%A7%E5%88%86%E6%9E%90"><span class="toc-text">基因组共线性分析</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%80%9D%E8%B7%AF%E4%B8%8E%E5%8F%82%E8%80%83%E8%B5%84%E6%BA%90"><span class="toc-text">分析思路与参考资源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8E%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87"><span class="toc-text">数据与环境准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%80%E9%9C%80%E5%9F%BA%E7%A1%80%E6%95%B0%E6%8D%AE"><span class="toc-text">所需基础数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">运行环境</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E6%88%90%E5%91%98%E9%89%B4%E5%AE%9A%E4%B8%8E%E7%89%B9%E5%BE%81%E5%88%86%E6%9E%90"><span class="toc-text">基因家族成员鉴定与特征分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E4%B8%8E%E8%BD%AC%E5%BD%95%E6%9C%AC-ID-%E6%98%A0%E5%B0%84%E5%85%B3%E7%B3%BB"><span class="toc-text">提取基因与转录本 ID 映射关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E6%AC%A1%E7%BB%93%E6%9E%84%E5%9F%9F%E6%A3%80%E7%B4%A2%E4%B8%8E%E7%89%A9%E7%A7%8D%E7%89%B9%E5%BC%82%E6%80%A7-HMM-%E6%9E%84%E5%BB%BA"><span class="toc-text">初次结构域检索与物种特异性 HMM 构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AD%9B%E9%80%89%E5%80%99%E9%80%89%E6%88%90%E5%91%98%E4%B8%8E%E5%8E%BB%E5%86%97%E4%BD%99"><span class="toc-text">筛选候选成员与去冗余</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%9F%9F%E4%BA%8C%E6%AC%A1%E7%A1%AE%E8%AE%A4%E4%B8%8E%E7%90%86%E5%8C%96%E6%80%A7%E8%B4%A8%E7%BB%9F%E8%AE%A1"><span class="toc-text">结构域二次确认与理化性质统计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E3%80%81%E4%BF%9D%E5%AE%88%E5%9F%BA%E5%BA%8F%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-text">进化树、保守基序与基因结构分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%93%E8%89%B2%E4%BD%93%E5%AE%9A%E4%BD%8D%E3%80%81%E9%A1%BA%E5%BC%8F%E4%BD%9C%E7%94%A8%E5%85%83%E4%BB%B6%E4%B8%8E%E4%BA%9A%E7%BB%86%E8%83%9E%E5%AE%9A%E4%BD%8D"><span class="toc-text">染色体定位、顺式作用元件与亚细胞定位</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E7%BA%BF%E6%80%A7%E4%B8%8E%E5%9F%BA%E5%9B%A0%E5%8A%A0%E5%80%8D%E5%88%86%E6%9E%90"><span class="toc-text">基因组共线性与基因加倍分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E4%BB%A3%E8%A1%A8%E6%80%A7%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%9D%90%E6%A0%87%E4%B8%8E%E5%BA%8F%E5%88%97"><span class="toc-text">准备全基因组代表性转录本坐标与序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E4%B8%8E-MCScanX-%E5%85%B1%E7%BA%BF%E6%80%A7%E6%A3%80%E7%B4%A2"><span class="toc-text">全基因组比对与 MCScanX 共线性检索</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AD%9B%E9%80%89%E7%9B%AE%E6%A0%87%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E7%9A%84%E5%85%B1%E7%BA%BF%E6%80%A7%E4%B8%8E%E4%B8%B2%E8%81%94%E9%87%8D%E5%A4%8D%E5%9F%BA%E5%9B%A0%E5%AF%B9"><span class="toc-text">筛选目标基因家族的共线性与串联重复基因对</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Circos-%E5%9C%88%E5%9B%BE%E5%8F%AF%E8%A7%86%E5%8C%96%E4%B8%8E-JCVI-%E6%8B%93%E5%B1%95"><span class="toc-text">Circos 圈图可视化与 JCVI 拓展</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>基因家族分析是一种常见的生物信息学分析套路，也是生物信息学数据挖掘发表小文章常用的分析方法，和GEO挖掘等类似。基因家族的分析鉴定可以用<a target="_blank" rel="noopener" href="http://pfam.xfam.org/">pfam</a>上的<code>hmm</code>文件进行基因家族的检索鉴定，也可以用<code>blast</code>的方法进行比对鉴定，通常是适用拟南芥对应的基因家族进行比对鉴定。<br>
-植物转录因子数据库，<a target="_blank" rel="noopener" href="http://planttfdb.gao-lab.org/">点击访问</a>。</p>
-<h1 id="基因家族分析思路及文章撰写思路">基因家族分析思路及文章撰写思路</h1>
-<p>基因家族分析是继GEO数据挖掘后，一种新的生物信息学挖掘策略。</p>
-<p>如何做基因家族研究，可以参考这个帖子：<a target="_blank" rel="noopener" href="http://www.planttech.com.cn/blog/58882464a46%E3%80%82">http://www.planttech.com.cn/blog/58882464a46。</a></p>
-<h1 id="数据准备">数据准备</h1>
-<p>需要准备的数据主要是参考基因组数据，包括<code>fasta</code>格式的序列文件、<code>gff</code>或<code>gtf</code>格式的基因组注释文件、蛋白质序列文件（通常是每个转录本的蛋白序列）、<code>cDNA</code>序列等文件。如果有转录组数据的话进行对应的转录组分析即可。除开上述这些文件外，还需要适用的文件还有<code>.hmm</code>格式的文件。</p>
-<h1 id="软件准备">软件准备</h1>
-<p>只需要会使用Linux系统，会安装Docker即可，然后下载<code>组学大讲堂</code>的镜像即可。<a target="_blank" rel="noopener" href="https://hub.docker.com/r/omicsclass/gene-family">点击浏览</a>镜像地址。Docker的安装适用方法参考@ref(WSL4Docker)。</p>
-<h1 id="分析过程">分析过程</h1>
+      <p>基因家族分析是基因组数据挖掘中的经典研究范式，旨在从全基因组范围内系统鉴定特定家族成员，并对其理化性质、系统发育关系、基因结构、调控元件及共线性演化特征进行解析。在具体鉴定策略上，通常结合基于隐马尔可夫模型（<a target="_blank" rel="noopener" href="http://pfam.xfam.org/">Pfam</a> <code>.hmm</code> 文件）的结构域检索与基于同源序列比对（如以拟南芥同源基因作为查询序列的 BLAST 比对）两类方法。</p>
+<h2 id="分析思路与参考资源"><a class="header-anchor" href="#分析思路与参考资源">¶</a>分析思路与参考资源</h2>
+<p>完整的基因家族研究通常围绕“成员鉴定—进化关系—结构特征—表达与调控预测”展开，可结合转录组表达谱进一步关联生物学功能。</p>
 <ul>
-<li>mRNA_ID与基因ID的提取<br>
-由于一个基因会对应多个转录本，因此一个基因下会对应多个mRNA的编号。在后续的分析中，每个基因只需要选择一个转录本的编号进行分析即可，因为每个基因不同的转录本的序列差异是较小的。提取的代码：</li>
+<li>分析思路与文章框架参考：<a target="_blank" rel="noopener" href="http://www.planttech.com.cn/blog/58882464a46">如何开展基因家族研究</a></li>
+<li>植物转录因子参考数据库：<a target="_blank" rel="noopener" href="http://planttfdb.gao-lab.org/">PlantTFDB</a></li>
 </ul>
+<h2 id="数据与环境准备"><a class="header-anchor" href="#数据与环境准备">¶</a>数据与环境准备</h2>
+<h3 id="所需基础数据"><a class="header-anchor" href="#所需基础数据">¶</a>所需基础数据</h3>
+<p>开始分析前，需准备目标物种的完整参考基因组及相关模型文件：</p>
+<ul>
+<li><strong>基因组序列</strong>：FASTA 格式的全基因组 DNA 序列文件；</li>
+<li><strong>基因组注释</strong>：GFF 或 GFF3/GTF 格式的基因结构注释文件；</li>
+<li><strong>蛋白与转录本序列</strong>：对应各转录本的蛋白质序列（<code>.pep</code>）及 cDNA/CDS 序列；</li>
+<li><strong>特征结构域模型</strong>：从 Pfam 等数据库下载的目标结构域 <code>.hmm</code> 文件；</li>
+<li><strong>转录组数据（可选）</strong>：若需分析时空表达模式或胁迫响应，可补充对应的 RNA-seq 表达矩阵或原始测序数据。</li>
+</ul>
+<h3 id="运行环境"><a class="header-anchor" href="#运行环境">¶</a>运行环境</h3>
+<p>本流程基于 Linux 环境运行，依赖工具已打包为容器镜像。完成 Docker 安装与 WSL/Linux 环境配置后，可直接拉取「组学大讲堂」提供的镜像运行分析脚本：<a target="_blank" rel="noopener" href="https://hub.docker.com/r/omicsclass/gene-family">omicsclass/gene-family Docker 镜像</a>。</p>
+<h2 id="基因家族成员鉴定与特征分析"><a class="header-anchor" href="#基因家族成员鉴定与特征分析">¶</a>基因家族成员鉴定与特征分析</h2>
+<h3 id="提取基因与转录本-ID-映射关系"><a class="header-anchor" href="#提取基因与转录本-ID-映射关系">¶</a>提取基因与转录本 ID 映射关系</h3>
+<p>由于真核生物中单个基因常存在多个可变剪接转录本，在成员数量统计与后续系统发育分析中，通常每个基因仅保留一个代表性转录本。首先从 GFF 注释文件中提取基因 ID 与 mRNA ID 的双向映射表：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/mRNAid_to_geneid.pl data/unzip_data/*.gff* results/step.1.get.mRNA.and.gene.ID/mRNA2geneID.txt
 perl code/script/geneid_to_mRNAid.pl data/unzip_data/*.gff* results/step.1.get.mRNA.and.gene.ID/geneID2mRNAid.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<ul>
-<li>检索结构域<br>
-这一步主要是以<code>.hmm</code>文件为基础检索该物种蛋白序列中含有该结构域的序列。输入文件包括<code>.hmm</code>文件和蛋白文件，输出<code>hmmsearch</code>的检索结果。其中用于后续筛选的是<code>evalue</code>这个参数，部分文章以0.001为阈值。<code>of</code>那一列表示的是某个基因对应的这个结构域有几个。</li>
-</ul>
+<h3 id="初次结构域检索与物种特异性-HMM-构建"><a class="header-anchor" href="#初次结构域检索与物种特异性-HMM-构建">¶</a>初次结构域检索与物种特异性 HMM 构建</h3>
+<p>利用 Pfam 下载的 <code>.hmm</code> 模型在目标物种蛋白序列中进行初次结构域检索（<code>hmmsearch</code>），提取关键筛选指标 <code>E-value</code>（常规阈值可设为 <code>0.001</code>）；结果中的 <code>of</code> 列反映单个蛋白序列中匹配到该结构域的次数：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">hmmsearch <span class="token parameter variable">--domtblout</span> results/step.2.domain.search/hmm.txt <span class="token parameter variable">--cut_tc</span> data/unzip_data/*.hmm data/unzip_data/*.pep*<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>选择结构域<br>
-由于一个基因的单个转录本可能会比对到多个结构域，因此需要对比对到的结构域进行选择。默认选择的是第一个结构域。下面代码的最后一个参数是<code>hmmsearch</code>输出文件里面的<code>E-value</code>,如果需要全部的第一个结构域，将阈值设置为1即可。</li>
-</ul>
+<p>由于一条蛋白序列可能包含多个匹配片段，需按设定的 E-value 阈值提取代表性结构域序列（默认提取首个结构域；若需保留全部首位结构域，可将最后一个 E-value 阈值参数设为 <code>1</code>）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/domain_xulie.pl results/step.2.domain.search/hmm.txt data/unzip_data/*.pep* results/step.2.domain.search/domain.fa <span class="token number">1</span>.2e-28<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>多序列比对<br>
-之所以要进行多序列比对，是因为下载的<code>.hmm</code>文件是来自很多物种的这个结构域组成的隐马尔科夫模型，进行多序列比对后将该物种检索到的结构域序列进行比对，再次构建该物种该基因家族的隐马尔科夫模型，会更加准确。</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">'1\nresults/step.2.domain.search/domain.fa\n2\n1\nresults/step.2.domain.search/out.aln\nr.domain.search/out.dnd\nX\n\n\nX\n'</span> <span class="token operator">|</span>clustalw<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>重构隐马尔科夫模型</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">hmmbuild results/step.2.domain.search/new.hmm results/step.2.domain.search/out.aln<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>重新进行检索<br>
-利用构建得到的新的隐马尔科夫模型重新进行检索结构域。</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">hmmsearch <span class="token parameter variable">--domtblout</span> results/step.2.domain.search/new.out.txt <span class="token parameter variable">--cut_tc</span> results/step.2.domain.search/new.hmm data/unzip_data/*.pep*<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>筛选输出结果<br>
-对重新检索后的结果进行筛选，也是对<code>E-value</code>进行筛选。</li>
-</ul>
+<p>Pfam 通用 <code>.hmm</code> 文件基于多物种序列构建，直接用于单一物种可能存在灵敏度或特异性偏差。因此，可将初次检索提取出的本物种结构域序列经 <code>clustalw</code> 进行多序列比对，再重构该物种特异性的隐马尔可夫模型并重新检索，以提高鉴定准确度：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">echo</span> <span class="token parameter variable">-e</span> <span class="token string">'1\nresults/step.2.domain.search/domain.fa\n2\n1\nresults/step.2.domain.search/out.aln\nr.domain.search/out.dnd\nX\n\n\nX\n'</span> <span class="token operator">|</span>clustalw
+hmmbuild results/step.2.domain.search/new.hmm results/step.2.domain.search/out.aln
+hmmsearch <span class="token parameter variable">--domtblout</span> results/step.2.domain.search/new.out.txt <span class="token parameter variable">--cut_tc</span> results/step.2.domain.search/new.hmm data/unzip_data/*.pep*<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="筛选候选成员与去冗余"><a class="header-anchor" href="#筛选候选成员与去冗余">¶</a>筛选候选成员与去冗余</h3>
+<p>对二次检索结果过滤注释行并按 <code>E-value &lt; 0.001</code> 筛选候选成员：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">grep</span> <span class="token parameter variable">-v</span> <span class="token string">"^#"</span> results/step.2.domain.search/new.out.txt<span class="token operator">|</span><span class="token function">awk</span> <span class="token string">'$7&lt;0.001 {print}'</span> <span class="token operator">&gt;</span> results/step.2.domain.search/domain.new.out.selected.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>去除重复的ID<br>
-上一步筛选得到的是该种中哪些基因是潜在的目标基因家族成员，而一个基因对应了多个mRNA，因此，只需要在筛选后的每个基因中选择一个具有代表性的mRNA进行后续的分析即可。这个提取唯一ID的步骤需要手动完成（PS：手动完成也很快）。手动挑选完mRNA的ID放在第一列，另存为文件<code>uniqueID.txt</code>。</li>
-</ul>
+<p>随后结合基因与转录本映射表合并冗余转录本。此步之后需人工核查每个基因对应的转录本，手动挑选代表性 mRNA ID 置于第一列并保存为 <code>uniqueID.txt</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/select_redundant_mRNA.pl results/step.1.get.mRNA.and.gene.ID/mRNA2geneID.txt results/step.2.domain.search/domain.new.out.selected.txt results/step.2.domain.search/remove_redundant_IDlist.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="结构域二次确认与理化性质统计"><a class="header-anchor" href="#结构域二次确认与理化性质统计">¶</a>结构域二次确认与理化性质统计</h3>
+<p>根据 <code>uniqueID.txt</code> 提取候选基因的蛋白序列：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/get_fa_by_id.pl results/step.2.domain.search/uniqueID.txt data/unzip_data/*.pep* results/step.2.domain.search/pep.need.confirm.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>为排除假阳性成员，必须将提取出的蛋白序列提交至在线保守结构域数据库进行二次验证，并剔除不含目标结构域的序列（例如在 SMART 中未检出的序列可记录于 <code>gene.not.in.SMART.txt</code>，在 Pfam 中全部确认属于目标如 <code>WRKY</code> 结构域的成员记录于 <code>Pfam.results.txt</code>）：</p>
 <ul>
-<li>提取蛋白序列<br>
-在得到基因ID后需要提取蛋白序列进行后续的分析。在<a target="_blank" rel="noopener" href="http://smart.embl.de/">SMART</a>或者<a target="_blank" rel="noopener" href="http://pfam.xfam.org/search">Pfam</a>或<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/cdd/">NCBI CDD</a>确认这些基因是真真正正含有该结构域，没有的基因要剔除！在<code>SMART</code>中没有检索到结构域的基因在<code>gene.not.in.SMART.txt</code>中；在<code>Pfam</code>中全都是<code>WRKY</code>结构域，对应文件为<code>Pfam.results.txt</code>。</li>
+<li><a target="_blank" rel="noopener" href="http://smart.embl.de/">SMART</a></li>
+<li><a target="_blank" rel="noopener" href="http://pfam.xfam.org/search">Pfam Search</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/cdd/">NCBI CDD</a></li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/get_fa_by_id.pl results/step.2.domain.search/uniqueID.txt data/unzip_data/*.pep* results/step
-.2.domain.search/pep.need.confirm.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<ul>
-<li>计算蛋白质分子量等</li>
-</ul>
+<p>验证完成后，统计确认成员的蛋白质分子量、等电点等基础理化参数：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/stat_protein_fa.pl results/step.2.domain.search/pep.need.confirm.fa results/step.2.domain.search/pep.MW.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>构建进化树<br>
-选择利用软件<code>CLUSTALW</code>进行多序列比对，然后利用<code>MEGA</code>构建进化树。<code>CLUSTALW</code>输出结果转换成<code>.fasta</code>格式的方法参考@ref(pac4xiang)。</li>
-<li>Motif分析</li>
-</ul>
+<h3 id="进化树、保守基序与基因结构分析"><a class="header-anchor" href="#进化树、保守基序与基因结构分析">¶</a>进化树、保守基序与基因结构分析</h3>
+<ol>
+<li><strong>系统发育树构建</strong>：使用 <code>CLUSTALW</code> 对确认后的蛋白序列进行多序列比对，并将比对结果转换为 <code>.fasta</code> 格式后导入 <code>MEGA</code> 构建系统发育树。</li>
+<li><strong>保守基序（Motif）预测</strong>：利用 <code>MEME</code> 检索保守基序（以下参数设定最多检索 10 个 Motif，宽度范围为 6–100 aa）：</li>
+</ol>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">meme results/step.3.seq.and.tree/pep_confirmed.fa <span class="token parameter variable">-protein</span> <span class="token parameter variable">-oc</span> results/step.4.motif/ <span class="token parameter variable">-nostatus</span> <span class="token parameter variable">-time</span> <span class="token number">18000</span> <span class="token parameter variable">-maxsize</span> <span class="token number">6000000</span> <span class="token parameter variable">-mod</span> anr <span class="token parameter variable">-nmotifs</span> <span class="token number">10</span> <span class="token parameter variable">-minw</span> <span class="token number">6</span> <span class="token parameter variable">-maxw</span> <span class="token number">100</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>基因结构分析</li>
-</ul>
+<ol start="3">
+<li><strong>基因外显子-内含子结构提取</strong>：从注释文件中抽取家族成员的外显子坐标信息：</li>
+</ol>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/get_gene_exon_from_gff.pl <span class="token parameter variable">-in1</span> results/step.2.domain.search/uniqueID.txt <span class="token parameter variable">-in2</span> data/unzip_data/*.gff* <span class="token parameter variable">-out</span> results/step.5.gene.structure/gene_exon_info.gff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>基因在染色体上的定位</li>
-</ul>
+<h3 id="染色体定位、顺式作用元件与亚细胞定位"><a class="header-anchor" href="#染色体定位、顺式作用元件与亚细胞定位">¶</a>染色体定位、顺式作用元件与亚细胞定位</h3>
+<ol>
+<li><strong>染色体定位</strong>：为基因组序列建立 <code>.fai</code> 索引获取染色体长度，并提取家族成员的染色体位置信息：</li>
+</ol>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">samtools faidx data/unzip_data/*.dna*
 <span class="token function">cp</span> data/unzip_data/*.fai results/step.5.gene.structure/
 perl code/script/get_gene_weizhi.pl <span class="token parameter variable">-in1</span> results/step.2.domain.search/uniqueID.txt <span class="token parameter variable">-in2</span> data/unzip_data/*.gff* <span class="token parameter variable">-out</span> results/step.5.gene.structure/mrna_location.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>顺式作用元件分析<br>
-脚本默认的启动子长度是1500bp。将提取得到的启动子序列上传到<a target="_blank" rel="noopener" href="https://bioinformatics.psb.ugent.be/webtools/plantcare/html/">Plane CARE</a>进行分析。</li>
-</ul>
+<ol start="2">
+<li><strong>顺式作用元件预测</strong>：提取转录起始位点上游的启动子序列（脚本默认截取 1500 bp），随后上传至 <a target="_blank" rel="noopener" href="https://bioinformatics.psb.ugent.be/webtools/plantcare/html/">PlantCARE</a> 进行顺式作用元件注释：</li>
+</ol>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl code/script/get_promoter.pl data/unzip_data/*dna.top* results/step.5.gene.structure/mrna_location.txt results/step.6.cis.acting.element/promoter.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>基因家族成员的亚细胞定位分析<br>
-两个网站：<a target="_blank" rel="noopener" href="https://wolfpsort.hgc.jp/">WolfPsort</a>和<a target="_blank" rel="noopener" href="http://cello.life.nctu.edu.tw/">Cello</a>。</li>
-</ul>
-<h1 id="基因组共线性分析">基因组共线性分析</h1>
-<ul>
-<li>
-<p>从geneid2mRNAid.txt文件中每个基因挑一个转录本ID存储到allmRNAID.txt，也就是每个基因挑选一个转录本。</p>
-</li>
-<li>
-<p>创建文件夹：</p>
-</li>
-</ul>
+<ol start="3">
+<li><strong>亚细胞定位预测</strong>：可将蛋白序列提交至 <a target="_blank" rel="noopener" href="https://wolfpsort.hgc.jp/">WoLF PSORT</a> 和 <a target="_blank" rel="noopener" href="http://cello.life.nctu.edu.tw/">CELLO</a> 进行亚细胞定位预测。</li>
+</ol>
+<h2 id="基因组共线性与基因加倍分析"><a class="header-anchor" href="#基因组共线性与基因加倍分析">¶</a>基因组共线性与基因加倍分析</h2>
+<p>基因家族扩张通常受串联重复（Tandem duplication）和大片段/全基因组复制（Segmental duplication / WGD）驱动，可借助 <code>MCScanX</code> 结合 <code>Circos</code> 进行识别与圈图可视化。</p>
+<h3 id="准备全基因组代表性转录本坐标与序列"><a class="header-anchor" href="#准备全基因组代表性转录本坐标与序列">¶</a>准备全基因组代表性转录本坐标与序列</h3>
+<p>首先从 <code>geneid2mRNAid.txt</code> 中为全基因组每个基因挑选一个代表性转录本，整理为 <code>allmRNAID.txt</code>，然后建立工作目录并提取位置信息与蛋白序列：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> MCScanX
 <span class="token builtin class-name">cd</span> MCScanX
 
-<span class="token function">mkdir</span> mcscan<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>获取转录本的位置信息：</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl <span class="token punctuation">..</span>/script/get_mRNA_position.pl allmRNAID.txt <span class="token punctuation">..</span>/Arabidopsis_thaliana.TAIR10.41.gff3 AT.gff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 分别是染色体位置，转录本ID，起始位置和终止位置</span>
-<span class="token number">1</span>       Pno01G013682.t2 <span class="token number">7993891</span> <span class="token number">8000167</span>
-<span class="token number">1</span>       Pno01G011207.t1 <span class="token number">6521081</span> <span class="token number">6522022</span>
-<span class="token number">1</span>       Pno01G002381.t1 <span class="token number">15982661</span>        <span class="token number">15984634</span>
-<span class="token number">1</span>       Pno01G006728.t1 <span class="token number">32747373</span>        <span class="token number">32748586</span>
-<span class="token number">1</span>       Pno01G001298.t1 <span class="token number">134750756</span>       <span class="token number">134753812</span>
-<span class="token number">1</span>       Pno01G000565.t1 <span class="token number">11549686</span>        <span class="token number">11558266</span>
-<span class="token number">1</span>       Pno01G005598.t1 <span class="token number">23981500</span>        <span class="token number">23984173</span>
-<span class="token number">1</span>       Pno01G012140.t1 <span class="token number">707333</span>  <span class="token number">718266</span>
-<span class="token number">1</span>       Pno01G006114.t1 <span class="token number">27812391</span>        <span class="token number">27816942</span>
-<span class="token number">1</span>       Pno01G001551.t1 <span class="token number">14123991</span>        <span class="token number">14125021</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>获取挑选的转录本的蛋白序列：</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl <span class="token punctuation">..</span>/script/get_fa_by_id.pl allmRNAID.txt <span class="token punctuation">..</span>/Arabidopsis_thaliana.TAIR10.pep.all.fa pep.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>对所有蛋白进行建库：</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">makeblastdb -in pep.fa  -dbtype prot -title pep.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>blast比对：</li>
-</ul>
+<span class="token function">mkdir</span> mcscan
+perl <span class="token punctuation">..</span>/script/get_mRNA_position.pl allmRNAID.txt <span class="token punctuation">..</span>/Arabidopsis_thaliana.TAIR10.41.gff3 AT.gff<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>生成的 <code>AT.gff</code> 文件格式包含 4 列，依次为染色体编号、转录本 ID、起始位置与终止位置：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">1       Pno01G013682.t2 7993891 8000167
+1       Pno01G011207.t1 6521081 6522022
+1       Pno01G002381.t1 15982661        15984634
+1       Pno01G006728.t1 32747373        32748586
+1       Pno01G001298.t1 134750756       134753812
+1       Pno01G000565.t1 11549686        11558266
+1       Pno01G005598.t1 23981500        23984173
+1       Pno01G012140.t1 707333  718266
+1       Pno01G006114.t1 27812391        27816942
+1       Pno01G001551.t1 14123991        14125021<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>提取全基因组代表性转录本对应的蛋白序列并构建 BLAST 蛋白库：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl <span class="token punctuation">..</span>/script/get_fa_by_id.pl allmRNAID.txt <span class="token punctuation">..</span>/Arabidopsis_thaliana.TAIR10.pep.all.fa pep.fa
+makeblastdb <span class="token parameter variable">-in</span> pep.fa  <span class="token parameter variable">-dbtype</span> prot <span class="token parameter variable">-title</span> pep.fa<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="全基因组比对与-MCScanX-共线性检索"><a class="header-anchor" href="#全基因组比对与-MCScanX-共线性检索">¶</a>全基因组比对与 MCScanX 共线性检索</h3>
+<p>执行蛋白序列自比对（<code>blastall</code>），将坐标文件与比对结果放入 <code>mcscan/</code> 目录后运行 <code>MCScanX</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">blastall <span class="token parameter variable">-i</span> pep.fa <span class="token parameter variable">-d</span> pep.fa <span class="token parameter variable">-e</span> 1e-10  <span class="token parameter variable">-p</span> blastp  <span class="token parameter variable">-b</span> <span class="token number">5</span> <span class="token parameter variable">-v</span> <span class="token number">5</span> <span class="token parameter variable">-m</span> <span class="token number">8</span> <span class="token parameter variable">-o</span> mcscan/AT.blast
-<span class="token function">cp</span> AT.gff mcscan/AT.gff<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<span class="token function">cp</span> AT.gff mcscan/AT.gff
+MCScanX mcscan/AT<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>运行完成后将输出全基因组级别的共线性与重复结果文件（以下以某次分析输出目录为例，其中 <code>.collinearity</code> 记录大片段复制区块，<code>.tandem</code> 记录串联重复基因对）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">-rwxrwxrwx 1 xiang xiang  17M Dec  6 23:59 sanqi.blast
+-rwxrwxrwx 1 xiang xiang 339K Dec  7 10:48 sanqi.collinearity # 基因组的所有大片段复制
+-rwxrwxrwx 1 xiang xiang 1.7M Dec  7 10:47 sanqi.gff
+drwxrwxrwx 1 xiang xiang 4.0K Dec  7 10:48 sanqi.html
+-rwxrwxrwx 1 xiang xiang  39K Dec  7 10:48 sanqi.tandem # 基因组的所有串联重复<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><strong>结果文件解读</strong>：</p>
 <ul>
-<li>MCScanX查找共线性：</li>
+<li><strong>串联重复（<code>.tandem</code>）</strong>：每行包含一对紧邻基因；当该行中的两个基因均属于目标基因家族时，即判定为该家族的串联重复基因对：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">MCScanX mcscan/AT<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>得到的结果是整个基因组的结果：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token parameter variable">-rwxrwxrwx</span> <span class="token number">1</span> xiang xiang  17M Dec  <span class="token number">6</span> <span class="token number">23</span>:59 sanqi.blast
-<span class="token parameter variable">-rwxrwxrwx</span> <span class="token number">1</span> xiang xiang 339K Dec  <span class="token number">7</span> <span class="token number">10</span>:48 sanqi.collinearity <span class="token comment"># 基因组的所有大片段复制</span>
-<span class="token parameter variable">-rwxrwxrwx</span> <span class="token number">1</span> xiang xiang <span class="token number">1</span>.7M Dec  <span class="token number">7</span> <span class="token number">10</span>:47 sanqi.gff
-drwxrwxrwx <span class="token number">1</span> xiang xiang <span class="token number">4</span>.0K Dec  <span class="token number">7</span> <span class="token number">10</span>:48 sanqi.html
-<span class="token parameter variable">-rwxrwxrwx</span> <span class="token number">1</span> xiang xiang  39K Dec  <span class="token number">7</span> <span class="token number">10</span>:48 sanqi.tandem <span class="token comment"># 基因组的所有串联重复</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>
-<p>结果解读：</p>
-<ul>
-<li>串联重复：当一行里面的两个基因都是感兴趣的基因家族基因的时候，就是需要的串联重复基因。</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">Pno01G001040.t1,Pno01G001042.t1
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Pno01G001040.t1,Pno01G001042.t1
 Pno01G001410.t1,Pno01G001412.t1
 Pno01G001524.t1,Pno01G001525.t1
 Pno01G001558.t1,Pno01G001560.t1
 Pno01G001628.t1,Pno01G001629.t1<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li>大片段复制：当一行里面的两个基因都是感兴趣的基因家族基因的时候，就是需要的大片段复制基因。</li>
+<li><strong>大片段复制（<code>.collinearity</code>）</strong>：记录共线性区块中的同源基因对；当某一行成对出现的两个基因均属于目标家族时，即属于大片段复制事件产生的基因对：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment">############### Parameters ###############</span>
-<span class="token comment"># MATCH_SCORE: 50</span>
-<span class="token comment"># MATCH_SIZE: 5</span>
-<span class="token comment"># GAP_PENALTY: -1</span>
-<span class="token comment"># OVERLAP_WINDOW: 5</span>
-<span class="token comment"># E_VALUE: 1e-05</span>
-<span class="token comment"># MAX GAPS: 25</span>
-<span class="token comment">############### Statistics ###############</span>
-<span class="token comment"># Number of collinear genes: 10371, Percentage: 21.66</span>
-<span class="token comment"># Number of all genes: 47870</span>
-<span class="token comment">##########################################</span>
-<span class="token comment">## Alignment 0: score=269.0 e_value=4.6e-10 N=6 1&amp;1 plus</span>
-  <span class="token number">0</span>-  <span class="token number">0</span>:        Pno01G005483.t1 Pno01G005033.t2   8e-54
-  <span class="token number">0</span>-  <span class="token number">1</span>:        Pno01G005544.t1 Pno01G005040.t3  7e-159
-  <span class="token number">0</span>-  <span class="token number">2</span>:        Pno01G005828.t1 Pno01G005055.t1  2e-103
-  <span class="token number">0</span>-  <span class="token number">3</span>:        Pno01G005829.t1 Pno01G005058.t1       <span class="token number">0</span>
-  <span class="token number">0</span>-  <span class="token number">4</span>:        Pno01G005897.t1 Pno01G005088.t1  1e-164
-  <span class="token number">0</span>-  <span class="token number">5</span>:        Pno01G006072.t2 Pno01G005092.t1   1e-80
-<span class="token comment">## Alignment 1: score=362.0 e_value=2.8e-14 N=8 1&amp;1 minus</span>
-  <span class="token number">1</span>-  <span class="token number">0</span>:        Pno01G000527.t2 Pno01G004765.t1   2e-75
-  <span class="token number">1</span>-  <span class="token number">1</span>:        Pno01G000535.t1 Pno01G004763.t1       <span class="token number">0</span>
-  <span class="token number">1</span>-  <span class="token number">2</span>:        Pno01G000542.t2 Pno01G004760.t2  4e-152
-  <span class="token number">1</span>-  <span class="token number">3</span>:        Pno01G000545.t2 Pno01G004757.t1   7e-68
-  <span class="token number">1</span>-  <span class="token number">4</span>:        Pno01G000558.t1 Pno01G004741.t6   8e-20
-  <span class="token number">1</span>-  <span class="token number">5</span>:        Pno01G000568.t2 Pno01G004737.t2  4e-144
-  <span class="token number">1</span>-  <span class="token number">6</span>:        Pno01G000599.t1 Pno01G004735.t1   2e-68
-  <span class="token number">1</span>-  <span class="token number">7</span>:        Pno01G000636.t1 Pno01G004716.t1  1e-144
-<span class="token comment">## Alignment 2: score=290.0 e_value=3.9e-11 N=7 1&amp;1 minus</span>
-  <span class="token number">2</span>-  <span class="token number">0</span>:        Pno01G006165.t1 Pno01G002002.t1   1e-23
-  <span class="token number">2</span>-  <span class="token number">1</span>:        Pno01G006238.t1 Pno01G001895.t1       <span class="token number">0</span>
-  <span class="token number">2</span>-  <span class="token number">2</span>:        Pno01G006400.t1 Pno01G001832.t2   3e-87
-  <span class="token number">2</span>-  <span class="token number">3</span>:        Pno01G006416.t2 Pno01G001818.t1   3e-48
-  <span class="token number">2</span>-  <span class="token number">4</span>:        Pno01G006555.t1 Pno01G001725.t1  2e-130
-  <span class="token number">2</span>-  <span class="token number">5</span>:        Pno01G006745.t1 Pno01G001684.t1   2e-46
-  <span class="token number">2</span>-  <span class="token number">6</span>:        Pno01G006864.t1 Pno01G001662.t1       <span class="token number">0</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-</li>
-<li>
-<p>找打目标基因家族中存在串联重复的基因：</p>
-</li>
-</ul>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">############### Parameters ###############
+# MATCH_SCORE: 50
+# MATCH_SIZE: 5
+# GAP_PENALTY: -1
+# OVERLAP_WINDOW: 5
+# E_VALUE: 1e-05
+# MAX GAPS: 25
+############### Statistics ###############
+# Number of collinear genes: 10371, Percentage: 21.66
+# Number of all genes: 47870
+##########################################
+## Alignment 0: score=269.0 e_value=4.6e-10 N=6 1&amp;1 plus
+  0-  0:        Pno01G005483.t1 Pno01G005033.t2   8e-54
+  0-  1:        Pno01G005544.t1 Pno01G005040.t3  7e-159
+  0-  2:        Pno01G005828.t1 Pno01G005055.t1  2e-103
+  0-  3:        Pno01G005829.t1 Pno01G005058.t1       0
+  0-  4:        Pno01G005897.t1 Pno01G005088.t1  1e-164
+  0-  5:        Pno01G006072.t2 Pno01G005092.t1   1e-80
+## Alignment 1: score=362.0 e_value=2.8e-14 N=8 1&amp;1 minus
+  1-  0:        Pno01G000527.t2 Pno01G004765.t1   2e-75
+  1-  1:        Pno01G000535.t1 Pno01G004763.t1       0
+  1-  2:        Pno01G000542.t2 Pno01G004760.t2  4e-152
+  1-  3:        Pno01G000545.t2 Pno01G004757.t1   7e-68
+  1-  4:        Pno01G000558.t1 Pno01G004741.t6   8e-20
+  1-  5:        Pno01G000568.t2 Pno01G004737.t2  4e-144
+  1-  6:        Pno01G000599.t1 Pno01G004735.t1   2e-68
+  1-  7:        Pno01G000636.t1 Pno01G004716.t1  1e-144
+## Alignment 2: score=290.0 e_value=3.9e-11 N=7 1&amp;1 minus
+  2-  0:        Pno01G006165.t1 Pno01G002002.t1   1e-23
+  2-  1:        Pno01G006238.t1 Pno01G001895.t1       0
+  2-  2:        Pno01G006400.t1 Pno01G001832.t2   3e-87
+  2-  3:        Pno01G006416.t2 Pno01G001818.t1   3e-48
+  2-  4:        Pno01G006555.t1 Pno01G001725.t1  2e-130
+  2-  5:        Pno01G006745.t1 Pno01G001684.t1   2e-46
+  2-  6:        Pno01G006864.t1 Pno01G001662.t1       0<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="筛选目标基因家族的共线性与串联重复基因对"><a class="header-anchor" href="#筛选目标基因家族的共线性与串联重复基因对">¶</a>筛选目标基因家族的共线性与串联重复基因对</h3>
+<p>使用 <code>MCScanX</code> 下游脚本及辅助脚本分别提取目标基因家族（示例为 <code>WRKY</code>）内部的共线性基因对与串联重复基因：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">perl /biosoft/MCScanX/MCScanX/downstream_analyses/detect_collinearity_within_gene_families.pl <span class="token parameter variable">-i</span> WRKY_family.txt <span class="token parameter variable">-d</span> mcscan/AT.collinearity <span class="token parameter variable">-o</span> WRKY.collinear.pairs
 
 perl <span class="token punctuation">..</span>/script/get_tandem_gene.pl <span class="token parameter variable">-id</span> gene_list.txt <span class="token parameter variable">-tandem</span> mcscan/AT.tandem <span class="token parameter variable">-od</span> ./ <span class="token parameter variable">-name</span> WRKY<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>基因加倍绘图：</li>
-</ul>
+<h3 id="Circos-圈图可视化与-JCVI-拓展"><a class="header-anchor" href="#Circos-圈图可视化与-JCVI-拓展">¶</a>Circos 圈图可视化与 JCVI 拓展</h3>
+<p>整理共线性连线与染色体信息后，调用 <code>Circos</code> 绘制基因加倍圈图：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> circos
 <span class="token builtin class-name">cd</span> circos
 
@@ -427,130 +394,127 @@ perl <span class="token punctuation">..</span>/script/colline_v3.pl <span class=
 <span class="token builtin class-name">cd</span> data
 
 circos <span class="token parameter variable">-conf</span> config3.txt <span class="token parameter variable">-outputdir</span> ./ <span class="token parameter variable">-outputfile</span> WRKY<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>配置文件：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">chromosomes_units</span><span class="token operator">=</span><span class="token number">1000000</span>    <span class="token comment">#刻度单位Mb</span>
-<span class="token assign-left variable">karyotype</span><span class="token operator">=</span>./chr.info  <span class="token comment">#染色体信息配置文件</span>
-<span class="token assign-left variable">show_tick_labels</span><span class="token operator">=</span>yes
-<span class="token assign-left variable">show_ticks</span><span class="token operator">=</span>yes
-<span class="token assign-left variable">spacing</span><span class="token operator">=</span>10u
-<span class="token operator">&lt;</span>ticks<span class="token operator">&gt;</span>  <span class="token comment">#设置染色体刻度</span>
-    <span class="token assign-left variable">color</span><span class="token operator">=</span>black
-    <span class="token assign-left variable">format</span><span class="token operator">=</span>%d
-    <span class="token assign-left variable">multiplier</span><span class="token operator">=</span>1e-6
-    <span class="token assign-left variable">radius</span><span class="token operator">=</span>1r
-    <span class="token assign-left variable">thickness</span><span class="token operator">=</span>2p
-    <span class="token operator">&lt;</span>tick<span class="token operator">&gt;</span>
-        <span class="token assign-left variable">size</span><span class="token operator">=</span>10p
-        <span class="token assign-left variable">spacing</span><span class="token operator">=</span>5u
-    <span class="token operator">&lt;</span>/tick<span class="token operator">&gt;</span>
-    <span class="token operator">&lt;</span>tick<span class="token operator">&gt;</span>
-        <span class="token assign-left variable">color</span><span class="token operator">=</span>black
-        <span class="token assign-left variable">format</span><span class="token operator">=</span>%d
-        <span class="token assign-left variable">label_offset</span><span class="token operator">=</span>10p
-        <span class="token assign-left variable">label_size</span><span class="token operator">=</span>25p
-        <span class="token assign-left variable">show_label</span><span class="token operator">=</span>yes
-        <span class="token assign-left variable">size</span><span class="token operator">=</span>15p
-        <span class="token assign-left variable">spacing</span><span class="token operator">=</span>25u
-        <span class="token assign-left variable">thickness</span><span class="token operator">=</span>4p
-    <span class="token operator">&lt;</span>/tick<span class="token operator">&gt;</span>
-<span class="token operator">&lt;</span>/ticks<span class="token operator">&gt;</span>
+<p>其中 <code>config3.txt</code> 配置示例如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">chromosomes_units=1000000    #刻度单位Mb
+karyotype=./chr.info  #染色体信息配置文件
+show_tick_labels=yes
+show_ticks=yes
+spacing=10u
+&lt;ticks&gt;  #设置染色体刻度
+    color=black
+    format=%d
+    multiplier=1e-6
+    radius=1r
+    thickness=2p
+    &lt;tick&gt;
+        size=10p
+        spacing=5u
+    &lt;/tick&gt;
+    &lt;tick&gt;
+        color=black
+        format=%d
+        label_offset=10p
+        label_size=25p
+        show_label=yes
+        size=15p
+        spacing=25u
+        thickness=4p
+    &lt;/tick&gt;
+&lt;/ticks&gt;
 
-<span class="token operator">&lt;</span>ideogram<span class="token operator">&gt;</span> <span class="token comment">#染色体绘制设置</span>
-    <span class="token assign-left variable">fill</span><span class="token operator">=</span>yes   <span class="token comment">#是否填充颜色</span>
-    <span class="token assign-left variable">label_font</span><span class="token operator">=</span>default
-    <span class="token assign-left variable">label_parallel</span><span class="token operator">=</span>yes
-    <span class="token assign-left variable">label_radius</span><span class="token operator">=</span>dims<span class="token punctuation">(</span>image,radius<span class="token punctuation">)</span>-60p
-    <span class="token assign-left variable">label_size</span><span class="token operator">=</span><span class="token number">45</span>
-    <span class="token assign-left variable">radius</span><span class="token operator">=</span><span class="token number">0</span>.8r  <span class="token comment">#设置半径，以免基因名称过长超出显示范围</span>
-    <span class="token assign-left variable">show_label</span><span class="token operator">=</span>yes
-    <span class="token operator">&lt;</span>spacing<span class="token operator">&gt;</span>
-        <span class="token assign-left variable">default</span><span class="token operator">=</span><span class="token number">0</span>.005r
-    <span class="token operator">&lt;</span>/spacing<span class="token operator">&gt;</span>
-    <span class="token assign-left variable">stroke_color</span><span class="token operator">=</span>dgrey
-    <span class="token assign-left variable">stroke_thickness</span><span class="token operator">=</span>2p
-    <span class="token assign-left variable">thickness</span><span class="token operator">=</span><span class="token number">0</span>.03r
-<span class="token operator">&lt;</span>/ideogram<span class="token operator">&gt;</span>
+&lt;ideogram&gt; #染色体绘制设置
+    fill=yes   #是否填充颜色
+    label_font=default
+    label_parallel=yes
+    label_radius=dims(image,radius)-60p
+    label_size=45
+    radius=0.8r  #设置半径，以免基因名称过长超出显示范围
+    show_label=yes
+    &lt;spacing&gt;
+        default=0.005r
+    &lt;/spacing&gt;
+    stroke_color=dgrey
+    stroke_thickness=2p
+    thickness=0.03r
+&lt;/ideogram&gt;
 
-<span class="token operator">&lt;</span>links<span class="token operator">&gt;</span>  <span class="token comment">#设置连线</span>
-    <span class="token assign-left variable">bezier_radius</span><span class="token operator">=</span>0r
-    <span class="token assign-left variable">bezier_radius_purity</span><span class="token operator">=</span><span class="token number">0.75</span>
-    <span class="token assign-left variable">color</span><span class="token operator">=</span>black
-    <span class="token assign-left variable">crest</span><span class="token operator">=</span><span class="token number">0.5</span>
-    <span class="token operator">&lt;</span>link<span class="token operator">&gt;</span>  <span class="token comment">#基因家族共线性</span>
-        <span class="token assign-left variable">bezier_radius</span><span class="token operator">=</span>0r
-        <span class="token assign-left variable">bezier_radius_purity</span><span class="token operator">=</span><span class="token number">0.75</span>
-        <span class="token assign-left variable">color</span><span class="token operator">=</span>set2-8-qual-1
-        <span class="token assign-left variable">crest</span><span class="token operator">=</span><span class="token number">0.5</span>
-        <span class="token assign-left variable">file</span><span class="token operator">=</span>./nlr.link.txt    <span class="token comment">#输入文件</span>
-        <span class="token assign-left variable">radius</span><span class="token operator">=</span><span class="token number">0</span>.98r
-        <span class="token operator">&lt;</span>rules<span class="token operator">&gt;</span>
-            <span class="token operator">&lt;</span>rule<span class="token operator">&gt;</span>
-                <span class="token assign-left variable">color</span><span class="token operator">=</span>red
-                <span class="token assign-left variable">condition</span><span class="token operator">=</span>var<span class="token punctuation">(</span>intrachr<span class="token punctuation">)</span>
-            <span class="token operator">&lt;</span>/rule<span class="token operator">&gt;</span>
-            <span class="token operator">&lt;</span>rule<span class="token operator">&gt;</span>
-                <span class="token assign-left variable">color</span><span class="token operator">=</span>red
-                <span class="token assign-left variable">condition</span><span class="token operator">=</span>var<span class="token punctuation">(</span>interchr<span class="token punctuation">)</span>
-            <span class="token operator">&lt;</span>/rule<span class="token operator">&gt;</span>
-        <span class="token operator">&lt;</span>/rules<span class="token operator">&gt;</span>
-        <span class="token assign-left variable">thickness</span><span class="token operator">=</span><span class="token number">8</span>
-        <span class="token assign-left variable">z</span><span class="token operator">=</span><span class="token number">20</span>   <span class="token comment">#层数</span>
-    <span class="token operator">&lt;</span>/link<span class="token operator">&gt;</span>
-    <span class="token operator">&lt;</span>link<span class="token operator">&gt;</span>  <span class="token comment">#全基因组共线性</span>
-        <span class="token assign-left variable">bezier_radius</span><span class="token operator">=</span>0r
-        <span class="token assign-left variable">bezier_radius_purity</span><span class="token operator">=</span><span class="token number">0.75</span>
-        <span class="token assign-left variable">color</span><span class="token operator">=</span><span class="token number">230,230</span>,230,0.2
-        <span class="token assign-left variable">crest</span><span class="token operator">=</span><span class="token number">0.5</span>
-        <span class="token assign-left variable">ribbon</span><span class="token operator">=</span>yes
-        <span class="token assign-left variable">file</span><span class="token operator">=</span>./genome.blocklink.txt   <span class="token comment">#输入文件</span>
-        <span class="token assign-left variable">radius</span><span class="token operator">=</span><span class="token number">0</span>.98r
-        <span class="token assign-left variable">thickness</span><span class="token operator">=</span><span class="token number">1</span>
-        <span class="token assign-left variable">z</span><span class="token operator">=</span><span class="token number">15</span>
-    <span class="token operator">&lt;</span>/link<span class="token operator">&gt;</span>
-    <span class="token assign-left variable">radius</span><span class="token operator">=</span><span class="token number">0</span>.40r
-    <span class="token assign-left variable">thickness</span><span class="token operator">=</span><span class="token number">1</span>
-<span class="token operator">&lt;</span>/links<span class="token operator">&gt;</span>
-<span class="token operator">&lt;</span>plots<span class="token operator">&gt;</span>
-    <span class="token operator">&lt;</span>plot<span class="token operator">&gt;</span>
-       <span class="token assign-left variable">color</span><span class="token operator">=</span>black
-	   <span class="token assign-left variable">label_snuggle</span><span class="token operator">=</span>yes  <span class="token comment">#如多个文本文字距离过近，避免重叠  参考：https://www.omicsclass.com/article/678</span>
-        <span class="token assign-left variable">file</span><span class="token operator">=</span>./nlr.text.txt  <span class="token comment">#输入文件</span>
-        <span class="token assign-left variable">label_font</span><span class="token operator">=</span>condensed
-        <span class="token assign-left variable">label_size</span><span class="token operator">=</span>24p
-        <span class="token assign-left variable">link_color</span><span class="token operator">=</span>red
-		<span class="token assign-left variable">link_dims</span><span class="token operator">=</span>10p,10p,50p,20p,10p
-        <span class="token assign-left variable">link_thickness</span><span class="token operator">=</span>2p
-        <span class="token assign-left variable">r0</span><span class="token operator">=</span>1r
-        <span class="token assign-left variable">r1</span><span class="token operator">=</span>1r+500p
-        <span class="token assign-left variable">rpadding</span><span class="token operator">=</span>0p
-        <span class="token assign-left variable">padding</span><span class="token operator">=</span>0p
-        <span class="token assign-left variable">show_links</span><span class="token operator">=</span>yes
-        <span class="token assign-left variable">type</span><span class="token operator">=</span>text
-    <span class="token operator">&lt;</span>/plot<span class="token operator">&gt;</span>
-    <span class="token assign-left variable">type</span><span class="token operator">=</span>histogram
-<span class="token operator">&lt;</span>/plots<span class="token operator">&gt;</span>
+&lt;links&gt;  #设置连线
+    bezier_radius=0r
+    bezier_radius_purity=0.75
+    color=black
+    crest=0.5
+    &lt;link&gt;  #基因家族共线性
+        bezier_radius=0r
+        bezier_radius_purity=0.75
+        color=set2-8-qual-1
+        crest=0.5
+        file=./nlr.link.txt    #输入文件
+        radius=0.98r
+        &lt;rules&gt;
+            &lt;rule&gt;
+                color=red
+                condition=var(intrachr)
+            &lt;/rule&gt;
+            &lt;rule&gt;
+                color=red
+                condition=var(interchr)
+            &lt;/rule&gt;
+        &lt;/rules&gt;
+        thickness=8
+        z=20   #层数
+    &lt;/link&gt;
+    &lt;link&gt;  #全基因组共线性
+        bezier_radius=0r
+        bezier_radius_purity=0.75
+        color=230,230,230,0.2
+        crest=0.5
+        ribbon=yes
+        file=./genome.blocklink.txt   #输入文件
+        radius=0.98r
+        thickness=1
+        z=15
+    &lt;/link&gt;
+    radius=0.40r
+    thickness=1
+&lt;/links&gt;
+&lt;plots&gt;
+    &lt;plot&gt;
+       color=black
+	   label_snuggle=yes  #如多个文本文字距离过近，避免重叠  参考：https://www.omicsclass.com/article/678
+        file=./nlr.text.txt  #输入文件
+        label_font=condensed
+        label_size=24p
+        link_color=red
+		link_dims=10p,10p,50p,20p,10p
+        link_thickness=2p
+        r0=1r
+        r1=1r+500p
+        rpadding=0p
+        padding=0p
+        show_links=yes
+        type=text
+    &lt;/plot&gt;
+    type=histogram
+&lt;/plots&gt;
 
 
-<span class="token operator">&lt;</span>colors<span class="token operator">&gt;</span>
-<span class="token operator">&lt;&lt;</span>include etc/colors.conf<span class="token operator">&gt;&gt;</span>
-<span class="token operator">&lt;&lt;</span>include etc/brewer.conf<span class="token operator">&gt;&gt;</span>
-<span class="token comment">#&lt;&lt;include etc/colors_fonts_patterns.conf&gt;&gt;</span>
-<span class="token comment">#&lt;&lt;include colors.ucsc.conf&gt;&gt;</span>
-<span class="token comment">#&lt;&lt;include colors.hsv.conf&gt;&gt;</span>
-<span class="token operator">&lt;</span>/colors<span class="token operator">&gt;</span>
+&lt;colors&gt;
+&lt;&lt;include etc/colors.conf&gt;&gt;
+&lt;&lt;include etc/brewer.conf&gt;&gt;
+#&lt;&lt;include etc/colors_fonts_patterns.conf&gt;&gt;
+#&lt;&lt;include colors.ucsc.conf&gt;&gt;
+#&lt;&lt;include colors.hsv.conf&gt;&gt;
+&lt;/colors&gt;
 
-<span class="token operator">&lt;</span>fonts<span class="token operator">&gt;</span>
-<span class="token operator">&lt;&lt;</span>include etc/fonts.conf<span class="token operator">&gt;&gt;</span>
-<span class="token operator">&lt;</span>/fonts<span class="token operator">&gt;</span>
+&lt;fonts&gt;
+&lt;&lt;include etc/fonts.conf&gt;&gt;
+&lt;/fonts&gt;
 
-<span class="token operator">&lt;</span>image<span class="token operator">&gt;</span>
-<span class="token operator">&lt;&lt;</span>include etc/image.conf<span class="token operator">&gt;&gt;</span>
-<span class="token operator">&lt;</span>/image<span class="token operator">&gt;</span>
-<span class="token operator">&lt;&lt;</span>include etc/housekeeping.conf<span class="token operator">&gt;&gt;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>软件JCVI：<a target="_blank" rel="noopener" href="https://github.com/lixiang117423/jcvi">https://github.com/lixiang117423/jcvi</a></p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+&lt;image&gt;
+&lt;&lt;include etc/image.conf&gt;&gt;
+&lt;/image&gt;
+&lt;&lt;include etc/housekeeping.conf&gt;&gt;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>除 <code>Circos</code> 外，也可使用 <code>JCVI</code> 进行跨物种或基因组局部共线性分析与可视化：<a target="_blank" rel="noopener" href="https://github.com/lixiang117423/jcvi">jcvi GitHub 仓库</a>。</p>
 
     </div>
 
@@ -576,14 +540,14 @@ circos <span class="token parameter variable">-conf</span> config3.txt <span cla
       
       <a class="hig-nav-card" href="/article/corandreggre/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">相关性分析和回归分析</span>
+        <span class="hig-nav-card-title">科研统计基础速查：方法选择、假设检验与相关回归核心概念</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/bioinfdatabase/">
+      <a class="hig-nav-card is-next" href="/article/ggmotif/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">生物信息学数据库</span>
+        <span class="hig-nav-card-title">ggmotif 的使用：MEME 基序结果提取与可视化</span>
       </a>
       
     </nav>
@@ -593,7 +557,7 @@ circos <span class="token parameter variable">-conf</span> config3.txt <span cla
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E5%88%86%E6%9E%90%E6%80%9D%E8%B7%AF%E5%8F%8A%E6%96%87%E7%AB%A0%E6%92%B0%E5%86%99%E6%80%9D%E8%B7%AF"><span class="toc-text">基因家族分析思路及文章撰写思路</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%87%86%E5%A4%87"><span class="toc-text">软件准备</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E8%BF%87%E7%A8%8B"><span class="toc-text">分析过程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E7%BA%BF%E6%80%A7%E5%88%86%E6%9E%90"><span class="toc-text">基因组共线性分析</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%80%9D%E8%B7%AF%E4%B8%8E%E5%8F%82%E8%80%83%E8%B5%84%E6%BA%90"><span class="toc-text">分析思路与参考资源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8E%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87"><span class="toc-text">数据与环境准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%80%E9%9C%80%E5%9F%BA%E7%A1%80%E6%95%B0%E6%8D%AE"><span class="toc-text">所需基础数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">运行环境</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E6%88%90%E5%91%98%E9%89%B4%E5%AE%9A%E4%B8%8E%E7%89%B9%E5%BE%81%E5%88%86%E6%9E%90"><span class="toc-text">基因家族成员鉴定与特征分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E4%B8%8E%E8%BD%AC%E5%BD%95%E6%9C%AC-ID-%E6%98%A0%E5%B0%84%E5%85%B3%E7%B3%BB"><span class="toc-text">提取基因与转录本 ID 映射关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E6%AC%A1%E7%BB%93%E6%9E%84%E5%9F%9F%E6%A3%80%E7%B4%A2%E4%B8%8E%E7%89%A9%E7%A7%8D%E7%89%B9%E5%BC%82%E6%80%A7-HMM-%E6%9E%84%E5%BB%BA"><span class="toc-text">初次结构域检索与物种特异性 HMM 构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AD%9B%E9%80%89%E5%80%99%E9%80%89%E6%88%90%E5%91%98%E4%B8%8E%E5%8E%BB%E5%86%97%E4%BD%99"><span class="toc-text">筛选候选成员与去冗余</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%9F%9F%E4%BA%8C%E6%AC%A1%E7%A1%AE%E8%AE%A4%E4%B8%8E%E7%90%86%E5%8C%96%E6%80%A7%E8%B4%A8%E7%BB%9F%E8%AE%A1"><span class="toc-text">结构域二次确认与理化性质统计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E3%80%81%E4%BF%9D%E5%AE%88%E5%9F%BA%E5%BA%8F%E4%B8%8E%E5%9F%BA%E5%9B%A0%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-text">进化树、保守基序与基因结构分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%93%E8%89%B2%E4%BD%93%E5%AE%9A%E4%BD%8D%E3%80%81%E9%A1%BA%E5%BC%8F%E4%BD%9C%E7%94%A8%E5%85%83%E4%BB%B6%E4%B8%8E%E4%BA%9A%E7%BB%86%E8%83%9E%E5%AE%9A%E4%BD%8D"><span class="toc-text">染色体定位、顺式作用元件与亚细胞定位</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B1%E7%BA%BF%E6%80%A7%E4%B8%8E%E5%9F%BA%E5%9B%A0%E5%8A%A0%E5%80%8D%E5%88%86%E6%9E%90"><span class="toc-text">基因组共线性与基因加倍分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E4%BB%A3%E8%A1%A8%E6%80%A7%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%9D%90%E6%A0%87%E4%B8%8E%E5%BA%8F%E5%88%97"><span class="toc-text">准备全基因组代表性转录本坐标与序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%AF%94%E5%AF%B9%E4%B8%8E-MCScanX-%E5%85%B1%E7%BA%BF%E6%80%A7%E6%A3%80%E7%B4%A2"><span class="toc-text">全基因组比对与 MCScanX 共线性检索</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AD%9B%E9%80%89%E7%9B%AE%E6%A0%87%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E7%9A%84%E5%85%B1%E7%BA%BF%E6%80%A7%E4%B8%8E%E4%B8%B2%E8%81%94%E9%87%8D%E5%A4%8D%E5%9F%BA%E5%9B%A0%E5%AF%B9"><span class="toc-text">筛选目标基因家族的共线性与串联重复基因对</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Circos-%E5%9C%88%E5%9B%BE%E5%8F%AF%E8%A7%86%E5%8C%96%E4%B8%8E-JCVI-%E6%8B%93%E5%B1%95"><span class="toc-text">Circos 圈图可视化与 JCVI 拓展</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -651,7 +615,7 @@ circos <span class="token parameter variable">-conf</span> config3.txt <span cla
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

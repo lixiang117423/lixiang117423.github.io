@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>ggprism学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="这个包简直就是完美啊！！！">
+  <title>ggprism 学习笔记：绘制 GraphPad Prism 风格剂量反应曲线 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文记录基于 ggprism、ggplot2 与 ggnewscale 绘制 GraphPad Prism 风格剂量反应曲线的完整流程，涵盖数据宽转长整理、nls 非线性拟合、双色标映射及对数次刻度坐标轴定制。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">ggprism学习笔记</h1>
+    <h1 class="hig-article-title">ggprism 学习笔记：绘制 GraphPad Prism 风格剂量反应曲线</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        16 字
+        553 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,185 +200,202 @@
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggprism/">#ggprism</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E5%8C%85%E4%B8%8E%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%95%B4%E7%90%86"><span class="toc-text">依赖包与输入数据整理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%AD%A5%E7%BB%98%E5%88%B6%E4%B8%8E%E6%A0%B7%E5%BC%8F%E5%AE%9A%E5%88%B6"><span class="toc-text">分步绘制与样式定制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E7%BB%98%E5%9B%BE%E4%BB%A3%E7%A0%81"><span class="toc-text">完整绘图代码</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>这个包简直就是完美啊！！！<span id="more"></span></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># for the graph
-library(ggplot2)
-library(ggprism)
-library(ggnewscale)
+      <p><code>ggprism</code> 为 <code>ggplot2</code> 提供了与 GraphPad Prism 一致的主题、配色方案、散点形状以及坐标轴引导样式（如错位坐标轴与次刻度线）。本文以两组激动剂（agonist）剂量反应实验数据为例，演示如何结合 <code>nls</code> 非线性拟合与 <code>ggnewscale</code> 双色标控制，逐步构建出版级 Prism 风格曲线图。</p>
+<h2 id="依赖包与输入数据整理"><a class="header-anchor" href="#依赖包与输入数据整理">¶</a>依赖包与输入数据整理</h2>
+<p>绘图阶段依赖 <code>ggplot2</code>、<code>ggprism</code> 以及用于在同一图层体系内重置颜色标度的 <code>ggnewscale</code>；数据预处理依赖 <code>dplyr</code> 与 <code>tidyr</code>。示例构造了一组包含 11 个激动剂浓度梯度（<code>1e-10</code> 至 <code>3e-4</code> M）的宽表，其中 <code>ctr1</code>–<code>ctr3</code> 与 <code>trt1</code>–<code>trt3</code> 分别代表无抑制剂与有抑制剂处理的 3 个生物学重复。通过 <code>log10()</code> 转换浓度、<code>pivot_longer()</code> 将重复列拆分为 <code>treatment</code> 与 <code>rep</code> 两列，并过滤缺失响应值（<code>NA</code>）后，即可得到适用于 <code>ggplot2</code> 映射的长格式数据框 <code>df</code>。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># for the graph</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggprism<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggnewscale<span class="token punctuation">)</span>
 
-# just for manipulating the data.frame
-library(dplyr)
-#&gt; 
-#&gt; Attaching package: 'dplyr'
-#&gt; The following objects are masked from 'package:stats':
-#&gt; 
-#&gt;     filter, lag
-#&gt; The following objects are masked from 'package:base':
-#&gt; 
-#&gt;     intersect, setdiff, setequal, union
-library(tidyr)
+<span class="token comment"># just for manipulating the data.frame</span>
+library<span class="token punctuation">(</span>dplyr<span class="token punctuation">)</span>
+<span class="token comment">#&gt; </span>
+<span class="token comment">#&gt; Attaching package: 'dplyr'</span>
+<span class="token comment">#&gt; The following objects are masked from 'package:stats':</span>
+<span class="token comment">#&gt; </span>
+<span class="token comment">#&gt;     filter, lag</span>
+<span class="token comment">#&gt; </span>
+<span class="token comment">#&gt; Attaching package: 'dplyr'</span>
+<span class="token comment">#&gt; The following objects are masked from 'package:base':</span>
+<span class="token comment">#&gt; </span>
+<span class="token comment">#&gt;     intersect, setdiff, setequal, union</span>
+library<span class="token punctuation">(</span>tidyr<span class="token punctuation">)</span>
 
-# construct the data.frame, log10 transform the agonist concentration
-# convert the data.frame to long format, then remove any rows with NA
-df &lt;- data.frame(
-        agonist = c(1e-10, 1e-8, 3e-8, 1e-7, 3e-7, 1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4),
-        ctr1 = c(0, 11, 125, 190, 258, 322, 354, 348, NA, 412, NA),
-        ctr2 = c(3, 33, 141, 218, 289, 353, 359, 298, NA, 378, NA),
-        ctr3 = c(2, 25, 160, 196, 345, 328, 369, 372, NA, 399, NA),
-        trt1 = c(3, NA, 11, 52, 80, 171, 289, 272, 359, 352, 389),
-        trt2 = c(5, NA, 25, 55, 77, 195, 230, 333, 306, 320, 338), 
-        trt3 = c(4, NA, 28, 61, 44, 246, 243, 310, 297, 365, NA)
-) %&gt;% 
-        mutate(log.agonist = log10(agonist)) %&gt;% 
-        pivot_longer(
-                c(-agonist, -log.agonist), 
-                names_pattern = "(.{3})([0-9])", 
-                names_to = c("treatment", "rep"),
-                values_to = "response"
-        ) %&gt;% 
-        filter(!is.na(response))
+<span class="token comment"># construct the data.frame, log10 transform the agonist concentration</span>
+<span class="token comment"># convert the data.frame to long format, then remove any rows with NA</span>
+df <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>
+        agonist <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">1e-10</span><span class="token punctuation">,</span> <span class="token number">1e-8</span><span class="token punctuation">,</span> <span class="token number">3e-8</span><span class="token punctuation">,</span> <span class="token number">1e-7</span><span class="token punctuation">,</span> <span class="token number">3e-7</span><span class="token punctuation">,</span> <span class="token number">1e-6</span><span class="token punctuation">,</span> <span class="token number">3e-6</span><span class="token punctuation">,</span> <span class="token number">1e-5</span><span class="token punctuation">,</span> <span class="token number">3e-5</span><span class="token punctuation">,</span> <span class="token number">1e-4</span><span class="token punctuation">,</span> <span class="token number">3e-4</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        ctr1 <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">125</span><span class="token punctuation">,</span> <span class="token number">190</span><span class="token punctuation">,</span> <span class="token number">258</span><span class="token punctuation">,</span> <span class="token number">322</span><span class="token punctuation">,</span> <span class="token number">354</span><span class="token punctuation">,</span> <span class="token number">348</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">,</span> <span class="token number">412</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        ctr2 <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> <span class="token number">141</span><span class="token punctuation">,</span> <span class="token number">218</span><span class="token punctuation">,</span> <span class="token number">289</span><span class="token punctuation">,</span> <span class="token number">353</span><span class="token punctuation">,</span> <span class="token number">359</span><span class="token punctuation">,</span> <span class="token number">298</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">,</span> <span class="token number">378</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        ctr3 <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">25</span><span class="token punctuation">,</span> <span class="token number">160</span><span class="token punctuation">,</span> <span class="token number">196</span><span class="token punctuation">,</span> <span class="token number">345</span><span class="token punctuation">,</span> <span class="token number">328</span><span class="token punctuation">,</span> <span class="token number">369</span><span class="token punctuation">,</span> <span class="token number">372</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">,</span> <span class="token number">399</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        trt1 <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">,</span> <span class="token number">52</span><span class="token punctuation">,</span> <span class="token number">80</span><span class="token punctuation">,</span> <span class="token number">171</span><span class="token punctuation">,</span> <span class="token number">289</span><span class="token punctuation">,</span> <span class="token number">272</span><span class="token punctuation">,</span> <span class="token number">359</span><span class="token punctuation">,</span> <span class="token number">352</span><span class="token punctuation">,</span> <span class="token number">389</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        trt2 <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">,</span> <span class="token number">25</span><span class="token punctuation">,</span> <span class="token number">55</span><span class="token punctuation">,</span> <span class="token number">77</span><span class="token punctuation">,</span> <span class="token number">195</span><span class="token punctuation">,</span> <span class="token number">230</span><span class="token punctuation">,</span> <span class="token number">333</span><span class="token punctuation">,</span> <span class="token number">306</span><span class="token punctuation">,</span> <span class="token number">320</span><span class="token punctuation">,</span> <span class="token number">338</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+        trt3 <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">,</span> <span class="token number">28</span><span class="token punctuation">,</span> <span class="token number">61</span><span class="token punctuation">,</span> <span class="token number">44</span><span class="token punctuation">,</span> <span class="token number">246</span><span class="token punctuation">,</span> <span class="token number">243</span><span class="token punctuation">,</span> <span class="token number">310</span><span class="token punctuation">,</span> <span class="token number">297</span><span class="token punctuation">,</span> <span class="token number">365</span><span class="token punctuation">,</span> <span class="token keyword">NA</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+        mutate<span class="token punctuation">(</span>log.agonist <span class="token operator">=</span> log10<span class="token punctuation">(</span>agonist<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+        pivot_longer<span class="token punctuation">(</span>
+                c<span class="token punctuation">(</span><span class="token operator">-</span>agonist<span class="token punctuation">,</span> <span class="token operator">-</span>log.agonist<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                names_pattern <span class="token operator">=</span> <span class="token string">"(.{3})([0-9])"</span><span class="token punctuation">,</span> 
+                names_to <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"treatment"</span><span class="token punctuation">,</span> <span class="token string">"rep"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                values_to <span class="token operator">=</span> <span class="token string">"response"</span>
+        <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+        filter<span class="token punctuation">(</span><span class="token operator">!</span>is.na<span class="token punctuation">(</span>response<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-head(df)
-#&gt; # A tibble: 6 x 5
-#&gt;        agonist log.agonist treatment rep   response
-#&gt;          &lt;dbl&gt;       &lt;dbl&gt; &lt;chr&gt;     &lt;chr&gt;    &lt;dbl&gt;
-#&gt; 1 0.0000000001         -10 ctr       1            0
-#&gt; 2 0.0000000001         -10 ctr       2            3
-#&gt; 3 0.0000000001         -10 ctr       3            2
-#&gt; 4 0.0000000001         -10 trt       1            3
-#&gt; 5 0.0000000001         -10 trt       2            5
-#&gt; 6 0.0000000001         -10 trt       3            4
+head<span class="token punctuation">(</span>df<span class="token punctuation">)</span>
+<span class="token comment">#&gt; # A tibble: 6 x 5</span>
+<span class="token comment">#&gt;        agonist log.agonist treatment rep   response</span>
+<span class="token comment">#&gt;          &lt;dbl&gt;       &lt;dbl&gt; &lt;chr&gt;     &lt;chr&gt;    &lt;dbl&gt;</span>
+<span class="token comment">#&gt; 1 0.0000000001         -10 ctr       1            0</span>
+<span class="token comment">#&gt; 2 0.0000000001         -10 ctr       2            3</span>
+<span class="token comment">#&gt; 3 0.0000000001         -10 ctr       3            2</span>
+<span class="token comment">#&gt; 4 0.0000000001         -10 trt       1            3</span>
+<span class="token comment">#&gt; 5 0.0000000001         -10 trt       2            5</span>
+<span class="token comment">#&gt; 6 0.0000000001         -10 trt       3            4</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="分步绘制与样式定制"><a class="header-anchor" href="#分步绘制与样式定制">¶</a>分步绘制与样式定制</h2>
+<p>该示例的核心在于将拟合曲线与原始散点分离映射并叠加 Prism 坐标系细节，主要分为以下四步：</p>
+<ol>
+<li><strong>非线性曲线拟合与曲线配色</strong>：定义剂量反应方程 <code>dose_resp</code>，在 <code>geom_smooth()</code> 中指定 <code>method = "nls"</code> 并传入初始参数估计值（<code>min</code>、<code>max</code>、<code>ec50</code>、<code>hill_coefficient</code>），再通过 <code>scale_colour_manual()</code> 设置两条拟合曲线的颜色。</li>
+<li><strong>双色标叠加散点</strong>：调用 <code>ggnewscale::new_scale_colour()</code> 重置颜色通道后添加 <code>geom_point()</code>，配合 <code>scale_colour_prism(palette = "winter_bright")</code> 与 <code>scale_shape_prism()</code>，使散点采用独立的 Prism 配色与形状图例。</li>
+<li><strong>Prism 主题与错位坐标轴</strong>：启用 <code>theme_prism(palette = "winter_bright", base_size = 16)</code>；Y 轴设置 <code>guide = "prism_offset"</code> 实现轴线端点截断错位；X 轴设置 <code>guide = "prism_offset_minor"</code>，通过 <code>minor_breaks</code> 传入对数空间次刻度，并借助 <code>bquote(bold("10"^.(x)))</code> 将刻度标签格式化为粗体科学计数法上标。</li>
+<li><strong>图例与标签微调</strong>：隐藏 Y 轴标题与图例标题，将图例锚定在绘图区左上角 <code>(0.05, 0.95)</code>，并将 X 轴标题设为 <code>[Agonist], M</code>。</li>
+</ol>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># define model (note x and ec50 are swapped around because ec50 is already -ve)</span>
+dose_resp <span class="token operator">&lt;-</span> y <span class="token operator">~</span> min <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>max <span class="token operator">-</span> min<span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">+</span> exp<span class="token punctuation">(</span>hill_coefficient <span class="token operator">*</span> <span class="token punctuation">(</span>ec50 <span class="token operator">-</span> x<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-# define model (note x and ec50 are swapped around because ec50 is already -ve)
-dose_resp &lt;- y ~ min + ((max - min) / (1 + exp(hill_coefficient * (ec50 - x))))
 
-
-# plot the log10(agonist concentration) vs the response
-p &lt;- ggplot(df, aes(x = log.agonist, y = response))
-# fit separate curves to the data from the two treatment types
-p &lt;- p + geom_smooth(
-        aes(colour = treatment),
-        method = "nls", formula = dose_resp, se = FALSE,
-        method.args = list(start = list(min = 1.67, max = 397, ec50 = -7, hill_coefficient = 1))
-)
+<span class="token comment"># plot the log10(agonist concentration) vs the response</span>
+p <span class="token operator">&lt;-</span> ggplot<span class="token punctuation">(</span>df<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x <span class="token operator">=</span> log.agonist<span class="token punctuation">,</span> y <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token comment"># fit separate curves to the data from the two treatment types</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> geom_smooth<span class="token punctuation">(</span>
+        aes<span class="token punctuation">(</span>colour <span class="token operator">=</span> treatment<span class="token punctuation">)</span><span class="token punctuation">,</span>
+        method <span class="token operator">=</span> <span class="token string">"nls"</span><span class="token punctuation">,</span> formula <span class="token operator">=</span> dose_resp<span class="token punctuation">,</span> se <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span>
+        method.args <span class="token operator">=</span> list<span class="token punctuation">(</span>start <span class="token operator">=</span> list<span class="token punctuation">(</span>min <span class="token operator">=</span> <span class="token number">1.67</span><span class="token punctuation">,</span> max <span class="token operator">=</span> <span class="token number">397</span><span class="token punctuation">,</span> ec50 <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">7</span><span class="token punctuation">,</span> hill_coefficient <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span>
 p
 
-# apply a manual colour scale to the curves
-p &lt;- p + scale_colour_manual(
-        labels = c("No inhibitor", "Inhibitor"),
-        values = c("#00167B", "#9FA3FE")
-)
-p
-
-
-# reset the colour scale, add the data points, then use a new colour scale
-p &lt;- p + ggnewscale::new_scale_colour() +
-        geom_point(aes(colour = treatment, shape = treatment), size = 3) + 
-        scale_colour_prism(
-                palette = "winter_bright", 
-                labels = c("No inhibitor",
-                           "Inhibitor")
-        ) + 
-        scale_shape_prism(
-                labels = c("No inhibitor",
-                           "Inhibitor")
-        )
-p
-
-# use the Winter Bright theme and make the size of all plot elements larger
-p &lt;- p + theme_prism(palette = "winter_bright", base_size = 16)
-p
-
-# adjust the axis limits, major tick positions, and axis guide
-p &lt;- p + scale_y_continuous(
-        limits = c(-100, 500), 
-        breaks = seq(-100, 500, 100),
-        guide = "prism_offset"
-)
+<span class="token comment"># apply a manual colour scale to the curves</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> scale_colour_manual<span class="token punctuation">(</span>
+        labels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"No inhibitor"</span><span class="token punctuation">,</span> <span class="token string">"Inhibitor"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        values <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"#00167B"</span><span class="token punctuation">,</span> <span class="token string">"#9FA3FE"</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span>
 p
 
 
-# adjust the axis limits, major and minor tick positions, axis guide, and 
-# axis text (aka. label) appearance
-p &lt;- p + scale_x_continuous(
-        limits = c(-10, -3), 
-        breaks = -10:-3,
-        guide = "prism_offset_minor",
-        minor_breaks = log10(rep(1:9, 7)*(10^rep(-10:-4, each = 9))),
-        labels = function(lab) {
-                do.call(
-                        expression,
-                        lapply(paste(lab), function(x) bquote(bold("10"^.(x))))
-                )
-        }
-)
+<span class="token comment"># reset the colour scale, add the data points, then use a new colour scale</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> ggnewscale<span class="token operator">::</span>new_scale_colour<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>colour <span class="token operator">=</span> treatment<span class="token punctuation">,</span> shape <span class="token operator">=</span> treatment<span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_colour_prism<span class="token punctuation">(</span>
+                palette <span class="token operator">=</span> <span class="token string">"winter_bright"</span><span class="token punctuation">,</span> 
+                labels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"No inhibitor"</span><span class="token punctuation">,</span>
+                           <span class="token string">"Inhibitor"</span><span class="token punctuation">)</span>
+        <span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_shape_prism<span class="token punctuation">(</span>
+                labels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"No inhibitor"</span><span class="token punctuation">,</span>
+                           <span class="token string">"Inhibitor"</span><span class="token punctuation">)</span>
+        <span class="token punctuation">)</span>
 p
 
-# remove the y axis title and legend title, change the x axis title and
-# move the legend to the top left
-p &lt;- p + theme(
-        axis.title.y = element_blank(),
-        legend.title = element_blank(),
-        legend.position = c(0.05, 0.95),
-        legend.justification = c(0.05, 0.95)
-) + 
-        labs(x = "[Agonist], M")
+<span class="token comment"># use the Winter Bright theme and make the size of all plot elements larger</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> theme_prism<span class="token punctuation">(</span>palette <span class="token operator">=</span> <span class="token string">"winter_bright"</span><span class="token punctuation">,</span> base_size <span class="token operator">=</span> <span class="token number">16</span><span class="token punctuation">)</span>
+p
+
+<span class="token comment"># adjust the axis limits, major tick positions, and axis guide</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> scale_y_continuous<span class="token punctuation">(</span>
+        limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">500</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+        breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">500</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        guide <span class="token operator">=</span> <span class="token string">"prism_offset"</span>
+<span class="token punctuation">)</span>
 p
 
 
+<span class="token comment"># adjust the axis limits, major and minor tick positions, axis guide, and </span>
+<span class="token comment"># axis text (aka. label) appearance</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> scale_x_continuous<span class="token punctuation">(</span>
+        limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+        breaks <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">10</span><span class="token operator">:</span><span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">,</span>
+        guide <span class="token operator">=</span> <span class="token string">"prism_offset_minor"</span><span class="token punctuation">,</span>
+        minor_breaks <span class="token operator">=</span> log10<span class="token punctuation">(</span>rep<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">)</span><span class="token operator">*</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token operator">^</span>rep<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">10</span><span class="token operator">:</span><span class="token operator">-</span><span class="token number">4</span><span class="token punctuation">,</span> each <span class="token operator">=</span> <span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        labels <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span>lab<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                do.call<span class="token punctuation">(</span>
+                        expression<span class="token punctuation">,</span>
+                        lapply<span class="token punctuation">(</span>paste<span class="token punctuation">(</span>lab<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> bquote<span class="token punctuation">(</span>bold<span class="token punctuation">(</span><span class="token string">"10"</span><span class="token operator">^</span>.<span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+                <span class="token punctuation">)</span>
+        <span class="token punctuation">}</span>
+<span class="token punctuation">)</span>
+p
 
+<span class="token comment"># remove the y axis title and legend title, change the x axis title and</span>
+<span class="token comment"># move the legend to the top left</span>
+p <span class="token operator">&lt;-</span> p <span class="token operator">+</span> theme<span class="token punctuation">(</span>
+        axis.title.y <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.05</span><span class="token punctuation">,</span> <span class="token number">0.95</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.justification <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.05</span><span class="token punctuation">,</span> <span class="token number">0.95</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span> <span class="token operator">+</span> 
+        labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"[Agonist], M"</span><span class="token punctuation">)</span>
+p<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="完整绘图代码"><a class="header-anchor" href="#完整绘图代码">¶</a>完整绘图代码</h2>
+<p>在完成数据框 <code>df</code> 的整理后，可直接运行以下合并后的管线一次性生成最终图像：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># all code</span>
+dose_resp <span class="token operator">&lt;-</span> y <span class="token operator">~</span> min <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>max <span class="token operator">-</span> min<span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">+</span> exp<span class="token punctuation">(</span>hill_coefficient <span class="token operator">*</span> <span class="token punctuation">(</span>ec50 <span class="token operator">-</span> x<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-# all code
-dose_resp &lt;- y ~ min + ((max - min) / (1 + exp(hill_coefficient * (ec50 - x))))
-
-ggplot(df, aes(x = log.agonist, y = response)) + 
-        geom_smooth(
-                aes(colour = treatment),
-                method = "nls", formula = dose_resp, se = FALSE,
-                method.args = list(start = list(min = 1.67, max = 397, ec50 = -7, hill_coefficient = 1))
-        ) + 
-        scale_colour_manual(labels = c("No inhibitor", "Inhibitor"),
-                            values = c("#00167B", "#9FA3FE")) + 
-        ggnewscale::new_scale_colour() +
-        geom_point(aes(colour = treatment, shape = treatment), size = 3) + 
-        scale_colour_prism(palette = "winter_bright", 
-                           labels = c("No inhibitor", "Inhibitor")) + 
-        scale_shape_prism(labels = c("No inhibitor", "Inhibitor")) + 
-        theme_prism(palette = "winter_bright", base_size = 16) + 
-        scale_y_continuous(limits = c(-100, 500), 
-                           breaks = seq(-100, 500, 100),
-                           guide = "prism_offset") + 
-        scale_x_continuous(
-                limits = c(-10, -3), 
-                breaks = -10:-3,
-                guide = "prism_offset_minor",
-                minor_breaks = log10(rep(1:9, 7)*(10^rep(-10:-4, each = 9))),
-                labels = function(lab) {
-                        do.call(
-                                expression,
-                                lapply(paste(lab), function(x) bquote(bold("10"^.(x))))
-                        )
-                }
-        ) + 
-        theme(axis.title.y = element_blank(),
-              legend.title = element_blank(),
-              legend.position = c(0.05, 0.95),
-              legend.justification = c(0.05, 0.95)) + 
-        labs(x = "[Agonist], M")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<blockquote>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-</blockquote>
-<blockquote>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
-</blockquote>
+ggplot<span class="token punctuation">(</span>df<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x <span class="token operator">=</span> log.agonist<span class="token punctuation">,</span> y <span class="token operator">=</span> response<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        geom_smooth<span class="token punctuation">(</span>
+                aes<span class="token punctuation">(</span>colour <span class="token operator">=</span> treatment<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                method <span class="token operator">=</span> <span class="token string">"nls"</span><span class="token punctuation">,</span> formula <span class="token operator">=</span> dose_resp<span class="token punctuation">,</span> se <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span>
+                method.args <span class="token operator">=</span> list<span class="token punctuation">(</span>start <span class="token operator">=</span> list<span class="token punctuation">(</span>min <span class="token operator">=</span> <span class="token number">1.67</span><span class="token punctuation">,</span> max <span class="token operator">=</span> <span class="token number">397</span><span class="token punctuation">,</span> ec50 <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">7</span><span class="token punctuation">,</span> hill_coefficient <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_colour_manual<span class="token punctuation">(</span>labels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"No inhibitor"</span><span class="token punctuation">,</span> <span class="token string">"Inhibitor"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                            values <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"#00167B"</span><span class="token punctuation">,</span> <span class="token string">"#9FA3FE"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        ggnewscale<span class="token operator">::</span>new_scale_colour<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>colour <span class="token operator">=</span> treatment<span class="token punctuation">,</span> shape <span class="token operator">=</span> treatment<span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_colour_prism<span class="token punctuation">(</span>palette <span class="token operator">=</span> <span class="token string">"winter_bright"</span><span class="token punctuation">,</span> 
+                           labels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"No inhibitor"</span><span class="token punctuation">,</span> <span class="token string">"Inhibitor"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_shape_prism<span class="token punctuation">(</span>labels <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"No inhibitor"</span><span class="token punctuation">,</span> <span class="token string">"Inhibitor"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        theme_prism<span class="token punctuation">(</span>palette <span class="token operator">=</span> <span class="token string">"winter_bright"</span><span class="token punctuation">,</span> base_size <span class="token operator">=</span> <span class="token number">16</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_y_continuous<span class="token punctuation">(</span>limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">500</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                           breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">500</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                           guide <span class="token operator">=</span> <span class="token string">"prism_offset"</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        scale_x_continuous<span class="token punctuation">(</span>
+                limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">10</span><span class="token punctuation">,</span> <span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                breaks <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">10</span><span class="token operator">:</span><span class="token operator">-</span><span class="token number">3</span><span class="token punctuation">,</span>
+                guide <span class="token operator">=</span> <span class="token string">"prism_offset_minor"</span><span class="token punctuation">,</span>
+                minor_breaks <span class="token operator">=</span> log10<span class="token punctuation">(</span>rep<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">9</span><span class="token punctuation">,</span> <span class="token number">7</span><span class="token punctuation">)</span><span class="token operator">*</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token operator">^</span>rep<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">10</span><span class="token operator">:</span><span class="token operator">-</span><span class="token number">4</span><span class="token punctuation">,</span> each <span class="token operator">=</span> <span class="token number">9</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                labels <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span>lab<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                        do.call<span class="token punctuation">(</span>
+                                expression<span class="token punctuation">,</span>
+                                lapply<span class="token punctuation">(</span>paste<span class="token punctuation">(</span>lab<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> bquote<span class="token punctuation">(</span>bold<span class="token punctuation">(</span><span class="token string">"10"</span><span class="token operator">^</span>.<span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+                        <span class="token punctuation">)</span>
+                <span class="token punctuation">}</span>
+        <span class="token punctuation">)</span> <span class="token operator">+</span> 
+        theme<span class="token punctuation">(</span>axis.title.y <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+              legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+              legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.05</span><span class="token punctuation">,</span> <span class="token number">0.95</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+              legend.justification <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.05</span><span class="token punctuation">,</span> <span class="token number">0.95</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+        labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"[Agonist], M"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -404,20 +421,25 @@ ggplot(df, aes(x = log.agonist, y = response)) +
       
       <a class="hig-nav-card" href="/article/baab187/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">新希望—野生（近缘）种质资源</span>
+        <span class="hig-nav-card-title">新希望——野生（近缘）种质资源</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/4de9add/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">tidyHeatmap学习笔记</span>
+        <span class="hig-nav-card-title">tidyHeatmap 学习笔记</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E5%8C%85%E4%B8%8E%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%95%B4%E7%90%86"><span class="toc-text">依赖包与输入数据整理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%AD%A5%E7%BB%98%E5%88%B6%E4%B8%8E%E6%A0%B7%E5%BC%8F%E5%AE%9A%E5%88%B6"><span class="toc-text">分步绘制与样式定制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E7%BB%98%E5%9B%BE%E4%BB%A3%E7%A0%81"><span class="toc-text">完整绘图代码</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -474,7 +496,7 @@ ggplot(df, aes(x = log.agonist, y = response)) +
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>HRP鉴定NB-LRR基因所有代码 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>HRP 鉴定 NB-LRR 基因完整流程代码 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理使用 HRP 流程在植物基因组中鉴定 NB-LRR 类抗病基因的完整 Shell 与 R 代码，涵盖结构域检索、基序扫描、全长筛选、基因组重定位与去冗余注释等核心步骤。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">HRP鉴定NB-LRR基因所有代码</h1>
+    <h1 class="hig-article-title">HRP 鉴定 NB-LRR 基因完整流程代码</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        6 字
+        834 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -200,13 +200,49 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/NB-LRR/">#NB-LRR</a>
+      
+      <a class="hig-tag-mini" href="/tags/NLR/">#NLR</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E5%AE%B6%E6%97%8F%E9%89%B4%E5%AE%9A/">#基因家族鉴定</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E8%BE%93%E5%85%A5%E5%87%86%E5%A4%87"><span class="toc-text">流程概览与输入准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E4%BD%93%E9%89%B4%E5%AE%9A%E6%B5%81%E7%A8%8B%EF%BC%88Shell%EF%BC%89"><span class="toc-text">主体鉴定流程（Shell）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ID-%E5%8E%BB%E9%87%8D%E8%84%9A%E6%9C%AC%EF%BC%88code-get-unique-id-R%EF%BC%89"><span class="toc-text">ID 去重脚本（code&#x2F;get_unique_id.R）</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">bash</span> /usr/bin/interproscan.sh <span class="token parameter variable">-f</span> TSV <span class="token parameter variable">-app</span> Pfam <span class="token parameter variable">-i</span> data/proteins.fa <span class="token parameter variable">-b</span> results/1-interproscan
+      <p>本文记录了基于 HRP 流程在全基因组范围内鉴定 NB-LRR（NLR）类抗病基因的完整 Shell 与 R 实现代码。流程以全基因组蛋白序列（<code>data/proteins.fa</code>）和参考基因组序列（<code>data/genome.fa</code>）为输入，串联结构域注释、保守基序扫描、全长判定、基因组重注释以及按基因座聚类去冗余等步骤，最终输出候选抗病基因序列及其完整的 InterProScan 注释结果。</p>
+<h2 id="流程概览与输入准备"><a class="header-anchor" href="#流程概览与输入准备">¶</a>流程概览与输入准备</h2>
+<p>运行前需在当前工作目录准备好输入数据、辅助脚本与结果目录：</p>
+<ul>
+<li><code>data/proteins.fa</code>：待检索物种的全基因组蛋白 FASTA 文件。</li>
+<li><code>data/genome.fa</code>：对应的参考基因组 FASTA 文件（供 <code>genblastg</code> 同源重预测使用）。</li>
+<li><code>code/IPS2fpGs.sh</code>、<code>code/conf1.tsv</code>、<code>code/conf2.tsv</code>、<code>code/get_unique_id.R</code>：全长基因判定与 ID 去重脚本及配置文件。</li>
+<li><code>results/</code>：用于存放各阶段中间文件与最终注释结果的目录。</li>
+</ul>
+<p>整个分析流程的主要步骤如下所示：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/tpj15756-fig-0004-m.jpg" alt="tpj15756-fig-0004-m" loading="lazy" decoding="async"></p>
+<h2 id="主体鉴定流程（Shell）"><a class="header-anchor" href="#主体鉴定流程（Shell）">¶</a>主体鉴定流程（Shell）</h2>
+<p>以下代码按顺序完成六大阶段的处理：</p>
+<ol>
+<li><strong>NB-ARC 结构域提取与基序分析</strong>：利用 InterProScan（Pfam 数据库）识别含有 <code>NB-ARC</code> 结构域的蛋白区间，通过 <code>bedtools getfasta</code> 提取对应序列，并结合 <code>meme</code> 与 <code>mast</code> 进行保守基序挖掘与全蛋白扫描。</li>
+<li><strong>SUPERFAMILY 注释与全长判定</strong>：使用 InterProScan（SUPERFAMILY）进一步注释结构域，并通过 <code>IPS2fpGs.sh</code> 结合配置文件判断基因是否为 <code>full-length</code>，进而提取全长蛋白序列。</li>
+<li><strong>基因组同源重预测与长度过滤</strong>：借助 <code>genblastg</code> 将全长蛋白比对回基因组，利用 <code>agat_sp_filter_gene_by_length.pl</code> 过滤基因长度超过 <code>20000</code> bp 的预测结果。</li>
+<li><strong>坐标聚类与代表性转录本筛选</strong>：提取过滤后 GFF 中的转录本区间，经 <code>gff2bed</code>、<code>sortBed</code> 和 <code>clusterBed -s</code> 按链进行基因组区间聚类，随后结合 <code>*.pro</code> 蛋白长度信息，在每个聚类中选取长度最长的候选基因 ID。</li>
+<li><strong>ID 去重与最终注释</strong>：调用 R 脚本 <code>code/get_unique_id.R</code> 对基因 ID 截取前 15 个字符并去重，提取最终候选蛋白序列 <code>results/16-candidate.gene.fa</code> 后，再次运行 InterProScan 输出 <code>TSV</code> 和 <code>GFF3</code> 格式的完整功能注释。</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">bash</span> /usr/bin/interproscan.sh <span class="token parameter variable">-f</span> TSV <span class="token parameter variable">-app</span> Pfam <span class="token parameter variable">-i</span> data/proteins.fa <span class="token parameter variable">-b</span> results/1-interproscan
 <span class="token function">grep</span> NB-ARC results/1-interproscan.tsv <span class="token operator">|</span> <span class="token function">cut</span> -f1,7,8 <span class="token operator">&gt;</span> results/2-interproscan.bed
 bedtools getfasta <span class="token parameter variable">-fi</span> data/proteins.fa <span class="token parameter variable">-bed</span> results/2-interproscan.bed <span class="token parameter variable">-fo</span> results/3-extracted.fasta
 meme results/3-extracted.fasta <span class="token parameter variable">-protein</span> <span class="token parameter variable">-o</span> results/4-meme_out <span class="token parameter variable">-mod</span> zoops <span class="token parameter variable">-nmotifs</span> <span class="token number">19</span> <span class="token parameter variable">-minw</span> <span class="token number">4</span> <span class="token parameter variable">-maxw</span> <span class="token number">7</span> <span class="token parameter variable">-objfun</span> classic <span class="token parameter variable">-markov_order</span> <span class="token number">0</span>
@@ -224,20 +260,22 @@ perl /usr/bin/agat_sp_filter_gene_by_length.pl <span class="token parameter vari
 Rscript code/get_unique_id.R
 perl /usr/bin/get_fa_by_id.pl results/15-ubique.r.gene.id data/proteins.fa results/16-candidate.gene.fa
 <span class="token function">bash</span> /usr/bin/interproscan.sh <span class="token parameter variable">-f</span> TSV,GFF3 <span class="token parameter variable">-i</span> results/16-candidate.gene.fa <span class="token parameter variable">-b</span> results/17-annotation.results<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+<p>在实际环境中复用上述命令时，建议先核对两点环境与文件名衔接细节：</p>
+<ul>
+<li><strong>工具路径</strong>：<code>interproscan.sh</code>、<code>get_fa_by_id.pl</code>、<code>genblastg</code>、<code>agat_sp_filter_gene_by_length.pl</code> 等路径需替换为当前服务器或生信环境中的实际安装位置。</li>
+<li><strong>中间文件名</strong>：第 6 步输出前缀为 <code>results/6-lrr_domain.tsv</code>（InterProScan 会自动追加 <code>.tsv</code> 后缀），第 8 步引用了 <code>results/6-lrr_domain</code>；第 12 步输出为 <code>results/10-filtered.length.gff</code>，第 13 步读取 <code>results/11-filtered.length.gff</code>。运行前可根据实际生成的文件名保持上下游一致。</li>
+</ul>
+<h2 id="ID-去重脚本（code-get-unique-id-R）"><a class="header-anchor" href="#ID-去重脚本（code-get-unique-id-R）">¶</a>ID 去重脚本（<code>code/get_unique_id.R</code>）</h2>
+<p>由于同一基因座上可能存在多个同源转录本或可变剪接异构体，这里使用 <code>tidyverse</code> 与 <code>data.table</code> 读取 <code>results/14-r_gene_id_list</code>，截取前 15 个字符作为基因水平 ID（具体截取长度需根据目标物种的基因命名规则调整），去重后写入 <code>results/15-ubique.r.gene.id</code> 供下游提取蛋白序列。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(tidyverse)
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
 
-data.table::fread("results/14-r_gene_id_list", header = FALSE) %&gt;%
-  dplyr::mutate(id = stringr::str_sub(V1, 1, 15)) %&gt;%
-  dplyr::select(id) %&gt;%
-  dplyr::distinct_all() %&gt;%
-  data.table::fwrite(file = "results/15-ubique.r.gene.id", row.names = FALSE, col.names = FALSE)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/tpj15756-fig-0004-m.jpg" alt="tpj15756-fig-0004-m" loading="lazy" decoding="async"></p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+data.table<span class="token operator">::</span>fread<span class="token punctuation">(</span><span class="token string">"results/14-r_gene_id_list"</span><span class="token punctuation">,</span> header <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>id <span class="token operator">=</span> stringr<span class="token operator">::</span>str_sub<span class="token punctuation">(</span>V1<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>id<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>distinct_all<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  data.table<span class="token operator">::</span>fwrite<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">"results/15-ubique.r.gene.id"</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span> col.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -263,20 +301,25 @@ data.table::fread("results/14-r_gene_id_list", header = FALSE) %&gt;%
       
       <a class="hig-nav-card" href="/article/Rclasslist/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">R语言周末班授课大纲</span>
+        <span class="hig-nav-card-title">R 语言周末班授课大纲</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/removestarfromfa/">
+      <a class="hig-nav-card is-next" href="/article/Rerrorandresolve/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">去除序列中的*号</span>
+        <span class="hig-nav-card-title">Linux 与 macOS 下 R 环境升级及疑难 R 包安装排错大全</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E8%BE%93%E5%85%A5%E5%87%86%E5%A4%87"><span class="toc-text">流程概览与输入准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E4%BD%93%E9%89%B4%E5%AE%9A%E6%B5%81%E7%A8%8B%EF%BC%88Shell%EF%BC%89"><span class="toc-text">主体鉴定流程（Shell）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ID-%E5%8E%BB%E9%87%8D%E8%84%9A%E6%9C%AC%EF%BC%88code-get-unique-id-R%EF%BC%89"><span class="toc-text">ID 去重脚本（code&#x2F;get_unique_id.R）</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -333,7 +376,7 @@ data.table::fread("results/14-r_gene_id_list", header = FALSE) %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

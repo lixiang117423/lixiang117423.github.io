@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>featurecounts使用 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="下载 将bin目录加入到环境变量即可。 使用案列 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>featureCounts 使用指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍 Subread 工具包中 featureCounts 的下载配置与双端 RNA-seq 比对定量方法，结合 GTF 注释文件说明常用参数含义，并提供多样本排序 BAM 文件的批量计数命令示例。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">featurecounts使用</h1>
+    <h1 class="hig-article-title">featureCounts 使用指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        25 字
+        411 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,24 +198,37 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/RNA-seq/">#RNA-seq</a>
       
-      <a class="hig-tag-mini" href="/tags/featurecounts/">#featurecounts</a>
+      <a class="hig-tag-mini" href="/tags/featureCounts/">#featureCounts</a>
+      
+      <a class="hig-tag-mini" href="/tags/Subread/">#Subread</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84%E5%AE%9A%E9%87%8F/">#转录组定量</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">下载与环境配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">使用示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">常用参数说明</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>下载</li>
-</ul>
+      <p><code>featureCounts</code> 是 Subread 软件包中的读段定量工具，用于将比对至参考基因组的高通量测序读段分配到外显子、基因或转录本等注释特征上，是转录组（RNA-seq）差异表达分析前构建计数矩阵的常规步骤。</p>
+<h2 id="下载与环境配置"><a class="header-anchor" href="#下载与环境配置">¶</a>下载与环境配置</h2>
+<p>从 SourceForge 下载 Linux 预编译版 Subread 压缩包：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> https://jaist.dl.sourceforge.net/project/subread/subread-2.0.2/subread-2.0.2-Linux-x86_64.tar.gz<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>将bin目录加入到环境变量即可。</p>
-<ul>
-<li>使用案列</li>
-</ul>
+<p>下载后解压归档文件，并将解压目录中的 <code>bin</code> 子目录添加到系统环境变量 <code>PATH</code> 中即可直接调用；在共享服务器环境下，也可在命令中直接指定安装目录内的可执行文件绝对路径。</p>
+<h2 id="使用示例"><a class="header-anchor" href="#使用示例">¶</a>使用示例</h2>
+<p>在完成参考基因组比对并获得排序后的 BAM 文件（<code>*.sorted.bam</code>）后，可结合 GTF 注释文件对各样本依次定量。以下示例对双端测序样本在转录本水平执行逐样本计数：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">/srv/software/subread/bin/featureCounts <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> exon <span class="token parameter variable">-g</span> transcript_id <span class="token parameter variable">-a</span> genome/new/genome.gtf <span class="token parameter variable">-o</span> counts/Me0dcount.featurecounts.txt bam/Me0d.sorted.bam
 /srv/software/subread/bin/featureCounts <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> exon <span class="token parameter variable">-g</span> transcript_id <span class="token parameter variable">-a</span> genome/new/genome.gtf <span class="token parameter variable">-o</span> counts/Me2d_1count.featurecounts.txt bam/Me2d_1.sorted.bam
 /srv/software/subread/bin/featureCounts <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> exon <span class="token parameter variable">-g</span> transcript_id <span class="token parameter variable">-a</span> genome/new/genome.gtf <span class="token parameter variable">-o</span> counts/Me2d_2count.featurecounts.txt bam/Me2d_2.sorted.bam
@@ -223,9 +236,14 @@
 /srv/software/subread/bin/featureCounts <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> exon <span class="token parameter variable">-g</span> transcript_id <span class="token parameter variable">-a</span> genome/new/genome.gtf <span class="token parameter variable">-o</span> counts/Me6d_1count.featurecounts.txt bam/Me6d_1.sorted.bam
 /srv/software/subread/bin/featureCounts <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> exon <span class="token parameter variable">-g</span> transcript_id <span class="token parameter variable">-a</span> genome/new/genome.gtf <span class="token parameter variable">-o</span> counts/Me6d_2count.featurecounts.txt bam/Me6d_2.sorted.bam
 /srv/software/subread/bin/featureCounts <span class="token parameter variable">-p</span> <span class="token parameter variable">-t</span> exon <span class="token parameter variable">-g</span> transcript_id <span class="token parameter variable">-a</span> genome/new/genome.gtf <span class="token parameter variable">-o</span> counts/Me6d_3count.featurecounts.txt bam/Me6d_3.sorted.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<h3 id="常用参数说明"><a class="header-anchor" href="#常用参数说明">¶</a>常用参数说明</h3>
+<ul>
+<li><code>-p</code>：声明输入为双端测序（paired-end）数据，按片段（fragment）而非单条读段进行计数。</li>
+<li><code>-t exon</code>：指定在 GTF 注释文件中用于匹配读段的特征类型，此处仅统计外显子区域。</li>
+<li><code>-g transcript_id</code>：指定聚合计数所依据的注释属性字段，此处按转录本编号汇总（若需基因水平表达矩阵，通常改为 <code>gene_id</code>）。</li>
+<li><code>-a genome/new/genome.gtf</code>：输入参考基因组的 GTF 注释文件路径。</li>
+<li><code>-o counts/...featurecounts.txt</code>：指定输出计数矩阵文件路径；执行时还会同步生成同名 <code>.summary</code> 统计文件，用于核查读段分配比例及未分配原因。</li>
+</ul>
 
     </div>
 
@@ -251,7 +269,7 @@
       
       <a class="hig-nav-card" href="/article/frps2net/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">frp内网穿透</span>
+        <span class="hig-nav-card-title">frp 内网穿透配置与 systemd 开机自启实战指南</span>
       </a>
       
 
@@ -265,6 +283,11 @@
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">下载与环境配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">使用示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">常用参数说明</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -321,7 +344,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

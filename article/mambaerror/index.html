@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>记录安装Mambaforge遇到的坑 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="我安装的是 zsh ，安装 Mambaforge 的时候始终无法使用，运行 mamba init 显示下面的内容： 折腾了好久，终于找到解决方法了。把 .bashrc 中下面的内容 复制粘贴到 .zshrc 就可以了。">
+  <title>Zsh 环境下安装 Mambaforge 后 mamba init 失效的排查与配置 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对 Zsh 环境下安装 Mambaforge 后无法调用 conda 与 mamba 命令的问题，本文分析 mamba init 仅写入 .bashrc 的原因，给出将初始化脚本迁移至 .zshrc 的解决方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">记录安装Mambaforge遇到的坑</h1>
+    <h1 class="hig-article-title">Zsh 环境下安装 Mambaforge 后 mamba init 失效的排查与配置</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        61 字
+        438 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,16 +198,34 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Conda/">#Conda</a>
+      
+      <a class="hig-tag-mini" href="/tags/Zsh/">#Zsh</a>
+      
+      <a class="hig-tag-mini" href="/tags/Mambaforge/">#Mambaforge</a>
+      
+      <a class="hig-tag-mini" href="/tags/Shell%E9%85%8D%E7%BD%AE/">#Shell配置</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%8E%B0%E8%B1%A1%E4%B8%8E%E5%8E%9F%E5%9B%A0%E5%AE%9A%E4%BD%8D"><span class="toc-text">问题现象与原因定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95%EF%BC%9A%E8%BF%81%E7%A7%BB%E5%88%9D%E5%A7%8B%E5%8C%96%E9%85%8D%E7%BD%AE%E8%87%B3-zshrc"><span class="toc-text">解决方法：迁移初始化配置至 .zshrc</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%A4%8D%E5%88%B6%E5%88%9D%E5%A7%8B%E5%8C%96%E4%BB%A3%E7%A0%81%E5%9D%97"><span class="toc-text">1. 复制初始化代码块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E9%85%8D%E7%BD%AE%E8%AF%B4%E6%98%8E%E4%B8%8E%E7%94%9F%E6%95%88%E6%96%B9%E5%BC%8F"><span class="toc-text">2. 配置说明与生效方式</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>我安装的是<code>zsh</code>，安装<code>Mambaforge</code>的时候始终无法使用，运行<code>mamba init</code>显示下面的内容：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">no change     /home/lixiang/mambaforge/condabin/conda
+      <p>在以 Zsh 作为默认交互式终端的 Linux 环境中安装 Mambaforge 后，执行 <code>mamba init</code> 常出现命令行仍无法识别 <code>conda</code> 或 <code>mamba</code> 的情况。这一问题通常并非安装本身失败，而是初始化命令默认将环境变量与激活脚本写入了 Bash 配置文件 <code>~/.bashrc</code>，未能同步配置 Zsh 启动时读取的 <code>~/.zshrc</code>。</p>
+<h2 id="问题现象与原因定位"><a class="header-anchor" href="#问题现象与原因定位">¶</a>问题现象与原因定位</h2>
+<p>在 Zsh 终端中运行 <code>mamba init</code> 后，终端返回的执行日志如下（其中路径 <code>/home/lixiang/mambaforge</code> 为实际安装目录示例）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">no change     /home/lixiang/mambaforge/condabin/conda
 no change     /home/lixiang/mambaforge/bin/conda
 no change     /home/lixiang/mambaforge/bin/conda-env
 no change     /home/lixiang/mambaforge/bin/activate
@@ -220,12 +238,15 @@ no change     /home/lixiang/mambaforge/lib/python3.10/site-packages/xontrib/cond
 no change     /home/lixiang/mambaforge/etc/profile.d/conda.csh
 modified      /home/lixiang/.bashrc
 
-<span class="token operator">==</span><span class="token operator">&gt;</span> For changes to take effect, close and re-open your current shell. <span class="token operator">&lt;=</span><span class="token operator">=</span>
+==&gt; For changes to take effect, close and re-open your current shell. &lt;==
 
 Added mamba to /home/lixiang/.bashrc
 
-<span class="token operator">==</span><span class="token operator">&gt;</span> For changes to take effect, close and re-open your current shell. <span class="token operator">&lt;=</span><span class="token operator">=</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>折腾了好久，终于找到解决方法了。把<code>.bashrc</code>中下面的内容 复制粘贴到<code>.zshrc</code>就可以了。</p>
+==&gt; For changes to take effect, close and re-open your current shell. &lt;==<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>从输出中的 <code>modified      /home/lixiang/.bashrc</code> 与 <code>Added mamba to /home/lixiang/.bashrc</code> 可以看出，<code>mamba init</code> 默认仅修改了 Bash 的配置文件。由于当前终端运行的是 Zsh，新开会话时不会自动加载 <code>~/.bashrc</code>，导致初始化脚本未执行，<code>conda</code> 与 <code>mamba</code> 命令无法生效。</p>
+<h2 id="解决方法：迁移初始化配置至-zshrc"><a class="header-anchor" href="#解决方法：迁移初始化配置至-zshrc">¶</a>解决方法：迁移初始化配置至 .zshrc</h2>
+<h3 id="1-复制初始化代码块"><a class="header-anchor" href="#1-复制初始化代码块">¶</a>1. 复制初始化代码块</h3>
+<p>打开 <code>~/.bashrc</code> 文件，找到由 <code># &gt;&gt;&gt; conda initialize &gt;&gt;&gt;</code> 与 <code># &lt;&lt;&lt; conda initialize &lt;&lt;&lt;</code> 包裹的完整配置块，将其整体复制并追加到 <code>~/.zshrc</code> 文件末尾：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># &gt;&gt;&gt; conda initialize &gt;&gt;&gt;</span>
 <span class="token comment"># !! Contents within this block are managed by 'conda init' !!</span>
 <span class="token assign-left variable">__conda_setup</span><span class="token operator">=</span><span class="token string">"<span class="token variable"><span class="token variable">$(</span>'/home/lixiang/mambaforge/bin/conda<span class="token string">' '</span>shell.bash<span class="token string">' '</span>hook' <span class="token operator"><span class="token file-descriptor important">2</span>&gt;</span> /dev/null<span class="token variable">)</span></span>"</span>
@@ -245,6 +266,12 @@ Added mamba to /home/lixiang/.bashrc
 <span class="token keyword">fi</span>
 <span class="token comment"># &lt;&lt;&lt; conda initialize &lt;&lt;&lt;</span>
 <span class="token comment"># conda </span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="2-配置说明与生效方式"><a class="header-anchor" href="#2-配置说明与生效方式">¶</a>2. 配置说明与生效方式</h3>
+<p>上述脚本块主要完成两项初始化操作：首先通过 <code>conda</code> 的 <code>hook</code> 子命令或备选的 <code>conda.sh</code> 加载基础 Conda 环境（若均不可用则回退为将 <code>bin</code> 目录加入 <code>PATH</code>），随后加载 <code>mamba.sh</code> 注册 <code>mamba</code> 命令函数。</p>
+<p>将配置保存至 <code>~/.zshrc</code> 后，重新打开终端或直接执行以下命令使其在当前会话立即生效：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">source</span> ~/.zshrc<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>若希望直接生成 Zsh 原生初始化块（避免在 <code>~/.zshrc</code> 中沿用 <code>'shell.bash'</code> 参数），也可使用 Mambaforge 安装目录下的可执行文件显式指定目标 Shell：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">/home/lixiang/mambaforge/bin/mamba init <span class="token function">zsh</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 
     </div>
 
@@ -270,20 +297,25 @@ Added mamba to /home/lixiang/.bashrc
       
       <a class="hig-nav-card" href="/article/manhattan/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">ggplot2绘制GWAS曼哈顿图</span>
+        <span class="hig-nav-card-title">ggplot2 绘制 GWAS 曼哈顿图</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/blossom/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Blossom配置</span>
+        <span class="hig-nav-card-title">Blossom 服务端 Docker 部署与配置</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%8E%B0%E8%B1%A1%E4%B8%8E%E5%8E%9F%E5%9B%A0%E5%AE%9A%E4%BD%8D"><span class="toc-text">问题现象与原因定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95%EF%BC%9A%E8%BF%81%E7%A7%BB%E5%88%9D%E5%A7%8B%E5%8C%96%E9%85%8D%E7%BD%AE%E8%87%B3-zshrc"><span class="toc-text">解决方法：迁移初始化配置至 .zshrc</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%A4%8D%E5%88%B6%E5%88%9D%E5%A7%8B%E5%8C%96%E4%BB%A3%E7%A0%81%E5%9D%97"><span class="toc-text">1. 复制初始化代码块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E9%85%8D%E7%BD%AE%E8%AF%B4%E6%98%8E%E4%B8%8E%E7%94%9F%E6%95%88%E6%96%B9%E5%BC%8F"><span class="toc-text">2. 配置说明与生效方式</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -340,7 +372,7 @@ Added mamba to /home/lixiang/.bashrc
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

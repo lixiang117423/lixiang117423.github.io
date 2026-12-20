@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>生物信息学脚本合集 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="一些在AI协助下写的生物信息学脚本，自用。 基因组 hifiasm使用HiFi和Hi-C数据进行基因组组装 其他脚本 bam文件比对结果统计">
+  <title>生物信息学实用脚本合集 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文整理了日常基因组学与测序分析中两类高频实用脚本，涵盖基于 HiFi 与 Hi-C 数据运行 hifiasm 完成单倍型分型基因组组装，以及对比对生成的 BAM 文件执行基础比对统计，说明输入准备与使用要点以便快速复用。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">生物信息学脚本合集</h1>
+    <h1 class="hig-article-title">生物信息学实用脚本合集</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,13 +183,15 @@
       </span>
       
       
+      <span class="hig-meta-item">更新于 2026-12-20</span>
+      
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        50 字
+        615 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -197,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85/">#基因组组装</a>
+      
+      <a class="hig-tag-mini" href="/tags/hifiasm/">#hifiasm</a>
+      
+      <a class="hig-tag-mini" href="/tags/BAM%E7%BB%9F%E8%AE%A1/">#BAM统计</a>
       
     </div>
     
@@ -208,16 +216,18 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">基因组</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#hifiasm%E4%BD%BF%E7%94%A8HiFi%E5%92%8CHi-C%E6%95%B0%E6%8D%AE%E8%BF%9B%E8%A1%8C%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85"><span class="toc-text">hifiasm使用HiFi和Hi-C数据进行基因组组装</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E8%84%9A%E6%9C%AC"><span class="toc-text">其他脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#bam%E6%96%87%E4%BB%B6%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E7%BB%9F%E8%AE%A1"><span class="toc-text">bam文件比对结果统计</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">基因组分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-hifiasm-%E8%81%94%E5%90%88-HiFi-%E4%B8%8E-Hi-C-%E6%95%B0%E6%8D%AE%E8%BF%9B%E8%A1%8C%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85"><span class="toc-text">使用 hifiasm 联合 HiFi 与 Hi-C 数据进行基因组组装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E7%94%A8%E8%B4%A8%E6%8E%A7%E4%B8%8E%E7%BB%9F%E8%AE%A1%E8%84%9A%E6%9C%AC"><span class="toc-text">通用质控与统计脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#BAM-%E6%96%87%E4%BB%B6%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E7%BB%9F%E8%AE%A1"><span class="toc-text">BAM 文件比对结果统计</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>一些在AI协助下写的生物信息学脚本，自用。</p>
-<h1 id="基因组">基因组</h1>
-<h2 id="hifiasm使用HiFi和Hi-C数据进行基因组组装"><a class="header-anchor" href="#hifiasm使用HiFi和Hi-C数据进行基因组组装">¶</a>hifiasm使用HiFi和Hi-C数据进行基因组组装</h2>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">#!/bin/bash
+      <p>本文汇总了日常生物信息学分析中整理并沉淀下来的实用脚本，侧重于高重复度任务的参数固化与标准化执行，涵盖三代基因组组装与常规比对结果统计两个场景。实际使用时，建议根据本地或集群的计算节点核心数、内存上限及输入文件路径调整对应变量。</p>
+<h2 id="基因组分析"><a class="header-anchor" href="#基因组分析">¶</a>基因组分析</h2>
+<h3 id="使用-hifiasm-联合-HiFi-与-Hi-C-数据进行基因组组装"><a class="header-anchor" href="#使用-hifiasm-联合-HiFi-与-Hi-C-数据进行基因组组装">¶</a>使用 hifiasm 联合 HiFi 与 Hi-C 数据进行基因组组装</h3>
+<p>在二倍体或多倍体基因组从头组装中，单纯使用 PacBio HiFi 长读长（通常为 FASTQ 或 FASTA 格式）能够获得高连续性、低单碱基错误率的初级重叠群（contig），但在缺乏亲本信息时难以区分两条同源染色体的单倍型。引入同一样本的双端 Hi-C 测序数据后，<code>hifiasm</code> 可以利用染色质三维构象交互信号完成单倍型分型（Hi-C phasing），直接输出分型后的单倍型组装图谱（<code>.p_ctg.gfa</code> 与 <code>.hap1</code>/<code>.hap2</code> 相关 GFA 文件）。</p>
+<p>运行脚本前需准备质控后的 HiFi 读段文件以及成对的 Hi-C R1/R2 压缩 FASTQ 文件，并根据物种基因组大小提前评估内存需求与线程配额。组装完成后，通常需要进一步将输出的 GFA 转换为 FASTA，并结合 BUSCO、Merqury 或 Hi-C 挂载工具评估组装完整度与分型切换错误率。</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">#!/bin/bash
 #########################################################################
 # 🧬 HiFi + Hi-C 基因组组装脚本
 # 软件: hifiasm
@@ -501,8 +511,10 @@ echo "   1. 查看统计报告: cat ${STAT_FILE}"
 echo "   2. 检查组装质量: 使用QUAST或BUSCO"
 echo "   3. 可视化组装: 使用Bandage查看GFA文件"
 echo ""<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="其他脚本">其他脚本</h1>
-<h2 id="bam文件比对结果统计"><a class="header-anchor" href="#bam文件比对结果统计">¶</a>bam文件比对结果统计</h2>
+<h2 id="通用质控与统计脚本"><a class="header-anchor" href="#通用质控与统计脚本">¶</a>通用质控与统计脚本</h2>
+<h3 id="BAM-文件比对结果统计"><a class="header-anchor" href="#BAM-文件比对结果统计">¶</a>BAM 文件比对结果统计</h3>
+<p>无论是在基因组重测序、转录组分析还是群体遗传学流程中，将测序读段比对到参考基因组并生成 BAM 文件后，首先需要对基础比对指标进行汇总核查，以排查样本污染、参考基因组版本不匹配或建库异常等问题。</p>
+<p>本脚本面向已生成的 BAM 文件执行批量或单样本的基础比对统计，通常用于获取总读段数、比对率、双端正确配对比例以及重复率等关键质控指标。使用前需确保输入 BAM 文件完整（必要时已完成排序并建立 <code>.bai</code> 索引）且运行环境中已配置相应的 <code>samtools</code> 等基础工具，统计结果可作为进入下游变异检测或定量分析前的质控依据。</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment">#!/usr/bin/env python3</span>
 <span class="token comment"># -*- coding: utf-8 -*-</span>
 
@@ -735,16 +747,16 @@ BAM 文件批量统计报告生成器 📊 (并行修复版 + Excel输出)
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/egapx_3rd_rnaseq/">
+      <a class="hig-nav-card" href="/article/soybean8000/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">NCBI基因组注释流程使用三代转录组数据报错解决方法</span>
+        <span class="hig-nav-card-title">8000 份大豆重测序群体基因组数据分析全流程</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/linux_tassel/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">linux运行tassel做GWAS的脚本</span>
+        <span class="hig-nav-card-title">Linux 环境下使用 TASSEL 运行 GWAS 的命令行脚本</span>
       </a>
       
     </nav>
@@ -754,7 +766,7 @@ BAM 文件批量统计报告生成器 📊 (并行修复版 + Excel输出)
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84"><span class="toc-text">基因组</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#hifiasm%E4%BD%BF%E7%94%A8HiFi%E5%92%8CHi-C%E6%95%B0%E6%8D%AE%E8%BF%9B%E8%A1%8C%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85"><span class="toc-text">hifiasm使用HiFi和Hi-C数据进行基因组组装</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E8%84%9A%E6%9C%AC"><span class="toc-text">其他脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#bam%E6%96%87%E4%BB%B6%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E7%BB%9F%E8%AE%A1"><span class="toc-text">bam文件比对结果统计</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%88%86%E6%9E%90"><span class="toc-text">基因组分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-hifiasm-%E8%81%94%E5%90%88-HiFi-%E4%B8%8E-Hi-C-%E6%95%B0%E6%8D%AE%E8%BF%9B%E8%A1%8C%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85"><span class="toc-text">使用 hifiasm 联合 HiFi 与 Hi-C 数据进行基因组组装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E7%94%A8%E8%B4%A8%E6%8E%A7%E4%B8%8E%E7%BB%9F%E8%AE%A1%E8%84%9A%E6%9C%AC"><span class="toc-text">通用质控与统计脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#BAM-%E6%96%87%E4%BB%B6%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E7%BB%9F%E8%AE%A1"><span class="toc-text">BAM 文件比对结果统计</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -812,7 +824,7 @@ BAM 文件批量统计报告生成器 📊 (并行修复版 + Excel输出)
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

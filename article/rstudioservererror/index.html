@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>RstudioServer报错解决 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="突然的报错。。。。。。 原来是这个系统盘爆满了，系统在上面，也不敢随便删文件。 检索一番，找到解决方法：在自己的家目录下创建 .Renviron 这个文件，输入下面的内容：">
+  <title>RStudio Server 升级、绘图异常与常见运行故障排查指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="汇总 Ubuntu 下 RStudio Server 的平滑升级流程，以及系统盘爆满、会话异常终止、igraph 缺失 libglpk.so.40 与 RStudioGD 绘图栈溢出等常见故障的排查与修复方案。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">RstudioServer报错解决</h1>
+    <h1 class="hig-article-title">RStudio Server 升级、绘图异常与常见运行故障排查指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        61 字
+        699 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,20 +200,92 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      
+      <a class="hig-tag-mini" href="/tags/RStudio-Server/">#RStudio Server</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/">#故障排查</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E4%B8%8B-RStudio-Server-%E6%A0%87%E5%87%86%E5%8D%87%E7%BA%A7%E6%B5%81%E7%A8%8B"><span class="toc-text">Ubuntu 下 RStudio Server 标准升级流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E8%BF%90%E8%A1%8C%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5%E4%B8%8E%E4%BF%AE%E5%A4%8D"><span class="toc-text">常见运行故障排查与修复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E7%9B%98-tmp-%E7%A9%BA%E9%97%B4%E8%80%97%E5%B0%BD%E5%AF%BC%E8%87%B4%E6%8A%A5%E9%94%99"><span class="toc-text">系统盘 &#x2F;tmp 空间耗尽导致报错</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">解决方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A0%E6%B3%95%E7%99%BB%E5%BD%95%EF%BC%9AThe-previous-R-session-terminated-abnormally"><span class="toc-text">无法登录：The previous R session terminated abnormally</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5-v2"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95-v2"><span class="toc-text">解决方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BD-igraph-phyloseq-%E6%8A%A5%E9%94%99%E7%BC%BA%E5%A4%B1-libglpk-so-40"><span class="toc-text">加载 igraph &#x2F; phyloseq 报错缺失 libglpk.so.40</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5-v3"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95-v3"><span class="toc-text">解决方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#RStudioGD-%E7%BB%98%E5%9B%BE%E6%8A%A5%E9%94%99-C-stack-usage-is-too-close-to-the-limit"><span class="toc-text">RStudioGD 绘图报错 C stack usage is too close to the limit</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5-v4"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95-v4"><span class="toc-text">解决方法</span></a></li></ol></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>突然的报错。。。。。。</p>
+      <p>在 Ubuntu 服务器上长期维护 RStudio Server 时，常会遇到版本迭代、系统临时目录写满、异常会话残留、底层动态库缺失以及图形设备栈溢出等问题。本文整理了标准在线升级步骤及四类高频故障的定位与修复方法，便于快速恢复交互式分析环境。</p>
+<h2 id="Ubuntu-下-RStudio-Server-标准升级流程"><a class="header-anchor" href="#Ubuntu-下-RStudio-Server-标准升级流程">¶</a>Ubuntu 下 RStudio Server 标准升级流程</h2>
+<p>升级前建议先挂起活跃会话并下线服务，待安装包更新完成后再重启并恢复对外访问。</p>
+<ol>
+<li>暂停当前所有运行中的 R 会话任务：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> rstudio-server suspend-all<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="2">
+<li>将旧版本 RStudio Server 下线：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> rstudio-server offline<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="3">
+<li>
+<p>前往 <a target="_blank" rel="noopener" href="https://www.rstudio.com/products/rstudio/download-server/debian-ubuntu/">RStudio Server Debian/Ubuntu 下载页</a> 下载对应系统版本的 <code>.deb</code> 安装包。</p>
+</li>
+<li>
+<p>使用 <code>gdebi</code> 安装新版本安装包（将 <code>&lt;rstudio-server-package.deb&gt;</code> 替换为实际文件名）：</p>
+</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> gdebi <span class="token operator">&lt;</span>rstudio-server-package.deb<span class="token operator">&gt;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ol start="5">
+<li>重启服务并重新上线：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> rstudio-server restart
+<span class="token function">sudo</span> rstudio-server online<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="常见运行故障排查与修复"><a class="header-anchor" href="#常见运行故障排查与修复">¶</a>常见运行故障排查与修复</h2>
+<h3 id="系统盘-tmp-空间耗尽导致报错"><a class="header-anchor" href="#系统盘-tmp-空间耗尽导致报错">¶</a>系统盘 <code>/tmp</code> 空间耗尽导致报错</h3>
+<h4 id="现象与排查"><a class="header-anchor" href="#现象与排查">¶</a>现象与排查</h4>
+<p>当 RStudio Server 突然出现运行报错时，可在终端检查 <code>/tmp</code> 所在分区的磁盘使用情况：</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202311111738324.png" alt="image-20231111173827973" loading="lazy" decoding="async"></p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">👉👉👉➡️  <span class="token function">df</span> <span class="token parameter variable">-hl</span> /tmp
-文件系统        容量  已用  可用 已用% 挂载点
-/dev/sda2       439G  426G     <span class="token number">0</span>  <span class="token number">100</span>% /<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>原来是这个系统盘爆满了，系统在上面，也不敢随便删文件。</p>
-<p>检索一番，找到解决方法：在自己的家目录下创建<code>.Renviron</code>这个文件，输入下面的内容：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">df</span> <span class="token parameter variable">-hl</span> /tmp<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">文件系统        容量  已用  可用 已用% 挂载点
+/dev/sda2       439G  426G     0  100% /<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>若输出显示 <code>/tmp</code> 挂载在根分区 <code>/</code> 且可用空间为 <code>0</code>（已用 <code>100%</code>），说明系统盘已被占满。由于系统核心文件位于根分区，不宜贸然直接清理系统盘内容。</p>
+<h4 id="解决方法"><a class="header-anchor" href="#解决方法">¶</a>解决方法</h4>
+<p>在当前用户的家目录下新建或编辑 <code>.Renviron</code> 文件，将 R 的临时目录环境变量 <code>TMP</code> 重定向到家目录下空间充足的路径（将 <code>username</code> 替换为实际用户名）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">TMP</span><span class="token operator">=</span>/home/username/temp<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="无法登录：The-previous-R-session-terminated-abnormally"><a class="header-anchor" href="#无法登录：The-previous-R-session-terminated-abnormally">¶</a>无法登录：The previous R session terminated abnormally</h3>
+<h4 id="现象与排查-v2"><a class="header-anchor" href="#现象与排查-v2">¶</a>现象与排查</h4>
+<p>登录 RStudio Server 时界面卡住或无法进入，后台日志出现如下错误：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">ERROR The previous R session terminated abnormally; LOGGED FROM: rstudio::core:<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>此类问题通常由异常退出的历史会话状态损坏引起，即使手动结束 <code>rsession</code> 进程或重启服务器也往往无法恢复。</p>
+<h4 id="解决方法-v2"><a class="header-anchor" href="#解决方法-v2">¶</a>解决方法</h4>
+<p>清理当前用户家目录下的 <code>.local/share/rstudio</code> 文件夹，清除损坏的会话缓存状态后重新登录即可恢复。</p>
+<h3 id="加载-igraph-phyloseq-报错缺失-libglpk-so-40"><a class="header-anchor" href="#加载-igraph-phyloseq-报错缺失-libglpk-so-40">¶</a>加载 igraph / phyloseq 报错缺失 libglpk.so.40</h3>
+<h4 id="现象与排查-v3"><a class="header-anchor" href="#现象与排查-v3">¶</a>现象与排查</h4>
+<p>在 R 中加载 <code>igraph</code> 或依赖它的生物信息学包（如 <code>phyloseq</code>）时，动态链接库加载失败并提示找不到 <code>libglpk.so.40</code>：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">错误: package or namespace load failed for ‘phyloseq’ in dyn.load(file, DLLpath = DLLpath, ...):
+ 无法载入共享目标对象‘/usr/local/lib/R/site-library/igraph/libs/igraph.so’：:
+  libglpk.so.40: 无法打开共享对象文件: 没有那个文件或目录<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>这表明系统缺少 <code>igraph.so</code> 所依赖的 GLPK 共享库。</p>
+<h4 id="解决方法-v3"><a class="header-anchor" href="#解决方法-v3">¶</a>解决方法</h4>
+<p>在具备 <code>sudo</code> 管理员权限的情况下，通过 <code>apt-get</code> 补齐 <code>libglpk40</code> 系统依赖包：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> libglpk40<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="RStudioGD-绘图报错-C-stack-usage-is-too-close-to-the-limit"><a class="header-anchor" href="#RStudioGD-绘图报错-C-stack-usage-is-too-close-to-the-limit">¶</a>RStudioGD 绘图报错 C stack usage is too close to the limit</h3>
+<h4 id="现象与排查-v4"><a class="header-anchor" href="#现象与排查-v4">¶</a>现象与排查</h4>
+<p>在 RStudio Server 中执行绘图操作时，图形设备 <code>RStudioGD()</code> 触发 C 栈溢出异常并伴随大量警告：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Error in RStudioGD() : 
+  Shadow graphics device error: r error 4 (Error : C stack usage  7969364 is too close to the limit
+)
+此外: There were 50 or more warnings (use warnings() to see the first 50)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="解决方法-v4"><a class="header-anchor" href="#解决方法-v4">¶</a>解决方法</h4>
+<p>在 RStudio 全局选项中调整图形设备（Graphics）相关配置，具体参考下图设置位置：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202305301123770.png" alt="image-20230530112316308" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -237,22 +309,27 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/dockererror/">
+      <a class="hig-nav-card" href="/article/blossom/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">记一次Docker使用的坑</span>
+        <span class="hig-nav-card-title">Blossom 服务端 Docker 部署与配置</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/Minigraph-Cactus/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">崩溃的一天-配置Minigraph-Cactus</span>
+        <span class="hig-nav-card-title">Linux 源码编译配置 Minigraph-Cactus 泛基因组工具链</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E4%B8%8B-RStudio-Server-%E6%A0%87%E5%87%86%E5%8D%87%E7%BA%A7%E6%B5%81%E7%A8%8B"><span class="toc-text">Ubuntu 下 RStudio Server 标准升级流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E8%BF%90%E8%A1%8C%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5%E4%B8%8E%E4%BF%AE%E5%A4%8D"><span class="toc-text">常见运行故障排查与修复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E7%9B%98-tmp-%E7%A9%BA%E9%97%B4%E8%80%97%E5%B0%BD%E5%AF%BC%E8%87%B4%E6%8A%A5%E9%94%99"><span class="toc-text">系统盘 &#x2F;tmp 空间耗尽导致报错</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">解决方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A0%E6%B3%95%E7%99%BB%E5%BD%95%EF%BC%9AThe-previous-R-session-terminated-abnormally"><span class="toc-text">无法登录：The previous R session terminated abnormally</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5-v2"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95-v2"><span class="toc-text">解决方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BD-igraph-phyloseq-%E6%8A%A5%E9%94%99%E7%BC%BA%E5%A4%B1-libglpk-so-40"><span class="toc-text">加载 igraph &#x2F; phyloseq 报错缺失 libglpk.so.40</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5-v3"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95-v3"><span class="toc-text">解决方法</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#RStudioGD-%E7%BB%98%E5%9B%BE%E6%8A%A5%E9%94%99-C-stack-usage-is-too-close-to-the-limit"><span class="toc-text">RStudioGD 绘图报错 C stack usage is too close to the limit</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E8%B1%A1%E4%B8%8E%E6%8E%92%E6%9F%A5-v4"><span class="toc-text">现象与排查</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95-v4"><span class="toc-text">解决方法</span></a></li></ol></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -309,7 +386,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

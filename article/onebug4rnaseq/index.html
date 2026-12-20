@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>记录转录组遇到的一个坑 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="跑水稻的转录组，96个样品。 前面的所有流程都没有问题，跑到Counts计数的时候，全部都是0！！！不管是HtSeq还是FeatureCounts，计算出来全部都是0。然后我重新下载了别的参考基因组和注释信息，跑出来完全没有问题。一直不知道是哪里出现了问题。我也忘记是怎么排查的了…">
+  <title>转录组计数全为 0 的排查记录：参考基因组与 GTF 染色体命名不一致 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录 96 份水稻转录组使用 HTSeq 与 featureCounts 定量全为 0 的排查过程：参考基因组序列名与 GTF 注释首列命名不一致，统一 FASTA 染色体 ID 后定量恢复正常。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">记录转录组遇到的一个坑</h1>
+    <h1 class="hig-article-title">转录组计数全为 0 的排查记录：参考基因组与 GTF 染色体命名不一致</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,64 +183,88 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        187 字
+        577 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E6%B3%A8%E9%87%8A/">#基因组注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/RNA-seq/">#RNA-seq</a>
+      
+      <a class="hig-tag-mini" href="/tags/featureCounts/">#featureCounts</a>
+      
+      <a class="hig-tag-mini" href="/tags/HTSeq/">#HTSeq</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%8E%B0%E8%B1%A1%E4%B8%8E%E5%88%9D%E6%AD%A5%E6%8E%92%E9%99%A4"><span class="toc-text">问题现象与初步排除</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E5%AE%9A%E4%BD%8D%EF%BC%9AFASTA-%E4%B8%8E-GTF-%E6%9F%93%E8%89%B2%E4%BD%93%E5%91%BD%E5%90%8D%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-text">根因定位：FASTA 与 GTF 染色体命名不匹配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95%E4%B8%8E%E6%A0%B8%E5%AF%B9%E5%BB%BA%E8%AE%AE"><span class="toc-text">解决方法与核对建议</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>跑水稻的转录组，96个样品。</p>
-<p>前面的所有流程都没有问题，跑到Counts计数的时候，全部都是0！！！不管是HtSeq还是FeatureCounts，计算出来全部都是0。然后我重新下载了别的参考基因组和注释信息，跑出来完全没有问题。一直不知道是哪里出现了问题。我也忘记是怎么排查的了，发现基因组染色体的名称和gtf文件里面的不一样：</p>
+      <p>在分析 96 份水稻转录组测序数据时，上游质控与序列比对均未报错，但在使用 <code>HTSeq</code> 与 <code>featureCounts</code> 进行基因表达计数时，所有样本的计数结果全部为 0。排查后发现，问题源于参考基因组 FASTA 文件与 GTF 注释文件中的染色体命名不一致。</p>
+<h2 id="问题现象与初步排除"><a class="header-anchor" href="#问题现象与初步排除">¶</a>问题现象与初步排除</h2>
+<p>96 份水稻 RNA-seq 样本在前期质控、构建索引与比对阶段均正常运行，但在表达量定量步骤中，无论是 <code>HTSeq</code> 还是 <code>featureCounts</code>，最终输出的 Counts 矩阵全部为 0。</p>
+<p>为排除分析脚本或软件参数问题，随后换用了另一套来源的参考基因组与注释文件重新运行同一套流程，计数结果完全正常。这说明上游流程与定量命令本身没有问题，异常出在当前使用的参考基因组或注释文件上。</p>
+<h2 id="根因定位：FASTA-与-GTF-染色体命名不匹配"><a class="header-anchor" href="#根因定位：FASTA-与-GTF-染色体命名不匹配">¶</a>根因定位：FASTA 与 GTF 染色体命名不匹配</h2>
+<p>进一步比对参考基因组 FASTA 文件的序列头与 GTF 文件的第一列（<code>seqname</code>）后，发现两者的染色体命名存在后缀差异：</p>
 <ul>
-<li>基因组文件的染色体编号：</li>
+<li>参考基因组 FASTA 文件中的染色体编号带有 <code>_IR64</code> 后缀：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token operator">&gt;</span>Chr1_IR64
-<span class="token operator">&gt;</span>Chr2_IR64
-<span class="token operator">&gt;</span>Chr3_IR64
-<span class="token operator">&gt;</span>Chr4_IR64
-<span class="token operator">&gt;</span>Chr5_IR64
-<span class="token operator">&gt;</span>Chr6_IR64
-<span class="token operator">&gt;</span>Chr7_IR64
-<span class="token operator">&gt;</span>Chr8_IR64
-<span class="token operator">&gt;</span>Chr9_IR64
-<span class="token operator">&gt;</span>Chr10_IR64
-<span class="token operator">&gt;</span>Chr11_IR64
-<span class="token operator">&gt;</span>Chr12_IR64<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">&gt;Chr1_IR64
+&gt;Chr2_IR64
+&gt;Chr3_IR64
+&gt;Chr4_IR64
+&gt;Chr5_IR64
+&gt;Chr6_IR64
+&gt;Chr7_IR64
+&gt;Chr8_IR64
+&gt;Chr9_IR64
+&gt;Chr10_IR64
+&gt;Chr11_IR64
+&gt;Chr12_IR64<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <ul>
-<li><code>gtf</code>文件长这样：</li>
+<li><code>GTF</code> 注释文件中的第一列则不带后缀：</li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">Chr1    IR64    transcript      <span class="token number">1870</span>    <span class="token number">3544</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T04"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    exon    <span class="token number">1870</span>    <span class="token number">2207</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T04"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    exon    <span class="token number">2293</span>    <span class="token number">2555</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T04"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    exon    <span class="token number">3296</span>    <span class="token number">3544</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T04"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    CDS     <span class="token number">2388</span>    <span class="token number">2555</span>    <span class="token builtin class-name">.</span>       +       <span class="token number">0</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T04"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    CDS     <span class="token number">3296</span>    <span class="token number">3403</span>    <span class="token builtin class-name">.</span>       +       <span class="token number">0</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T04"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    transcript      <span class="token number">1870</span>    <span class="token number">7601</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T03"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    exon    <span class="token number">1870</span>    <span class="token number">2207</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T03"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    exon    <span class="token number">2293</span>    <span class="token number">2555</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T03"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span>
-Chr1    IR64    exon    <span class="token number">3296</span>    <span class="token number">3394</span>    <span class="token builtin class-name">.</span>       +       <span class="token builtin class-name">.</span>       transcript_id <span class="token string">"OsIR64G0100000100.01.T03"</span><span class="token punctuation">;</span> gene_id <span class="token string">"OsIR64G0100000100.01"</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>索性直接把基因组里面的ID换掉，和gtf文件保持一致。</p>
-<p>然后，居然就OK了，真的是万万没想到阿！😄</p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Chr1    IR64    transcript      1870    3544    .       +       .       transcript_id "OsIR64G0100000100.01.T04"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    exon    1870    2207    .       +       .       transcript_id "OsIR64G0100000100.01.T04"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    exon    2293    2555    .       +       .       transcript_id "OsIR64G0100000100.01.T04"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    exon    3296    3544    .       +       .       transcript_id "OsIR64G0100000100.01.T04"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    CDS     2388    2555    .       +       0       transcript_id "OsIR64G0100000100.01.T04"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    CDS     3296    3403    .       +       0       transcript_id "OsIR64G0100000100.01.T04"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    transcript      1870    7601    .       +       .       transcript_id "OsIR64G0100000100.01.T03"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    exon    1870    2207    .       +       .       transcript_id "OsIR64G0100000100.01.T03"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    exon    2293    2555    .       +       .       transcript_id "OsIR64G0100000100.01.T03"; gene_id "OsIR64G0100000100.01";
+Chr1    IR64    exon    3296    3394    .       +       .       transcript_id "OsIR64G0100000100.01.T03"; gene_id "OsIR64G0100000100.01";<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>由于比对阶段生成的 BAM 文件沿用了基因组 FASTA 的参考序列名称（如 <code>Chr1_IR64</code>），而定量工具在统计外显子或基因区间覆盖度时，会严格按染色体名称匹配 BAM 中的参考序列名与 GTF 第一列。名称无法对齐时，所有比对上的读段都会被判定为落在注释区间之外，最终导致计数矩阵全为 0。</p>
+<h2 id="解决方法与核对建议"><a class="header-anchor" href="#解决方法与核对建议">¶</a>解决方法与核对建议</h2>
+<p>直接将参考基因组 FASTA 文件中的序列 ID 修改为与 GTF 第一列一致的格式（即去掉 <code>_IR64</code> 后缀），并基于修正后的基因组重新完成比对与定量，计数结果即恢复正常。</p>
+<p>在开始新的转录组定量流程前，建议先核对 FASTA、GTF 与 BAM 三者的染色体命名集合是否完全一致，避免因 <code>Chr1</code> / <code>1</code> / <code>Chr1_IR64</code> 等命名差异导致静默丢数：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 查看 FASTA 序列头</span>
+<span class="token function">grep</span> <span class="token string">'^&gt;'</span> genome.fa <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-n</span> <span class="token number">20</span>
+
+<span class="token comment"># 查看 GTF 第一列去重后的染色体名</span>
+<span class="token function">cut</span> <span class="token parameter variable">-f1</span> annotation.gtf <span class="token operator">|</span> <span class="token function">grep</span> <span class="token parameter variable">-v</span> <span class="token string">'^#'</span> <span class="token operator">|</span> <span class="token function">sort</span> <span class="token parameter variable">-u</span> <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-n</span> <span class="token number">20</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -264,22 +288,27 @@ Chr1    IR64    exon    <span class="token number">3296</span>    <span class="t
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/ubunturjava/">
+      <a class="hig-nav-card" href="/article/plot4venn/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Ubuntu安装rJava</span>
+        <span class="hig-nav-card-title">R 语言韦恩图绘制：VennDiagram 与 UpSetR</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/ubuntudisk/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu将home目录挂载到新硬盘上</span>
+        <span class="hig-nav-card-title">Ubuntu 将 /home 目录迁移并挂载到新硬盘</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E7%8E%B0%E8%B1%A1%E4%B8%8E%E5%88%9D%E6%AD%A5%E6%8E%92%E9%99%A4"><span class="toc-text">问题现象与初步排除</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B9%E5%9B%A0%E5%AE%9A%E4%BD%8D%EF%BC%9AFASTA-%E4%B8%8E-GTF-%E6%9F%93%E8%89%B2%E4%BD%93%E5%91%BD%E5%90%8D%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-text">根因定位：FASTA 与 GTF 染色体命名不匹配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95%E4%B8%8E%E6%A0%B8%E5%AF%B9%E5%BB%BA%E8%AE%AE"><span class="toc-text">解决方法与核对建议</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -336,7 +365,7 @@ Chr1    IR64    exon    <span class="token number">3296</span>    <span class="t
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>结构变异检测软件SVDSS使用 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="参考文献 Denti L, Khorsand P, Bonizzoni P, et al. SVDSS: structural variation discovery in hard-to-call genomic regions using sample-specific st…">
+  <title>结构变异检测软件 SVDSS 使用指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍长读长测序结构变异检测工具 SVDSS 的核心原理，并以水稻 T2T 基因组与长读长测序数据为例，整理从软件安装、索引构建、读段平滑与比对分型到 Ribbon 可视化的完整实践流程。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">结构变异检测软件SVDSS使用</h1>
+    <h1 class="hig-article-title">结构变异检测软件 SVDSS 使用指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        785 字
+        1.5k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 5 分钟
       </span>
     </div>
 
@@ -199,6 +199,12 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E9%95%BF%E8%AF%BB%E9%95%BF%E6%B5%8B%E5%BA%8F/">#长读长测序</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%93%E6%9E%84%E5%8F%98%E5%BC%82/">#结构变异</a>
+      
+      <a class="hig-tag-mini" href="/tags/SVDSS/">#SVDSS</a>
       
     </div>
     
@@ -210,149 +216,157 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E5%8E%9F%E7%90%86"><span class="toc-text">计算原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B"><span class="toc-text">实战案例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">## 软件安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据下载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95"><span class="toc-text">构建参考基因组索引</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Mapping"><span class="toc-text">Mapping</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Smooth%E6%A0%B7%E5%93%81"><span class="toc-text">Smooth样品</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E6%A0%B7%E5%93%81%E7%9A%84SFS%E5%B9%B6%E7%BB%84%E8%A3%85"><span class="toc-text">提取样品的SFS并组装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%84%E6%B5%8BSVs"><span class="toc-text">预测SVs</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B1%87%E6%80%BB%E7%BB%93%E6%9E%9C"><span class="toc-text">汇总结果</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%A6%E4%B8%80%E7%A7%8D%E6%96%B9%E6%B3%95"><span class="toc-text">另一种方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%BC%82%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结构变异可视化</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE%E4%B8%8E%E8%A7%86%E9%A2%91%E8%B5%84%E6%96%99"><span class="toc-text">参考文献与视频资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E5%8E%9F%E7%90%86"><span class="toc-text">计算原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B"><span class="toc-text">实战案例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3"><span class="toc-text">流程概览与帮助文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%AD%A5%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B%EF%BC%88%E5%9F%BA%E4%BA%8E%E5%B9%B3%E6%BB%91-BAM%EF%BC%89"><span class="toc-text">分步运行流程（基于平滑 BAM）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-%E6%9E%84%E5%BB%BA%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95"><span class="toc-text">1. 构建参考基因组索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%E4%B8%8E%E6%8E%92%E5%BA%8F%E5%BB%BA%E7%B4%A2%E5%BC%95"><span class="toc-text">2. 序列比对与排序建索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-%E8%AF%BB%E6%AE%B5%E5%B9%B3%E6%BB%91%E5%A4%84%E7%90%86"><span class="toc-text">3. 读段平滑处理</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-%E6%8F%90%E5%8F%96-SFS-%E5%B9%B6%E7%BB%84%E8%A3%85"><span class="toc-text">4. 提取 SFS 并组装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-SV-%E9%A2%84%E6%B5%8B%E4%B8%8E%E8%BE%93%E5%87%BA%E6%95%B4%E7%90%86"><span class="toc-text">5. SV 预测与输出整理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%87%E9%80%89%E6%96%B9%E6%A1%88%EF%BC%9A%E7%9B%B4%E6%8E%A5%E5%9F%BA%E4%BA%8E-FASTQ-%E6%8F%90%E5%8F%96-SFS"><span class="toc-text">备选方案：直接基于 FASTQ 提取 SFS</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%BC%82%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结构变异可视化</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41592-022-01674-1">Denti L, Khorsand P, Bonizzoni P, et al. SVDSS: structural variation discovery in hard-to-call genomic regions using sample-specific strings from accurate long reads[J]. Nature Methods, 2023, 20(4): 550-558.</a></p>
-</blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oE8uvMklWVE">点击观看官方视屏</a>.</p>
+      <p>SVDSS（Structural Variant Discovery from Sample-specific Strings）是一款面向高精度长读长测序数据的结构变异（SV）检测工具，旨在改善复杂基因组区域中的变异检出效果。本文整理了 SVDSS 的基本计算原理，并以水稻 T2T 参考基因组与长读长测序数据为例，记录其安装部署、索引构建、分析流程及结果可视化工具 Ribbon 的使用步骤。</p>
+<h2 id="参考文献与视频资料"><a class="header-anchor" href="#参考文献与视频资料">¶</a>参考文献与视频资料</h2>
+<ul>
+<li>原始论文：<a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41592-022-01674-1">Denti L, Khorsand P, Bonizzoni P, et al. SVDSS: structural variation discovery in hard-to-call genomic regions using sample-specific strings from accurate long reads[J]. Nature Methods, 2023, 20(4): 550-558.</a></li>
+<li>官方讲解视频：<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=oE8uvMklWVE">点击观看官方视频</a></li>
+</ul>
 <h2 id="计算原理"><a class="header-anchor" href="#计算原理">¶</a>计算原理</h2>
-<p>SVDSS融合了基于比对、无比对和基于组装这三种方法的优势。整个流程可以分为如下几步：</p>
+<p>SVDSS 结合了基于比对（alignment-based）、无比对（alignment-free）以及基于局部组装（assembly-based）三类策略的优势，整体流程可分为三个核心步骤：</p>
 <ol>
-<li><code>read-smoothing</code>：基于比对到参考基因组上的方法将测序错误碱基、SNP和小片段插入（&lt;20bp）的序列去除。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031559511.png" alt="image-20231003155907569" loading="lazy" decoding="async"></li>
-<li><code>构建SFS superstring</code>：在完成上一步的基础上对样品特异性片段（sample-specific string，SFS）进行提取，然后再将SFS组装成superstrings.<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031600513.png" alt="image-20231003160041288" loading="lazy" decoding="async"><br>
-什么是specific strings？官方视屏中的介绍是这样的：也就是在A中有在B中没有的片段。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031608727.png" alt="image-20231003160823249" loading="lazy" decoding="async"></li>
-<li><code>SV预测</code>：基于这些SFS在参考基因组上的位置对其进行聚类，然后鉴定SV.<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031614558.png" alt="image-20231003161405487" loading="lazy" decoding="async"></li>
+<li>
+<p><strong>读段平滑（<code>read-smoothing</code>）</strong>：基于比对到参考基因组的结果，去除读段中的测序错误碱基、SNP 以及小于 20 bp 的小片段插入或缺失，减少无关微变异对后续特异序列提取的干扰。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031559511.png" alt="读段平滑步骤示意图" loading="lazy" decoding="async"></p>
+</li>
+<li>
+<p><strong>构建 SFS superstrings</strong>：在平滑后的读段基础上提取样品特异性序列（sample-specific string，SFS），并将重叠的 SFS 进一步组装为 superstrings。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031600513.png" alt="提取 SFS 并组装 superstrings 示意图" loading="lazy" decoding="async"></p>
+<p>官方视频对 specific strings 给出了直观定义：即存在于集合 A 中、但不存在于集合 B 中的特异性序列片段（此处表现为样本读段中独有而参考基因组中缺失的片段）。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031608727.png" alt="sample-specific strings 定义示意图" loading="lazy" decoding="async"></p>
+</li>
+<li>
+<p><strong>SV 预测与分型</strong>：依据组装得到的 SFS superstrings 在参考基因组上的比对与锚定位置进行聚类分析，进而完成结构变异的识别与基因型判定。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310031614558.png" alt="SV 聚类与检测示意图" loading="lazy" decoding="async"></p>
+</li>
 </ol>
 <h2 id="实战案例"><a class="header-anchor" href="#实战案例">¶</a>实战案例</h2>
-<h3 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>## 软件安装</h3>
+<h3 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h3>
+<p>可通过 <code>mamba</code>（或 <code>conda</code>）创建独立环境并从 <code>bioconda</code> 安装 <code>svdss</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mamba create <span class="token parameter variable">--name</span> svdss
 mamba activate svdss
 mamba <span class="token function">install</span> <span class="token parameter variable">-c</span> bioconda svdss<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="数据下载"><a class="header-anchor" href="#数据下载">¶</a>数据下载</h3>
-<p>官方使用的是人类基因组数据，我选择水稻的数据。</p>
-<p>从[<a target="_blank" rel="noopener" href="http://www.ricesuperpir.com/">RiceSuperPIRdb</a>](<a target="_blank" rel="noopener" href="http://www.ricesuperpir.com/web/download">http://www.ricesuperpir.com/web/download</a>)下载日本晴的T2T基因组和注释信息。从<a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/pii/S009286742100581X">Qin P, Lu H, Du H, et al. Pan-genome analysis of 33 genetically diverse rice accessions reveals hidden genomic variations[J]. Cell, 2021, 184(13): 3542-3558. e16.</a>提供的数据中下载2个样品全基因组测序数据。下载地址：</p>
-<p><a target="_blank" rel="noopener" href="https://ngdc.cncb.ac.cn/search/?dbId=gsa&amp;q=PRJCA002103.&amp;page=1">https://ngdc.cncb.ac.cn/search/?dbId=gsa&amp;q=PRJCA002103.&amp;page=1</a></p>
-<hr>
-<p>剩下的步骤大概可以分为如下几步：</p>
+<h3 id="数据准备"><a class="header-anchor" href="#数据准备">¶</a>数据准备</h3>
+<p>官方示例采用人类基因组数据，本实践选用公开水稻基因组及重测序数据进行测试：</p>
+<ul>
+<li><strong>参考基因组与注释</strong>：从 <a target="_blank" rel="noopener" href="http://www.ricesuperpir.com/">RiceSuperPIRdb</a> 的<a target="_blank" rel="noopener" href="http://www.ricesuperpir.com/web/download">下载页面</a>获取日本晴（Nipponbare）T2T 参考基因组及注释文件。</li>
+<li><strong>长读长测序数据</strong>：参考文献 <a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/pii/S009286742100581X">Qin P, Lu H, Du H, et al. Pan-genome analysis of 33 genetically diverse rice accessions reveals hidden genomic variations[J]. Cell, 2021, 184(13): 3542-3558. e16.</a>，从国家基因组科学数据中心（NGDC GSA）检索并下载 2 个水稻样品的全基因组长读长测序数据：<a target="_blank" rel="noopener" href="https://ngdc.cncb.ac.cn/search/?dbId=gsa&amp;q=PRJCA002103.&amp;page=1">PRJCA002103 检索页面</a>。</li>
+</ul>
+<h3 id="流程概览与帮助文档"><a class="header-anchor" href="#流程概览与帮助文档">¶</a>流程概览与帮助文档</h3>
+<p>按照 GitHub 仓库说明，SVDSS 标准流程包含以下五个阶段：</p>
 <ol>
-<li>Build FMD index of reference genome (<code>SVDSS index</code>)</li>
-<li>Smooth the input BAM file (<code>SVDSS smooth</code>)</li>
-<li>Extract SFS from smoothed BAM file (<code>SVDSS search</code>)</li>
-<li>Assemble SFS into superstrings (<code>SVDSS assemble</code>)</li>
-<li>Genotype SVs from the assembled superstrings (<code>SVDSS call</code>)</li>
+<li>构建参考基因组的 FMD 索引（<code>SVDSS index</code>）</li>
+<li>对输入 BAM 文件进行读段平滑（<code>SVDSS smooth</code>）</li>
+<li>从平滑后的 BAM 中提取样本特异性序列 SFS（<code>SVDSS search</code>）</li>
+<li>将 SFS 组装为 superstrings（<code>SVDSS assemble</code>）</li>
+<li>基于组装后的 superstrings 进行 SV 检测与分型（<code>SVDSS call</code>）</li>
 </ol>
-<p>但是软件输出的帮助文档的顺序和GitHub上的不一样：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">SVDSS, Structural Variant Discovery from Sample-specific Strings.
+<p>运行 <code>SVDSS --help</code> 查看软件输出的命令行帮助信息（其子命令展示顺序与 GitHub 文档略有差异）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">SVDSS, Structural Variant Discovery from Sample-specific Strings.
 
 Usage: 
         * Index reference/sample:
-                SVDSS index --fastq/--fasta /path/to/genome/file <span class="token parameter variable">--index</span> /path/to/output/index/file
+                SVDSS index --fastq/--fasta /path/to/genome/file --index /path/to/output/index/file
 
                 Optional arguments: 
-                        -b, <span class="token parameter variable">--binary</span>                            output index <span class="token keyword">in</span> binary format. Allows <span class="token keyword">for</span> another index to be appended to this index later.
-                        -a, <span class="token parameter variable">--append</span> /path/to/binary/index      append to existing binary index.
+                        -b, --binary                            output index in binary format. Allows for another index to be appended to this index later.
+                        -a, --append /path/to/binary/index      append to existing binary index.
 
         * Extract SFS from BAM/FASTQ/FASTA files:
-                SVDSS search <span class="token parameter variable">--index</span> /path/to/index --fastq/--bam /path/to/input <span class="token parameter variable">--workdir</span> /output/directory
+                SVDSS search --index /path/to/index --fastq/--bam /path/to/input --workdir /output/directory
 
                 Optional arguments: 
-                        <span class="token parameter variable">--assemble</span>                              automatically runs SVDSS assemble on output
+                        --assemble                              automatically runs SVDSS assemble on output
 
         * Assemble SFS into superstrings:
-                SVDSS assemble <span class="token parameter variable">--workdir</span> /path/to/.sfs/files <span class="token parameter variable">--batches</span> /number/of/SFS/batches
+                SVDSS assemble --workdir /path/to/.sfs/files --batches /number/of/SFS/batches
 
         * Reconstruct sample:
-                SVDSS smooth <span class="token parameter variable">--workdir</span> /output/file/direcotry <span class="token parameter variable">--bam</span> /path/to/input/bam/file <span class="token parameter variable">--reference</span> /path/to/reference/genome/fasta
+                SVDSS smooth --workdir /output/file/direcotry --bam /path/to/input/bam/file --reference /path/to/reference/genome/fasta
 
         * Call SVs:
-                SVDSS call <span class="token parameter variable">--workdir</span> /path/to/assembled/.sfs/files <span class="token parameter variable">--bam</span> /path/to/input/bam/file <span class="token parameter variable">--reference</span> /path/to/reference/genome/fasta
+                SVDSS call --workdir /path/to/assembled/.sfs/files --bam /path/to/input/bam/file --reference /path/to/reference/genome/fasta
 
                 Optional arguments: 
-                        <span class="token parameter variable">--clipped</span>                               calls SVs from clipped SFS.
-                        --min-cluster-weight                    minimum number of supporting superstrings <span class="token keyword">for</span> a call to be reported.
-                        --min-sv-length                         minimum length of reported SVs. Default is <span class="token number">25</span>. Values <span class="token operator">&lt;</span> <span class="token number">25</span> are ignored.
+                        --clipped                               calls SVs from clipped SFS.
+                        --min-cluster-weight                    minimum number of supporting superstrings for a call to be reported.
+                        --min-sv-length                         minimum length of reported SVs. Default is 25. Values &lt; 25 are ignored.
 
 General options: 
-        <span class="token parameter variable">--threads</span>                                               sets number of threads, default <span class="token number">4</span>.
-        <span class="token parameter variable">--version</span>                                               print version information.
-        <span class="token parameter variable">--help</span>                                                  print this <span class="token builtin class-name">help</span> message.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>先跟着GitHub上的步骤操作一波试试。</p>
-<hr>
+        --threads                                               sets number of threads, default 4.
+        --version                                               print version information.
+        --help                                                  print this help message.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <blockquote>
-<p>All of SVDSS steps must be run in the same directory so we always pass <code>--workdir $PWD</code> for every command.</p>
+<p>所有 SVDSS 子命令需在同一工作目录下衔接运行，建议显式指定相同的 <code>--workdir $PWD</code>（或确保当前工作目录与中间产物输出目录一致），同时注意各步骤中索引与参考基因组文件路径的对应关系。</p>
 </blockquote>
-<h3 id="构建参考基因组索引"><a class="header-anchor" href="#构建参考基因组索引">¶</a>构建参考基因组索引</h3>
+<h3 id="分步运行流程（基于平滑-BAM）"><a class="header-anchor" href="#分步运行流程（基于平滑-BAM）">¶</a>分步运行流程（基于平滑 BAM）</h3>
+<h4 id="1-构建参考基因组索引"><a class="header-anchor" href="#1-构建参考基因组索引">¶</a>1. 构建参考基因组索引</h4>
+<p>使用 <code>SVDSS index</code> 为参考基因组构建 FMD 索引：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> <span class="token number">1</span>.refer.index
 SVDSS index <span class="token parameter variable">--fasta</span> 00.data/genome/nip.t2t.fa <span class="token parameter variable">--index</span> 01.refer.index/refer.genome.fmds<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<p>373M的基因组运行结果如下：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">SVDSS, Structural Variant Discovery from Sample-specific Strings.
+<p>对约 373 MB 的水稻参考基因组执行建库，日志输出与耗时如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">SVDSS, Structural Variant Discovery from Sample-specific Strings.
 Mode: index
-<span class="token punctuation">[</span>I<span class="token punctuation">]</span> <span class="token builtin class-name">.</span> 
-<span class="token punctuation">[</span>M::mr_insert_multi<span class="token punctuation">]</span> Turn off parallelization <span class="token keyword">for</span> this batch as too few strings are left.
-<span class="token punctuation">[</span>I<span class="token punctuation">]</span> Complete. Runtime: <span class="token number">876</span> seconds. <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="Mapping"><a class="header-anchor" href="#Mapping">¶</a>Mapping</h3>
-<p>使用<code>Minimap2</code>将序列比对到参考基因组上获得<code>BAM</code>文件。</p>
+[I] . 
+[M::mr_insert_multi] Turn off parallelization for this batch as too few strings are left.
+[I] Complete. Runtime: 876 seconds. <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="2-序列比对与排序建索引"><a class="header-anchor" href="#2-序列比对与排序建索引">¶</a>2. 序列比对与排序建索引</h4>
+<p>使用 <code>minimap2</code> 将长读长数据比对到参考基因组。不同测序平台的常用预设参数如下：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">minimap2 <span class="token parameter variable">-ax</span> map-pb  ref.fa pacbio-reads.fq <span class="token operator">&gt;</span> aln.sam   <span class="token comment"># for PacBio CLR reads</span>
 minimap2 <span class="token parameter variable">-ax</span> map-ont ref.fa ont-reads.fq <span class="token operator">&gt;</span> aln.sam      <span class="token comment"># for Oxford Nanopore reads</span>
 minimap2 <span class="token parameter variable">-ax</span> map-iclr ref.fa iclr-reads.fq <span class="token operator">&gt;</span> aln.sam    <span class="token comment"># for Illumina Complete Long Reads</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>以 <code>zh11</code> 样品（约 57 GB 数据）为例，使用 70 线程运行比对约耗时 25 分钟：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">minimap2 <span class="token parameter variable">-t</span> <span class="token number">70</span> <span class="token parameter variable">-ax</span> map-pb 00.data/genome/nip.t2t.fa 00.data/sample/zh11.fastq <span class="token operator">&gt;</span> zh11.sam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>57G数据运行了25分钟左右。</p>
-<p>将<code>SAM</code>转为<code>BAM</code>排序后构建索引：</p>
+<p>随后使用 <code>samtools</code> 将 SAM 转换为 BAM、排序并生成索引：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">samtools view -@ <span class="token number">70</span> <span class="token parameter variable">-b</span> zh11.sam <span class="token operator">&gt;</span> zh11.bam
-samtools <span class="token function">sort</span> --write-index -@ <span class="token number">70</span> zh11.bam <span class="token parameter variable">-o</span> zh11.sorted.bam <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h3 id="Smooth样品"><a class="header-anchor" href="#Smooth样品">¶</a>Smooth样品</h3>
-<p>剔除样品中的测序错误碱基、SNP和小片段插入（&lt;20bp）。</p>
+samtools <span class="token function">sort</span> --write-index -@ <span class="token number">70</span> zh11.bam <span class="token parameter variable">-o</span> zh11.sorted.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h4 id="3-读段平滑处理"><a class="header-anchor" href="#3-读段平滑处理">¶</a>3. 读段平滑处理</h4>
+<p>调用 <code>SVDSS smooth</code> 过滤测序错误、SNP 及小片段插入（&lt; 20 bp），并为其输出的 <code>smoothed.selective.bam</code> 构建索引：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">SVDSS smooth <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--reference</span> nip.t2t.fa <span class="token parameter variable">--bam</span> zh11.sorted.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>构建索引。</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">samtools index -@ <span class="token number">70</span> <span class="token parameter variable">-b</span> smoothed.selective.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="提取样品的SFS并组装"><a class="header-anchor" href="#提取样品的SFS并组装">¶</a>提取样品的SFS并组装</h3>
-<p>看了下一步的代码里面有一个参数是batches，猜测不同的样本的batches不同，批量处理就不好处理，那就直接一步完成了。</p>
+<h4 id="4-提取-SFS-并组装"><a class="header-anchor" href="#4-提取-SFS-并组装">¶</a>4. 提取 SFS 并组装</h4>
+<p><code>SVDSS assemble</code> 需要传入 <code>--batches</code> 参数，而不同样本生成的批次数量往往并不一致，不利于批量脚本化处理。实际运行时，可直接配合 <code>--assemble</code> 或通过 <code>SVDSS search</code> 衔接完成（注意核对实际生成的索引文件名，如 <code>refer.genome.fmds</code>）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">SVDSS search <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--index</span> refer.genome.fmd <span class="token parameter variable">--bam</span> smoothed.selective.bam<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="预测SVs"><a class="header-anchor" href="#预测SVs">¶</a>预测SVs</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">SVDSS call <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--reference</span> nip.t2t.fa <span class="token parameter variable">--bam</span> smoothed.selective.bam  <span class="token operator">&gt;</span> zh11.sv.vcf <span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="汇总结果"><a class="header-anchor" href="#汇总结果">¶</a>汇总结果</h3>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">mkdir 02.each/zh11
-mv zh11* 02.each/zh11 
-mv s* 02.each/zh11 
-mv ignored_reads.txt 02.each/zh11 
-mv poa.sam 02.each/zh11 <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="另一种方法"><a class="header-anchor" href="#另一种方法">¶</a>另一种方法</h2>
-<p>我尝试了上面的方法，不行，最终得不到结构变异。选择直接从fastq文件开始，不用比对了。</p>
+<h4 id="5-SV-预测与输出整理"><a class="header-anchor" href="#5-SV-预测与输出整理">¶</a>5. SV 预测与输出整理</h4>
+<p>运行 <code>SVDSS call</code> 输出 VCF 格式的结构变异结果，并将当前工作目录下的样本产物归档整理：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">SVDSS call <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--reference</span> nip.t2t.fa <span class="token parameter variable">--bam</span> smoothed.selective.bam <span class="token operator">&gt;</span> zh11.sv.vcf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> 02.each/zh11
+<span class="token function">mv</span> zh11* 02.each/zh11
+<span class="token function">mv</span> s* 02.each/zh11
+<span class="token function">mv</span> ignored_reads.txt 02.each/zh11
+<span class="token function">mv</span> poa.sam 02.each/zh11<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="备选方案：直接基于-FASTQ-提取-SFS"><a class="header-anchor" href="#备选方案：直接基于-FASTQ-提取-SFS">¶</a>备选方案：直接基于 FASTQ 提取 SFS</h3>
+<p>在上述按平滑 BAM 逐步执行的测试中，最终未能检出结构变异。改用原始 FASTQ 直接作为 <code>SVDSS search --assemble</code> 的输入、同时在 <code>SVDSS call</code> 中使用原始排序 BAM 并设置 <code>--min-sv-length 50</code> 进行尝试：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> <span class="token number">1</span>.refer.index
 SVDSS index <span class="token parameter variable">--fasta</span> 00.data/genome/nip.t2t.fa <span class="token parameter variable">--index</span> 01.refer.index/refer.genome.fmds
 minimap2 <span class="token parameter variable">-t</span> <span class="token number">70</span> <span class="token parameter variable">-ax</span> map-pb 00.data/genome/nip.t2t.fa 00.data/sample/zh11.fastq <span class="token operator">&gt;</span> zh11.sam
 samtools view -@ <span class="token number">70</span> <span class="token parameter variable">-b</span> zh11.sam <span class="token operator">&gt;</span> zh11.bam
-samtools <span class="token function">sort</span> --write-index -@ <span class="token number">70</span> zh11.bam <span class="token parameter variable">-o</span> zh11.sorted.bam 
+samtools <span class="token function">sort</span> --write-index -@ <span class="token number">70</span> zh11.bam <span class="token parameter variable">-o</span> zh11.sorted.bam
 SVDSS search <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--assemble</span> <span class="token parameter variable">--index</span> refer.genome.fmd <span class="token parameter variable">--fastq</span> 00.data/sample/zh11.fastq
-SVDSS call --min-sv-length <span class="token number">50</span> <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--reference</span> nip.t2t.fa <span class="token parameter variable">--bam</span> zh11.sorted.bam  <span class="token operator">&gt;</span> zh11.sv.vcf
+SVDSS call --min-sv-length <span class="token number">50</span> <span class="token parameter variable">--threads</span> <span class="token number">70</span> <span class="token parameter variable">--reference</span> nip.t2t.fa <span class="token parameter variable">--bam</span> zh11.sorted.bam <span class="token operator">&gt;</span> zh11.sv.vcf
 
 <span class="token function">mkdir</span> 02.each/zh11
-<span class="token function">mv</span> zh11* 02.each/zh11 
-<span class="token function">mv</span> s* 02.each/zh11 
-<span class="token function">mv</span> ignored_reads.txt 02.each/zh11 
-<span class="token function">mv</span> poa.sam 02.each/zh11 <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>只得到200个SV，不知道对不对。得到这样一个图：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310042031756.png" alt="image-20231004203123690" loading="lazy" decoding="async"></p>
+<span class="token function">mv</span> zh11* 02.each/zh11
+<span class="token function">mv</span> s* 02.each/zh11
+<span class="token function">mv</span> ignored_reads.txt 02.each/zh11
+<span class="token function">mv</span> poa.sam 02.each/zh11<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>该流程在该测试数据上共检出约 200 个 SV（由于本次输入为 PacBio CLR 读段且未做进一步验证，其检出数量与准确性仍需结合软件对高精度长读长的适用条件及下游验证评估）。结果统计图如下：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310042031756.png" alt="水稻测试样本 SV 检测结果示例" loading="lazy" decoding="async"></p>
 <h2 id="结构变异可视化"><a class="header-anchor" href="#结构变异可视化">¶</a>结构变异可视化</h2>
-<p>在<a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41592-023-01932-w">Ahsan M U, Liu Q, Perdomo J E, et al. A survey of algorithms for the detection of genomic structural variants from long-read sequencing data[J]. Nature Methods, 2023, 20(8): 1143-1158.</a>这个文章里面看到这个图：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310041547002.png" alt="image-20231004154750643" loading="lazy" decoding="async"></p>
-<p>找到这个文章：</p>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://academic.oup.com/bioinformatics/article/37/3/413/5885081">Maria Nattestad, Robert Aboukhalil, Chen-Shan Chin, Michael C Schatz, Ribbon: intuitive visualization for complex genomic variation, <em>Bioinformatics</em>, Volume 37, Issue 3, February 2021, Pages 413–415</a></p>
-</blockquote>
-<p><a target="_blank" rel="noopener" href="https://github.com/marianattestad/ribbon">点击查看GitHub代码</a>。</p>
-<p>直接部署一个到自己的服务器上，接个域名方便自己使用。</p>
-<p><a target="_blank" rel="noopener" href="https://www.xxx.com/ribbon/">https://www.xxx.com/ribbon/</a></p>
+<p>在长读长结构变异检测综述文献 <a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41592-023-01932-w">Ahsan M U, Liu Q, Perdomo J E, et al. A survey of algorithms for the detection of genomic structural variants from long-read sequencing data[J]. Nature Methods, 2023, 20(8): 1143-1158.</a> 中，展示了针对复杂结构变异的交互式比对视图：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202310041547002.png" alt="长读长结构变异可视化示例" loading="lazy" decoding="async"></p>
+<p>该类图形由可视化工具 <strong>Ribbon</strong> 绘制，其对应发表文献与开源仓库如下：</p>
+<ul>
+<li><strong>文献引用</strong>：<a target="_blank" rel="noopener" href="https://academic.oup.com/bioinformatics/article/37/3/413/5885081">Maria Nattestad, Robert Aboukhalil, Chen-Shan Chin, Michael C Schatz, Ribbon: intuitive visualization for complex genomic variation, <em>Bioinformatics</em>, Volume 37, Issue 3, February 2021, Pages 413–415</a></li>
+<li><strong>GitHub 源码</strong>：<a target="_blank" rel="noopener" href="https://github.com/marianattestad/ribbon">marianattestad/ribbon</a></li>
+</ul>
+<p>由于 Ribbon 为前端 Web 应用，可将其源码直接部署至个人服务器并绑定访问路径，以便在分析过程中随时交互式查看比对读段与结构变异断点。</p>
 
     </div>
 
@@ -395,7 +409,7 @@ SVDSS call --min-sv-length <span class="token number">50</span> <span class="tok
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E5%8E%9F%E7%90%86"><span class="toc-text">计算原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B"><span class="toc-text">实战案例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">## 软件安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据下载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95"><span class="toc-text">构建参考基因组索引</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Mapping"><span class="toc-text">Mapping</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Smooth%E6%A0%B7%E5%93%81"><span class="toc-text">Smooth样品</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E6%A0%B7%E5%93%81%E7%9A%84SFS%E5%B9%B6%E7%BB%84%E8%A3%85"><span class="toc-text">提取样品的SFS并组装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%84%E6%B5%8BSVs"><span class="toc-text">预测SVs</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B1%87%E6%80%BB%E7%BB%93%E6%9E%9C"><span class="toc-text">汇总结果</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%A6%E4%B8%80%E7%A7%8D%E6%96%B9%E6%B3%95"><span class="toc-text">另一种方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%BC%82%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结构变异可视化</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE%E4%B8%8E%E8%A7%86%E9%A2%91%E8%B5%84%E6%96%99"><span class="toc-text">参考文献与视频资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E5%8E%9F%E7%90%86"><span class="toc-text">计算原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B"><span class="toc-text">实战案例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88%E4%B8%8E%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3"><span class="toc-text">流程概览与帮助文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%AD%A5%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B%EF%BC%88%E5%9F%BA%E4%BA%8E%E5%B9%B3%E6%BB%91-BAM%EF%BC%89"><span class="toc-text">分步运行流程（基于平滑 BAM）</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-%E6%9E%84%E5%BB%BA%E5%8F%82%E8%80%83%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%B4%A2%E5%BC%95"><span class="toc-text">1. 构建参考基因组索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9%E4%B8%8E%E6%8E%92%E5%BA%8F%E5%BB%BA%E7%B4%A2%E5%BC%95"><span class="toc-text">2. 序列比对与排序建索引</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-%E8%AF%BB%E6%AE%B5%E5%B9%B3%E6%BB%91%E5%A4%84%E7%90%86"><span class="toc-text">3. 读段平滑处理</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-%E6%8F%90%E5%8F%96-SFS-%E5%B9%B6%E7%BB%84%E8%A3%85"><span class="toc-text">4. 提取 SFS 并组装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-SV-%E9%A2%84%E6%B5%8B%E4%B8%8E%E8%BE%93%E5%87%BA%E6%95%B4%E7%90%86"><span class="toc-text">5. SV 预测与输出整理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%87%E9%80%89%E6%96%B9%E6%A1%88%EF%BC%9A%E7%9B%B4%E6%8E%A5%E5%9F%BA%E4%BA%8E-FASTQ-%E6%8F%90%E5%8F%96-SFS"><span class="toc-text">备选方案：直接基于 FASTQ 提取 SFS</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8F%98%E5%BC%82%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结构变异可视化</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -453,7 +467,7 @@ SVDSS call --min-sv-length <span class="token number">50</span> <span class="tok
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

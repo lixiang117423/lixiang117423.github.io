@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>AlphaGenome的简单使用方法 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="AlphaGenome 使用指南 AlphaGenome 是一个强大的 DNA 序列预测模型，可以从 DNA 序列中预测多种基因组功能输出。本指南总结了其主要功能和使用方法。 安装和导入 模型初始化 支持的输出类型 AlphaGenome 支持多种基因组功能预测： 支持的序列长度…">
+  <title>AlphaGenome 使用指南：DNA 序列功能预测与变异效应评估 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理 AlphaGenome Python 客户端的核心工作流，涵盖环境安装、DNA 序列与基因组区间预测、遗传变异效应评分、计算机模拟突变分析（ISM）、数据结构解析及结果可视化，并附小鼠基因组预测示例。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">AlphaGenome的简单使用方法</h1>
+    <h1 class="hig-article-title">AlphaGenome 使用指南：DNA 序列功能预测与变异效应评估</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        522 字
+        1.3k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/AlphaGenome/">#AlphaGenome</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8A%9F%E8%83%BD%E9%A2%84%E6%B5%8B/">#基因组功能预测</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%8F%98%E5%BC%82%E6%95%88%E5%BA%94%E5%88%86%E6%9E%90/">#变异效应分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
       
     </div>
     
@@ -210,15 +216,16 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#AlphaGenome-%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97"><span class="toc-text">AlphaGenome 使用指南</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%92%8C%E5%AF%BC%E5%85%A5"><span class="toc-text">安装和导入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">模型初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B"><span class="toc-text">支持的输出类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%BA%8F%E5%88%97%E9%95%BF%E5%BA%A6"><span class="toc-text">支持的序列长度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%8A%9F%E8%83%BD"><span class="toc-text">主要功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-DNA-%E5%BA%8F%E5%88%97%E9%A2%84%E6%B5%8B"><span class="toc-text">1. DNA 序列预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E9%97%B4%E9%A2%84%E6%B5%8B"><span class="toc-text">2. 基因组区间预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8F%98%E5%BC%82%E6%95%88%E5%BA%94%E9%A2%84%E6%B5%8B"><span class="toc-text">3. 变异效应预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%8F%98%E5%BC%82%E8%AF%84%E5%88%86"><span class="toc-text">4. 变异评分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-In-Silico-%E7%AA%81%E5%8F%98%E5%88%86%E6%9E%90-ISM"><span class="toc-text">5. In Silico 突变分析 (ISM)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-text">数据结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TrackData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">TrackData 对象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AnnData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">AnnData 对象</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E9%BC%A0%E9%A2%84%E6%B5%8B"><span class="toc-text">小鼠预测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%89%B9%E6%80%A7"><span class="toc-text">关键特性</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">环境安装与客户端初始化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5"><span class="toc-text">安装与模块导入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E6%A8%A1%E5%9E%8B%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">初始化模型客户端</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E8%AF%A2%E6%94%AF%E6%8C%81%E7%9A%84%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%BA%8F%E5%88%97%E9%95%BF%E5%BA%A6"><span class="toc-text">查询支持的输出类型与序列长度</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B"><span class="toc-text">支持的输出类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%BA%8F%E5%88%97%E9%95%BF%E5%BA%A6"><span class="toc-text">支持的序列长度</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E9%A2%84%E6%B5%8B%E4%B8%8E%E5%88%86%E6%9E%90%E5%8A%9F%E8%83%BD"><span class="toc-text">核心预测与分析功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-DNA-%E5%BA%8F%E5%88%97%E9%A2%84%E6%B5%8B"><span class="toc-text">1. DNA 序列预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E9%97%B4%E9%A2%84%E6%B5%8B"><span class="toc-text">2. 基因组区间预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8F%98%E5%BC%82%E6%95%88%E5%BA%94%E9%A2%84%E6%B5%8B"><span class="toc-text">3. 变异效应预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%8F%98%E5%BC%82%E8%AF%84%E5%88%86"><span class="toc-text">4. 变异评分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%A8%A1%E6%8B%9F%E7%AA%81%E5%8F%98%E5%88%86%E6%9E%90%EF%BC%88ISM%EF%BC%89"><span class="toc-text">5. 计算机模拟突变分析（ISM）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E8%A7%A3%E6%9E%90"><span class="toc-text">输出数据结构解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TrackData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">TrackData 对象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AnnData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">AnnData 对象</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E6%B5%8B%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">预测结果可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%A8%E7%89%A9%E7%A7%8D%E9%A2%84%E6%B5%8B%EF%BC%9A%E5%B0%8F%E9%BC%A0%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%A4%BA%E4%BE%8B"><span class="toc-text">跨物种预测：小鼠基因组示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%B9%E6%80%A7%E5%B0%8F%E7%BB%93"><span class="toc-text">特性小结</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="AlphaGenome-使用指南">AlphaGenome 使用指南</h1>
-<p>AlphaGenome 是一个强大的 DNA 序列预测模型，可以从 DNA 序列中预测多种基因组功能输出。本指南总结了其主要功能和使用方法。</p>
-<h2 id="安装和导入"><a class="header-anchor" href="#安装和导入">¶</a>安装和导入</h2>
+      <p>AlphaGenome 是用于从 DNA 序列直接预测多种基因组功能信号的深度学习模型，能够输出染色质可及性、转录活性及组蛋白修饰等多模态轨道预测。本文系统整理了 <code>alphagenome</code> Python 客户端的核心工作流，涵盖环境配置、模型能力查询、序列与区间预测、遗传变异效应评估、计算机模拟突变分析（In Silico Mutagenesis, ISM）、数据结构解析与结果可视化。</p>
+<h2 id="环境安装与客户端初始化"><a class="header-anchor" href="#环境安装与客户端初始化">¶</a>环境安装与客户端初始化</h2>
+<h3 id="安装与模块导入"><a class="header-anchor" href="#安装与模块导入">¶</a>安装与模块导入</h3>
+<p>通过 <code>pip</code> 安装 <code>alphagenome</code> 后，按需导入基因组数据处理、突变解释、模型客户端、变异评分器及内置绘图组件（示例中 <code>! pip install</code> 为 Jupyter Notebook 终端魔法语法，在常规命令行中去掉感叹号执行即可）：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 安装</span>
 ! pip install alphagenome
 
@@ -232,21 +239,24 @@
 <span class="token keyword">from</span> alphagenome<span class="token punctuation">.</span>visualization <span class="token keyword">import</span> plot_components
 <span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
 <span class="token keyword">import</span> pandas <span class="token keyword">as</span> pd<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="模型初始化"><a class="header-anchor" href="#模型初始化">¶</a>模型初始化</h2>
+<h3 id="初始化模型客户端"><a class="header-anchor" href="#初始化模型客户端">¶</a>初始化模型客户端</h3>
+<p>调用前需使用有效的 API Key 创建客户端实例，后续所有序列推理、变异评分与 ISM 请求均通过该客户端发起：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 创建DNA模型客户端</span>
 dna_model <span class="token operator">=</span> dna_client<span class="token punctuation">.</span>create<span class="token punctuation">(</span><span class="token string">'YOUR_API_KEY'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="支持的输出类型"><a class="header-anchor" href="#支持的输出类型">¶</a>支持的输出类型</h2>
-<p>AlphaGenome 支持多种基因组功能预测：</p>
+<h2 id="查询支持的输出类型与序列长度"><a class="header-anchor" href="#查询支持的输出类型与序列长度">¶</a>查询支持的输出类型与序列长度</h2>
+<h3 id="支持的输出类型"><a class="header-anchor" href="#支持的输出类型">¶</a>支持的输出类型</h3>
+<p>AlphaGenome 可同时预测多种表观遗传与转录组模态信号，包括染色质开放性（<code>DNASE</code>）、转录本表达（<code>RNA_SEQ</code>）、转录起始位点捕获（<code>CAGE</code>）以及组蛋白修饰（如 <code>H3K4ME3</code>、<code>H3K27AC</code>）等。可通过枚举类查看完整列表：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 查看所有支持的输出类型</span>
 <span class="token punctuation">[</span>output<span class="token punctuation">.</span>name <span class="token keyword">for</span> output <span class="token keyword">in</span> dna_client<span class="token punctuation">.</span>OutputType<span class="token punctuation">]</span>
 <span class="token comment"># 包括：DNASE, RNA_SEQ, CAGE, H3K4ME3, H3K27AC 等</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="支持的序列长度"><a class="header-anchor" href="#支持的序列长度">¶</a>支持的序列长度</h2>
+<h3 id="支持的序列长度"><a class="header-anchor" href="#支持的序列长度">¶</a>支持的序列长度</h3>
+<p>模型接收固定档位的上下文窗口长度，范围覆盖 2 KB 至 1 MB。输入序列或基因组区间在提交预测前需对齐至受支持的窗口大小：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 查看支持的序列长度</span>
 dna_client<span class="token punctuation">.</span>SUPPORTED_SEQUENCE_LENGTHS<span class="token punctuation">.</span>keys<span class="token punctuation">(</span><span class="token punctuation">)</span>
 <span class="token comment"># 包括：2KB, 8KB, 32KB, 128KB, 1MB 等</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="主要功能"><a class="header-anchor" href="#主要功能">¶</a>主要功能</h2>
+<h2 id="核心预测与分析功能"><a class="header-anchor" href="#核心预测与分析功能">¶</a>核心预测与分析功能</h2>
 <h3 id="1-DNA-序列预测"><a class="header-anchor" href="#1-DNA-序列预测">¶</a>1. DNA 序列预测</h3>
-<p>对给定的 DNA 序列进行功能预测：</p>
+<p>针对任意给定的 DNA 字符串进行功能轨道预测时，需先将序列填充（如使用 <code>N</code> 碱基补齐）至模型支持的标准长度，并通过 <code>ontology_terms</code> 指定组织或细胞类型本体编码（如 UBERON 解剖学本体中的肺组织 <code>UBERON:0002048</code>）：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python">output <span class="token operator">=</span> dna_model<span class="token punctuation">.</span>predict_sequence<span class="token punctuation">(</span>
     sequence<span class="token operator">=</span><span class="token string">'GATTACA'</span><span class="token punctuation">.</span>center<span class="token punctuation">(</span><span class="token number">2048</span><span class="token punctuation">,</span> <span class="token string">'N'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>  <span class="token comment"># 填充到有效长度</span>
     requested_outputs<span class="token operator">=</span><span class="token punctuation">[</span>dna_client<span class="token punctuation">.</span>OutputType<span class="token punctuation">.</span>DNASE<span class="token punctuation">]</span><span class="token punctuation">,</span>
@@ -257,7 +267,7 @@ dna_client<span class="token punctuation">.</span>SUPPORTED_SEQUENCE_LENGTHS<spa
 dnase <span class="token operator">=</span> output<span class="token punctuation">.</span>dnase
 <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"预测形状: </span><span class="token interpolation"><span class="token punctuation">{</span>dnase<span class="token punctuation">.</span>values<span class="token punctuation">.</span>shape<span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>  <span class="token comment"># (序列长度, 轨道数)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="2-基因组区间预测"><a class="header-anchor" href="#2-基因组区间预测">¶</a>2. 基因组区间预测</h3>
-<p>直接对人类参考基因组的特定区间进行预测：</p>
+<p>对于参考基因组上的已知基因或特定区域，可直接从 GTF 基因注释对象中提取基因区间，并使用 <code>.resize()</code> 扩展至目标上下文窗口（如 1 MB）后进行预测：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 根据基因符号获取基因组区间</span>
 interval <span class="token operator">=</span> gene_annotation<span class="token punctuation">.</span>get_gene_interval<span class="token punctuation">(</span>gtf<span class="token punctuation">,</span> gene_symbol<span class="token operator">=</span><span class="token string">'CYP2B6'</span><span class="token punctuation">)</span>
 interval <span class="token operator">=</span> interval<span class="token punctuation">.</span>resize<span class="token punctuation">(</span>dna_client<span class="token punctuation">.</span>SEQUENCE_LENGTH_1MB<span class="token punctuation">)</span>
@@ -269,7 +279,7 @@ output <span class="token operator">=</span> dna_model<span class="token punctua
     ontology_terms<span class="token operator">=</span><span class="token punctuation">[</span><span class="token string">'UBERON:0001114'</span><span class="token punctuation">]</span><span class="token punctuation">,</span>  <span class="token comment"># 右肝叶</span>
 <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="3-变异效应预测"><a class="header-anchor" href="#3-变异效应预测">¶</a>3. 变异效应预测</h3>
-<p>预测基因变异对基因表达的影响：</p>
+<p>通过 <code>genome.Variant</code> 定义染色体的具体位点、参考碱基（REF）与备选碱基（ALT），<code>predict_variant</code> 会同步计算携带参考等位基因与突变等位基因的序列轨道，便于直接对比变异前后的表达或调控变化：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 定义变异</span>
 variant <span class="token operator">=</span> genome<span class="token punctuation">.</span>Variant<span class="token punctuation">(</span>
     chromosome<span class="token operator">=</span><span class="token string">'chr22'</span><span class="token punctuation">,</span>
@@ -290,7 +300,7 @@ variant_output <span class="token operator">=</span> dna_model<span class="token
 ref_predictions <span class="token operator">=</span> variant_output<span class="token punctuation">.</span>reference<span class="token punctuation">.</span>rna_seq
 alt_predictions <span class="token operator">=</span> variant_output<span class="token punctuation">.</span>alternate<span class="token punctuation">.</span>rna_seq<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="4-变异评分"><a class="header-anchor" href="#4-变异评分">¶</a>4. 变异评分</h3>
-<p>使用预定义的评分器对变异进行评分：</p>
+<p>若需将高维轨道差异量化为可排序的统计指标，可直接调用 <code>variant_scorers</code> 中针对各数据模态预配置的推荐评分器（如 <code>RECOMMENDED_VARIANT_SCORERS['RNA_SEQ']</code>），并借助 <code>tidy_scores</code> 结合基因链方向整理为整洁的表格：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 使用推荐的变异评分器</span>
 variant_scorer <span class="token operator">=</span> variant_scorers<span class="token punctuation">.</span>RECOMMENDED_VARIANT_SCORERS<span class="token punctuation">[</span><span class="token string">'RNA_SEQ'</span><span class="token punctuation">]</span>
 
@@ -302,8 +312,8 @@ variant_scores <span class="token operator">=</span> dna_model<span class="token
 
 <span class="token comment"># 获取整理后的评分</span>
 tidy_scores <span class="token operator">=</span> variant_scorers<span class="token punctuation">.</span>tidy_scores<span class="token punctuation">(</span><span class="token punctuation">[</span>variant_scores<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">,</span> match_gene_strand<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="5-In-Silico-突变分析-ISM"><a class="header-anchor" href="#5-In-Silico-突变分析-ISM">¶</a>5. In Silico 突变分析 (ISM)</h3>
-<p>系统性突变特定区域以识别功能重要位点：</p>
+<h3 id="5-计算机模拟突变分析（ISM）"><a class="header-anchor" href="#5-计算机模拟突变分析（ISM）">¶</a>5. 计算机模拟突变分析（ISM）</h3>
+<p>计算机模拟突变分析（In Silico Mutagenesis, ISM）通过对目标子区间内的每个碱基进行系统性虚拟替换，并利用评分器（如 <code>CenterMaskScorer</code> 计算中心窗口内信号均值差 <code>DIFF_MEAN</code>）衡量每个位置突变后的影响幅度，从而识别顺式调控元件中的关键功能位点：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 定义突变区间</span>
 sequence_interval <span class="token operator">=</span> genome<span class="token punctuation">.</span>Interval<span class="token punctuation">(</span><span class="token string">'chr20'</span><span class="token punctuation">,</span> <span class="token number">3_753_000</span><span class="token punctuation">,</span> <span class="token number">3_753_400</span><span class="token punctuation">)</span>
 sequence_interval <span class="token operator">=</span> sequence_interval<span class="token punctuation">.</span>resize<span class="token punctuation">(</span>dna_client<span class="token punctuation">.</span>SEQUENCE_LENGTH_2KB<span class="token punctuation">)</span>
@@ -322,24 +332,24 @@ variant_scores <span class="token operator">=</span> dna_model<span class="token
     ism_interval<span class="token operator">=</span>ism_interval<span class="token punctuation">,</span>
     variant_scorers<span class="token operator">=</span><span class="token punctuation">[</span>dnase_variant_scorer<span class="token punctuation">]</span><span class="token punctuation">,</span>
 <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="数据结构"><a class="header-anchor" href="#数据结构">¶</a>数据结构</h2>
+<h2 id="输出数据结构解析"><a class="header-anchor" href="#输出数据结构解析">¶</a>输出数据结构解析</h2>
 <h3 id="TrackData-对象"><a class="header-anchor" href="#TrackData-对象">¶</a>TrackData 对象</h3>
-<p>预测结果存储在 <code>TrackData</code> 对象中：</p>
+<p>序列与区间预测的原始轨道信号封装在 <code>TrackData</code> 对象中，主要包含以下属性：</p>
 <ul>
-<li><code>.values</code>: 预测值数组，形状为 <code>(序列长度, 轨道数)</code></li>
-<li><code>.metadata</code>: 轨道元数据，描述每个轨道的组织/细胞类型</li>
-<li><code>.interval</code>: 基因组区间信息</li>
+<li><code>.values</code>：预测信号矩阵，形状为 <code>(序列长度, 轨道数)</code></li>
+<li><code>.metadata</code>：轨道元数据，记录各列轨道对应的组织、细胞类型与实验条件</li>
+<li><code>.interval</code>：当前预测结果对应的基因组坐标区间对象</li>
 </ul>
 <h3 id="AnnData-对象"><a class="header-anchor" href="#AnnData-对象">¶</a>AnnData 对象</h3>
-<p>变异评分结果存储在 <code>AnnData</code> 对象中：</p>
+<p>变异评分结果采用生物信息学常用的 <code>AnnData</code> 结构存储，方便衔接下游矩阵筛选与表格导出：</p>
 <ul>
-<li><code>.X</code>: 评分矩阵</li>
-<li><code>.obs</code>: 行（基因）注释</li>
-<li><code>.var</code>: 列（轨道）注释</li>
-<li><code>.uns</code>: 额外元数据</li>
+<li><code>.X</code>：变异评分数值矩阵</li>
+<li><code>.obs</code>：行注释信息（通常对应基因维度）</li>
+<li><code>.var</code>：列注释信息（通常对应预测轨道维度）</li>
+<li><code>.uns</code>：非结构化附加元数据</li>
 </ul>
-<h2 id="可视化"><a class="header-anchor" href="#可视化">¶</a>可视化</h2>
-<p>使用内置可视化工具绘制预测结果：</p>
+<h2 id="预测结果可视化"><a class="header-anchor" href="#预测结果可视化">¶</a>预测结果可视化</h2>
+<p><code>plot_components</code> 模块提供了面向基因组坐标的可视化组件，支持将转录本外显子结构（<code>TranscriptAnnotation</code>）、单组信号轨道（<code>Tracks</code>）、REF/ALT 叠加对比轨道（<code>OverlaidTracks</code>）以及变异位点标记（<code>VariantAnnotation</code>）组合在同一张坐标对齐的视图中：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 绘制轨道和转录本注释</span>
 plot_components<span class="token punctuation">.</span>plot<span class="token punctuation">(</span>
     components<span class="token operator">=</span><span class="token punctuation">[</span>
@@ -363,8 +373,8 @@ plot_components<span class="token punctuation">.</span>plot<span class="token pu
     interval<span class="token operator">=</span>variant_output<span class="token punctuation">.</span>reference<span class="token punctuation">.</span>rna_seq<span class="token punctuation">.</span>interval<span class="token punctuation">.</span>resize<span class="token punctuation">(</span><span class="token number">2</span><span class="token operator">**</span><span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
     annotations<span class="token operator">=</span><span class="token punctuation">[</span>plot_components<span class="token punctuation">.</span>VariantAnnotation<span class="token punctuation">(</span><span class="token punctuation">[</span>variant<span class="token punctuation">]</span><span class="token punctuation">,</span> alpha<span class="token operator">=</span><span class="token number">0.8</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
 <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="小鼠预测"><a class="header-anchor" href="#小鼠预测">¶</a>小鼠预测</h2>
-<p>AlphaGenome 也支持小鼠基因组预测：</p>
+<h2 id="跨物种预测：小鼠基因组示例"><a class="header-anchor" href="#跨物种预测：小鼠基因组示例">¶</a>跨物种预测：小鼠基因组示例</h2>
+<p>除人类基因组外，在 <code>predict_sequence</code> 或 <code>predict_interval</code> 中显式指定 <code>organism=dna_client.Organism.MUS_MUSCULUS</code>，即可直接对小鼠基因组序列或坐标区间执行预测：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 小鼠序列预测</span>
 output <span class="token operator">=</span> dna_model<span class="token punctuation">.</span>predict_sequence<span class="token punctuation">(</span>
     sequence<span class="token operator">=</span><span class="token string">'GATTACA'</span><span class="token punctuation">.</span>center<span class="token punctuation">(</span><span class="token number">2048</span><span class="token punctuation">,</span> <span class="token string">'N'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
@@ -384,17 +394,16 @@ output <span class="token operator">=</span> dna_model<span class="token punctua
     requested_outputs<span class="token operator">=</span><span class="token punctuation">[</span>dna_client<span class="token punctuation">.</span>OutputType<span class="token punctuation">.</span>RNA_SEQ<span class="token punctuation">]</span><span class="token punctuation">,</span>
     ontology_terms<span class="token operator">=</span><span class="token punctuation">[</span><span class="token string">'UBERON:0002048'</span><span class="token punctuation">]</span><span class="token punctuation">,</span>  <span class="token comment"># 肺</span>
 <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="关键特性"><a class="header-anchor" href="#关键特性">¶</a>关键特性</h2>
+<h2 id="特性小结"><a class="header-anchor" href="#特性小结">¶</a>特性小结</h2>
 <ol>
-<li><strong>多模态预测</strong>: 支持 DNase-seq、RNA-seq、CAGE、组蛋白修饰等多种基因组功能</li>
-<li><strong>组织特异性</strong>: 通过本体术语指定特定组织和细胞类型</li>
-<li><strong>多尺度分析</strong>: 支持从 2KB 到 1MB 的多种序列长度</li>
-<li><strong>变异影响评估</strong>: 系统评估基因变异的功能后果</li>
-<li><strong>功能重要性映射</strong>: 通过 ISM 分析识别功能关键区域</li>
-<li><strong>跨物种支持</strong>: 同时支持人类和小鼠基因组预测</li>
-<li><strong>丰富的可视化</strong>: 内置专业的基因组数据可视化工具</li>
+<li><strong>多模态预测</strong>：支持 DNase-seq、RNA-seq、CAGE、组蛋白修饰等多种基因组功能轨道。</li>
+<li><strong>组织与细胞特异性</strong>：通过本体术语（如 UBERON）精准指定目标组织和细胞类型。</li>
+<li><strong>多尺度上下文</strong>：覆盖从 2 KB 到 1 MB 的多档位输入序列长度。</li>
+<li><strong>变异影响评估</strong>：支持参考/突变双等位基因对比预测及标准化变异评分。</li>
+<li><strong>功能位点解析</strong>：借助 ISM 系统性碱基突变定位调控序列中的关键位置。</li>
+<li><strong>跨物种支持</strong>：原生支持人类与小鼠基因组的功能预测。</li>
+<li><strong>开箱即用的可视化</strong>：内置与转录本注释及变异标记对齐的多轨道绘图工具。</li>
 </ol>
-<p>AlphaGenome 为基因组功能预测、变异效应分析和转录调控研究提供了强大而全面的工具集。</p>
 
     </div>
 
@@ -420,14 +429,14 @@ output <span class="token operator">=</span> dna_model<span class="token punctua
       
       <a class="hig-nav-card" href="/article/xiaodou/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">小豆的单起源与进化</span>
+        <span class="hig-nav-card-title">小豆的单一驯化起源与进化</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/install_egapx/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">超算集群配置NCBI真核生物基因组注释流程EGAPx</span>
+        <span class="hig-nav-card-title">超算集群部署 NCBI EGAPx 与三代转录组注释排错指南</span>
       </a>
       
     </nav>
@@ -437,7 +446,7 @@ output <span class="token operator">=</span> dna_model<span class="token punctua
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#AlphaGenome-%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97"><span class="toc-text">AlphaGenome 使用指南</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%92%8C%E5%AF%BC%E5%85%A5"><span class="toc-text">安装和导入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">模型初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B"><span class="toc-text">支持的输出类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%BA%8F%E5%88%97%E9%95%BF%E5%BA%A6"><span class="toc-text">支持的序列长度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%8A%9F%E8%83%BD"><span class="toc-text">主要功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-DNA-%E5%BA%8F%E5%88%97%E9%A2%84%E6%B5%8B"><span class="toc-text">1. DNA 序列预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E9%97%B4%E9%A2%84%E6%B5%8B"><span class="toc-text">2. 基因组区间预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8F%98%E5%BC%82%E6%95%88%E5%BA%94%E9%A2%84%E6%B5%8B"><span class="toc-text">3. 变异效应预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%8F%98%E5%BC%82%E8%AF%84%E5%88%86"><span class="toc-text">4. 变异评分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-In-Silico-%E7%AA%81%E5%8F%98%E5%88%86%E6%9E%90-ISM"><span class="toc-text">5. In Silico 突变分析 (ISM)</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="toc-text">数据结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TrackData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">TrackData 对象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AnnData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">AnnData 对象</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E9%BC%A0%E9%A2%84%E6%B5%8B"><span class="toc-text">小鼠预测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%89%B9%E6%80%A7"><span class="toc-text">关键特性</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">环境安装与客户端初始化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E6%A8%A1%E5%9D%97%E5%AF%BC%E5%85%A5"><span class="toc-text">安装与模块导入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E6%A8%A1%E5%9E%8B%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">初始化模型客户端</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E8%AF%A2%E6%94%AF%E6%8C%81%E7%9A%84%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%BA%8F%E5%88%97%E9%95%BF%E5%BA%A6"><span class="toc-text">查询支持的输出类型与序列长度</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E8%BE%93%E5%87%BA%E7%B1%BB%E5%9E%8B"><span class="toc-text">支持的输出类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%AF%E6%8C%81%E7%9A%84%E5%BA%8F%E5%88%97%E9%95%BF%E5%BA%A6"><span class="toc-text">支持的序列长度</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E9%A2%84%E6%B5%8B%E4%B8%8E%E5%88%86%E6%9E%90%E5%8A%9F%E8%83%BD"><span class="toc-text">核心预测与分析功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-DNA-%E5%BA%8F%E5%88%97%E9%A2%84%E6%B5%8B"><span class="toc-text">1. DNA 序列预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E9%97%B4%E9%A2%84%E6%B5%8B"><span class="toc-text">2. 基因组区间预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8F%98%E5%BC%82%E6%95%88%E5%BA%94%E9%A2%84%E6%B5%8B"><span class="toc-text">3. 变异效应预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%8F%98%E5%BC%82%E8%AF%84%E5%88%86"><span class="toc-text">4. 变异评分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%A8%A1%E6%8B%9F%E7%AA%81%E5%8F%98%E5%88%86%E6%9E%90%EF%BC%88ISM%EF%BC%89"><span class="toc-text">5. 计算机模拟突变分析（ISM）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E8%A7%A3%E6%9E%90"><span class="toc-text">输出数据结构解析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#TrackData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">TrackData 对象</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#AnnData-%E5%AF%B9%E8%B1%A1"><span class="toc-text">AnnData 对象</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E6%B5%8B%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">预测结果可视化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%A8%E7%89%A9%E7%A7%8D%E9%A2%84%E6%B5%8B%EF%BC%9A%E5%B0%8F%E9%BC%A0%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%A4%BA%E4%BE%8B"><span class="toc-text">跨物种预测：小鼠基因组示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%B9%E6%80%A7%E5%B0%8F%E7%BB%93"><span class="toc-text">特性小结</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -495,7 +504,7 @@ output <span class="token operator">=</span> dna_model<span class="token punctua
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

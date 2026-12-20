@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Nature文章的NLR分析方法 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="《Nature》论文NLR基因分析方法深度解析 核心目标 本研究的核心生物信息学目标是，在52个马铃薯基因组（代表 Solanum section Petota ）中，进行全面且高度精确的NLR基因重新注释，构建一个综合性的“NLRome”，并基于此进行深入的比较基因组学和进化分…">
+  <title>Nature 论文中的 NLR 抗病基因分析流程解析 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="解析《Nature》关于 52 个马铃薯基因组的 NLR 抗病基因分析流程，涵盖 NLR-Annotator 与 MAKER 联合重注释、NLRome 系统发育构建与分类，以及非经典整合结构域的鉴定和进化压力分析。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Nature文章的NLR分析方法</h1>
+    <h1 class="hig-article-title">Nature 论文中的 NLR 抗病基因分析流程解析</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1.9k 字
+        2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,7 +198,13 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/NLR/">#NLR</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E6%B3%A8%E9%87%8A/">#基因注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%88%86%E6%9E%90/">#系统发育分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BF%9B%E5%8C%96%E5%88%86%E6%9E%90/">#进化分析</a>
       
     </div>
     
@@ -210,230 +216,91 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E3%80%8ANature%E3%80%8B%E8%AE%BA%E6%96%87NLR%E5%9F%BA%E5%9B%A0%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90"><span class="toc-text">《Nature》论文NLR基因分析方法深度解析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%9B%AE%E6%A0%87"><span class="toc-text">核心目标</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A8%A1%E5%9D%97%E4%B8%80%EF%BC%9ANLR%E5%9F%BA%E5%9B%A0%E7%9A%84%E9%87%8D%E6%96%B0%E6%B3%A8%E9%87%8A-(Reannotation-of-Nucleotide-binding-Resistance-Genes)"><span class="toc-text">分析模块一：NLR基因的重新注释 (Reannotation of Nucleotide-binding Resistance Genes)</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A8%A1%E5%9D%97%E4%BA%8C%EF%BC%9ANLRome%E7%9A%84%E6%9E%84%E5%BB%BA%E4%B8%8E%E5%88%86%E6%9E%90-(Construction-and-Analyses-of-the-NLRome)"><span class="toc-text">分析模块二：NLRome的构建与分析 (Construction and Analyses of the NLRome)</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A8%A1%E5%9D%97%E4%B8%89%EF%BC%9A%E9%9D%9E%E7%BB%8F%E5%85%B8%E7%BB%93%E6%9E%84%E5%9F%9F(ID)%E7%9A%84%E9%89%B4%E5%AE%9A%E4%B8%8E%E8%BF%9B%E5%8C%96%E5%88%86%E6%9E%90"><span class="toc-text">分析模块三：非经典结构域(ID)的鉴定与进化分析</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9D%97%E4%B8%80%EF%BC%9ANLR-%E5%9F%BA%E5%9B%A0%E7%9A%84%E9%87%8D%E6%96%B0%E6%B3%A8%E9%87%8A"><span class="toc-text">模块一：NLR 基因的重新注释</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%80%99%E9%80%89%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E5%9F%9F%E5%88%9D%E7%AD%9B"><span class="toc-text">1. 候选基因组区域初筛</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9E%84%E5%BB%BA%E5%A4%9A%E6%BA%90%E6%B3%A8%E9%87%8A%E8%AF%81%E6%8D%AE"><span class="toc-text">2. 构建多源注释证据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-MAKER-%E5%B1%80%E9%83%A8%E7%B2%BE%E7%BB%86%E6%B3%A8%E9%87%8A"><span class="toc-text">3. MAKER 局部精细注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-NLR-%E5%9F%BA%E5%9B%A0%E7%BB%93%E6%9E%84%E5%9F%9F%E5%88%86%E7%B1%BB"><span class="toc-text">4. NLR 基因结构域分类</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%89%8B%E5%8A%A8%E8%A1%A5%E5%85%A8-RNL-%E4%BA%9A%E5%AE%B6%E6%97%8F%E4%B8%8E%E6%B3%A8%E9%87%8A%E6%95%B4%E5%90%88"><span class="toc-text">5. 手动补全 RNL 亚家族与注释整合</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9D%97%E4%BA%8C%EF%BC%9ANLRome-%E7%9A%84%E6%9E%84%E5%BB%BA%E4%B8%8E%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%88%86%E6%9E%90"><span class="toc-text">模块二：NLRome 的构建与系统发育分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E4%BA%8E-NB-ARC-%E7%BB%93%E6%9E%84%E5%9F%9F%E7%9A%84%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91%E6%9E%84%E5%BB%BA"><span class="toc-text">1. 基于 NB-ARC 结构域的系统发育树构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-NLRome-%E8%81%9A%E7%B1%BB%E4%B8%8E%E8%B6%85%E7%BA%A7%E5%AE%B6%E6%97%8F%E5%88%92%E5%88%86"><span class="toc-text">2. NLRome 聚类与超级家族划分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Type-I-%E4%B8%8E-Type-II-NLR-%E6%BC%94%E5%8C%96%E6%A8%A1%E5%BC%8F%E5%8C%BA%E5%88%86"><span class="toc-text">3. Type I 与 Type II NLR 演化模式区分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9D%97%E4%B8%89%EF%BC%9A%E9%9D%9E%E7%BB%8F%E5%85%B8%E6%95%B4%E5%90%88%E7%BB%93%E6%9E%84%E5%9F%9F%EF%BC%88ID%EF%BC%89%E7%9A%84%E9%89%B4%E5%AE%9A%E4%B8%8E%E8%BF%9B%E5%8C%96%E5%88%86%E6%9E%90"><span class="toc-text">模块三：非经典整合结构域（ID）的鉴定与进化分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E9%9D%9E%E7%BB%8F%E5%85%B8%E7%BB%93%E6%9E%84%E5%9F%9F%EF%BC%88ID%EF%BC%89%E9%89%B4%E5%AE%9A"><span class="toc-text">1. 非经典结构域（ID）鉴定</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E9%80%89%E6%8B%A9%E5%8E%8B%E5%8A%9B%E5%88%86%E6%9E%90%EF%BC%88Ka-Ks-%E4%B8%8E-Tajima%E2%80%99s-D%EF%BC%89"><span class="toc-text">2. 选择压力分析（Ka&#x2F;Ks 与 Tajima’s D）</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="《Nature》论文NLR基因分析方法深度解析"><strong>《Nature》论文NLR基因分析方法深度解析</strong></h1>
-<h2 id="核心目标"><a class="header-anchor" href="#核心目标">¶</a><strong>核心目标</strong></h2>
-<p>本研究的核心生物信息学目标是，在52个马铃薯基因组（代表<em>Solanum</em> section <em>Petota</em>）中，进行全面且高度精确的NLR基因重新注释，构建一个综合性的“NLRome”，并基于此进行深入的比较基因组学和进化分析，最终指导功能基因的克隆和抗性工程。</p>
-<hr>
-<h1 id="分析模块一：NLR基因的重新注释-(Reannotation-of-Nucleotide-binding-Resistance-Genes)"><strong>分析模块一：NLR基因的重新注释 (Reannotation of Nucleotide-binding Resistance Genes)</strong></h1>
-<p><strong>分析目的</strong>：<br>
-解决NLR基因因聚集分布（gene clusters）和高序列相似性导致的常规注释不准确问题。此流程旨在对特定基因组区域进行精细化的基因预测，以获得高质量的NLR基因模型。</p>
-<p><strong>1. 筛选包含NLR的基因组区域</strong></p>
+      <p>该《Nature》研究在代表 <em>Solanum</em> section <em>Petota</em> 的 52 个马铃薯基因组中开展了系统的 NLR（Nucleotide-binding Leucine-rich Repeat）抗病基因重新注释，构建了完整的泛抗病基因库（NLRome）。整套生物信息学流程分为精准重注释、系统发育与聚类分析、以及非经典整合结构域进化分析三个核心模块，旨在为比较基因组学研究、抗病基因克隆与抗性工程提供高置信度基因模型。</p>
+<h2 id="模块一：NLR-基因的重新注释"><a class="header-anchor" href="#模块一：NLR-基因的重新注释">¶</a>模块一：NLR 基因的重新注释</h2>
+<p>常规全基因组自动注释流程在面对呈基因簇（gene clusters）分布且序列高度相似的 NLR 基因家族时，容易出现基因合并、拆分或边界预测错误。为获得高准确度的 NLR 基因模型，该流程先通过基序扫描锁定候选基因组区间，再结合多源证据进行局部精细预测与亚家族补全。</p>
+<h3 id="1-候选基因组区域初筛"><a class="header-anchor" href="#1-候选基因组区域初筛">¶</a>1. 候选基因组区域初筛</h3>
+<p>使用 <code>NLR-Annotator</code> (v.0.7) 对基因组序列（<code>genome.fasta</code>）运行默认参数（<code>default parameters</code>）扫描，输出标记推定 NLR 基因及保守基序位置的 GFF3 文件。</p>
+<p>这一步主要用于缩小后续精细注释的搜索范围，以兼顾计算效率与预测精度。由于 <code>NLR-Annotator</code> 存在倾向于漏检 RNL（RPW8–NB-ARC–LRR）亚家族的系统性局限，这一缺失需在后续步骤中通过全基因组检索手动补齐。</p>
+<h3 id="2-构建多源注释证据"><a class="header-anchor" href="#2-构建多源注释证据">¶</a>2. 构建多源注释证据</h3>
+<p>为提高核心注释工具 <code>MAKER</code> 对外显子和剪接边界的识别能力，需预先准备四类输入材料：</p>
 <ul>
-<li><strong>方法/软件</strong>: <code>NLR-Annotator</code> (v.0.7)</li>
-<li><strong>参数</strong>: 默认参数 (<code>default parameters</code>)</li>
-<li><strong>输入</strong>:
+<li><strong>延展后的基因组片段</strong>：提取 <code>NLR-Annotator</code> 输出的 GFF3 坐标，在每个区间左右两侧各延伸 2 kb（<code>2-kb left and right flanking sequences</code>），利用 <code>bedtools getfasta</code> 等工具从全基因组中截取候选片段序列。</li>
+<li><strong>非冗余同源蛋白库（Homology Evidence）</strong>：将先前研究中获得的 7,007 条氨基酸序列、拟南芥（<em>Arabidopsis</em>）Araport11 注释版本中的所有已知 NLR 基因，以及经实验验证的抗病基因数据库 <code>PRGdb 3.0</code> 与 <code>RefPlantNLR</code> 合并，构建为统一的 FASTA 格式同源蛋白库。</li>
+<li><strong>从头预测模型（<em>De novo</em> Gene Prediction）</strong>：复用全基因组注释阶段为 <code>SNAP</code>、<code>AUGUSTUS</code> 和 <code>GeneMark-ET</code> 训练的物种特异性参数模型。</li>
+<li><strong>转录组表达证据（Expression Evidence）</strong>：利用全基因组 RNA-seq 数据组装生成的转录本序列（<code>assembled transcripts</code>）。</li>
+</ul>
+<h3 id="3-MAKER-局部精细注释"><a class="header-anchor" href="#3-MAKER-局部精细注释">¶</a>3. MAKER 局部精细注释</h3>
+<p>将截取的基因组片段与上述三类证据（同源蛋白、从头预测模型及表达转录本）一并输入 <code>MAKER</code>。通过整合多源证据，<code>MAKER</code> 能够输出结构边界（外显子、内含子等）更准确的 GFF3 注释文件，以及对应的蛋白质序列和编码序列（CDS）FASTA 文件。</p>
+<h3 id="4-NLR-基因结构域分类"><a class="header-anchor" href="#4-NLR-基因结构域分类">¶</a>4. NLR 基因结构域分类</h3>
+<p>使用 <code>NLRtracker</code> (v.1.01) 对 <code>MAKER</code> 输出的 NLR 蛋白质序列进行结构域注释（包括 TIR、CC、NB-ARC 和 LRR），将基因划分为三大主要类别和八个次要亚类：</p>
 <ul>
-<li>基因组序列文件 (<code>genome.fasta</code>)</li>
+<li><strong>主要类别</strong>：<code>TIR-NLR (TNL)</code>、<code>CNL</code>、<code>NL</code></li>
+<li><strong>次要类别</strong>：<code>CNL</code>、<code>CN</code>、<code>CCX</code>、<code>TIR-NLR (TNL)</code>、<code>TN</code>、<code>TX</code>、<code>NL</code>、<code>NBS</code></li>
 </ul>
-</li>
-<li><strong>输出</strong>:
+<h3 id="5-手动补全-RNL-亚家族与注释整合"><a class="header-anchor" href="#5-手动补全-RNL-亚家族与注释整合">¶</a>5. 手动补全 RNL 亚家族与注释整合</h3>
+<p>为修正 <code>NLR-Annotator</code> 对 RNL 亚家族的漏检，需跳出局部预测区间，直接在<strong>全基因组范围</strong>的蛋白质预测集中通过关键词检索或结构域搜索（如使用 <code>HMMER</code> 检索 RPW8 结构域）识别 RNL 基因。将手动筛选出的 RNL 基因整合（<code>manually integrated</code>）至基于 <code>NLR-Annotator</code> 流程获得的预测集合中，最后将整套高置信度 NLR 注释结果合并回全基因组原始注释文件。</p>
+<h2 id="模块二：NLRome-的构建与系统发育分析"><a class="header-anchor" href="#模块二：NLRome-的构建与系统发育分析">¶</a>模块二：NLRome 的构建与系统发育分析</h2>
+<p>在高质量 NLR 注释集合的基础上，通过保守结构域建树构建进化框架，实现跨基因组聚群与进化模式划分。</p>
+<h3 id="1-基于-NB-ARC-结构域的系统发育树构建"><a class="header-anchor" href="#1-基于-NB-ARC-结构域的系统发育树构建">¶</a>1. 基于 NB-ARC 结构域的系统发育树构建</h3>
+<p>针对预测获得的全部 NLR 蛋白序列，按以下流程重建最大似然法（ML）系统发育树：</p>
 <ul>
-<li>一个GFF3文件，标记了所有推定的NLR基因及其保守基序的位置。</li>
+<li><strong>结构域提取</strong>：使用 <code>HMMER</code> (v.3.3.2) 提取所有 NLR 蛋白的 NB-ARC 结构域氨基酸序列，E-value 阈值设为 <code>0.001</code>。</li>
+<li><strong>多序列比对</strong>：采用 <code>MAFFT</code> (v.7.490) 配合 <code>--auto</code> 参数完成序列比对。</li>
+<li><strong>替代模型评估</strong>：使用 <code>IQ-TREE</code> (v.2.0.6) 的 <code>-m MF</code> 参数筛选最佳氨基酸替代模型，评估结果为 JTT 模型。</li>
+<li><strong>系统发育推断</strong>：利用 <code>RAxML</code> (v.8.2.12) 构建最大似然树并执行 100 次自展检验（Bootstrap），运行参数为 <code>-f a -x 5 -p 5 -# 100 -m PROTGAMMAJTT</code>。</li>
 </ul>
-</li>
-<li><strong>注意事项</strong>:
+<h3 id="2-NLRome-聚类与超级家族划分"><a class="header-anchor" href="#2-NLRome-聚类与超级家族划分">¶</a>2. NLRome 聚类与超级家族划分</h3>
+<p>依托 NB-ARC 系统发育树对所有 NLR 基因执行多层级分类：</p>
 <ul>
-<li>此步骤是一个<strong>初步筛选</strong>，目的是缩小后续精细注释的范围，提高效率和准确性。</li>
-<li>原文指出，<code>NLR-Annotator</code> 倾向于<strong>漏掉RNL (RPW8–NB-ARC–LRR) 亚家族</strong>的NLRs，这是一个已知的软件局限性，需要在后续步骤中手动弥补。</li>
+<li><strong>演化支划分（Clade）</strong>：依据“同支成员共享同一祖先”的原则，手动将全部 NLR 划分为 489 个 clade。</li>
+<li><strong>超级家族归类（Super clades）</strong>：结合系统发育拓扑位置与已知参考 NLR，将 489 个 clade 归入 6 个超级家族：<code>RNLs</code>、<code>TIR-NLRs</code>、<code>CCG10-NLRs</code>、<code>CC-NLR-others</code>、<code>CC-NRC-helpers</code> 和 <code>CC-NRC-sensors</code>。</li>
+<li><strong>Clade 类型与排布特征标注</strong>：以 clade 内占主导地位的 NLR 类别（如 CNL、TNL 等）命名该 clade 类型；若一个 clade 中超过 50% 的成员在基因组上呈成对或成簇分布，则将其定义为 <code>paired</code> 或 <code>clustered clade</code>。</li>
 </ul>
-</li>
-</ul>
-<p><strong>2. 准备精细注释的输入证据</strong></p>
+<h3 id="3-Type-I-与-Type-II-NLR-演化模式区分"><a class="header-anchor" href="#3-Type-I-与-Type-II-NLR-演化模式区分">¶</a>3. Type I 与 Type II NLR 演化模式区分</h3>
+<p>参考先前研究标准（Kuang et al., 2004），结合系统发育树的分支长度（branch length）以及物种间的等位/直系同源关系（allelic/orthologous relationships），将 NLR 划分为两类进化模式：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">类别</th>
+<th style="text-align:left">系统发育分支特征</th>
+<th style="text-align:left">拷贝数动态</th>
+<th style="text-align:left">跨物种同源关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Type I</strong></td>
+<td style="text-align:left">分支较长</td>
+<td style="text-align:left">拷贝数变化剧烈</td>
+<td style="text-align:left">以旁系同源（paralogous）为主</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Type II</strong></td>
+<td style="text-align:left">分支较短</td>
+<td style="text-align:left">拷贝数相对稳定</td>
+<td style="text-align:left">以直系同源（orthologous）为主</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="模块三：非经典整合结构域（ID）的鉴定与进化分析"><a class="header-anchor" href="#模块三：非经典整合结构域（ID）的鉴定与进化分析">¶</a>模块三：非经典整合结构域（ID）的鉴定与进化分析</h2>
+<p>部分 NLR 基因在进化过程中会捕获并融合非经典整合结构域（Integrated Domains, IDs），这些结构域常作为诱饵参与病原效应蛋白识别。该模块用于筛选高可信度的 ID-NLRs 并评估其选择压力。</p>
+<h3 id="1-非经典结构域（ID）鉴定"><a class="header-anchor" href="#1-非经典结构域（ID）鉴定">¶</a>1. 非经典结构域（ID）鉴定</h3>
+<p>使用 <code>pfam_scan.pl</code> 对所有 NLR 蛋白序列执行 Pfam 结构域扫描，E-value 阈值设为 <code>0.05</code>。在结果中过滤掉已知的经典 NLR 结构域（如 NB-ARC、LRR、TIR、CC、RPW8 等）。为降低注释假阳性带来的干扰，进一步剔除仅在<strong>单一 NLR 基因</strong>且<strong>单一物种</strong>中出现的候选结构域，得到最终的 ID-NLR 及其携带结构域清单。</p>
+<h3 id="2-选择压力分析（Ka-Ks-与-Tajima’s-D）"><a class="header-anchor" href="#2-选择压力分析（Ka-Ks-与-Tajima’s-D）">¶</a>2. 选择压力分析（Ka/Ks 与 Tajima’s D）</h3>
+<p>为比较同一结构域在 NLR 基因与非 NLR 基因中的演化约束差异，对相同 ID 的编码序列（CDS）分别开展选择压力检验：</p>
 <ul>
-<li><strong>目的</strong>: 为核心注释工具 <code>MAKER</code> 提供三种不同类型的证据，以确保预测的准确性。</li>
-<li><strong>输入准备</strong>:
-<ul>
-<li><strong>基因组片段</strong>:
-<ol>
-<li>从第一步 <code>NLR-Annotator</code> 输出的GFF3文件中提取坐标。</li>
-<li>在每个坐标的<strong>左右两侧各延伸2 kb</strong> (<code>2-kb left and right flanking sequences</code>)。</li>
-<li>使用<code>bedtools getfasta</code>或类似工具，从全基因组中提取这些加长后的片段序列。</li>
-</ol>
-</li>
-<li><strong>同源蛋白证据 (Homology Evidence)</strong>:
-<ol>
-<li>构建一个非冗余的NLR蛋白同源数据库。来源包括：
-<ul>
-<li>先前研究中获得的7,007个氨基酸序列。</li>
-<li>拟南芥（Arabidopsis）的所有已知NLR基因（Araport11注释版本）。</li>
-<li>实验验证过的NLR基因数据库：<code>PRGdb 3.0</code> 和 <code>RefPlantNLR</code>。</li>
+<li><strong>密码子比对</strong>：通过 <code>ParaAT v.2.0</code> 调用 <code>MAFFT</code> 生成密码子水平的编码序列比对。</li>
+<li><strong>Ka/Ks 估算</strong>：调用 <code>PAML</code> (v.4.9) 中的 <code>codeml</code> 程序，采用 <code>one model</code> 计算非同义替换率与同义替换率之比（Ka/Ks）。</li>
+<li><strong>中性检验</strong>：使用 <code>VCFtools</code> (v.0.1.16) 并设定参数 <code>--TajimaD 1</code> 计算 Tajima’s D 统计量。</li>
 </ul>
-</li>
-<li>将以上所有蛋白序列合并成一个FASTA文件。</li>
-</ol>
-</li>
-<li><strong>从头预测证据 (<em>De Novo</em> Gene Prediction)</strong>:
-<ol>
-<li><code>MAKER</code>需要物种特异性的训练集。这些训练集来自于全基因组注释流程中为<code>SNAP</code>, <code>AUGUSTUS</code>, <code>GeneMark-ET</code>准备的模型。</li>
-</ol>
-</li>
-<li><strong>表达证据 (Expression Evidence)</strong>:
-<ol>
-<li>使用全基因组的RNA-seq数据组装出的转录本序列 (<code>assembled transcripts</code>)。</li>
-</ol>
-</li>
-</ul>
-</li>
-</ul>
-<p><strong>3. 使用MAKER进行NLR基因模型注释</strong></p>
-<ul>
-<li><strong>方法/软件</strong>: <code>MAKER</code></li>
-<li><strong>输入</strong>:
-<ul>
-<li>上述准备好的<strong>基因组片段</strong>、<strong>同源蛋白证据</strong>、<strong>从头预测证据</strong>和<strong>表达证据</strong>。</li>
-</ul>
-</li>
-<li><strong>输出</strong>:
-<ul>
-<li>一个GFF3文件，包含了在输入片段上预测出的NLR基因的精确结构（外显子、内含子等）。</li>
-<li>对应的蛋白质序列和CDS序列FASTA文件。</li>
-</ul>
-</li>
-<li><strong>注意事项</strong>:
-<ul>
-<li>这一步是整个注释流程的<strong>核心</strong>，通过整合多源证据，<code>MAKER</code>能够比常规注释流程更准确地界定NLR基因的边界和结构。</li>
-</ul>
-</li>
-</ul>
-<p><strong>4. NLR基因的分类</strong></p>
-<ul>
-<li><strong>方法/软件</strong>: <code>NLRtracker</code> (v.1.01)</li>
-<li><strong>输入</strong>:
-<ul>
-<li><code>MAKER</code>输出的NLR蛋白质序列文件。</li>
-</ul>
-</li>
-<li><strong>输出</strong>:
-<ul>
-<li>一个分类结果文件，将每个NLR基因根据其结构域（TIR, CC, NB-ARC, LRR）分为三大类和八个亚类。
-<ul>
-<li><strong>主要类别</strong>: <code>TIR-NLR (TNL)</code>, <code>CNL</code>, <code>NL</code></li>
-<li><strong>次要类别</strong>: <code>CNL</code>, <code>CN</code>, <code>CCX</code>, <code>TIR-NLR (TNL)</code>, <code>TN</code>, <code>TX</code>, <code>NL</code>, <code>NBS</code></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<p><strong>5. 手动补全RNL亚家族</strong></p>
-<ul>
-<li><strong>目的</strong>: 修正<code>NLR-Annotator</code>的系统性偏差。</li>
-<li><strong>方法</strong>:
-<ol>
-<li>在<strong>全基因组</strong>的蛋白质预测结果（而非仅在MAKER注释的NLR区域）中，通过关键词搜索或结构域鉴定（如HMMER搜索RPW8结构域）来识别RNL基因。</li>
-<li>将手动识别出的RNL基因<strong>整合</strong> (<code>manually integrated</code>) 到<code>NLR-annotator</code>-based的NLR预测集中。</li>
-</ol>
-</li>
-<li><strong>注意事项</strong>:
-<ul>
-<li>这一步是确保NLRome<strong>完整性</strong>的关键补充。</li>
-</ul>
-</li>
-</ul>
-<p><strong>6. 最终整合</strong></p>
-<ul>
-<li><strong>方法</strong>: 将最终得到的、高质量的NLR基因注释结果，整合回原始的全基因组基因注释文件中。</li>
-</ul>
-<hr>
-<h1 id="分析模块二：NLRome的构建与分析-(Construction-and-Analyses-of-the-NLRome)"><strong>分析模块二：NLRome的构建与分析 (Construction and Analyses of the NLRome)</strong></h1>
-<p><strong>分析目的</strong>:<br>
-基于高质量的NLR注释，构建一个系统发育框架，对所有NLR基因进行分类、聚类，并研究它们的进化动态。</p>
-<p><strong>1. 构建NLR系统发育树</strong></p>
-<ul>
-<li><strong>方法/软件</strong>:
-<ul>
-<li><strong>序列提取</strong>: 使用<code>HMMER</code> (v.3.3.2) 提取所有NLR蛋白的<strong>NB-ARC结构域</strong>氨基酸序列，E-value阈值设为<code>0.001</code>。</li>
-<li><strong>多序列比对</strong>: <code>MAFFT</code> (v.7.490) 使用<code>--auto</code>参数。</li>
-<li><strong>建树</strong>: <code>RAxML</code> (v.8.2.12)
-<ul>
-<li><strong>参数</strong>: <code>-f a -x 5 -p 5 -# 100 -m PROTGAMMAJTT</code></li>
-<li><strong>Bootstrap</strong>: 100次。</li>
-<li><strong>模型</strong>: 使用<code>IQ-TREE</code> (v.2.0.6) 的<code>-m MF</code>参数选择最佳氨基酸替换模型，结果为JTT模型。</li>
-</ul>
-</li>
-</ul>
-</li>
-<li><strong>输入</strong>:
-<ul>
-<li>所有预测出的NLR蛋白序列。</li>
-</ul>
-</li>
-<li><strong>输出</strong>:
-<ul>
-<li>一个基于NB-ARC结构域的最大似然法系统发育树。</li>
-</ul>
-</li>
-</ul>
-<p><strong>2. NLRome的聚类与分类</strong></p>
-<ul>
-<li><strong>方法</strong>:
-<ol>
-<li><strong>手动聚类</strong>: 基于上述构建的系统发育树，手动将所有NLRs划分为<strong>489个clade</strong>。划分标准是“一个clade内的成员共享一个共同的祖先”。</li>
-<li><strong>超级家族分类</strong>: 依据系统发育树中的位置以及已报道的NLRs，将所有clade进一步归入<strong>6个超级家族 (super clades)</strong>: <code>RNLs</code>, <code>TIR-NLRs</code>, <code>CCG10-NLRs</code>, <code>CC-NLR-others</code>, <code>CC-NRC-helpers</code>, <code>CC-NRC-sensors</code>。</li>
-<li><strong>Clade类型定义</strong>: 根据一个clade内最主要的NLR类型（CNL, TNL等），为该clade指定类型。</li>
-<li><strong>识别成对/成簇的NLRs</strong>: 如果一个clade中超过50%的成员是成对或成簇排列的，则该clade被定义为<code>paired</code>或<code>clustered clade</code>。</li>
-</ol>
-</li>
-</ul>
-<p><strong>3. 区分Type I 和 Type II NLRs</strong></p>
-<ul>
-<li><strong>方法</strong>:
-<ul>
-<li>依据先前研究的标准（Kuang et al., 2004），基于系统发育树的<strong>分支长度 (branch length)</strong> 和物种间的<strong>等位/直系同源关系 (allelic/orthologous relationships)</strong> 来区分。</li>
-<li><strong>Type I</strong>: 分支长，拷贝数变化大，物种间呈旁系同源关系。</li>
-<li><strong>Type II</strong>: 分支短，拷贝数稳定，物种间呈直系同源关系。</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h1 id="分析模块三：非经典结构域(ID)的鉴定与进化分析"><strong>分析模块三：非经典结构域(ID)的鉴定与进化分析</strong></h1>
-<p><strong>分析目的</strong>:<br>
-在NLRome中鉴定所有携带非经典整合结构域（Integrated Domains, IDs）的NLRs，并研究这些ID的进化起源和选择压力。</p>
-<p><strong>1. ID的鉴定</strong></p>
-<ul>
-<li><strong>方法/软件</strong>:
-<ul>
-<li>使用<code>pfam_scan.pl</code>脚本对所有NLR蛋白进行结构域预测。</li>
-<li>过滤掉已知的NLR经典结构域（如NB-ARC, LRR, TIR, CC, RPW8等）。</li>
-<li>E-value阈值设为<code>0.05</code>。</li>
-<li>为避免注释错误，排除了那些只在<strong>一个NLR</strong>和<strong>一个物种</strong>中出现的ID。</li>
-</ul>
-</li>
-<li><strong>输出</strong>:
-<ul>
-<li>一个包含所有ID-NLRs及其携带的非经典结构域的列表。</li>
-</ul>
-</li>
-</ul>
-<p><strong>2. 进化压力分析 (Ka/Ks 和 Tajima’s D)</strong></p>
-<ul>
-<li><strong>目的</strong>: 比较ID在NLR基因和非NLR基因中的进化选择压力。</li>
-<li><strong>方法/软件</strong>:
-<ul>
-<li><strong>序列比对</strong>: <code>MAFFT</code>进行密码子比对 (<code>ParaAT v.2.0</code>)。</li>
-<li><strong>Ka/Ks计算</strong>: <code>PAML</code> (v.4.9) 中的<code>codeml</code>程序，使用<code>one model</code>。</li>
-<li><strong>Tajima’s D计算</strong>: <code>VCFtools</code> (v.0.1.16) 使用<code>--TajimaD 1</code>参数。</li>
-</ul>
-</li>
-<li><strong>输入</strong>:
-<ul>
-<li>NLR和非NLR基因中相同ID的编码序列。</li>
-</ul>
-</li>
-<li><strong>注意事项</strong>:
-<ul>
-<li>该分析要求一个ID在至少四个物种中存在，以保证统计的稳健性。</li>
-<li>更高的Ka/Ks值和更低的Tajima’s D值通常表明受到了更强的正选择或更弱的纯化选择。</li>
-</ul>
-</li>
-</ul>
-<hr>
-<p>通过以上三个模块的系统性分析，该研究构建了一个高质量的马铃薯NLRome，并从中获得了关于NLR进化、功能分化以及抗性工程的重要洞见。这套流程为其他物种的NLR基因研究提供了极佳的范本。</p>
+<p>为保证统计稳健性，该分析仅纳入在<strong>至少 4 个物种</strong>中同时存在该 ID 的序列集合。一般而言，NLR 基因上的整合结构域若呈现出更高的 Ka/Ks 比值和更低的 Tajima’s D 值，通常指示其经历了更强的正选择或纯化选择约束有所放松。</p>
 
     </div>
 
@@ -457,16 +324,16 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/undefined/">
+      <a class="hig-nav-card" href="/article/hic_scripts/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title"></span>
+        <span class="hig-nav-card-title">Hi-C 基因组挂载常用脚本整理（Puzzle-Hi-C 与 ALLHiC）</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/wsljbrowse/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">WSL部署JBrowse</span>
+        <span class="hig-nav-card-title">WSL 部署 JBrowse 2 基因组浏览器</span>
       </a>
       
     </nav>
@@ -476,7 +343,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E3%80%8ANature%E3%80%8B%E8%AE%BA%E6%96%87NLR%E5%9F%BA%E5%9B%A0%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90"><span class="toc-text">《Nature》论文NLR基因分析方法深度解析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%9B%AE%E6%A0%87"><span class="toc-text">核心目标</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A8%A1%E5%9D%97%E4%B8%80%EF%BC%9ANLR%E5%9F%BA%E5%9B%A0%E7%9A%84%E9%87%8D%E6%96%B0%E6%B3%A8%E9%87%8A-(Reannotation-of-Nucleotide-binding-Resistance-Genes)"><span class="toc-text">分析模块一：NLR基因的重新注释 (Reannotation of Nucleotide-binding Resistance Genes)</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A8%A1%E5%9D%97%E4%BA%8C%EF%BC%9ANLRome%E7%9A%84%E6%9E%84%E5%BB%BA%E4%B8%8E%E5%88%86%E6%9E%90-(Construction-and-Analyses-of-the-NLRome)"><span class="toc-text">分析模块二：NLRome的构建与分析 (Construction and Analyses of the NLRome)</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A8%A1%E5%9D%97%E4%B8%89%EF%BC%9A%E9%9D%9E%E7%BB%8F%E5%85%B8%E7%BB%93%E6%9E%84%E5%9F%9F(ID)%E7%9A%84%E9%89%B4%E5%AE%9A%E4%B8%8E%E8%BF%9B%E5%8C%96%E5%88%86%E6%9E%90"><span class="toc-text">分析模块三：非经典结构域(ID)的鉴定与进化分析</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9D%97%E4%B8%80%EF%BC%9ANLR-%E5%9F%BA%E5%9B%A0%E7%9A%84%E9%87%8D%E6%96%B0%E6%B3%A8%E9%87%8A"><span class="toc-text">模块一：NLR 基因的重新注释</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%80%99%E9%80%89%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%8C%BA%E5%9F%9F%E5%88%9D%E7%AD%9B"><span class="toc-text">1. 候选基因组区域初筛</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9E%84%E5%BB%BA%E5%A4%9A%E6%BA%90%E6%B3%A8%E9%87%8A%E8%AF%81%E6%8D%AE"><span class="toc-text">2. 构建多源注释证据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-MAKER-%E5%B1%80%E9%83%A8%E7%B2%BE%E7%BB%86%E6%B3%A8%E9%87%8A"><span class="toc-text">3. MAKER 局部精细注释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-NLR-%E5%9F%BA%E5%9B%A0%E7%BB%93%E6%9E%84%E5%9F%9F%E5%88%86%E7%B1%BB"><span class="toc-text">4. NLR 基因结构域分类</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%89%8B%E5%8A%A8%E8%A1%A5%E5%85%A8-RNL-%E4%BA%9A%E5%AE%B6%E6%97%8F%E4%B8%8E%E6%B3%A8%E9%87%8A%E6%95%B4%E5%90%88"><span class="toc-text">5. 手动补全 RNL 亚家族与注释整合</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9D%97%E4%BA%8C%EF%BC%9ANLRome-%E7%9A%84%E6%9E%84%E5%BB%BA%E4%B8%8E%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E5%88%86%E6%9E%90"><span class="toc-text">模块二：NLRome 的构建与系统发育分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E4%BA%8E-NB-ARC-%E7%BB%93%E6%9E%84%E5%9F%9F%E7%9A%84%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2%E6%A0%91%E6%9E%84%E5%BB%BA"><span class="toc-text">1. 基于 NB-ARC 结构域的系统发育树构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-NLRome-%E8%81%9A%E7%B1%BB%E4%B8%8E%E8%B6%85%E7%BA%A7%E5%AE%B6%E6%97%8F%E5%88%92%E5%88%86"><span class="toc-text">2. NLRome 聚类与超级家族划分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Type-I-%E4%B8%8E-Type-II-NLR-%E6%BC%94%E5%8C%96%E6%A8%A1%E5%BC%8F%E5%8C%BA%E5%88%86"><span class="toc-text">3. Type I 与 Type II NLR 演化模式区分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9D%97%E4%B8%89%EF%BC%9A%E9%9D%9E%E7%BB%8F%E5%85%B8%E6%95%B4%E5%90%88%E7%BB%93%E6%9E%84%E5%9F%9F%EF%BC%88ID%EF%BC%89%E7%9A%84%E9%89%B4%E5%AE%9A%E4%B8%8E%E8%BF%9B%E5%8C%96%E5%88%86%E6%9E%90"><span class="toc-text">模块三：非经典整合结构域（ID）的鉴定与进化分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E9%9D%9E%E7%BB%8F%E5%85%B8%E7%BB%93%E6%9E%84%E5%9F%9F%EF%BC%88ID%EF%BC%89%E9%89%B4%E5%AE%9A"><span class="toc-text">1. 非经典结构域（ID）鉴定</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E9%80%89%E6%8B%A9%E5%8E%8B%E5%8A%9B%E5%88%86%E6%9E%90%EF%BC%88Ka-Ks-%E4%B8%8E-Tajima%E2%80%99s-D%EF%BC%89"><span class="toc-text">2. 选择压力分析（Ka&#x2F;Ks 与 Tajima’s D）</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -534,7 +401,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

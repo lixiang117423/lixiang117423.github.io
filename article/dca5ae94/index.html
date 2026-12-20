@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>分类-回归树(CART)在R语言中的实现 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="CART 模型 ，即 Classification And Regression Trees。它和一般回归分析类似，是用来对变量进行解释和预测的工具，也是数据挖掘中的一种常用算法。如果因变量是连续数据，相对应的分析称为回归树，如果因变量是分类数据，则相应的分析称为分类树。">
+  <title>分类与回归树（CART）在 R 语言中的实现 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍分类与回归树（CART）的基本概念，并演示如何在 R 语言中使用 rpart 与 maptree 包针对多个连续型指标构建回归树、基于交叉验证误差剪枝，以及导出树形图和复杂度表。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">分类-回归树(CART)在R语言中的实现</h1>
+    <h1 class="hig-article-title">分类与回归树（CART）在 R 语言中的实现</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,89 +183,107 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        101 字
+        480 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      <a class="hig-tag-mini" href="/tags/R/">#R</a>
+      
+      <a class="hig-tag-mini" href="/tags/CART/">#CART</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9B%9E%E5%BD%92%E6%A0%91/">#回归树</a>
+      
+      <a class="hig-tag-mini" href="/tags/rpart/">#rpart</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E6%80%9D%E8%B7%AF%E4%B8%8E%E8%BE%93%E5%85%A5%E8%A6%81%E6%B1%82"><span class="toc-text">实现思路与输入要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-R-%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">完整 R 实现代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F"><span class="toc-text">运行结果与使用注意</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p><strong>CART 模型</strong> ，即 Classification And Regression Trees。它和一般回归分析类似，是用来对变量进行解释和预测的工具，也是数据挖掘中的一种常用算法。如果因变量是连续数据，相对应的分析称为回归树，如果因变量是分类数据，则相应的分析称为分类树。</p>
-<span id="more"></span>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+      <p><strong>CART 模型</strong>（Classification And Regression Trees，分类与回归树）是一类常用的树模型算法，与常规回归分析类似，可用于对多变量关系进行解释与预测，也是数据挖掘中的基础方法之一。根据因变量类型的不同，CART 分为两种形式：当因变量为连续型数据时构建<strong>回归树</strong>（Regression Tree），当因变量为分类型数据时则构建<strong>分类树</strong>（Classification Tree）。</p>
+<h2 id="实现思路与输入要求"><a class="header-anchor" href="#实现思路与输入要求">¶</a>实现思路与输入要求</h2>
+<p>下方脚本演示了如何基于 R 语言的 <code>rpart</code> 包对同一数据集中的多个连续型响应变量（<code>Taxa_S</code>、<code>Individuals</code> 和 <code>Chao_1</code>）分别构建回归树，并通过 <code>maptree::draw.tree()</code> 绘制树形结构。</p>
+<ul>
+<li><strong>输入数据</strong>：当前工作目录下的 <code>df.csv</code>（UTF-8 编码、含表头）。前 3 列依次为 3 个待分析的连续型指标（<code>Taxa_S</code>、<code>Individuals</code>、<code>Chao_1</code>），其余列为自变量（预测因子）。每次建模前通过列索引排除另外两个因变量，再以 <code>目标列 ~ .</code> 公式纳入全部剩余预测变量。</li>
+<li><strong>核心参数与输出</strong>：<code>rpart()</code> 中指定 <code>method = 'anova'</code> 以拟合回归树；随后根据 <code>cptable</code> 中交叉验证误差（<code>xerror</code>）最小时对应的复杂度参数 <code>CP</code> 执行 <code>prune()</code> 剪枝，并将树形图保存为 PDF、将 <code>printcp()</code> 输出的复杂度参数表保存为 CSV。</li>
+</ul>
+<h2 id="完整-R-实现代码"><a class="header-anchor" href="#完整-R-实现代码">¶</a>完整 R 实现代码</h2>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(rpart) 
-library(maptree)
-library(TH.data)
-library(tidyverse)
+library<span class="token punctuation">(</span>rpart<span class="token punctuation">)</span> 
+library<span class="token punctuation">(</span>maptree<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>TH.data<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
 
-# load data
-df = data.table::fread('df.csv', header = T, encoding = 'UTF-8')
+<span class="token comment"># load data</span>
+df <span class="token operator">=</span> data.table<span class="token operator">::</span>fread<span class="token punctuation">(</span><span class="token string">'df.csv'</span><span class="token punctuation">,</span> header <span class="token operator">=</span> T<span class="token punctuation">,</span> encoding <span class="token operator">=</span> <span class="token string">'UTF-8'</span><span class="token punctuation">)</span>
 
-colnames(df)
+colnames<span class="token punctuation">(</span>df<span class="token punctuation">)</span>
 
-# for Taxa_S
-df_1 = df[,-c(2,3)]
-formula_1 = Taxa_S ~.
-fit_1 = rpart(formula_1, method='anova', data = df_1)
-pfit_1=prune(fit_1,cp= fit_1$cptable[which.min(fit_1$cptable [,"xerror"]),"CP"]) 
-pdf(file = 'Taxa_S.回归树.pdf', width = 8, height = 5,family="GB1")
-draw.tree(fit_1,digits = 2) 
-dev.off()
+<span class="token comment"># for Taxa_S</span>
+df_1 <span class="token operator">=</span> df<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">-</span>c<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+formula_1 <span class="token operator">=</span> Taxa_S <span class="token operator">~</span>.
+fit_1 <span class="token operator">=</span> rpart<span class="token punctuation">(</span>formula_1<span class="token punctuation">,</span> method<span class="token operator">=</span><span class="token string">'anova'</span><span class="token punctuation">,</span> data <span class="token operator">=</span> df_1<span class="token punctuation">)</span>
+pfit_1<span class="token operator">=</span>prune<span class="token punctuation">(</span>fit_1<span class="token punctuation">,</span>cp<span class="token operator">=</span> fit_1<span class="token operator">$</span>cptable<span class="token punctuation">[</span>which.min<span class="token punctuation">(</span>fit_1<span class="token operator">$</span>cptable <span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token string">"xerror"</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">"CP"</span><span class="token punctuation">]</span><span class="token punctuation">)</span> 
+pdf<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'Taxa_S.回归树.pdf'</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>family<span class="token operator">=</span><span class="token string">"GB1"</span><span class="token punctuation">)</span>
+draw.tree<span class="token punctuation">(</span>fit_1<span class="token punctuation">,</span>digits <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> 
+dev.off<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-printcp(fit_1) %&gt;% as.data.frame() %&gt;%
-  write.csv(file = 'Taxa_S结果.csv', row.names = FALSE)
-
-
-# for Individuals
-df_2 = df[,-c(1,3)]
-formula_2 = Individuals ~.
-fit_2 = rpart(formula_2, method='anova', data = df_2)
-pfit_2=prune(fit_2,cp= fit_2$cptable[which.min (fit_2$cptable [,"xerror"]),"CP"]) 
-
-pdf(file = 'Individuals.回归树.pdf', width = 8, height = 5,family="GB1")
-draw.tree(fit_2,digits = 2) 
-dev.off()
-
-printcp(fit_2) %&gt;% as.data.frame() %&gt;%
-  write.csv(file = 'Individuals结果.csv', row.names = FALSE)
+printcp<span class="token punctuation">(</span>fit_1<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  write.csv<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'Taxa_S结果.csv'</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
 
 
-# for Chao_1
-df_3 = df[,-c(1,2)]
-formula_3 = Chao_1 ~.
-fit_3 = rpart(formula_3, method='anova', data = df_3)
-pfit_3=prune(fit_3,cp= fit_3$cptable[which.min(fit_3$cptable [,"xerror"]),"CP"]) 
+<span class="token comment"># for Individuals</span>
+df_2 <span class="token operator">=</span> df<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">-</span>c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+formula_2 <span class="token operator">=</span> Individuals <span class="token operator">~</span>.
+fit_2 <span class="token operator">=</span> rpart<span class="token punctuation">(</span>formula_2<span class="token punctuation">,</span> method<span class="token operator">=</span><span class="token string">'anova'</span><span class="token punctuation">,</span> data <span class="token operator">=</span> df_2<span class="token punctuation">)</span>
+pfit_2<span class="token operator">=</span>prune<span class="token punctuation">(</span>fit_2<span class="token punctuation">,</span>cp<span class="token operator">=</span> fit_2<span class="token operator">$</span>cptable<span class="token punctuation">[</span>which.min <span class="token punctuation">(</span>fit_2<span class="token operator">$</span>cptable <span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token string">"xerror"</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">"CP"</span><span class="token punctuation">]</span><span class="token punctuation">)</span> 
 
-pdf(file = 'Chao_1.回归树.pdf', width = 8, height = 5,family="GB1")
-draw.tree(fit_3,digits = 2) 
-dev.off()
+pdf<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'Individuals.回归树.pdf'</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>family<span class="token operator">=</span><span class="token string">"GB1"</span><span class="token punctuation">)</span>
+draw.tree<span class="token punctuation">(</span>fit_2<span class="token punctuation">,</span>digits <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> 
+dev.off<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-printcp(fit_3) %&gt;% as.data.frame() %&gt;%
-  write.csv(file = 'Chao_1结果.csv', row.names = FALSE)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+printcp<span class="token punctuation">(</span>fit_2<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  write.csv<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'Individuals结果.csv'</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
 
-<hr>
-<blockquote>
-<p>交流请联系：</p>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+
+<span class="token comment"># for Chao_1</span>
+df_3 <span class="token operator">=</span> df<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">-</span>c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+formula_3 <span class="token operator">=</span> Chao_1 <span class="token operator">~</span>.
+fit_3 <span class="token operator">=</span> rpart<span class="token punctuation">(</span>formula_3<span class="token punctuation">,</span> method<span class="token operator">=</span><span class="token string">'anova'</span><span class="token punctuation">,</span> data <span class="token operator">=</span> df_3<span class="token punctuation">)</span>
+pfit_3<span class="token operator">=</span>prune<span class="token punctuation">(</span>fit_3<span class="token punctuation">,</span>cp<span class="token operator">=</span> fit_3<span class="token operator">$</span>cptable<span class="token punctuation">[</span>which.min<span class="token punctuation">(</span>fit_3<span class="token operator">$</span>cptable <span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token string">"xerror"</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">"CP"</span><span class="token punctuation">]</span><span class="token punctuation">)</span> 
+
+pdf<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'Chao_1.回归树.pdf'</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span>family<span class="token operator">=</span><span class="token string">"GB1"</span><span class="token punctuation">)</span>
+draw.tree<span class="token punctuation">(</span>fit_3<span class="token punctuation">,</span>digits <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> 
+dev.off<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+printcp<span class="token punctuation">(</span>fit_3<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  write.csv<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">'Chao_1结果.csv'</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="运行结果与使用注意"><a class="header-anchor" href="#运行结果与使用注意">¶</a>运行结果与使用注意</h2>
+<p>脚本执行后会生成各指标对应的回归树 PDF 图与复杂度参数表（<code>*.csv</code>）。若需要直接绘制或导出剪枝后的树模型结果，可将 <code>draw.tree()</code> 与 <code>printcp()</code> 中的 <code>fit_*</code> 替换为对应的剪枝对象 <code>pfit_*</code>；此外，<code>pdf(..., family = "GB1")</code> 用于兼容基础图形设备中的中文字符输出，在非支持 <code>GB1</code> 字体映射的环境中运行时可按需调整为可用中文字体族或 <code>cairo_pdf</code>。</p>
+<p><img src="/img/posts/dca5ae94/1.png" alt="1" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -291,20 +309,25 @@ printcp(fit_3) %&gt;% as.data.frame() %&gt;%
       
       <a class="hig-nav-card" href="/article/9ba8b5f7/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">data.table学习笔记</span>
+        <span class="hig-nav-card-title">data.table 学习笔记</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/4f1cbafb/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">ggplot2分面填充色与字体大小</span>
+        <span class="hig-nav-card-title">ggplot2 进阶定制与绘图排错速查（分面、坐标轴、嵌图与坡度图）</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E6%80%9D%E8%B7%AF%E4%B8%8E%E8%BE%93%E5%85%A5%E8%A6%81%E6%B1%82"><span class="toc-text">实现思路与输入要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-R-%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">完整 R 实现代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F"><span class="toc-text">运行结果与使用注意</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -361,7 +384,7 @@ printcp(fit_3) %&gt;% as.data.frame() %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

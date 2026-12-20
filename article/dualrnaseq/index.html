@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>DualRNA-Seq分析流程 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="参考流程： https://nf-co.re/dualrnaseq/1.0.0/usage Ewels P A, Peltzer A, Fillinger S, et al. The nf-core framework for community-curated bioinfor…">
+  <title>Dual RNA-Seq 分析流程 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍基于 nf-core/dualrnaseq 流程开展宿主与病原体双转录组（Dual RNA-Seq）分析的基础操作，涵盖 Nextflow 安装、Conda 环境搭建、测试流程拉取与核心运行参数设置。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">DualRNA-Seq分析流程</h1>
+    <h1 class="hig-article-title">Dual RNA-Seq 分析流程</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,36 +183,55 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        62 字
+        553 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Dual-RNA-Seq/">#Dual RNA-Seq</a>
+      
+      <a class="hig-tag-mini" href="/tags/nf-core/">#nf-core</a>
+      
+      <a class="hig-tag-mini" href="/tags/Nextflow/">#Nextflow</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%BD%AC%E5%BD%95%E7%BB%84%E6%B5%8B%E5%BA%8F/">#转录组测序</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%BA%90%E4%B8%8E%E6%96%87%E7%8C%AE"><span class="toc-text">参考资源与文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B4%E6%8E%A5%E5%AE%89%E8%A3%85-Nextflow"><span class="toc-text">直接安装 Nextflow</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-Conda-%E5%AE%89%E8%A3%85"><span class="toc-text">通过 Conda 安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%89%E5%8F%96%E5%B9%B6%E6%B5%8B%E8%AF%95%E6%B5%81%E7%A8%8B"><span class="toc-text">拉取并测试流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E8%BF%90%E8%A1%8C%E7%A4%BA%E4%BE%8B"><span class="toc-text">基础运行示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">关键参数说明</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>参考流程：<a target="_blank" rel="noopener" href="https://nf-co.re/dualrnaseq/1.0.0/usage">https://nf-co.re/dualrnaseq/1.0.0/usage</a></p>
+      <p>双转录组测序（Dual RNA-Seq）用于在同一混合样本中同步捕获宿主与病原体的转录本表达特征，适合解析互作过程中的双向基因调控。<code>nf-core/dualrnaseq</code> 是基于 Nextflow 构建的社区标准化流程，支持通过容器或 Conda 管理依赖，将双端测序读段分别比对至宿主与病原体参考基因组并完成定量分析。</p>
+<h2 id="参考资源与文献"><a class="header-anchor" href="#参考资源与文献">¶</a>参考资源与文献</h2>
+<p>本文命令整理自官方使用文档（<a target="_blank" rel="noopener" href="https://nf-co.re/dualrnaseq/1.0.0/usage">nf-core/dualrnaseq 1.0.0 Usage</a>），流程框架背景参考以下文献：</p>
 <blockquote>
-<p>Ewels P A, Peltzer A, Fillinger S, et al. The nf-core framework for community-curated bioinformatics pipelines[J]. Nature biotechnology, 2020, 38(3): 276-278.</p>
+<p>Ewels P A, Peltzer A, Fillinger S, et al. The nf-core framework for community-curated bioinformatics pipelines[J]. <em>Nature Biotechnology</em>, 2020, 38(3): 276-278.</p>
 </blockquote>
-<ul>
-<li>软件安装</li>
-</ul>
+<h2 id="环境安装"><a class="header-anchor" href="#环境安装">¶</a>环境安装</h2>
+<p>运行 <code>nf-core/dualrnaseq</code> 前需先配置 Nextflow 及其运行环境（推荐使用 Java 8+ 直接安装，或通过 Conda 独立环境管理）。</p>
+<h3 id="直接安装-Nextflow"><a class="header-anchor" href="#直接安装-Nextflow">¶</a>直接安装 Nextflow</h3>
+<p>首先确认系统已安装 Java 8 或更高版本，随后通过官方脚本下载 Nextflow 可执行文件并移入环境变量路径：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># Make sure that Java v8+ is installed:</span>
 <span class="token function">java</span> <span class="token parameter variable">-version</span>
 
@@ -223,30 +242,32 @@
 <span class="token function">mv</span> nextflow ~/bin/
 <span class="token comment"># OR system-wide installation:</span>
 <span class="token comment"># sudo mv nextflow /usr/local/bin</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>conda安装</li>
-</ul>
+<h3 id="通过-Conda-安装"><a class="header-anchor" href="#通过-Conda-安装">¶</a>通过 Conda 安装</h3>
+<p>若使用 Conda 管理生信软件，建议新建专用环境并安装 <code>nextflow</code>，避免与其他工具产生依赖冲突：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda create <span class="token parameter variable">-n</span> dualrnaseq
 conda activate dualrnaseq
 conda <span class="token function">install</span> nextflow<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>下载pipeline</li>
-</ul>
+<h2 id="拉取并测试流程"><a class="header-anchor" href="#拉取并测试流程">¶</a>拉取并测试流程</h2>
+<p>首次运行可指定内置 <code>test</code> 配置，自动拉取流程代码并验证计算环境与容器后端（按实际环境从 <code>docker</code>、<code>singularity</code>、<code>conda</code> 或机构配置 <code>institute</code> 中择一填入）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">nextflow run nf-core/dualrnaseq <span class="token parameter variable">-profile</span> test,<span class="token operator">&lt;</span>docker/singularity/conda/institute<span class="token operator">&gt;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="基础运行示例"><a class="header-anchor" href="#基础运行示例">¶</a>基础运行示例</h2>
+<p>实际分析时，需准备双端测序 FASTQ 文件、宿主与病原体的参考基因组 FASTA 文件以及对应的 GFF 注释文件。以下示例使用 Docker 容器后端与 STAR 比对器（<code>--run_star</code>），并将全部结果输出至 <code>results</code> 目录：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">nextflow run nf-core/dualrnaseq/main.nf <span class="token parameter variable">-profile</span> <span class="token function">docker</span> <span class="token punctuation">\</span>
+<span class="token parameter variable">--input</span> <span class="token string">"/folder_to_reads/*_R{1,2}.fq.gz"</span> <span class="token punctuation">\</span>
+<span class="token parameter variable">--fasta_host</span> host.fa <span class="token punctuation">\</span>
+<span class="token parameter variable">--fasta_pathogen</span> pathogen.fa <span class="token punctuation">\</span>
+<span class="token parameter variable">--gff_host</span> host.gff <span class="token punctuation">\</span>
+<span class="token parameter variable">--gff_pathogen</span> pathogen.gff <span class="token punctuation">\</span>
+<span class="token parameter variable">--run_star</span> <span class="token punctuation">\</span>
+<span class="token parameter variable">--outdir</span> results<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="关键参数说明"><a class="header-anchor" href="#关键参数说明">¶</a>关键参数说明</h3>
 <ul>
-<li>基本的运行方式</li>
+<li><code>--input</code>：双端测序读段路径通配符（需包含成对的 <code>_R1</code> 与 <code>_R2</code> 压缩 FASTQ 文件，建议用引号包裹防止 shell 提前展开）。</li>
+<li><code>--fasta_host</code> / <code>--fasta_pathogen</code>：宿主与病原体的参考基因组序列（FASTA 格式）。</li>
+<li><code>--gff_host</code> / <code>--gff_pathogen</code>：宿主与病原体的基因注释文件（GFF 格式）。</li>
+<li><code>--run_star</code>：启用 STAR 进行剪接感知比对与后续定量。</li>
+<li><code>--outdir</code>：分析结果与运行报告的输出目录。</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">nextflow run nf-core/dualrnaseq/main.nf -profile docker \
---input "/folder_to_reads/*_R{1,2}.fq.gz" \
---fasta_host host.fa \
---fasta_pathogen pathogen.fa \
---gff_host host.gff \
---gff_pathogen pathogen.gff \
---run_star \
---outdir results<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -272,20 +293,25 @@ conda <span class="token function">install</span> nextflow<span aria-hidden="tru
       
       <a class="hig-nav-card" href="/article/bamfileseq/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">从bam文件中提取比对上与否的序列</span>
+        <span class="hig-nav-card-title">从 BAM 文件中提取已比对与未比对序列</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/julianote/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Julia学习笔记</span>
+        <span class="hig-nav-card-title">Julia 学习笔记</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%BA%90%E4%B8%8E%E6%96%87%E7%8C%AE"><span class="toc-text">参考资源与文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9B%B4%E6%8E%A5%E5%AE%89%E8%A3%85-Nextflow"><span class="toc-text">直接安装 Nextflow</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-Conda-%E5%AE%89%E8%A3%85"><span class="toc-text">通过 Conda 安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%89%E5%8F%96%E5%B9%B6%E6%B5%8B%E8%AF%95%E6%B5%81%E7%A8%8B"><span class="toc-text">拉取并测试流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E8%BF%90%E8%A1%8C%E7%A4%BA%E4%BE%8B"><span class="toc-text">基础运行示例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">关键参数说明</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -342,7 +368,7 @@ conda <span class="token function">install</span> nextflow<span aria-hidden="tru
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

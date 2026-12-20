@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>WGS学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="FASTA和FASTQ文件格式 FASTA FASTA 是已知序列的存储文件，以 &gt; 开头，">
+  <title>WGS 学习笔记：测序文件格式与数据质控 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="梳理全基因组重测序（WGS）基础知识，介绍 FASTA 与 FASTQ 文件格式、Phred 质量值计算及 Shell/Python 编码识别方法，并概述标准分析流程与 FastQC 数据质控用法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">WGS学习笔记</h1>
+    <h1 class="hig-article-title">WGS 学习笔记：测序文件格式与数据质控</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        749 字
+        1.1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/WGS/">#WGS</a>
+      
+      <a class="hig-tag-mini" href="/tags/FASTA/">#FASTA</a>
+      
+      <a class="hig-tag-mini" href="/tags/FASTQ/">#FASTQ</a>
+      
+      <a class="hig-tag-mini" href="/tags/FastQC/">#FastQC</a>
       
     </div>
     
@@ -210,53 +218,55 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#FASTA%E5%92%8CFASTQ%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTA和FASTQ文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#FASTA"><span class="toc-text">FASTA</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#FASTQ"><span class="toc-text">FASTQ</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%B5%8B%E5%BA%8F%E6%89%80%E7%94%A8%E7%9A%84%E8%B4%A8%E9%87%8F%E4%BD%93%E7%B3%BB"><span class="toc-text">查看测序所用的质量体系</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#shell%E8%84%9A%E6%9C%AC"><span class="toc-text">shell脚本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#python"><span class="toc-text">python</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#WGS%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">WGS分析流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E8%B4%A8%E6%8E%A7"><span class="toc-text">数据质控</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#FASTA-%E5%92%8C-FASTQ-%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTA 和 FASTQ 文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#FASTA-%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTA 格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#FASTQ-%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTQ 格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%B5%8B%E5%BA%8F%E6%89%80%E7%94%A8%E7%9A%84%E8%B4%A8%E9%87%8F%E4%BD%93%E7%B3%BB"><span class="toc-text">查看测序所用的质量体系</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Shell-%E8%84%9A%E6%9C%AC%E5%88%A4%E5%AE%9A"><span class="toc-text">Shell 脚本判定</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Python-%E8%A7%A3%E6%9E%90%E7%A4%BA%E4%BE%8B"><span class="toc-text">Python 解析示例</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#WGS-%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">WGS 分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E8%B4%A8%E6%8E%A7"><span class="toc-text">数据质控</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="FASTA和FASTQ文件格式">FASTA和FASTQ文件格式</h1>
-<h2 id="FASTA"><a class="header-anchor" href="#FASTA">¶</a>FASTA</h2>
-<p><code>FASTA</code>是已知序列的存储文件，以<code>&gt;</code>开头，<span id="more"></span>紧接着<code>&gt;</code>的是该序列的名称，如果是基因名称，那通常是统一的。后面是其他附加信息。第二行才是真真正正的序列，可以是一行，也可以是多行，软件识别<code>FASTA</code>文件的时候默认将两个<code>&gt;</code>之间的内容识别为一条序列。<code>FASTA</code>文件的缩写可以是<code>.fa</code>或者<code>.fa.gz</code>，前一种是没有压缩的格式，后面一种是压缩格式。</p>
-<blockquote>
-<p>&gt;ENSMUSG00000020122|ENSMUST00000138518<br>
-CCCTCCTATCATGCTGTCAGTGTATCTCTAAATAGCACTCTCAACCCCCGTGAACTTGGT<br>
-TATTAAAAACATGCCCAAAGTCTGGGAGCCAGGGCTGCAGGGAAATACCACAGCCTCAGT<br>
-TCATCAAAACAGTTCATTGCCCAAAATGTTCTCAGCTGCAGCTTTCATGAGGTAACTCCA<br>
-GGGCCCACCTGTTCTCTGGT<br>
-&gt;ENSMUSG00000020122|ENSMUST00000125984<br>
-GAGTCAGGTTGAAGCTGCCCTGAACACTACAGAGAAGAGAGGCCTTGGTGTCCTGTTGTC<br>
-TCCAGAACCCCAATATGTCTTGTGAAGGGCACACAACCCCTCAAAGGGGTGTCACTTCTT<br>
-CTGATCACTTTTGTTACTGTTTACTAACTGATCCTATGAATCACTGTGTCTTCTCAGAGG<br>
-CCGTGAACCACGTCTGCAAT</p>
-<p>&gt;gene_00284728 length=231;type=dna<br>
-GAGAACTGATTCTGTTACCGCAGGGCATTCGGATGTGCTAAGGTAGTAATCCATTATAAGTAACATG<br>
-CGCGGAATATCCGGGAGGTCATAGTCGTAATGCATAATTATTCCCTCCCTCAGAAGGACTCCCTTGC<br>
-GAGACGCCAATACCAAAGACTTTCGTAAGCTGGAACGATTGGACGGCCCAACCGGGGGGAGTCGGCT<br>
-ATACGTCTGATTGCTACGCCTGGACTTCTCTT</p>
-</blockquote>
-<h2 id="FASTQ"><a class="header-anchor" href="#FASTQ">¶</a>FASTQ</h2>
-<p><code>FASTQ</code>则是我们常说的下机数据，长得像这样：</p>
-<blockquote>
-<p>@DJB775P1:248:D0MDGACXX:7:1202:12362:49613<br>
-TGCTTACTCTGCGTTGATACCACTGCTTAGATCGGAAGAGCACACGTCTGAA<br>
-+<br>
-JJJJJIIJJJJJJHIHHHGHFFFFFFCEEEEEDBD?DDDDDDBDDDABDDCA<br>
-@DJB775P1:248:D0MDGACXX:7:1202:12782:49716<br>
-CTCTGCGTTGATACCACTGCTTACTCTGCGTTGATACCACTGCTTAGATCGG<br>
-+<br>
-IIIIIIIIIIIIIIIHHHHHHFFFFFFEECCCCBCECCCCCCCCCCCCCCCC</p>
-</blockquote>
-<p>以<code>@</code>开头的每4行就是我们常说的<code>read</code>。</p>
-<p>第一行是每条<code>read</code>的标识符，在一个<code>FASTQ</code>文件中是不可能重复的，甚至在多个<code>FASTQ</code>文件中也是不可能出现重复的。</p>
-<p>第二行就是序列了，包含了A、T、C、G及N这5种情况，N表示的是测序仪器无法识别的序列号。</p>
-<p>第三行在很老的版本里面是有信息的，通常是重复第一行的信息，现在基本都是只有一个<code>+</code>。</p>
-<p>第四行是每个剑戟对应的质量值，用<code>ASCII</code>进行编码，计算公式为：</p>
-<p>$Q = -10log(p_error)$</p>
-<p>现在常用的衡量指标是Q20和Q30，分别表示的是100个碱基中出现一个碱基测错的概率和1000个碱基中出现一个碱基测错的概率，对应的正确率分别是99%和99.9%，以此类推，Q40下的正确率应该是99.99%。</p>
-<h2 id="查看测序所用的质量体系"><a class="header-anchor" href="#查看测序所用的质量体系">¶</a>查看测序所用的质量体系</h2>
-<h3 id="shell脚本"><a class="header-anchor" href="#shell脚本">¶</a><code>shell</code>脚本</h3>
+      <p>本文记录全基因组重测序（WGS）入门阶段的核心基础知识，重点介绍 <code>FASTA</code> 与 <code>FASTQ</code> 两种常见序列文件格式、Phred 质量值计算及其编码体系的 Shell/Python 判定方法，并概述标准 WGS 分析流程与 <code>FastQC</code> 原始数据质控的基本用法。</p>
+<h2 id="FASTA-和-FASTQ-文件格式"><a class="header-anchor" href="#FASTA-和-FASTQ-文件格式">¶</a>FASTA 和 FASTQ 文件格式</h2>
+<h3 id="FASTA-格式"><a class="header-anchor" href="#FASTA-格式">¶</a>FASTA 格式</h3>
+<p><code>FASTA</code> 是用于存储已知核酸或蛋白质序列的文本格式。每条序列以 <code>&gt;</code> 开头，紧随其后的是该序列的名称（如统一的基因标识符），其后可附带长度、类型等附加描述信息；从下一行开始为真正的序列内容，既可写成单行，也可按固定宽度折行存储。生物信息学软件在解析 <code>FASTA</code> 文件时，默认将两个 <code>&gt;</code> 之间的内容识别为同一条序列。<code>FASTA</code> 文件常见后缀为 <code>.fa</code>（未压缩）或 <code>.fa.gz</code>（gzip 压缩格式）。</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">&gt;ENSMUSG00000020122|ENSMUST00000138518
+CCCTCCTATCATGCTGTCAGTGTATCTCTAAATAGCACTCTCAACCCCCGTGAACTTGGT
+TATTAAAAACATGCCCAAAGTCTGGGAGCCAGGGCTGCAGGGAAATACCACAGCCTCAGT
+TCATCAAAACAGTTCATTGCCCAAAATGTTCTCAGCTGCAGCTTTCATGAGGTAACTCCA
+GGGCCCACCTGTTCTCTGGT
+&gt;ENSMUSG00000020122|ENSMUST00000125984
+GAGTCAGGTTGAAGCTGCCCTGAACACTACAGAGAAGAGAGGCCTTGGTGTCCTGTTGTC
+TCCAGAACCCCAATATGTCTTGTGAAGGGCACACAACCCCTCAAAGGGGTGTCACTTCTT
+CTGATCACTTTTGTTACTGTTTACTAACTGATCCTATGAATCACTGTGTCTTCTCAGAGG
+CCGTGAACCACGTCTGCAAT
+
+&gt;gene_00284728 length=231;type=dna
+GAGAACTGATTCTGTTACCGCAGGGCATTCGGATGTGCTAAGGTAGTAATCCATTATAAGTAACATG
+CGCGGAATATCCGGGAGGTCATAGTCGTAATGCATAATTATTCCCTCCCTCAGAAGGACTCCCTTGC
+GAGACGCCAATACCAAAGACTTTCGTAAGCTGGAACGATTGGACGGCCCAACCGGGGGGAGTCGGCT
+ATACGTCTGATTGCTACGCCTGGACTTCTCTT<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="FASTQ-格式"><a class="header-anchor" href="#FASTQ-格式">¶</a>FASTQ 格式</h3>
+<p><code>FASTQ</code> 是高通量测序仪下机原始数据的标准存储格式，示例如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">@DJB775P1:248:D0MDGACXX:7:1202:12362:49613
+TGCTTACTCTGCGTTGATACCACTGCTTAGATCGGAAGAGCACACGTCTGAA
++
+JJJJJIIJJJJJJHIHHHGHFFFFFFCEEEEEDBD?DDDDDDBDDDABDDCA
+@DJB775P1:248:D0MDGACXX:7:1202:12782:49716
+CTCTGCGTTGATACCACTGCTTACTCTGCGTTGATACCACTGCTTAGATCGG
++
+IIIIIIIIIIIIIIIHHHHHHFFFFFFEECCCCBCECCCCCCCCCCCCCCCC<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>在 <code>FASTQ</code> 文件中，以 <code>@</code> 开头的每 4 行构成一条 <code>read</code>（测序读段）：</p>
+<ol>
+<li><strong>第 1 行（标识符行）</strong>：每条 <code>read</code> 的唯一标识符，在单个乃至多个 <code>FASTQ</code> 文件中均不会重复。</li>
+<li><strong>第 2 行（碱基序列行）</strong>：测序得到的碱基序列，包含 <code>A</code>、<code>T</code>、<code>C</code>、<code>G</code> 及 <code>N</code> 五种字符，其中 <code>N</code> 表示测序仪无法准确识别该位置的碱基。</li>
+<li><strong>第 3 行（分隔行）</strong>：早期格式中通常重复第 1 行的标识符信息，目前一般只保留一个 <code>+</code> 号。</li>
+<li><strong>第 4 行（质量值行）</strong>：与第 2 行每个碱基一一对应的质量值，采用 <code>ASCII</code> 字符编码，其对应的 Phred 质量值计算公式为：</li>
+</ol>
+<p>$$Q = -10\log_{10}(p_{\text{error}})$$</p>
+<p>其中 $p_{\text{error}}$ 表示该碱基测错的概率。目前常用的质量衡量指标为 Q20 和 Q30，分别表示每 100 个碱基中允许出现 1 个错误（碱基正确率 99%）和每 1000 个碱基中允许出现 1 个错误（碱基正确率 99.9%）；以此类推，Q40 对应的碱基正确率为 99.99%。</p>
+<h3 id="查看测序所用的质量体系"><a class="header-anchor" href="#查看测序所用的质量体系">¶</a>查看测序所用的质量体系</h3>
+<p>由于不同测序年代或平台可能采用不同的质量值 ASCII 偏移体系（如 <code>Phred33</code>、<code>Phred64</code> 或 <code>Solexa64</code>），在进行下游质控或比对前，通常需要通过检查质量行字符的 ASCII 码范围来确认编码体系。</p>
+<h4 id="Shell-脚本判定"><a class="header-anchor" href="#Shell-脚本判定">¶</a>Shell 脚本判定</h4>
+<p>将下方命令保存为脚本文件后，传入 <code>FASTQ</code> 文件路径作为第一个参数，即可统计前 1000 行中质量行的 ASCII 最小与最大值并判定质量体系：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">less</span> <span class="token variable">$1</span> <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-n</span> <span class="token number">1000</span> <span class="token operator">|</span> <span class="token function">awk</span> <span class="token string">'{if(NR%4==0) printf("%s",$0);}'</span> <span class="token punctuation">\</span>
 <span class="token operator">|</span> od <span class="token parameter variable">-A</span> n <span class="token parameter variable">-t</span> u1 <span class="token parameter variable">-v</span> <span class="token punctuation">\</span>
 <span class="token operator">|</span> <span class="token function">awk</span> <span class="token string">'BEGIN{min=100;max=0;} \
@@ -266,38 +276,34 @@ else if(max&gt;73 &amp;&amp; min&gt;=64) print "Phred64"; \
 else if(min&gt;=59 &amp;&amp; min&lt;64 &amp;&amp; max&gt;73) print "Solexa64"; \
 else print "Unknown score encoding"; \
 print "( " min ", " max, ")";}'</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="python"><a class="header-anchor" href="#python">¶</a><code>python</code></h3>
-<p><code>ord () </code>函数会将字符转换为 <code>ASCII</code> 对应的数字，减掉 33 后就得到了该碱基最后的质量值（即，<code>Phred quality score</code>）</p>
+<h4 id="Python-解析示例"><a class="header-anchor" href="#Python-解析示例">¶</a>Python 解析示例</h4>
+<p>在 Python 中，<code>ord()</code> 函数可将单个 ASCII 字符转换为对应的整数；对于常用的 Phred+33 编码体系，减去偏移量 <code>33</code> 即可还原每个碱基的 Phred 质量值（Phred quality score）：</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python">In <span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">:</span> qual<span class="token operator">=</span><span class="token string">'JJJJJIIJJJJJJHIHHHGHFFFFFFCEEEEEDBD'</span>
 In <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token builtin">ord</span><span class="token punctuation">(</span>q<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">33</span> <span class="token keyword">for</span> q <span class="token keyword">in</span> qual<span class="token punctuation">]</span>
 Out<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
 <span class="token punctuation">[</span><span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">20</span><span class="token punctuation">,</span> <span class="token number">17</span><span class="token punctuation">,</span> <span class="token number">18</span><span class="token punctuation">,</span> <span class="token number">24</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">29</span><span class="token punctuation">,</span> <span class="token number">29</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> 
 <span class="token number">29</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> <span class="token number">32</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> 
 <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">35</span><span class="token punctuation">,</span> <span class="token number">34</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> <span class="token number">30</span><span class="token punctuation">,</span> <span class="token number">33</span><span class="token punctuation">,</span> <span class="token number">24</span><span class="token punctuation">,</span> <span class="token number">27</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="WGS分析流程">WGS分析流程</h1>
-<p>可以将WGS分成一下及部分：</p>
+<h2 id="WGS-分析流程"><a class="header-anchor" href="#WGS-分析流程">¶</a>WGS 分析流程</h2>
+<p>标准的 WGS 分析流程通常可以划分为以下六个核心步骤：</p>
 <ol>
 <li>原始测序数据的质控</li>
-<li>read 比对，排序和去除重复序列</li>
-<li>Indel 区域重（“重新” 的 “重”）比对</li>
+<li>Read 比对、排序与去除重复序列</li>
+<li>Indel 区域重（意为“重新”）比对</li>
 <li>碱基质量值重校正</li>
 <li>变异检测</li>
-<li>变异结果质控和过滤</li>
+<li>变异结果质控与过滤</li>
 </ol>
-<h1 id="数据质控">数据质控</h1>
-<p>为什么要进行数据质控呢？illumina测序的策略是“边合成边测序”，在合成的过程中随着链的增长，DNA聚合酶的效率会降低，于是越到后面的碱基的错误率就会越高。下机数据的质量严重影响着后续的下游分析的结果。</p>
-<p>软件是<code>fastqc</code>，利用<code>conda</code>安装简单：</p>
+<h2 id="数据质控"><a class="header-anchor" href="#数据质控">¶</a>数据质控</h2>
+<p>Illumina 测序采用“边合成边测序”的策略。在链不断延伸合成的过程中，DNA 聚合酶的反应效率会逐渐降低，从而导致读段越靠近末端的碱基测序错误率越高。原始下机数据的质量会直接影响后续序列比对及变异检测等下游分析结果的可靠性，因此必须在分析前进行质控。</p>
+<p>常用的原始数据质控工具为 <code>FastQC</code>，可以通过 <code>conda</code> 直接安装：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda <span class="token function">install</span> fastqc<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>软件的使用也很简单：</p>
+<p>对单个 <code>FASTQ</code> 文件执行质控检查：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">fastqc untreated.fq <span class="token parameter variable">-o</span> fastqc_out_dir/<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p><code>-o</code>表示的是结果输出目录，如果没有指定目录，就会输出到和输入文件一个文件夹。</p>
-<p>输入多个文件：</p>
+<p>其中 <code>-o</code> 参数用于指定输出目录；若未指定该参数，质控报告将默认输出到输入文件所在的同一目录下。</p>
+<p>当需要批量处理多个测序文件时，可结合通配符传入：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">fastqc /path_to_fq/*.fq <span class="token parameter variable">-o</span> fastqc_out_dir/<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>质控后数据不好的话需要对数据进行处理，如切除低质量的<code>reads</code>及接头序列等。</p>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+<p>若质控结果显示存在低质量读段或接头污染，则需在进入比对步骤前对原始数据进行预处理，例如切除低质量 <code>reads</code> 末端及接头序列等。</p>
 
     </div>
 
@@ -323,7 +329,7 @@ Out<span class="token punctuation">[</span><span class="token number">2</span><s
       
       <a class="hig-nav-card" href="/article/c005101c/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">ggplot2柱状图相关</span>
+        <span class="hig-nav-card-title">ggplot2 科研柱状图绘制指南：分组、散点叠加与连线堆积图</span>
       </a>
       
 
@@ -340,7 +346,7 @@ Out<span class="token punctuation">[</span><span class="token number">2</span><s
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#FASTA%E5%92%8CFASTQ%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTA和FASTQ文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#FASTA"><span class="toc-text">FASTA</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#FASTQ"><span class="toc-text">FASTQ</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%B5%8B%E5%BA%8F%E6%89%80%E7%94%A8%E7%9A%84%E8%B4%A8%E9%87%8F%E4%BD%93%E7%B3%BB"><span class="toc-text">查看测序所用的质量体系</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#shell%E8%84%9A%E6%9C%AC"><span class="toc-text">shell脚本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#python"><span class="toc-text">python</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#WGS%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">WGS分析流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E8%B4%A8%E6%8E%A7"><span class="toc-text">数据质控</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#FASTA-%E5%92%8C-FASTQ-%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTA 和 FASTQ 文件格式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#FASTA-%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTA 格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#FASTQ-%E6%A0%BC%E5%BC%8F"><span class="toc-text">FASTQ 格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%B5%8B%E5%BA%8F%E6%89%80%E7%94%A8%E7%9A%84%E8%B4%A8%E9%87%8F%E4%BD%93%E7%B3%BB"><span class="toc-text">查看测序所用的质量体系</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Shell-%E8%84%9A%E6%9C%AC%E5%88%A4%E5%AE%9A"><span class="toc-text">Shell 脚本判定</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Python-%E8%A7%A3%E6%9E%90%E7%A4%BA%E4%BE%8B"><span class="toc-text">Python 解析示例</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#WGS-%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">WGS 分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E8%B4%A8%E6%8E%A7"><span class="toc-text">数据质控</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -398,7 +404,7 @@ Out<span class="token punctuation">[</span><span class="token number">2</span><s
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>
@@ -421,6 +427,21 @@ Out<span class="token punctuation">[</span><span class="token number">2</span><s
 
   <script defer src="/js/apple-hig.js"></script>
 
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   
 
   

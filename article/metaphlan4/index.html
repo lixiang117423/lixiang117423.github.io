@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>MetaPhlAn4宏基因组数据分析流程学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="参考文献 Blanco-Míguez, A., Beghini, F., Cumbo, F. et al. Extending and improving metagenomic taxonomic profiling with uncharacterized species u…">
+  <title>MetaPhlAn 4 宏基因组数据分析流程学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录 MetaPhlAn 4 宏基因组物种分类分析流程，涵盖软件安装、CHOCOPhlAnSGB 数据库配置、单/多样本丰度定量、中间结果快速重跑及物种丰度表整理，适用于微生物群落组成解析。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">MetaPhlAn4宏基因组数据分析流程学习笔记</h1>
+    <h1 class="hig-article-title">MetaPhlAn 4 宏基因组数据分析流程学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        291 字
+        799 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E5%AE%8F%E5%9F%BA%E5%9B%A0%E7%BB%84/">#宏基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%89%A9%E7%A7%8D%E6%B3%A8%E9%87%8A/">#物种注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/MetaPhlAn-4/">#MetaPhlAn 4</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E4%B8%B0%E5%BA%A6%E5%AE%9A%E9%87%8F/">#丰度定量</a>
       
     </div>
     
@@ -210,36 +216,35 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E7%BD%91%E7%AB%99"><span class="toc-text">官方网站</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据库下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E5%88%86%E6%9E%90"><span class="toc-text">开始分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">输入文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">示例数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E5%8D%95%E4%B8%AAfastq%E6%96%87%E4%BB%B6"><span class="toc-text">运行单个fastq文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6"><span class="toc-text">输出文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%88%86%E6%9E%90%E6%A0%B7%E6%9C%AC"><span class="toc-text">重新分析样本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E4%B8%AA%E6%A0%B7%E6%9C%AC%E8%BF%90%E8%A1%8C"><span class="toc-text">多个样本运行</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">数据可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%B1%BB%E5%8D%95%E5%85%83%E7%83%AD%E5%9B%BE"><span class="toc-text">分类单元热图</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E5%AE%98%E6%96%B9%E8%B5%84%E6%BA%90"><span class="toc-text">参考资料与官方资源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-text">软件安装与数据库配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-Mamba-%E5%AE%89%E8%A3%85"><span class="toc-text">使用 Mamba 安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">数据库下载与安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB%E4%B8%8E%E4%B8%B0%E5%BA%A6%E5%AE%9A%E9%87%8F"><span class="toc-text">物种分类与丰度定量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F%E4%B8%8E%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">输入格式与示例数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%95%E6%A0%B7%E6%9C%AC%E5%88%86%E6%9E%90"><span class="toc-text">单样本分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90"><span class="toc-text">输出文件解析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E4%B8%AD%E9%97%B4%E7%BB%93%E6%9E%9C%E5%BF%AB%E9%80%9F%E9%87%8D%E5%88%86%E6%9E%90"><span class="toc-text">基于中间结果快速重分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E5%A4%84%E7%90%86%E5%A4%9A%E6%A0%B7%E6%9C%AC%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%90%88%E5%B9%B6"><span class="toc-text">批量处理多样本与结果合并</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E6%B8%B8%E8%A1%A8%E6%A0%BC%E6%95%B4%E7%90%86%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96%E5%87%86%E5%A4%87"><span class="toc-text">下游表格整理与可视化准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E7%89%A9%E7%A7%8D%E6%B0%B4%E5%B9%B3%E4%B8%B0%E5%BA%A6%E7%9F%A9%E9%98%B5"><span class="toc-text">提取物种水平丰度矩阵</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41587-023-01688-w#citeas">Blanco-Míguez, A., Beghini, F., Cumbo, F. <em>et al.</em> Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4. <em>Nat Biotechnol</em> (2023).</a></p>
-</blockquote>
-<h2 id="官方网站"><a class="header-anchor" href="#官方网站">¶</a>官方网站</h2>
-<p><a target="_blank" rel="noopener" href="https://huttenhower.sph.harvard.edu/metaphlan/"><strong>MetaPhlAn 4.0</strong></a></p>
-<h2 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h2>
-<p>推荐使用<code>mamba</code>安装：</p>
+      <p>MetaPhlAn 4 是基于特定演化支标记基因（clade-specific marker genes）的宏基因组物种分类与相对丰度定量工具，通过引入物种基因组箱（SGB）显著提升了未培养微生物的解析能力。本文整理其环境安装、数据库手动部署、单样本与批量分析及物种水平丰度表提取流程。</p>
+<h2 id="参考资料与官方资源"><a class="header-anchor" href="#参考资料与官方资源">¶</a>参考资料与官方资源</h2>
+<ul>
+<li><strong>方法文献</strong>：<a target="_blank" rel="noopener" href="https://www.nature.com/articles/s41587-023-01688-w#citeas">Blanco-Míguez, A., Beghini, F., Cumbo, F. <em>et al.</em> Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4. <em>Nat Biotechnol</em> (2023).</a></li>
+<li><strong>官方网站</strong>：<a target="_blank" rel="noopener" href="https://huttenhower.sph.harvard.edu/metaphlan/"><strong>MetaPhlAn 4.0</strong></a></li>
+</ul>
+<h2 id="软件安装与数据库配置"><a class="header-anchor" href="#软件安装与数据库配置">¶</a>软件安装与数据库配置</h2>
+<h3 id="使用-Mamba-安装"><a class="header-anchor" href="#使用-Mamba-安装">¶</a>使用 Mamba 安装</h3>
+<p>推荐使用 <code>mamba</code> 创建独立环境并从 Bioconda 频道安装 MetaPhlAn：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mamba create <span class="token parameter variable">--name</span> metaphlan4
 mamba activate metaphlan4
 mamba <span class="token function">install</span> <span class="token parameter variable">-c</span> bioconda metaphlan<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="数据库下载"><a class="header-anchor" href="#数据库下载">¶</a>数据库下载</h2>
-<p>默认第一次运行软件会自动下载数据库，也可以手动下载：</p>
+<h3 id="数据库下载与安装"><a class="header-anchor" href="#数据库下载与安装">¶</a>数据库下载与安装</h3>
+<p>首次运行 <code>metaphlan</code> 时软件会默认自动下载参考数据库。当网络受限或需要离线部署时，可提前通过 <code>axel</code> 或 <code>wget</code> 手动下载 <code>CHOCOPhlAnSGB</code> 数据库及其 Bowtie2 索引压缩包：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> axel <span class="token parameter variable">-n</span> <span class="token number">60</span> http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/bowtie2_indexes/mpa_vOct22_CHOCOPhlAnSGB_202212_bt2.tar <span class="token operator">&amp;</span>
 
 <span class="token function">wget</span> http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/mpa_vOct22_CHOCOPhlAnSGB_202212.tar<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<p>下载完成解压后放到默认的目录下即可，默认目录是：<code>~/mambaforge/envs/metaphlan4/lib/python3.10/site-packages/metaphlan/metaphlan_databases</code>.</p>
-<p>下载完成后运行下面的代码会自动解压并创建数据库：</p>
+<p>将下载的文件放入默认数据库目录（通常位于 <code>~/mambaforge/envs/metaphlan4/lib/python3.10/site-packages/metaphlan/metaphlan_databases</code>），随后执行以下命令完成解压与数据库构建：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">metaphlan <span class="token parameter variable">--install</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202306120841938.png" alt="overview" loading="lazy" decoding="async"></p>
-<h2 id="开始分析"><a class="header-anchor" href="#开始分析">¶</a>开始分析</h2>
-<h3 id="输入文件"><a class="header-anchor" href="#输入文件">¶</a>输入文件</h3>
-<p>支持<code>fasta</code>、<code>fastq</code>、<code>sam</code>和<code>bowtie2out</code>这四种格式文件作为输入文件。</p>
-<h3 id="示例数据"><a class="header-anchor" href="#示例数据">¶</a>示例数据</h3>
+<h2 id="物种分类与丰度定量"><a class="header-anchor" href="#物种分类与丰度定量">¶</a>物种分类与丰度定量</h2>
+<h3 id="输入格式与示例数据"><a class="header-anchor" href="#输入格式与示例数据">¶</a>输入格式与示例数据</h3>
+<p>MetaPhlAn 4 支持 <code>fasta</code>、<code>fastq</code>、<code>sam</code> 和 <code>bowtie2out</code> 四种输入格式，可通过 <code>--input_type</code> 参数显式指定。官方提供的测试数据集如下：</p>
 <ul>
 <li><a target="_blank" rel="noopener" href="https://github.com/biobakery/MetaPhlAn/releases/download/4.0.2/SRS014476-Supragingival_plaque.fasta.gz">SRS014476-Supragingival_plaque.fasta.gz</a></li>
 <li><a target="_blank" rel="noopener" href="https://github.com/biobakery/MetaPhlAn/releases/download/4.0.2/SRS014494-Posterior_fornix.fasta.gz">SRS014494-Posterior_fornix.fasta.gz</a></li>
@@ -248,52 +253,55 @@ mamba <span class="token function">install</span> <span class="token parameter v
 <li><a target="_blank" rel="noopener" href="https://github.com/biobakery/MetaPhlAn/releases/download/4.0.2/SRS014470-Tongue_dorsum.fasta.gz">SRS014470-Tongue_dorsum.fasta.gz</a></li>
 <li><a target="_blank" rel="noopener" href="https://github.com/biobakery/MetaPhlAn/releases/download/4.0.2/SRS014472-Buccal_mucosa.fasta.gz">SRS014472-Buccal_mucosa.fasta.gz</a></li>
 </ul>
-<h3 id="运行单个fastq文件"><a class="header-anchor" href="#运行单个fastq文件">¶</a>运行单个fastq文件</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">metaphlan <span class="token parameter variable">--offline</span> <span class="token parameter variable">--nproc</span> <span class="token number">60</span> data/SRS014476-Supragingival_plaque.fasta.gz <span class="token parameter variable">--input_type</span> fasta <span class="token operator">&gt;</span> output/SRS014476-Supragingival_plaque_profile.txt  <span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="输出文件"><a class="header-anchor" href="#输出文件">¶</a>输出文件</h3>
-<ul>
-<li><code>Bowtie2</code>的中间文件：比对结果。</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">❯ <span class="token function">head</span> data/SRS014476-Supragingival_plaque.fasta.gz.bowtie2out.txt                                                                                       ─╯
-HWUSI-EAS1568_102539179:1:100:10007:7282/1__1.50        UniRef90_P44049<span class="token operator">|</span>1__7<span class="token operator">|</span>SGB9649
-HWUSI-EAS1568_102539179:1:100:10008:17064/1__1.53       UniRef90_E0DI50<span class="token operator">|</span>1__4<span class="token operator">|</span>SGB17007
-HWUSI-EAS1568_102539179:1:100:10012:9508/1__1.85        UniRef90_A0A3S4XT37<span class="token operator">|</span>1__5<span class="token operator">|</span>SGB17007
-HWUSI-EAS1568_102539179:1:100:10013:7741/1__1.92        UniRef90_UNK19880-CIDAPOPB_00170<span class="token operator">|</span>1__8<span class="token operator">|</span>SGB19880
+<h3 id="单样本分析"><a class="header-anchor" href="#单样本分析">¶</a>单样本分析</h3>
+<p>已完成本地数据库配置后，建议加上 <code>--offline</code> 跳过联网检查，并通过 <code>--nproc</code> 指定线程数。以下以 <code>fasta</code> 压缩文件为例（若输入为原始测序 <code>fastq</code> 文件，将 <code>--input_type</code> 设为 <code>fastq</code> 即可）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">metaphlan <span class="token parameter variable">--offline</span> <span class="token parameter variable">--nproc</span> <span class="token number">60</span> data/SRS014476-Supragingival_plaque.fasta.gz <span class="token parameter variable">--input_type</span> fasta <span class="token operator">&gt;</span> output/SRS014476-Supragingival_plaque_profile.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="输出文件解析"><a class="header-anchor" href="#输出文件解析">¶</a>输出文件解析</h3>
+<p>运行结束后，除标准输出重定向得到的丰度表外，默认会在输入文件同目录下生成 Bowtie2 比对中间文件（<code>.bowtie2out.txt</code>）：</p>
+<ol>
+<li><strong>Bowtie2 中间比对结果</strong>（记录每条 read 命中的标记基因及其所属 SGB）：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">head</span> data/SRS014476-Supragingival_plaque.fasta.gz.bowtie2out.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">HWUSI-EAS1568_102539179:1:100:10007:7282/1__1.50        UniRef90_P44049|1__7|SGB9649
+HWUSI-EAS1568_102539179:1:100:10008:17064/1__1.53       UniRef90_E0DI50|1__4|SGB17007
+HWUSI-EAS1568_102539179:1:100:10012:9508/1__1.85        UniRef90_A0A3S4XT37|1__5|SGB17007
+HWUSI-EAS1568_102539179:1:100:10013:7741/1__1.92        UniRef90_UNK19880-CIDAPOPB_00170|1__8|SGB19880
 HWUSI-EAS1568_102539179:1:100:10015:15592/1__1.105      SGB6007__DMIBLHOP_01812
-HWUSI-EAS1568_102539179:1:100:10025:5272/1__1.159       UniRef90_A0A3S5F533<span class="token operator">|</span>1__7<span class="token operator">|</span>SGB17007
-HWUSI-EAS1568_102539179:1:100:10035:9129/1__1.208       UniRef90_UNK69135-EJPKGDGA_01179<span class="token operator">|</span>7__12<span class="token operator">|</span>SGB69135
-HWUSI-EAS1568_102539179:1:100:10036:1783/1__1.212       UniRef90_A0A2A8D7T0<span class="token operator">|</span>1__5<span class="token operator">|</span>SGB49305
-HWUSI-EAS1568_102539179:1:100:10039:18013/1__1.234      UniRef90_UNK98242-PKBBBOLB_00132<span class="token operator">|</span>3__13<span class="token operator">|</span>SGB98242
-HWUSI-EAS1568_102539179:1:100:10047:18261/1__1.293      UniRef90_I0UTJ6<span class="token operator">|</span>1__5<span class="token operator">|</span>SGB16987<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li><code>MetaPhlAn</code>的分类文件:起始也就是每个物种在每个样品中的丰度。</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">head</span> output/SRS014476-Supragingival_plaque_profile.txt  
-<span class="token comment">#mpa_vOct22_CHOCOPhlAnSGB_202212</span>
-<span class="token comment">#/home/lixiang/mambaforge/envs/metaphlan4/bin/metaphlan --offline --nproc 60 data/SRS014476-Supragingival_plaque.fasta.gz --input_type fasta</span>
-<span class="token comment">#19048 reads processed</span>
-<span class="token comment">#SampleID       Metaphlan_Analysis</span>
-<span class="token comment">#clade_name     NCBI_tax_id     relative_abundance      additional_species</span>
-k__Bacteria     <span class="token number">2</span>       <span class="token number">100.0</span>
-k__Bacteria<span class="token operator">|</span>p__Actinobacteria   <span class="token number">2</span><span class="token operator">|</span><span class="token number">201174</span>        <span class="token number">55.36506</span>
-k__Bacteria<span class="token operator">|</span>p__Firmicutes       <span class="token number">2</span><span class="token operator">|</span><span class="token number">1239</span>  <span class="token number">44.63494</span>
-k__Bacteria<span class="token operator">|</span>p__Actinobacteria<span class="token operator">|</span>c__Actinomycetia  <span class="token number">2</span><span class="token operator">|</span><span class="token number">201174</span><span class="token operator">|</span><span class="token number">1760</span>   <span class="token number">55.36506</span>
-k__Bacteria<span class="token operator">|</span>p__Firmicutes<span class="token operator">|</span>c__Bacilli    <span class="token number">2</span><span class="token operator">|</span><span class="token number">1239</span><span class="token operator">|</span><span class="token number">91061</span>    <span class="token number">44.63494</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="重新分析样本"><a class="header-anchor" href="#重新分析样本">¶</a>重新分析样本</h3>
-<p>如果要重新分析样本的话，直接使用上一步输出的<code>bowtie2</code>结果就好。省去比对步骤，速度更快。</p>
+HWUSI-EAS1568_102539179:1:100:10025:5272/1__1.159       UniRef90_A0A3S5F533|1__7|SGB17007
+HWUSI-EAS1568_102539179:1:100:10035:9129/1__1.208       UniRef90_UNK69135-EJPKGDGA_01179|7__12|SGB69135
+HWUSI-EAS1568_102539179:1:100:10036:1783/1__1.212       UniRef90_A0A2A8D7T0|1__5|SGB49305
+HWUSI-EAS1568_102539179:1:100:10039:18013/1__1.234      UniRef90_UNK98242-PKBBBOLB_00132|3__13|SGB98242
+HWUSI-EAS1568_102539179:1:100:10047:18261/1__1.293      UniRef90_I0UTJ6|1__5|SGB16987<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<ol start="2">
+<li><strong>MetaPhlAn 分类丰度文件</strong>（给出从界到种/SGB 各级分类单元的 NCBI 分类 ID 与相对丰度百分比）：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">head</span> output/SRS014476-Supragingival_plaque_profile.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">#mpa_vOct22_CHOCOPhlAnSGB_202212
+#/home/lixiang/mambaforge/envs/metaphlan4/bin/metaphlan --offline --nproc 60 data/SRS014476-Supragingival_plaque.fasta.gz --input_type fasta
+#19048 reads processed
+#SampleID       Metaphlan_Analysis
+#clade_name     NCBI_tax_id     relative_abundance      additional_species
+k__Bacteria     2       100.0
+k__Bacteria|p__Actinobacteria   2|201174        55.36506
+k__Bacteria|p__Firmicutes       2|1239  44.63494
+k__Bacteria|p__Actinobacteria|c__Actinomycetia  2|201174|1760   55.36506
+k__Bacteria|p__Firmicutes|c__Bacilli    2|1239|91061    44.63494<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="基于中间结果快速重分析"><a class="header-anchor" href="#基于中间结果快速重分析">¶</a>基于中间结果快速重分析</h3>
+<p>调整定量阈值或统计参数而无需重新比对序列时，可以直接将上一步生成的 <code>.bowtie2out.txt</code> 作为输入，跳过耗时的 Bowtie2 比对环节：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">metaphlan <span class="token parameter variable">--offline</span> <span class="token parameter variable">--nproc</span> <span class="token number">60</span> data/SRS014476-Supragingival_plaque.fasta.gz.bowtie2out.txt <span class="token parameter variable">--input_type</span> bowtie2out <span class="token operator">&gt;</span> output/SRS014476-Supragingival_plaque_profile.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h3 id="多个样本运行"><a class="header-anchor" href="#多个样本运行">¶</a>多个样本运行</h3>
+<h3 id="批量处理多样本与结果合并"><a class="header-anchor" href="#批量处理多样本与结果合并">¶</a>批量处理多样本与结果合并</h3>
+<p>对于多样本队列，可通过 <code>for</code> 循环批量生成各样本的丰度文件，再调用内置脚本 <code>merge_metaphlan_tables.py</code> 合并为样本×分类单元的丰度矩阵：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token keyword">for</span> <span class="token for-or-select variable">i</span> <span class="token keyword">in</span> SRS*.fasta.gz<span class="token punctuation">;</span> <span class="token keyword">do</span> metaphlan <span class="token variable">$i</span> <span class="token parameter variable">--input_type</span> fasta <span class="token parameter variable">--nproc</span> <span class="token number">60</span> <span class="token parameter variable">--offline</span> <span class="token operator">&gt;</span> <span class="token variable">${i<span class="token operator">%</span>.fasta.gz}</span>_profile.txt<span class="token punctuation">;</span> <span class="token keyword">done</span>
 
 merge_metaphlan_tables.py output/* <span class="token operator">&gt;</span> merged.abundance.table.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="数据可视化"><a class="header-anchor" href="#数据可视化">¶</a>数据可视化</h2>
-<h3 id="分类单元热图"><a class="header-anchor" href="#分类单元热图">¶</a>分类单元热图</h3>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">
-<span class="token function">grep</span> <span class="token parameter variable">-E</span> <span class="token string">"s__|SRS"</span> merged_abundance_table.txt <span class="token punctuation">\</span>
+<h2 id="下游表格整理与可视化准备"><a class="header-anchor" href="#下游表格整理与可视化准备">¶</a>下游表格整理与可视化准备</h2>
+<h3 id="提取物种水平丰度矩阵"><a class="header-anchor" href="#提取物种水平丰度矩阵">¶</a>提取物种水平丰度矩阵</h3>
+<p>合并后的原始丰度表包含从界（<code>k__</code>）到菌株/SGB（<code>t__</code>）的所有层级路径。绘制物种水平热图前，通常需筛选出包含物种标识（<code>s__</code>）与样本表头（如 <code>SRS</code>）的行，排除更细粒度的 <code>t__</code> 行，并去掉冗长的上级分类前缀和样本编号前缀，整理为简洁的物种丰度矩阵（注意输入文件名需与上一步实际输出名称保持一致）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">grep</span> <span class="token parameter variable">-E</span> <span class="token string">"s__|SRS"</span> merged_abundance_table.txt <span class="token punctuation">\</span>
 <span class="token operator">|</span> <span class="token function">grep</span> <span class="token parameter variable">-v</span> <span class="token string">"t__"</span> <span class="token punctuation">\</span>
 <span class="token operator">|</span> <span class="token function">sed</span> <span class="token string">"s/^.*|//g"</span> <span class="token punctuation">\</span>
 <span class="token operator">|</span> <span class="token function">sed</span> <span class="token string">"s/SRS[0-9]*-//g"</span> <span class="token punctuation">\</span>
-<span class="token operator">&gt;</span> merged_abundance_table_species.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<span class="token operator">&gt;</span> merged_abundance_table_species.txt<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -319,7 +327,7 @@ merge_metaphlan_tables.py output/* <span class="token operator">&gt;</span> merg
       
       <a class="hig-nav-card" href="/article/metagenomelearning/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">宏基因组学习笔记</span>
+        <span class="hig-nav-card-title">宏基因组学习笔记：基于 metaWRAP 的组装、分箱与功能注释流程</span>
       </a>
       
 
@@ -336,7 +344,7 @@ merge_metaphlan_tables.py output/* <span class="token operator">&gt;</span> merg
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E7%BD%91%E7%AB%99"><span class="toc-text">官方网站</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据库下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E5%88%86%E6%9E%90"><span class="toc-text">开始分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6"><span class="toc-text">输入文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">示例数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E5%8D%95%E4%B8%AAfastq%E6%96%87%E4%BB%B6"><span class="toc-text">运行单个fastq文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6"><span class="toc-text">输出文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%88%86%E6%9E%90%E6%A0%B7%E6%9C%AC"><span class="toc-text">重新分析样本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E4%B8%AA%E6%A0%B7%E6%9C%AC%E8%BF%90%E8%A1%8C"><span class="toc-text">多个样本运行</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">数据可视化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%B1%BB%E5%8D%95%E5%85%83%E7%83%AD%E5%9B%BE"><span class="toc-text">分类单元热图</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E5%AE%98%E6%96%B9%E8%B5%84%E6%BA%90"><span class="toc-text">参考资料与官方资源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-text">软件安装与数据库配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-Mamba-%E5%AE%89%E8%A3%85"><span class="toc-text">使用 Mamba 安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">数据库下载与安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB%E4%B8%8E%E4%B8%B0%E5%BA%A6%E5%AE%9A%E9%87%8F"><span class="toc-text">物种分类与丰度定量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F%E4%B8%8E%E7%A4%BA%E4%BE%8B%E6%95%B0%E6%8D%AE"><span class="toc-text">输入格式与示例数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%95%E6%A0%B7%E6%9C%AC%E5%88%86%E6%9E%90"><span class="toc-text">单样本分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E8%A7%A3%E6%9E%90"><span class="toc-text">输出文件解析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E4%B8%AD%E9%97%B4%E7%BB%93%E6%9E%9C%E5%BF%AB%E9%80%9F%E9%87%8D%E5%88%86%E6%9E%90"><span class="toc-text">基于中间结果快速重分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E5%A4%84%E7%90%86%E5%A4%9A%E6%A0%B7%E6%9C%AC%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%90%88%E5%B9%B6"><span class="toc-text">批量处理多样本与结果合并</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8B%E6%B8%B8%E8%A1%A8%E6%A0%BC%E6%95%B4%E7%90%86%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96%E5%87%86%E5%A4%87"><span class="toc-text">下游表格整理与可视化准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E7%89%A9%E7%A7%8D%E6%B0%B4%E5%B9%B3%E4%B8%B0%E5%BA%A6%E7%9F%A9%E9%98%B5"><span class="toc-text">提取物种水平丰度矩阵</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -394,7 +402,7 @@ merge_metaphlan_tables.py output/* <span class="token operator">&gt;</span> merg
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

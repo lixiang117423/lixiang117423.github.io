@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Ubuntu配置zsh和主题 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="总代码 安装zsh 安装 Oh My Zsh 新方法： 直接将install.sh文件中的这两行代码进行修改： 项目地址： https://github.com/ohmyzsh/ohmyzsh 直接下载安装即可，如果服务器无法访问GitHub，则需要使用这个补丁： 将这个文件放到…">
+  <title>全平台终端美化指南：Zsh、Oh My Zsh 与 Starship 配置 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="面向 Ubuntu 与 Windows Git Bash 的终端美化指南，涵盖 Zsh 安装、Oh My Zsh 镜像与离线补丁、Powerlevel10k 字体插件及 Starship 提示符配置。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">Ubuntu配置zsh和主题</h1>
+    <h1 class="hig-article-title">全平台终端美化指南：Zsh、Oh My Zsh 与 Starship 配置</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        144 字
+        1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Zsh/">#Zsh</a>
+      
+      <a class="hig-tag-mini" href="/tags/Oh-My-Zsh/">#Oh My Zsh</a>
+      
+      <a class="hig-tag-mini" href="/tags/Powerlevel10k/">#Powerlevel10k</a>
+      
+      <a class="hig-tag-mini" href="/tags/Starship/">#Starship</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%88%E7%AB%AF%E7%BE%8E%E5%8C%96/">#终端美化</a>
       
     </div>
     
@@ -210,86 +218,244 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E4%BB%A3%E7%A0%81"><span class="toc-text">总代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85zsh"><span class="toc-text">安装zsh</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85Oh-My-Zsh"><span class="toc-text">安装Oh My Zsh</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AEpowerlevel10k%E4%B8%BB%E9%A2%98"><span class="toc-text">配置powerlevel10k主题</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Zsh-%E5%B9%B6%E8%AE%BE%E4%B8%BA%E9%BB%98%E8%AE%A4-Shell"><span class="toc-text">安装 Zsh 并设为默认 Shell</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Ubuntu-%E5%BF%AB%E9%80%9F%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85"><span class="toc-text">Ubuntu 快速一键安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-Git-Bash-%E9%83%A8%E7%BD%B2-Zsh"><span class="toc-text">Windows Git Bash 部署 Zsh</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Oh-My-Zsh"><span class="toc-text">安装 Oh My Zsh</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E5%9C%A8%E7%BA%BF%E5%AE%89%E8%A3%85"><span class="toc-text">官方在线安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E5%AE%89%E8%A3%85"><span class="toc-text">国内镜像加速安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A0%E6%B3%95%E8%AE%BF%E9%97%AE-GitHub-%E7%9A%84%E7%A6%BB%E7%BA%BF%E5%AE%89%E8%A3%85%E8%A1%A5%E4%B8%81"><span class="toc-text">无法访问 GitHub 的离线安装补丁</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E4%BD%93%E3%80%81%E4%B8%BB%E9%A2%98%E4%B8%8E%E6%8F%92%E4%BB%B6%E9%85%8D%E7%BD%AE"><span class="toc-text">字体、主题与插件配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%9B%BE%E6%A0%87%E4%B8%8E-Powerline-%E5%AD%97%E4%BD%93"><span class="toc-text">安装图标与 Powerline 字体</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Powerlevel10k-%E4%B8%BB%E9%A2%98"><span class="toc-text">配置 Powerlevel10k 主题</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%9C%E4%B8%BA-Oh-My-Zsh-%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85"><span class="toc-text">作为 Oh My Zsh 主题安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8B%AC%E7%AB%8B%E5%AE%89%E8%A3%85%EF%BC%88%E4%B8%8D%E4%BE%9D%E8%B5%96-Oh-My-Zsh%EF%BC%89"><span class="toc-text">独立安装（不依赖 Oh My Zsh）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E5%86%85%E7%BD%AE%E4%B8%BB%E9%A2%98%E4%B8%8E%E8%AF%AD%E6%B3%95%E9%AB%98%E4%BA%AE%E6%8F%92%E4%BB%B6"><span class="toc-text">使用内置主题与语法高亮插件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Starship-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E6%8F%90%E7%A4%BA%E7%AC%A6%E9%85%8D%E7%BD%AE%E5%8F%82%E8%80%83"><span class="toc-text">Starship 跨平台提示符配置参考</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="总代码"><a class="header-anchor" href="#总代码">¶</a>总代码</h2>
+      <p>Zsh 搭配 Oh My Zsh、Powerlevel10k 或跨平台提示符工具 Starship，可以显著提升命令行补全、Git 状态展示与视觉可读性。以下整合 Ubuntu Linux 与 Windows Git Bash 下的 Zsh 部署流程，包含国内镜像加速、无 GitHub 访问时的离线安装补丁、字体与语法高亮配置，以及开箱即用的 Starship 配置文件。</p>
+<h2 id="安装-Zsh-并设为默认-Shell"><a class="header-anchor" href="#安装-Zsh-并设为默认-Shell">¶</a>安装 Zsh 并设为默认 Shell</h2>
+<h3 id="Ubuntu-快速一键安装"><a class="header-anchor" href="#Ubuntu-快速一键安装">¶</a>Ubuntu 快速一键安装</h3>
+<p>若网络可正常访问 Gitee，可直接在 Ubuntu 终端依次更新软件源、安装 Zsh、切换默认 Shell 并运行一键安装脚本：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> update
 <span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> <span class="token function">zsh</span>
 chsh <span class="token parameter variable">-s</span> /bin/zsh
 <span class="token function">sh</span> <span class="token parameter variable">-c</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://gitee.com/Devkings/oh_my_zsh_install/raw/master/install.sh<span class="token variable">)</span></span>"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="安装zsh"><a class="header-anchor" href="#安装zsh">¶</a>安装zsh</h2>
+<p>如果只需要手动分步配置，可先完成 Zsh 安装与默认 Shell 切换，再按需选择下文的 Oh My Zsh 安装方式：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> <span class="token function">zsh</span>
 chsh <span class="token parameter variable">-s</span> /bin/zsh<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="安装Oh-My-Zsh"><a class="header-anchor" href="#安装Oh-My-Zsh">¶</a>安装<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/265525597">Oh My Zsh</a></h2>
-<p>新方法：</p>
-<p>直接将install.sh文件中的这两行代码进行修改：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">REPO=${REPO:-ohmyzsh/ohmyzsh}
-REMOTE=${REMOTE:-https://github.com/${REPO}.git}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">REPO=${REPO:-mirrors/oh-my-zsh}
-REMOTE=${REMOTE:-https://gitee.com/${REPO}.git}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<hr>
-<p>项目地址：<a target="_blank" rel="noopener" href="https://github.com/ohmyzsh/ohmyzsh">https://github.com/ohmyzsh/ohmyzsh</a></p>
-<p>直接下载安装即可，如果服务器无法访问GitHub，则需要使用这个补丁：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">diff</span> <span class="token parameter variable">--git</span> a/tools/install.sh b/tools/install.sh
-index a6538f9d<span class="token punctuation">..</span>04fa80c8 <span class="token number">100755</span>
+<h3 id="Windows-Git-Bash-部署-Zsh"><a class="header-anchor" href="#Windows-Git-Bash-部署-Zsh">¶</a>Windows Git Bash 部署 Zsh</h3>
+<p>Windows 环境下可借助 MSYS2 的预编译包为 Git Bash 补充 Zsh：</p>
+<ol>
+<li>
+<p>前往 MSYS2 包仓库下载 <code>x86_64</code> 架构的 Zsh 安装包：<a target="_blank" rel="noopener" href="https://packages.msys2.org/package/zsh?repo=msys&amp;variant=x86_64">MSYS2 zsh package</a>。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202305110931852.png" alt="MSYS2 Zsh 安装包下载页面" loading="lazy" decoding="async"></p>
+</li>
+<li>
+<p>将下载的压缩包解压后，把对应文件合并放入 Git Bash 的安装目录（即 <code>git-bash.exe</code> 所在目录，例如 <code>C:\Program Files\Git\</code>）。</p>
+</li>
+<li>
+<p>打开用户目录下的 <code>.bashrc</code> 文件，添加交互式终端自动切换 Zsh 的配置：</p>
+</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token keyword">if</span> <span class="token punctuation">[</span> <span class="token parameter variable">-t</span> <span class="token number">1</span> <span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+  <span class="token builtin class-name">exec</span> <span class="token function">zsh</span>
+<span class="token keyword">fi</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<p>配置完成后重启 Git Bash，或在终端中直接执行 <code>zsh</code> 即可进入 Zsh 环境。</p>
+<h2 id="安装-Oh-My-Zsh"><a class="header-anchor" href="#安装-Oh-My-Zsh">¶</a>安装 Oh My Zsh</h2>
+<p><a target="_blank" rel="noopener" href="https://github.com/ohmyzsh/ohmyzsh">Oh My Zsh</a> 是管理 Zsh 插件与主题的主流框架（相关配置亦可参考 <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/265525597">知乎配置说明</a>），可根据当前网络环境选择官方脚本、镜像脚本或离线补丁。</p>
+<h3 id="官方在线安装"><a class="header-anchor" href="#官方在线安装">¶</a>官方在线安装</h3>
+<p>网络通畅时，直接下载并执行官方 <code>install.sh</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+<span class="token function">sh</span> install.sh<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="国内镜像加速安装"><a class="header-anchor" href="#国内镜像加速安装">¶</a>国内镜像加速安装</h3>
+<p><strong>方式一：直接使用 Gitee 镜像安装脚本</strong></p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sh</span> <span class="token parameter variable">-c</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://gitee.com/Devkings/oh_my_zsh_install/raw/master/install.sh<span class="token variable">)</span></span>"</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p><strong>方式二：下载脚本并替换仓库源</strong></p>
+<p>先从 Gitee 镜像拉取安装脚本：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> https://gitee.com/mirrors/oh-my-zsh/raw/master/tools/install.sh<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>编辑 <code>install.sh</code>，将原本指向 GitHub 的仓库变量：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">REPO</span><span class="token operator">=</span><span class="token variable">${REPO<span class="token operator">:-</span>ohmyzsh<span class="token operator">/</span>ohmyzsh}</span>
+<span class="token assign-left variable">REMOTE</span><span class="token operator">=</span><span class="token variable">${REMOTE<span class="token operator">:-</span>https<span class="token operator">:</span><span class="token operator">/</span><span class="token operator">/</span>github.com<span class="token operator">/</span>${REPO}</span>.git<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>修改为 Gitee 镜像地址后执行安装：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">REPO</span><span class="token operator">=</span><span class="token variable">${REPO<span class="token operator">:-</span>mirrors<span class="token operator">/</span>oh-my-zsh}</span>
+<span class="token assign-left variable">REMOTE</span><span class="token operator">=</span><span class="token variable">${REMOTE<span class="token operator">:-</span>https<span class="token operator">:</span><span class="token operator">/</span><span class="token operator">/</span>gitee.com<span class="token operator">/</span>${REPO}</span>.git<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="无法访问-GitHub-的离线安装补丁"><a class="header-anchor" href="#无法访问-GitHub-的离线安装补丁">¶</a>无法访问 GitHub 的离线安装补丁</h3>
+<p>若服务器无法连接 GitHub（可先通过本地打包或内网传回 <code>ohmyzsh</code> 源码目录），可将以下补丁保存为 <code>offline_install.diff</code> 并放到 <code>ohmyzsh</code> 目录下，跳过脚本中的 <code>git clone</code> 阶段，直接复制本地目录完成部署：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">diff --git a/tools/install.sh b/tools/install.sh
+index a6538f9d..04fa80c8 100755
 --- a/tools/install.sh
 +++ b/tools/install.sh
-@@ -264,40 +264,8 @@ <span class="token function-name function">setup_ohmyzsh</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
-   <span class="token comment"># that this will be ignored under Cygwin by default, as Windows ACLs take</span>
-   <span class="token comment"># precedence over umasks except for filesystems mounted with option "noacl".</span>
-   <span class="token builtin class-name">umask</span> g-w,o-w
+@@ -264,40 +264,8 @@ setup_ohmyzsh() {
+   # that this will be ignored under Cygwin by default, as Windows ACLs take
+   # precedence over umasks except for filesystems mounted with option "noacl".
+   umask g-w,o-w
 -
--  <span class="token builtin class-name">echo</span> <span class="token string">"<span class="token variable">${FMT_BLUE}</span>Cloning Oh My Zsh...<span class="token variable">${FMT_RESET}</span>"</span>
+-  echo "${FMT_BLUE}Cloning Oh My Zsh...${FMT_RESET}"
 -
--  command_exists <span class="token function">git</span> <span class="token operator">||</span> <span class="token punctuation">{</span>
--    fmt_error <span class="token string">"git is not installed"</span>
--    <span class="token builtin class-name">exit</span> <span class="token number">1</span>
--  <span class="token punctuation">}</span>
+-  command_exists git || {
+-    fmt_error "git is not installed"
+-    exit 1
+-  }
 -
--  <span class="token assign-left variable">ostype</span><span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">uname</span><span class="token variable">)</span></span>
--  <span class="token keyword">if</span> <span class="token punctuation">[</span> <span class="token parameter variable">-z</span> <span class="token string">"<span class="token variable">${ostype<span class="token operator">%</span>CYGWIN*}</span>"</span> <span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> <span class="token parameter variable">--version</span> <span class="token operator">|</span> <span class="token function">grep</span> <span class="token parameter variable">-Eq</span> <span class="token string">'msysgit|windows'</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
--    fmt_error <span class="token string">"Windows/MSYS Git is not supported on Cygwin"</span>
--    fmt_error <span class="token string">"Make sure the Cygwin git package is installed and is first on the \<span class="token environment constant">$PATH</span>"</span>
--    <span class="token builtin class-name">exit</span> <span class="token number">1</span>
--  <span class="token keyword">fi</span>
+-  ostype=$(uname)
+-  if [ -z "${ostype%CYGWIN*}" ] &amp;&amp; git --version | grep -Eq 'msysgit|windows'; then
+-    fmt_error "Windows/MSYS Git is not supported on Cygwin"
+-    fmt_error "Make sure the Cygwin git package is installed and is first on the \$PATH"
+-    exit 1
+-  fi
 -
--  <span class="token comment"># Manual clone with git config options to support git &lt; v1.7.2</span>
--  <span class="token function">git</span> init <span class="token parameter variable">--quiet</span> <span class="token string">"<span class="token variable">$ZSH</span>"</span> <span class="token operator">&amp;&amp;</span> <span class="token builtin class-name">cd</span> <span class="token string">"<span class="token variable">$ZSH</span>"</span> <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config core.eol lf <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config core.autocrlf <span class="token boolean">false</span> <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config fsck.zeroPaddedFilemode ignore <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config fetch.fsck.zeroPaddedFilemode ignore <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config receive.fsck.zeroPaddedFilemode ignore <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config oh-my-zsh.remote origin <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> config oh-my-zsh.branch <span class="token string">"<span class="token variable">$BRANCH</span>"</span> <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> remote <span class="token function">add</span> origin <span class="token string">"<span class="token variable">$REMOTE</span>"</span> <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> fetch <span class="token parameter variable">--depth</span><span class="token operator">=</span><span class="token number">1</span> origin <span class="token punctuation">\</span>
--  <span class="token operator">&amp;&amp;</span> <span class="token function">git</span> checkout <span class="token parameter variable">-b</span> <span class="token string">"<span class="token variable">$BRANCH</span>"</span> <span class="token string">"origin/<span class="token variable">$BRANCH</span>"</span> <span class="token operator">||</span> <span class="token punctuation">{</span>
--    <span class="token punctuation">[</span> <span class="token operator">!</span> <span class="token parameter variable">-d</span> <span class="token string">"<span class="token variable">$ZSH</span>"</span> <span class="token punctuation">]</span> <span class="token operator">||</span> <span class="token punctuation">{</span>
--      <span class="token builtin class-name">cd</span> -
--      <span class="token function">rm</span> <span class="token parameter variable">-rf</span> <span class="token string">"<span class="token variable">$ZSH</span>"</span> <span class="token operator"><span class="token file-descriptor important">2</span>&gt;</span>/dev/null
--    <span class="token punctuation">}</span>
--    fmt_error <span class="token string">"git clone of oh-my-zsh repo failed"</span>
--    <span class="token builtin class-name">exit</span> <span class="token number">1</span>
--  <span class="token punctuation">}</span>
-+  <span class="token function">cp</span> <span class="token parameter variable">-ra</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">dirname</span> <span class="token string">"<span class="token variable">$0</span>"</span><span class="token variable">)</span></span>"</span>/<span class="token punctuation">..</span> <span class="token variable">$ZSH</span>
-+  <span class="token function">rm</span> <span class="token parameter variable">-rf</span> <span class="token variable">$ZSH</span>/.git
-   <span class="token comment"># Exit installation directory</span>
-   <span class="token builtin class-name">cd</span> -<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>将这个文件放到ohmyzsh文件夹下，命名为：offline_install.diff，然后运行：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> apply offline_install.diff<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>运行 OH My ZSH 中 tool/install.sh即可安装。</p>
-<p>也可以直接用这行代码安装：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sh</span> <span class="token parameter variable">-c</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> https://gitee.com/Devkings/oh_my_zsh_install/raw/master/install.sh<span class="token variable">)</span></span>"</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="配置powerlevel10k主题"><a class="header-anchor" href="#配置powerlevel10k主题">¶</a>配置powerlevel10k主题</h2>
+-  # Manual clone with git config options to support git &lt; v1.7.2
+-  git init --quiet "$ZSH" &amp;&amp; cd "$ZSH" \
+-  &amp;&amp; git config core.eol lf \
+-  &amp;&amp; git config core.autocrlf false \
+-  &amp;&amp; git config fsck.zeroPaddedFilemode ignore \
+-  &amp;&amp; git config fetch.fsck.zeroPaddedFilemode ignore \
+-  &amp;&amp; git config receive.fsck.zeroPaddedFilemode ignore \
+-  &amp;&amp; git config oh-my-zsh.remote origin \
+-  &amp;&amp; git config oh-my-zsh.branch "$BRANCH" \
+-  &amp;&amp; git remote add origin "$REMOTE" \
+-  &amp;&amp; git fetch --depth=1 origin \
+-  &amp;&amp; git checkout -b "$BRANCH" "origin/$BRANCH" || {
+-    [ ! -d "$ZSH" ] || {
+-      cd -
+-      rm -rf "$ZSH" 2&gt;/dev/null
+-    }
+-    fmt_error "git clone of oh-my-zsh repo failed"
+-    exit 1
+-  }
++  cp -ra "$(dirname "$0")"/.. $ZSH
++  rm -rf $ZSH/.git
+   # Exit installation directory
+   cd -<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>在 <code>ohmyzsh</code> 根目录应用补丁，随后运行 <code>tools/install.sh</code> 即可完成安装：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> apply offline_install.diff
+<span class="token function">sh</span> tools/install.sh<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="字体、主题与插件配置"><a class="header-anchor" href="#字体、主题与插件配置">¶</a>字体、主题与插件配置</h2>
+<h3 id="安装图标与-Powerline-字体"><a class="header-anchor" href="#安装图标与-Powerline-字体">¶</a>安装图标与 Powerline 字体</h3>
+<p>图标型主题需要终端字体包含 Nerd Font 或 Powerline 字形，否则提示符会出现方框或问号乱码。</p>
+<ul>
+<li><strong>Ubuntu 系统</strong>可直接通过 <code>apt</code> 安装 Powerline 字体包：</li>
+</ul>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> powerline fonts-powerline <span class="token comment"># 安装字体</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ul>
+<li>**Windows 或通用桌面终端（推荐 Powerlevel10k 官方字体）**可下载并安装以下四款 <code>MesloLGS NF</code> 字体，并在终端设置中将该字体设为默认字体：
+<ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Regular.ttf">MesloLGS NF Regular.ttf</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold.ttf">MesloLGS NF Bold.ttf</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Italic.ttf">MesloLGS NF Italic.ttf</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold%20Italic.ttf">MesloLGS NF Bold Italic.ttf</a></li>
+</ul>
+</li>
+</ul>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202305110939615.png" alt="终端安装 MesloLGS NF 字体后的提示符效果" loading="lazy" decoding="async"></p>
+<h3 id="配置-Powerlevel10k-主题"><a class="header-anchor" href="#配置-Powerlevel10k-主题">¶</a>配置 Powerlevel10k 主题</h3>
+<p><a target="_blank" rel="noopener" href="https://github.com/romkatv/powerlevel10k">Powerlevel10k</a> 支持作为 Oh My Zsh 主题或独立插件安装。</p>
+<h4 id="作为-Oh-My-Zsh-主题安装"><a class="header-anchor" href="#作为-Oh-My-Zsh-主题安装">¶</a>作为 Oh My Zsh 主题安装</h4>
+<p>使用 Gitee 镜像克隆到自定义主题目录：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> clone <span class="token parameter variable">--depth</span><span class="token operator">=</span><span class="token number">1</span> https://gitee.com/romkatv/powerlevel10k.git <span class="token variable">${ZSH_CUSTOM<span class="token operator">:-</span>$HOME<span class="token operator">/</span>.oh-my-zsh<span class="token operator">/</span>custom}</span>/themes/powerlevel10k<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>或者运行：</p>
+<p>或者从 GitHub 原仓库克隆：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> clone <span class="token parameter variable">--depth</span><span class="token operator">=</span><span class="token number">1</span> https://github.com/romkatv/powerlevel10k.git <span class="token variable">${ZSH_CUSTOM<span class="token operator">:-</span>$HOME<span class="token operator">/</span>.oh-my-zsh<span class="token operator">/</span>custom}</span>/themes/powerlevel10k<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>然后重启终端，即可进入配置步骤，按步骤选择即可。</p>
+<p>修改 <code>~/.zshrc</code> 中的主题字段：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">ZSH_THEME</span><span class="token operator">=</span><span class="token string">"powerlevel10k/powerlevel10k"</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="独立安装（不依赖-Oh-My-Zsh）"><a class="header-anchor" href="#独立安装（不依赖-Oh-My-Zsh）">¶</a>独立安装（不依赖 Oh My Zsh）</h4>
+<p>如果未安装 Oh My Zsh，可直接克隆到本地目录并在 <code>~/.zshrc</code> 中引入：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> clone <span class="token parameter variable">--depth</span><span class="token operator">=</span><span class="token number">1</span> https://gitee.com/romkatv/powerlevel10k.git ~/powerlevel10k
+<span class="token builtin class-name">echo</span> <span class="token string">'source ~/powerlevel10k/powerlevel10k.zsh-theme'</span> <span class="token operator">&gt;&gt;</span>~/.zshrc<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>保存后重启终端或执行 <code>source ~/.zshrc</code>，按交互式配置向导的提示选择提示符样式即可。</p>
+<h3 id="使用内置主题与语法高亮插件"><a class="header-anchor" href="#使用内置主题与语法高亮插件">¶</a>使用内置主题与语法高亮插件</h3>
+<p>若偏好轻量内置主题，可在 <code>~/.zshrc</code> 中切换为 <code>crunch</code> 等内置主题，更多官方内置主题与插件清单可查阅 <a target="_blank" rel="noopener" href="https://github.com/ohmyzsh/ohmyzsh/wiki/Plugins">Oh My Zsh Plugins Wiki</a>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">vim</span> ~/.zshrc   <span class="token comment"># 打开 .zshrc</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>将主题配置修改为目标主题名称：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">ZSH_THEME</span><span class="token operator">=</span><span class="token string">"crunch"</span>   <span class="token comment"># 自定义主题</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>在 Ubuntu 上还可直接通过 <code>apt</code> 安装命令语法高亮插件 <code>zsh-syntax-highlighting</code> 并写入 <code>~/.zshrc</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt</span> <span class="token function">install</span> zsh-syntax-highlighting <span class="token comment"># 安装语法并启用高亮插件</span>
+<span class="token builtin class-name">echo</span> <span class="token string">"source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"</span> <span class="token operator">&gt;&gt;</span> ~/.zshrc<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="Starship-跨平台提示符配置参考"><a class="header-anchor" href="#Starship-跨平台提示符配置参考">¶</a>Starship 跨平台提示符配置参考</h2>
+<p>若希望在 Zsh、Bash 或 PowerShell 间保持一致的提示符外观，可以使用 <a target="_blank" rel="noopener" href="https://starship.rs/">Starship</a>。将以下内容保存为 <code>~/.config/starship.toml</code>（支持通过 <code>https://starship.rs/config-schema.json</code> 获得编辑器补全校验），即可启用包含时间标签、目录路径、Git 分支与状态图标、Python/Rust/Conda 环境标识的自定义提示符：</p>
+<div class="hig-codeblock" data-lang="TOML"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">TOML</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-toml" data-language="toml"><code class="language-toml"><span class="token comment"># # Get editor completions based on the config schema</span>
+<span class="token comment"># # "$schema" = 'https://starship.rs/config-schema.json'</span>
+<span class="token key property">"$schema"</span> <span class="token punctuation">=</span> <span class="token string">'https://www.web4xiang.com/blog/article/starship/config-schema.json'</span>
+
+
+
+<span class="token key property">add_newline</span> <span class="token punctuation">=</span> <span class="token boolean">true</span>
+
+<span class="token key property">format</span> <span class="token punctuation">=</span> <span class="token string">"""$time $all"""</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">character</span><span class="token punctuation">]</span>
+<span class="token key property">success_symbol</span> <span class="token punctuation">=</span> <span class="token string">"[👉👉👉➡️ ➡️ ➡️ ](white)"</span>
+<span class="token key property">error_symbol</span> <span class="token punctuation">=</span> <span class="token string">"[👉👉👉➡️ ➡️ ➡️ ](red)"</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">git_branch</span><span class="token punctuation">]</span>
+<span class="token key property">symbol</span> <span class="token punctuation">=</span> <span class="token string">"🌱 "</span>
+<span class="token key property">truncation_length</span> <span class="token punctuation">=</span> <span class="token number">4</span>
+<span class="token key property">truncation_symbol</span> <span class="token punctuation">=</span> <span class="token string">""</span>
+<span class="token comment"># ignore_branches = ["master", "main"]</span>
+<span class="token key property">format</span> <span class="token punctuation">=</span> <span class="token string">"[](fg:#ffffff bg:none)[ 🌱 ](fg:#282c34 bg:#ffffff)[](fg:#ffffff bg:#24c90a)[ $branch]($style)[](fg:#24c90a bg:none) "</span>
+<span class="token key property">style</span> <span class="token punctuation">=</span> <span class="token string">"fg:#ffffff bg:#24c90a"</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">git_commit</span><span class="token punctuation">]</span>
+<span class="token key property">commit_hash_length</span> <span class="token punctuation">=</span> <span class="token number">4</span>
+<span class="token key property">tag_symbol</span> <span class="token punctuation">=</span> <span class="token string">"🔖 "</span>
+<span class="token key property">format</span> <span class="token punctuation">=</span> <span class="token string">"[\\($hash\\)]($style) [\\($tag\\)]($style)"</span>
+<span class="token key property">style</span> <span class="token punctuation">=</span> <span class="token string">"green"</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">git_status</span><span class="token punctuation">]</span>
+<span class="token key property">format</span><span class="token punctuation">=</span><span class="token string">"[](fg:#ffffff bg:none)[ 🥶 ](fg:#282c34 bg:#ffffff)[ ](fg:#ffffff bg:#4da0ff)[$modified](fg:#282c34 bg:#4da0ff)[$untracked](fg:#282c34 bg:#4da0ff)[$staged](fg:#282c34 bg:#4da0ff)[$renamed](fg:#282c34 bg:#4da0ff)[](fg:#4da0ff bg:none)"</span>
+<span class="token key property">conflicted</span> <span class="token punctuation">=</span> <span class="token string">""</span>
+<span class="token key property">ahead</span> <span class="token punctuation">=</span> <span class="token string">"🏎💨"</span>
+<span class="token key property">behind</span> <span class="token punctuation">=</span> <span class="token string">"😰"</span>
+<span class="token key property">diverged</span> <span class="token punctuation">=</span> <span class="token string">"😵"</span>
+<span class="token key property">up_to_date</span> <span class="token punctuation">=</span> <span class="token string">"🥰"</span>
+<span class="token key property">untracked</span> <span class="token punctuation">=</span> <span class="token string">"🤷"</span>
+<span class="token key property">stashed</span> <span class="token punctuation">=</span> <span class="token string">"📦"</span>
+<span class="token key property">modified</span> <span class="token punctuation">=</span> <span class="token string">"📝"</span>
+<span class="token key property">renamed</span> <span class="token punctuation">=</span> <span class="token string">"👅"</span>
+<span class="token key property">deleted</span> <span class="token punctuation">=</span> <span class="token string">"🗑️"</span>
+<span class="token key property">style</span> <span class="token punctuation">=</span> <span class="token string">"red"</span>
+<span class="token key property">disabled</span> <span class="token punctuation">=</span> <span class="token boolean">false</span>
+
+<span class="token comment"># [git_state]</span>
+<span class="token comment"># rebase = "REBASING"</span>
+<span class="token comment"># merge =	"MERGING"</span>
+<span class="token comment"># revert = "REVERTING"</span>
+<span class="token comment"># cherry_pick = "CHERRY-PICKING"</span>
+<span class="token comment"># bisect = "BISECTING"</span>
+<span class="token comment"># am = "AM"</span>
+<span class="token comment"># am_or_rebase = "AM/REBASE"</span>
+<span class="token comment"># style =	"yellow"</span>
+<span class="token comment"># format = '\([$state( $progress_current/$progress_total)]($style)\) '</span>
+<span class="token comment"># disabled = true</span>
+
+
+<span class="token punctuation">[</span><span class="token table class-name">directory</span><span class="token punctuation">]</span>
+<span class="token key property">format</span> <span class="token punctuation">=</span> <span class="token string">"[](fg:#ffffff bg:none)[ 📚 ](fg:#282c34 bg:#ffffff)[](fg:#ffffff bg:#00b76d)[ $path]($style)[](fg:#00b76d bg:none) "</span>
+<span class="token key property">style</span> <span class="token punctuation">=</span> <span class="token string">"fg:#ffffff bg:#00b76d"</span>
+<span class="token key property">truncation_length</span> <span class="token punctuation">=</span> <span class="token number">3</span>
+<span class="token key property">truncate_to_repo</span><span class="token punctuation">=</span><span class="token boolean">false</span>
+<span class="token key property">home_symbol</span> <span class="token punctuation">=</span> <span class="token string">""</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">nodejs</span><span class="token punctuation">]</span>
+<span class="token key property">symbol</span> <span class="token punctuation">=</span> <span class="token string">"🤖 "</span>
+<span class="token key property">disabled</span> <span class="token punctuation">=</span> <span class="token boolean">true</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">package</span><span class="token punctuation">]</span> 
+<span class="token key property">symbol</span> <span class="token punctuation">=</span> <span class="token string">"📦 "</span>
+<span class="token key property">disabled</span> <span class="token punctuation">=</span> <span class="token boolean">true</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">python</span><span class="token punctuation">]</span>
+<span class="token key property">symbol</span> <span class="token punctuation">=</span> <span class="token string">"🐍 "</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">rust</span><span class="token punctuation">]</span>
+<span class="token key property">symbol</span> <span class="token punctuation">=</span> <span class="token string">"🦀 "</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">conda</span><span class="token punctuation">]</span>
+<span class="token key property">symbol</span> <span class="token punctuation">=</span> <span class="token string">"🐳 "</span>
+
+<span class="token punctuation">[</span><span class="token table class-name">time</span><span class="token punctuation">]</span>
+<span class="token key property">disabled</span> <span class="token punctuation">=</span> <span class="token boolean">false</span>
+<span class="token key property">format</span><span class="token punctuation">=</span><span class="token string">"[](fg:#ffffff bg:none)[ 🐼 一二布布🐻 ](fg:#282c34 bg:#ffffff)[](fg:#ffffff bg:#772953)[ $time]($style)[](fg:#772953 bg:none)"</span>
+<span class="token key property">time_format</span> <span class="token punctuation">=</span> <span class="token string">"%T"</span> <span class="token comment">#change to %R to only have HH:MM</span>
+<span class="token key property">style</span><span class="token punctuation">=</span><span class="token string">"fg:#ffffff bg:#772953"</span>
+
+<span class="token comment"># [custom.emoji]</span>
+<span class="token comment"># description = "Displays a (pseudo) random emoji for each prompt"</span>
+<span class="token comment"># command = "EMOJIS=(⛵️ 🛰 🪐 🚀 🧡 🔭 🌍 💫 ☄️ ✨ 🌠 🌌 ⭐️); EMOJI_INDEX=$(( $RANDOM % 12 + 0 )); echo ${EMOJIS[$EMOJI_INDEX]}"</span>
+<span class="token comment"># when = "1"</span>
+<span class="token comment"># shell = ["cmd /C"]</span>
+<span class="token comment"># format = "$output"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -315,14 +481,14 @@ index a6538f9d<span class="token punctuation">..</span>04fa80c8 <span class="tok
       
       <a class="hig-nav-card" href="/article/VScoderemoteServer/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">VScode远程连接服务器并使用R</span>
+        <span class="hig-nav-card-title">VS Code 远程连接服务器并使用 R 语言</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/rtryCatch/">
+      <a class="hig-nav-card is-next" href="/article/transnetplantimmunity/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">R语言自动跳过Error实现循环</span>
+        <span class="hig-nav-card-title">植物免疫的转录调控网络</span>
       </a>
       
     </nav>
@@ -332,7 +498,7 @@ index a6538f9d<span class="token punctuation">..</span>04fa80c8 <span class="tok
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E4%BB%A3%E7%A0%81"><span class="toc-text">总代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85zsh"><span class="toc-text">安装zsh</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85Oh-My-Zsh"><span class="toc-text">安装Oh My Zsh</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AEpowerlevel10k%E4%B8%BB%E9%A2%98"><span class="toc-text">配置powerlevel10k主题</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Zsh-%E5%B9%B6%E8%AE%BE%E4%B8%BA%E9%BB%98%E8%AE%A4-Shell"><span class="toc-text">安装 Zsh 并设为默认 Shell</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Ubuntu-%E5%BF%AB%E9%80%9F%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85"><span class="toc-text">Ubuntu 快速一键安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Windows-Git-Bash-%E9%83%A8%E7%BD%B2-Zsh"><span class="toc-text">Windows Git Bash 部署 Zsh</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Oh-My-Zsh"><span class="toc-text">安装 Oh My Zsh</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E5%9C%A8%E7%BA%BF%E5%AE%89%E8%A3%85"><span class="toc-text">官方在线安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E5%AE%89%E8%A3%85"><span class="toc-text">国内镜像加速安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A0%E6%B3%95%E8%AE%BF%E9%97%AE-GitHub-%E7%9A%84%E7%A6%BB%E7%BA%BF%E5%AE%89%E8%A3%85%E8%A1%A5%E4%B8%81"><span class="toc-text">无法访问 GitHub 的离线安装补丁</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E4%BD%93%E3%80%81%E4%B8%BB%E9%A2%98%E4%B8%8E%E6%8F%92%E4%BB%B6%E9%85%8D%E7%BD%AE"><span class="toc-text">字体、主题与插件配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%9B%BE%E6%A0%87%E4%B8%8E-Powerline-%E5%AD%97%E4%BD%93"><span class="toc-text">安装图标与 Powerline 字体</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Powerlevel10k-%E4%B8%BB%E9%A2%98"><span class="toc-text">配置 Powerlevel10k 主题</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%9C%E4%B8%BA-Oh-My-Zsh-%E4%B8%BB%E9%A2%98%E5%AE%89%E8%A3%85"><span class="toc-text">作为 Oh My Zsh 主题安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8B%AC%E7%AB%8B%E5%AE%89%E8%A3%85%EF%BC%88%E4%B8%8D%E4%BE%9D%E8%B5%96-Oh-My-Zsh%EF%BC%89"><span class="toc-text">独立安装（不依赖 Oh My Zsh）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E5%86%85%E7%BD%AE%E4%B8%BB%E9%A2%98%E4%B8%8E%E8%AF%AD%E6%B3%95%E9%AB%98%E4%BA%AE%E6%8F%92%E4%BB%B6"><span class="toc-text">使用内置主题与语法高亮插件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Starship-%E8%B7%A8%E5%B9%B3%E5%8F%B0%E6%8F%90%E7%A4%BA%E7%AC%A6%E9%85%8D%E7%BD%AE%E5%8F%82%E8%80%83"><span class="toc-text">Starship 跨平台提示符配置参考</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -390,7 +556,7 @@ index a6538f9d<span class="token punctuation">..</span>04fa80c8 <span class="tok
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

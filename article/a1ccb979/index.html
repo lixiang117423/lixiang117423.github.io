@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>代谢组S-plot · 小蓝哥的知识荒原</title>
-  <meta name="description" content="经过一翻探索，终于把OPLS-DA里面的S-plot给搞清楚了！">
+  <title>代谢组学 OPLS-DA 中的 S-plot 原理与 R 语言绘制 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍代谢组学 OPLS-DA 模型中 S-plot 的横纵坐标含义与差异代谢物筛选方法，并提供基于 ropls、WGCNA 与 ggplot2 计算协方差及相关性并导出矢量 PDF 的完整 R 语言代码。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">代谢组S-plot</h1>
+    <h1 class="hig-article-title">代谢组学 OPLS-DA 中的 S-plot 原理与 R 语言绘制</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        151 字
+        631 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,66 +200,85 @@
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/OPLS-DA/">#OPLS-DA</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E4%BB%A3%E8%B0%A2%E7%BB%84%E5%AD%A6/">#代谢组学</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8C%87%E6%A0%87%E5%90%AB%E4%B9%89"><span class="toc-text">原理与指标含义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-R-%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0"><span class="toc-text">完整 R 语言实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B8%B2%E6%9F%93%E6%95%88%E6%9E%9C"><span class="toc-text">渲染效果</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>经过一翻探索，终于把OPLS-DA里面的S-plot给搞清楚了！</p>
-<span id="more"></span>
-<p>在代谢组学中，<code>S-plot</code>常用来展示差异代谢物。横坐标表示的是每个样品的在OPLS-DA模型上的得分与每个代谢物的协方差，纵坐标表示的是每个样品的在OPLS-DA模型上的得分与每个代谢物的相关性。通常筛选相关性≥0.8的代谢物为差异代谢物。也可以将代谢物的<code>VIP</code>值用不同的颜色进行展示。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># load  packages
-library(ropls)
-library(ggplot2)
-library(ggsci)
-library(Cairo)
-library(tidyverse)
-library(extrafont)
-loadfonts()
+      <p>在代谢组学多元统计分析中，<code>S-plot</code> 是正交偏最小二乘判别分析（OPLS-DA）中常用的可视化散点图，用于在单张图形中同时展示代谢物对分组判别的贡献度与统计学可靠性。本文梳理 <code>S-plot</code> 的坐标定义及常见筛选阈值，并给出基于 <code>ropls</code>、<code>WGCNA</code> 与 <code>ggplot2</code> 构建模型、计算相关系数与协方差并导出矢量 PDF 的完整 R 语言实现。</p>
+<h2 id="原理与指标含义"><a class="header-anchor" href="#原理与指标含义">¶</a>原理与指标含义</h2>
+<p><code>S-plot</code> 将所有代谢物映射到以协方差与相关性为轴的二维平面中，因高相关性变量常集中在左下与右上两端而呈“S”形分布：</p>
+<ul>
+<li><strong>横坐标（<code>Cov</code>，协方差）</strong>：表示每个代谢物与样品在 OPLS-DA 模型上预测得分之间的协方差，反映代谢物丰度变化对分组判别的贡献大小（受变量自身量纲与波动幅度影响）。</li>
+<li><strong>纵坐标（<code>Corr</code>，相关系数）</strong>：表示每个代谢物与样品在 OPLS-DA 模型上预测得分之间的相关性（取值范围在 <code>-1</code> 到 <code>1</code> 之间），反映该代谢物与分组趋势的相关强度及可靠性。</li>
+</ul>
+<p>在实际差异代谢物筛选中，常规分析通常结合相关性阈值（如相关性绝对值 <code>≥ 0.8</code>）筛选关键差异代谢物，也可以将模型的 <code>VIP</code>（Variable Importance in Projection）值映射到散点颜色上进行联合展示。下文示例脚本中为演示三分类着色逻辑，采用了 <code>±0.2</code> 的示范性分组阈值，实际课题分析中应依据研究标准与模型特征调整。</p>
+<h2 id="完整-R-语言实现"><a class="header-anchor" href="#完整-R-语言实现">¶</a>完整 R 语言实现</h2>
+<p>以下流程以 <code>ropls</code> 包自带的 <code>sacurine</code> 数据集为例，依次完成包加载、OPLS-DA 建模（<code>predI = 1</code> 设定 1 个预测主成分，<code>orthoI = NA</code> 自动确定正交主成分数）、提取模型得分矩阵 <code>oplsda@scoreMN</code>、计算代谢物矩阵与得分矩阵的相关性与协方差，最后利用 <code>ggplot2</code> 绘制散点图并通过 <code>cairo_pdf</code> 导出。若直接运行示例代码时当前环境未自动展开 <code>sacurine</code> 内部对象，可先确认 <code>dataMatrix</code> 与 <code>genderFc</code> 已从 <code>sacurine</code> 中读取至工作空间。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># load  packages</span>
+library<span class="token punctuation">(</span>ropls<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>Cairo<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>extrafont<span class="token punctuation">)</span>
+loadfonts<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-# load data
-data(sacurine)
-names(sacurine)
+<span class="token comment"># load data</span>
+data<span class="token punctuation">(</span>sacurine<span class="token punctuation">)</span>
+names<span class="token punctuation">(</span>sacurine<span class="token punctuation">)</span>
 
-# OPLS-DA
-oplsda = opls(dataMatrix, genderFc, predI = 1, orthoI = NA)
+<span class="token comment"># OPLS-DA</span>
+oplsda <span class="token operator">=</span> opls<span class="token punctuation">(</span>dataMatrix<span class="token punctuation">,</span> genderFc<span class="token punctuation">,</span> predI <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> orthoI <span class="token operator">=</span> <span class="token keyword">NA</span><span class="token punctuation">)</span>
 
-loading = oplsda@scoreMN %&gt;% as.data.frame()
-df = sacurine[["dataMatrix"]] %&gt;% as.data.frame()
+loading <span class="token operator">=</span> oplsda<span class="token operator">@</span>scoreMN <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+df <span class="token operator">=</span> sacurine<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token string">"dataMatrix"</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-cor.value = WGCNA::cor(df, loading)
-colnames(cor.value) = 'cor'
+cor.value <span class="token operator">=</span> WGCNA<span class="token operator">::</span>cor<span class="token punctuation">(</span>df<span class="token punctuation">,</span> loading<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>cor.value<span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">'cor'</span>
 
-cov.value = cov(df, loading)
-colnames(cov.value) = 'cov'
+cov.value <span class="token operator">=</span> cov<span class="token punctuation">(</span>df<span class="token punctuation">,</span> loading<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>cov.value<span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">'cov'</span>
 
-res = cbind(cor.value, cov.value) %&gt;% as.data.frame()
-res$col = ifelse(res$cor &gt; 0.2,'Positive',
-                 ifelse(res$cor &lt; -0.2, 'Negative','NS'))
-res$col = factor(res$col, levels = unique(res$col))
+res <span class="token operator">=</span> cbind<span class="token punctuation">(</span>cor.value<span class="token punctuation">,</span> cov.value<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
+res<span class="token operator">$</span>col <span class="token operator">=</span> ifelse<span class="token punctuation">(</span>res<span class="token operator">$</span>cor <span class="token operator">&gt;</span> <span class="token number">0.2</span><span class="token punctuation">,</span><span class="token string">'Positive'</span><span class="token punctuation">,</span>
+                 ifelse<span class="token punctuation">(</span>res<span class="token operator">$</span>cor <span class="token operator">&lt;</span> <span class="token operator">-</span><span class="token number">0.2</span><span class="token punctuation">,</span> <span class="token string">'Negative'</span><span class="token punctuation">,</span><span class="token string">'NS'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+res<span class="token operator">$</span>col <span class="token operator">=</span> factor<span class="token punctuation">(</span>res<span class="token operator">$</span>col<span class="token punctuation">,</span> levels <span class="token operator">=</span> unique<span class="token punctuation">(</span>res<span class="token operator">$</span>col<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-p = ggplot(res, aes(cov, cor, col = col)) +
-  geom_vline(xintercept = 0, linetype = 'dashed') +
-  geom_hline(yintercept = 0, linetype = 'dashed') +
-  geom_point(size = 2) +
-  scale_color_manual(values = c('black', 'blue', 'red')) +
-  labs(x = 'Cov',y = 'Corr') +
-  theme_bw() +
-  theme(legend.title = element_blank(),
-        legend.position = c(0.8,0.3))
+p <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>res<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>cov<span class="token punctuation">,</span> cor<span class="token punctuation">,</span> col <span class="token operator">=</span> col<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_manual<span class="token punctuation">(</span>values <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'black'</span><span class="token punctuation">,</span> <span class="token string">'blue'</span><span class="token punctuation">,</span> <span class="token string">'red'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">'Cov'</span><span class="token punctuation">,</span>y <span class="token operator">=</span> <span class="token string">'Corr'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.8</span><span class="token punctuation">,</span><span class="token number">0.3</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
 p
 
-ggsave(p, filename = 'S-plot.pdf', 
-       width = 5, height = 5, device = cairo_pdf)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-
-<hr>
-<blockquote>
-<p>交流请联系：</p>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+ggsave<span class="token punctuation">(</span>p<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'S-plot.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="渲染效果"><a class="header-anchor" href="#渲染效果">¶</a>渲染效果</h2>
+<p>运行上述绘图代码后生成的 <code>S-plot</code> 如下所示，零点虚线将图形划分为四个象限，不同颜色对应设定的相关性分组（<code>Positive</code>、<code>Negative</code> 与 <code>NS</code>）：</p>
+<p><img src="/img/posts/a1ccb979/1.png" alt="1" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -283,22 +302,27 @@ ggsave(p, filename = 'S-plot.pdf',
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/c12a96f2/">
+      <a class="hig-nav-card" href="/article/321b666b/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">安装hexo遇到的bug及解决方法</span>
+        <span class="hig-nav-card-title">植物科学、分子生物学与生物信息学常用数据库及在线工具导航</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/f2d7bee6/">
+      <a class="hig-nav-card is-next" href="/article/6cdff7bd/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">ggplot2画箭头</span>
+        <span class="hig-nav-card-title">科研文献检索、追踪、下载与阅读管理总结</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%90%86%E4%B8%8E%E6%8C%87%E6%A0%87%E5%90%AB%E4%B9%89"><span class="toc-text">原理与指标含义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-R-%E8%AF%AD%E8%A8%80%E5%AE%9E%E7%8E%B0"><span class="toc-text">完整 R 语言实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B8%B2%E6%9F%93%E6%95%88%E6%9E%9C"><span class="toc-text">渲染效果</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -355,7 +379,7 @@ ggsave(p, filename = 'S-plot.pdf',
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

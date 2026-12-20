@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>从bam文件中提取比对上与否的序列 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>从 BAM 文件中提取已比对与未比对序列 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="总结使用 SAMtools、awk 与 BEDTools 从 BAM 比对文件中筛选已比对及未比对序列的常用命令，并说明如何将其转换为 FASTA 或成对 FASTQ 格式用于后续分析。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">从bam文件中提取比对上与否的序列</h1>
+    <h1 class="hig-article-title">从 BAM 文件中提取已比对与未比对序列</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        6 字
+        619 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,20 +200,50 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/SAMtools/">#SAMtools</a>
+      
+      <a class="hig-tag-mini" href="/tags/BEDTools/">#BEDTools</a>
+      
+      <a class="hig-tag-mini" href="/tags/BAM/">#BAM</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-SAMtools-%E6%8C%89-FLAG-%E7%AD%9B%E9%80%89%E5%BA%8F%E5%88%97"><span class="toc-text">使用 SAMtools 按 FLAG 筛选序列</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E6%9C%AA%E6%AF%94%E5%AF%B9%E5%BA%8F%E5%88%97%E4%B8%BA-FASTA-%E6%A0%BC%E5%BC%8F"><span class="toc-text">提取未比对序列为 FASTA 格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%86%E6%9C%AA%E6%AF%94%E5%AF%B9-BAM-%E8%BD%AC%E6%8D%A2%E4%B8%BA%E6%88%90%E5%AF%B9-FASTQ"><span class="toc-text">将未比对 BAM 转换为成对 FASTQ</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">samtools view -f 4 file.bam &gt; unmapped.sam
-samtools view -b -f 4 file.bam &gt; unmapped.bam
-samtools view -b -F 4 file.bam &gt; mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+      <p>在测序比对分析完成后，常需从比对结果（BAM 文件）中分离已比对与未比对的读段（reads），用于统计比对率、排查外源污染或对未比对序列进行重新组装与物种溯源。下面整理了基于 SAMtools、awk 和 BEDTools（<code>bamToFastq</code>）的常用提取与格式转换命令。</p>
+<h2 id="使用-SAMtools-按-FLAG-筛选序列"><a class="header-anchor" href="#使用-SAMtools-按-FLAG-筛选序列">¶</a>使用 SAMtools 按 FLAG 筛选序列</h2>
+<p>SAM/BAM 格式的 FLAG 字段用于记录比对状态，其中十进制值 <code>4</code> 表示当前读段未比对到参考序列（read unmapped）。通过 <code>samtools view</code> 的 <code>-f</code>（保留满足标志的记录）与 <code>-F</code>（排除满足标志的记录）参数，可以分别提取未比对或已比对序列；默认输出为 SAM 文本格式，加入 <code>-b</code> 参数则输出压缩后的 BAM 格式。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">samtools view <span class="token parameter variable">-f</span> <span class="token number">4</span> file.bam <span class="token operator">&gt;</span> unmapped.sam
+samtools view <span class="token parameter variable">-b</span> <span class="token parameter variable">-f</span> <span class="token number">4</span> file.bam <span class="token operator">&gt;</span> unmapped.bam
+samtools view <span class="token parameter variable">-b</span> <span class="token parameter variable">-F</span> <span class="token number">4</span> file.bam <span class="token operator">&gt;</span> mapped.bam<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<ul>
+<li><code>unmapped.sam</code> / <code>unmapped.bam</code>：仅保留 FLAG 包含 <code>4</code> 的未比对读段。</li>
+<li><code>mapped.bam</code>：排除 FLAG 包含 <code>4</code> 的记录，即保留成功比对到参考基因组的读段。</li>
+</ul>
+<h2 id="提取未比对序列为-FASTA-格式"><a class="header-anchor" href="#提取未比对序列为-FASTA-格式">¶</a>提取未比对序列为 FASTA 格式</h2>
+<p>若只需快速查看或保存未比对读段的序列信息用于后续 BLAST 比对，可通过管道将 <code>samtools view</code> 的输出传给 <code>awk</code>。在 SAM 格式中，第 3 列（RNAME）为 <code>*</code> 表示未分配到参考序列，第 1 列（QNAME）为读段名称，第 10 列（SEQ）为碱基序列，据此可直接拼接为 FASTA 格式输出。</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">samtools view x.bam <span class="token operator">|</span> <span class="token function">awk</span> <span class="token string">'$3=="*" {print "&gt;"$1"\n"$10}'</span> <span class="token operator">&gt;</span>x_no_mapped_reads.txt<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">bamToFastq -bam file_unmapped.bam -fq1 unmappedR1.fastq -fq2 unmappedR2.fastq<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<p>该方法无需生成中间 BAM 文件，适合快速导出单端或只关注序列本身的分析场景；若输入为双端测序数据，同一对读段的 R1 与 R2 具有相同的 QNAME，导出后会出现同名的 <code>&gt;ID</code> 记录，需在下游处理时注意区分。</p>
+<h2 id="将未比对-BAM-转换为成对-FASTQ"><a class="header-anchor" href="#将未比对-BAM-转换为成对-FASTQ">¶</a>将未比对 BAM 转换为成对 FASTQ</h2>
+<p>若需要将未比对序列重新输入比对工具或组装软件（通常要求输入带质量值的 FASTQ 文件），可使用 BEDTools 工具包中的 <code>bamToFastq</code> 将未比对 BAM 还原为成对的 R1 和 R2 文件。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">bamToFastq <span class="token parameter variable">-bam</span> file_unmapped.bam <span class="token parameter variable">-fq1</span> unmappedR1.fastq <span class="token parameter variable">-fq2</span> unmappedR2.fastq<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ul>
+<li><code>-bam</code>：输入的未比对 BAM 文件。</li>
+<li><code>-fq1</code>、<code>-fq2</code>：分别指定输出的第一端（R1）与第二端（R2）FASTQ 文件路径。</li>
+</ul>
+<p>实际使用时，若上游 <code>file_unmapped.bam</code> 按染色体坐标排序（或因单端未比对导致配对顺序打乱），建议先使用 <code>samtools sort -n</code> 按读段名称排序，或使用 <code>samtools fastq</code> 进行成对提取，以确保 <code>unmappedR1.fastq</code> 与 <code>unmappedR2.fastq</code> 中的序列严格按配对顺序对应。</p>
 
     </div>
 
@@ -246,13 +276,18 @@ samtools view -b -F 4 file.bam &gt; mapped.bam<span aria-hidden="true" class="li
       
       <a class="hig-nav-card is-next" href="/article/dualrnaseq/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">DualRNA-Seq分析流程</span>
+        <span class="hig-nav-card-title">Dual RNA-Seq 分析流程</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-SAMtools-%E6%8C%89-FLAG-%E7%AD%9B%E9%80%89%E5%BA%8F%E5%88%97"><span class="toc-text">使用 SAMtools 按 FLAG 筛选序列</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E6%9C%AA%E6%AF%94%E5%AF%B9%E5%BA%8F%E5%88%97%E4%B8%BA-FASTA-%E6%A0%BC%E5%BC%8F"><span class="toc-text">提取未比对序列为 FASTA 格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%86%E6%9C%AA%E6%AF%94%E5%AF%B9-BAM-%E8%BD%AC%E6%8D%A2%E4%B8%BA%E6%88%90%E5%AF%B9-FASTQ"><span class="toc-text">将未比对 BAM 转换为成对 FASTQ</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -309,7 +344,7 @@ samtools view -b -F 4 file.bam &gt; mapped.bam<span aria-hidden="true" class="li
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>eggNOG-mapper本地化 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="从GitHub克隆项目 下载 数据库 放在 data 文件夹下并解压 开始使用 需要安装 diamond ，版本越新越好 python：需要使用python3 i：输入文件 out：输出文件 m：使用diamond比对 输出结果 421万条序列注释用了11小时。 💌lixian…">
+  <title>eggNOG-mapper 本地化部署与功能注释 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍 eggNOG-mapper 的本地部署方法，涵盖源码获取、eggNOG 5.0.2 数据库配置、基于 Python 3 与 DIAMOND 的蛋白序列批量注释命令，以及 22 列输出字段解析与大规模序列运行耗时参考。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">eggNOG-mapper本地化</h1>
+    <h1 class="hig-article-title">eggNOG-mapper 本地化部署与功能注释</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        80 字
+        813 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
@@ -200,60 +200,172 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/eggNOG-mapper/">#eggNOG-mapper</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%8A%9F%E8%83%BD%E6%B3%A8%E9%87%8A/">#功能注释</a>
+      
+      <a class="hig-tag-mini" href="/tags/DIAMOND/">#DIAMOND</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93%E5%87%86%E5%A4%87"><span class="toc-text">环境与数据库准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81"><span class="toc-text">获取源码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">下载与配置数据库</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%B3%A8%E9%87%8A%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="toc-text">批量注释运行方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E9%87%8A%E6%B5%81%E7%A8%8B%E4%B8%8E%E8%80%97%E6%97%B6%E5%8F%82%E8%80%83"><span class="toc-text">注释流程与耗时参考</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C%E5%AD%97%E6%AE%B5%E8%A7%A3%E6%9E%90"><span class="toc-text">输出结果字段解析</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>从GitHub克隆项目</li>
-</ul>
+      <p>eggNOG-mapper 是基于直系同源群（Orthologous Groups）进行大规模蛋白序列功能注释的常用工具，能够一次性输出 GO、KEGG、COG、EC 及 CAZy 等多维功能信息。在面对数百万条蛋白序列或需要批量自动化分析时，将其与参考数据库部署至本地计算节点可以避免在线队列限制并显著提升处理通量。</p>
+<h2 id="环境与数据库准备"><a class="header-anchor" href="#环境与数据库准备">¶</a>环境与数据库准备</h2>
+<p>本地运行 eggNOG-mapper 依赖 Python 3 环境以及序列比对工具 <code>diamond</code>（建议尽量安装较新版本以获得更好的检索性能与数据库兼容性）。</p>
+<h3 id="获取源码"><a class="header-anchor" href="#获取源码">¶</a>获取源码</h3>
+<p>从 GitHub 克隆官方仓库至本地工作目录：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/eggnogdb/eggnog-mapper.git<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>下载<a target="_blank" rel="noopener" href="http://eggnog5.embl.de/download/emapperdb-5.0.2/">数据库</a>放在<code>data</code>文件夹下并解压</li>
-<li>开始使用
-<ul>
-<li>需要安装<code>diamond</code>，版本越新越好</li>
-<li>python：需要使用python3</li>
-<li>i：输入文件</li>
-<li>out：输出文件</li>
-<li>m：使用diamond比对</li>
-</ul>
-</li>
-</ul>
+<h3 id="下载与配置数据库"><a class="header-anchor" href="#下载与配置数据库">¶</a>下载与配置数据库</h3>
+<p>从 <a target="_blank" rel="noopener" href="http://eggnog5.embl.de/download/emapperdb-5.0.2/">eggNOG 5.0.2 数据库下载页面</a> 获取所需的离线注释数据库文件，将其放置于项目目录下的 <code>data</code> 文件夹并完成解压，供后续比对与注释步骤直接调用。</p>
+<h2 id="批量注释运行方式"><a class="header-anchor" href="#批量注释运行方式">¶</a>批量注释运行方式</h2>
+<p>准备待注释的蛋白序列 FASTA 文件（如 <code>pep.fa</code>）后，可通过 <code>emapper.py</code> 启动本地注释流程。以下示例指定 <code>diamond</code> 作为比对引擎，并分配 12 个 CPU 线程执行注释：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python emapper.py <span class="token parameter variable">-i</span> pep.fa <span class="token parameter variable">--output</span> out <span class="token parameter variable">-m</span> diamond <span class="token parameter variable">--cpu</span> <span class="token number">12</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>常用核心参数说明如下：</p>
 <ul>
-<li>输出结果</li>
+<li><code>-i</code>：输入的蛋白序列文件（FASTA 格式，示例为 <code>pep.fa</code>）。</li>
+<li><code>--output</code>：输出文件前缀（示例为 <code>out</code>）。</li>
+<li><code>-m</code>：指定序列搜索模式，此处使用 <code>diamond</code> 进行快速同源比对。</li>
+<li><code>--cpu</code>：指定并行计算所使用的 CPU 线程数（需结合当前 Python 3 环境与节点资源设置）。</li>
 </ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token number">1</span><span class="token punctuation">\</span>. query_name 输入的ID
-<span class="token number">2</span><span class="token punctuation">\</span>. seed eggNOG ortholog 在eggNOG中比对到的最佳结果
-<span class="token number">3</span><span class="token punctuation">\</span>. seed ortholog evalue
-<span class="token number">4</span><span class="token punctuation">\</span>. seed ortholog score
-<span class="token number">5</span><span class="token punctuation">\</span>. Predicted taxonomic group
-<span class="token number">6</span><span class="token punctuation">\</span>. Predicted protein name 预测得到的蛋白名
-<span class="token number">7</span><span class="token punctuation">\</span>. Gene Ontology terms 注释到的GO terms
-<span class="token number">8</span><span class="token punctuation">\</span>. EC number
-<span class="token number">9</span><span class="token punctuation">\</span>. KEGG_ko 注释到的ko
-<span class="token number">10</span><span class="token punctuation">\</span>. KEGG_Pathway 注释到的通路
-<span class="token number">11</span><span class="token punctuation">\</span>. KEGG_Module
-<span class="token number">12</span><span class="token punctuation">\</span>. KEGG_Reaction
-<span class="token number">13</span><span class="token punctuation">\</span>. KEGG_rclass
-<span class="token number">14</span><span class="token punctuation">\</span>. BRITE
-<span class="token number">15</span><span class="token punctuation">\</span>. KEGG_TC
-<span class="token number">16</span><span class="token punctuation">\</span>. CAZy
-<span class="token number">17</span><span class="token punctuation">\</span>. BiGG Reaction
-<span class="token number">18</span><span class="token punctuation">\</span>. tax_scope: eggNOG taxonomic level used <span class="token keyword">for</span> annotation
-<span class="token number">19</span><span class="token punctuation">\</span>. eggNOG OGs
-<span class="token number">20</span><span class="token punctuation">\</span>. bestOG <span class="token punctuation">(</span>deprecated, use smallest from eggnog OGs<span class="token punctuation">)</span>
-<span class="token number">21</span><span class="token punctuation">\</span>. COG Functional Category
-<span class="token number">22</span><span class="token punctuation">\</span>. eggNOG <span class="token function">free</span> text description<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p><strong>421万条序列注释用了11小时。</strong></p>
-<hr>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/emapper_workflow.png" alt="img" loading="lazy" decoding="async"></p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<h2 id="注释流程与耗时参考"><a class="header-anchor" href="#注释流程与耗时参考">¶</a>注释流程与耗时参考</h2>
+<p>在本地运行 12 线程 DIAMOND 比对模式下，对 <strong>421 万条</strong>蛋白序列完成功能注释共耗时 <strong>11 小时</strong>，适合作为基因组或宏基因组大规模蛋白集注释的资源评估基准。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/emapper_workflow.png" alt="eggNOG-mapper 工作流程" loading="lazy" decoding="async"></p>
+<h2 id="输出结果字段解析"><a class="header-anchor" href="#输出结果字段解析">¶</a>输出结果字段解析</h2>
+<p>eggNOG-mapper 生成的注释结果表包含 22 个核心字段，涵盖最佳直系同源匹配统计量、分类学归属以及多数据库功能映射：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th>序号</th>
+<th>字段名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>query_name</code></td>
+<td>输入序列的 ID</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>seed eggNOG ortholog</code></td>
+<td>在 eggNOG 中比对到的最佳直系同源序列</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>seed ortholog evalue</code></td>
+<td>最佳比对结果的 E-value</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>seed ortholog score</code></td>
+<td>最佳比对结果的比对得分</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Predicted taxonomic group</code></td>
+<td>预测的分类学类群</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>Predicted protein name</code></td>
+<td>预测得到的蛋白名称</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>Gene Ontology terms</code></td>
+<td>注释到的 GO terms</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>EC number</code></td>
+<td>酶学委员会编号（EC number）</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>KEGG_ko</code></td>
+<td>注释到的 KEGG Orthology（KO）编号</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>KEGG_Pathway</code></td>
+<td>注释到的 KEGG 通路</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>KEGG_Module</code></td>
+<td>注释到的 KEGG 模块</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>KEGG_Reaction</code></td>
+<td>注释到的 KEGG 反应</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>KEGG_rclass</code></td>
+<td>注释到的 KEGG 反应类别</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>BRITE</code></td>
+<td>KEGG BRITE 功能层级分类</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>KEGG_TC</code></td>
+<td>KEGG 转运蛋白分类</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>CAZy</code></td>
+<td>碳水化合物活性酶（CAZy）家族注释</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>BiGG Reaction</code></td>
+<td>BiGG 代谢网络反应注释</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>tax_scope</code></td>
+<td>用于注释的 eggNOG 分类学层级范围</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>eggNOG OGs</code></td>
+<td>所属的 eggNOG 直系同源群集合</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>bestOG</code></td>
+<td>最佳直系同源群（已弃用，建议改用 <code>eggNOG OGs</code> 中最精细的分类层级）</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>COG Functional Category</code></td>
+<td>COG 功能分类</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>eggNOG free text description</code></td>
+<td>eggNOG 自由文本功能描述</td>
+</tr>
+</tbody>
+</table></div>
 
     </div>
 
@@ -286,13 +398,18 @@
       
       <a class="hig-nav-card is-next" href="/article/shareR/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">R语言笔记</span>
+        <span class="hig-nav-card-title">R 语言笔记：统计可视化、组学分析与 Shiny 开发</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%BA%93%E5%87%86%E5%A4%87"><span class="toc-text">环境与数据库准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81"><span class="toc-text">获取源码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">下载与配置数据库</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%B3%A8%E9%87%8A%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="toc-text">批量注释运行方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E9%87%8A%E6%B5%81%E7%A8%8B%E4%B8%8E%E8%80%97%E6%97%B6%E5%8F%82%E8%80%83"><span class="toc-text">注释流程与耗时参考</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C%E5%AD%97%E6%AE%B5%E8%A7%A3%E6%9E%90"><span class="toc-text">输出结果字段解析</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -349,7 +466,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>绘制圆堆积图 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="点击下载示例数据 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>使用 R 语言 ggraph 绘制圆堆积图 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍如何基于 R 语言 igraph 与 ggraph 包将物种分类层级（K 至 G）与平均丰度数据构建为层次网络，批量绘制带标签与无标签圆堆积图，并导出为 PPTX 文件与汇总 Excel 表格。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">绘制圆堆积图</h1>
+    <h1 class="hig-article-title">使用 R 语言 ggraph 绘制圆堆积图</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        14 字
+        682 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,124 +200,156 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
-      <a class="hig-tag-mini" href="/tags/R/">#R</a>
-      
       <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/ggraph/">#ggraph</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9C%86%E5%A0%86%E7%A7%AF%E5%9B%BE/">#圆堆积图</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E7%8E%AF%E5%A2%83%E4%BE%9D%E8%B5%96"><span class="toc-text">输入数据与环境依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E7%BB%98%E5%9B%BE%E8%84%9A%E6%9C%AC"><span class="toc-text">完整绘图脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E9%80%BB%E8%BE%91%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">实现逻辑与使用注意事项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%82%E7%BA%A7%E5%85%B3%E7%B3%BB%E4%B8%8E%E8%8A%82%E7%82%B9%E6%9D%83%E9%87%8D%E6%9E%84%E5%BB%BA"><span class="toc-text">层级关系与节点权重构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B1%80%E7%BB%98%E5%88%B6%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%AF%BC%E5%87%BA"><span class="toc-text">布局绘制与结果导出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%88%E6%9E%9C%E7%A4%BA%E4%BE%8B%E4%B8%8E%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">效果示例与资源下载</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+      <p>圆堆积图（Circle Packing）常用于展示具有层级隶属关系的微生物群落组成与相对丰度分布。本文给出一段基于 <code>igraph</code> 与 <code>ggraph</code> 的批量绘图脚本，可将多分组的界（K）至属（G）六级分类表与平均丰度转换为层次网络图，分别导出带叶节点标签与无标签的可编辑 PPTX 矢量图，并输出丰度汇总表。</p>
+<h2 id="输入数据与环境依赖"><a class="header-anchor" href="#输入数据与环境依赖">¶</a>输入数据与环境依赖</h2>
+<p>脚本运行前需准备包含 3 个工作表的 Excel 文件 <code>test.xlsx</code>（分别对应 <code>接种后</code>、<code>CK</code>、<code>Air</code> 三个处理组），每个工作表需包含以下字段：</p>
+<ul>
+<li><strong>分类层级列</strong>：<code>K</code>、<code>P</code>、<code>C</code>、<code>O</code>、<code>F</code>、<code>G</code>，分别代表界、门、纲、目、科、属，且各层级名称前默认带有 3 个字符的分类前缀（脚本通过 <code>stringr::str_sub(..., 4, nchar(...))</code> 截取第 4 个字符起的有效名称）。</li>
+<li><strong>丰度数值列</strong>：<code>average_abundance</code>，用于统计各分类单元的汇总丰度并作为圆堆积图节点面积的权重（<code>weight = size</code>）。</li>
+</ul>
+<p>绘图与导出依赖 <code>ggraph</code>、<code>igraph</code>、<code>tidyverse</code>、<code>viridis</code> 以及 <code>readxl</code>、<code>export</code>、<code>xlsx</code> 包（通过命名空间调用，无需全部显式加载）。</p>
+<h2 id="完整绘图脚本"><a class="header-anchor" href="#完整绘图脚本">¶</a>完整绘图脚本</h2>
+<p>将以下脚本与 <code>test.xlsx</code> 置于同一工作目录下运行，即可完成 3 个工作表的循环解析、构图与导出：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(ggraph)
-library(igraph)
-library(tidyverse)
-library(viridis)
+library<span class="token punctuation">(</span>ggraph<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>igraph<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>viridis<span class="token punctuation">)</span>
 
-df.abun &lt;- NULL
+df.abun <span class="token operator">&lt;-</span> <span class="token keyword">NULL</span>
 
-for (i in 1:3) {
-  df &lt;- readxl::read_excel("test.xlsx", sheet = i)
+<span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">3</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  df <span class="token operator">&lt;-</span> readxl<span class="token operator">::</span>read_excel<span class="token punctuation">(</span><span class="token string">"test.xlsx"</span><span class="token punctuation">,</span> sheet <span class="token operator">=</span> i<span class="token punctuation">)</span>
 
-  # 构造from to矩阵
-  df.ft &lt;- NULL
+  <span class="token comment"># 构造from to矩阵</span>
+  df.ft <span class="token operator">&lt;-</span> <span class="token keyword">NULL</span>
 
-  df.1 &lt;- df %&gt;% dplyr::select("K", "P", "C", "O", "F", "G")
-  for (k in 1:(ncol(df.1) - 1)) {
-    df.temp &lt;- df.1[, c(k, k + 1)]
-    colnames(df.temp) &lt;- c("from", "to")
-    df.ft &lt;- rbind(df.ft, df.temp)
-  }
+  df.<span class="token number">1</span> <span class="token operator">&lt;-</span> df <span class="token percent-operator operator">%&gt;%</span> dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token string">"K"</span><span class="token punctuation">,</span> <span class="token string">"P"</span><span class="token punctuation">,</span> <span class="token string">"C"</span><span class="token punctuation">,</span> <span class="token string">"O"</span><span class="token punctuation">,</span> <span class="token string">"F"</span><span class="token punctuation">,</span> <span class="token string">"G"</span><span class="token punctuation">)</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span>k <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>df.<span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    df.temp <span class="token operator">&lt;-</span> df.<span class="token number">1</span><span class="token punctuation">[</span><span class="token punctuation">,</span> c<span class="token punctuation">(</span>k<span class="token punctuation">,</span> k <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+    colnames<span class="token punctuation">(</span>df.temp<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span><span class="token string">"from"</span><span class="token punctuation">,</span> <span class="token string">"to"</span><span class="token punctuation">)</span>
+    df.ft <span class="token operator">&lt;-</span> rbind<span class="token punctuation">(</span>df.ft<span class="token punctuation">,</span> df.temp<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
 
-  df.ft &lt;- df.ft %&gt;%
-    dplyr::mutate(
-      from = stringr::str_sub(from, 4, nchar(from)),
-      to = stringr::str_sub(to, 4, nchar(to))
-    ) %&gt;%
-    dplyr::filter(from != "" &amp; to != "")
-
-
-  df.size &lt;- NULL
-
-  for (j in c("K", "P", "C", "O", "F", "G")) {
-    df.1 &lt;- df %&gt;% dplyr::select(average_abundance, `j`)
-    colnames(df.1)[2] &lt;- "cat"
-    df.1 &lt;- df.1 %&gt;%
-      dplyr::group_by(cat) %&gt;%
-      dplyr::mutate(sum = sum(average_abundance)) %&gt;%
-      dplyr::select(2:3) %&gt;%
-      dplyr::ungroup() %&gt;%
-      dplyr::distinct_all()
-    colnames(df.1) &lt;- c("name", "size")
-    df.size &lt;- rbind(df.size, df.1)
-  }
+  df.ft <span class="token operator">&lt;-</span> df.ft <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>
+      from <span class="token operator">=</span> stringr<span class="token operator">::</span>str_sub<span class="token punctuation">(</span>from<span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> nchar<span class="token punctuation">(</span>from<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      to <span class="token operator">=</span> stringr<span class="token operator">::</span>str_sub<span class="token punctuation">(</span>to<span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> nchar<span class="token punctuation">(</span>to<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>from <span class="token operator">!=</span> <span class="token string">""</span> <span class="token operator">&amp;</span> to <span class="token operator">!=</span> <span class="token string">""</span><span class="token punctuation">)</span>
 
 
-  df.size &lt;- df.size %&gt;%
-    dplyr::mutate(name = stringr::str_sub(name, 4, nchar(name))) %&gt;%
-    dplyr::filter(name != "") %&gt;%
-    dplyr::group_by(name) %&gt;%
-    dplyr::mutate(n = n()) %&gt;%
-    dplyr::filter(n &lt;= 1) %&gt;%
-    dplyr::ungroup() %&gt;%
-    dplyr::mutate(group = ifelse(i == 1, "接种后",
-      ifelse(i == 2, "CK", "Air")
-    ))
+  df.size <span class="token operator">&lt;-</span> <span class="token keyword">NULL</span>
 
-  df.abun &lt;- rbind(df.abun, df.size)
+  <span class="token keyword">for</span> <span class="token punctuation">(</span>j <span class="token keyword">in</span> c<span class="token punctuation">(</span><span class="token string">"K"</span><span class="token punctuation">,</span> <span class="token string">"P"</span><span class="token punctuation">,</span> <span class="token string">"C"</span><span class="token punctuation">,</span> <span class="token string">"O"</span><span class="token punctuation">,</span> <span class="token string">"F"</span><span class="token punctuation">,</span> <span class="token string">"G"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    df.<span class="token number">1</span> <span class="token operator">&lt;-</span> df <span class="token percent-operator operator">%&gt;%</span> dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>average_abundance<span class="token punctuation">,</span> `j`<span class="token punctuation">)</span>
+    colnames<span class="token punctuation">(</span>df.<span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">&lt;-</span> <span class="token string">"cat"</span>
+    df.<span class="token number">1</span> <span class="token operator">&lt;-</span> df.<span class="token number">1</span> <span class="token percent-operator operator">%&gt;%</span>
+      dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>cat<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+      dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>sum <span class="token operator">=</span> sum<span class="token punctuation">(</span>average_abundance<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+      dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token number">2</span><span class="token operator">:</span><span class="token number">3</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+      dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+      dplyr<span class="token operator">::</span>distinct_all<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    colnames<span class="token punctuation">(</span>df.<span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span><span class="token string">"name"</span><span class="token punctuation">,</span> <span class="token string">"size"</span><span class="token punctuation">)</span>
+    df.size <span class="token operator">&lt;-</span> rbind<span class="token punctuation">(</span>df.size<span class="token punctuation">,</span> df.<span class="token number">1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
 
-  df.ft &lt;- df.ft %&gt;%
-    dplyr::filter(from %in% df.size$name) %&gt;%
-    dplyr::filter(to %in% df.size$name)
 
-  mygraph &lt;- graph_from_data_frame(df.ft, vertices = df.size)
+  df.size <span class="token operator">&lt;-</span> df.size <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>name <span class="token operator">=</span> stringr<span class="token operator">::</span>str_sub<span class="token punctuation">(</span>name<span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">,</span> nchar<span class="token punctuation">(</span>name<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>name <span class="token operator">!=</span> <span class="token string">""</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>name<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>n <span class="token operator">=</span> n<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>n <span class="token operator">&lt;=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>group <span class="token operator">=</span> ifelse<span class="token punctuation">(</span>i <span class="token operator">==</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token string">"接种后"</span><span class="token punctuation">,</span>
+      ifelse<span class="token punctuation">(</span>i <span class="token operator">==</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token string">"CK"</span><span class="token punctuation">,</span> <span class="token string">"Air"</span><span class="token punctuation">)</span>
+    <span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  group &lt;- ifelse(i == 1, "接种后",
-    ifelse(i == 2, "CK", "Air")
-  )
+  df.abun <span class="token operator">&lt;-</span> rbind<span class="token punctuation">(</span>df.abun<span class="token punctuation">,</span> df.size<span class="token punctuation">)</span>
 
-  set.seed(123)
-  ggraph(mygraph, layout = "circlepack", weight = size) +
-    geom_node_circle(aes(fill = depth)) +
-    geom_node_text(aes(label = name, filter = leaf, fill = depth, size = size)) +
-    theme_void() +
-    coord_fixed() +
-    theme(legend.position = "FALSE") +
-    scale_fill_viridis() -&gt; p1
+  df.ft <span class="token operator">&lt;-</span> df.ft <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>from <span class="token percent-operator operator">%in%</span> df.size<span class="token operator">$</span>name<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+    dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>to <span class="token percent-operator operator">%in%</span> df.size<span class="token operator">$</span>name<span class="token punctuation">)</span>
 
-  export::graph2ppt(p1,
-    file = paste0(group, "(有标签).pptx"),
-    width = 10, height = 10
-  )
+  mygraph <span class="token operator">&lt;-</span> graph_from_data_frame<span class="token punctuation">(</span>df.ft<span class="token punctuation">,</span> vertices <span class="token operator">=</span> df.size<span class="token punctuation">)</span>
 
-  set.seed(123)
-  ggraph(mygraph, layout = "circlepack", weight = size) +
-    geom_node_circle(aes(fill = depth)) +
-    theme_void() +
-    coord_fixed() +
-    theme(legend.position = "FALSE") +
-    scale_fill_viridis() -&gt; p2
-  export::graph2ppt(p2,
-    file = paste0(group, "(无标签).pptx"),
-    width = 10, height = 10
-  )
-}
+  group <span class="token operator">&lt;-</span> ifelse<span class="token punctuation">(</span>i <span class="token operator">==</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token string">"接种后"</span><span class="token punctuation">,</span>
+    ifelse<span class="token punctuation">(</span>i <span class="token operator">==</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token string">"CK"</span><span class="token punctuation">,</span> <span class="token string">"Air"</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
 
-df.size %&gt;%
-  dplyr::select(1, 2, 4) %&gt;%
-  as.data.frame() %&gt;%
-  xlsx::write.xlsx(
-    file = "丰度数据.xlsx",
-    row.names = FALSE
-  )<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+  set.seed<span class="token punctuation">(</span><span class="token number">123</span><span class="token punctuation">)</span>
+  ggraph<span class="token punctuation">(</span>mygraph<span class="token punctuation">,</span> layout <span class="token operator">=</span> <span class="token string">"circlepack"</span><span class="token punctuation">,</span> weight <span class="token operator">=</span> size<span class="token punctuation">)</span> <span class="token operator">+</span>
+    geom_node_circle<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>fill <span class="token operator">=</span> depth<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    geom_node_text<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>label <span class="token operator">=</span> name<span class="token punctuation">,</span> filter <span class="token operator">=</span> leaf<span class="token punctuation">,</span> fill <span class="token operator">=</span> depth<span class="token punctuation">,</span> size <span class="token operator">=</span> size<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    theme_void<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    coord_fixed<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">"FALSE"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    scale_fill_viridis<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> p1
+
+  export<span class="token operator">::</span>graph2ppt<span class="token punctuation">(</span>p1<span class="token punctuation">,</span>
+    file <span class="token operator">=</span> paste0<span class="token punctuation">(</span>group<span class="token punctuation">,</span> <span class="token string">"(有标签).pptx"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    width <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">10</span>
+  <span class="token punctuation">)</span>
+
+  set.seed<span class="token punctuation">(</span><span class="token number">123</span><span class="token punctuation">)</span>
+  ggraph<span class="token punctuation">(</span>mygraph<span class="token punctuation">,</span> layout <span class="token operator">=</span> <span class="token string">"circlepack"</span><span class="token punctuation">,</span> weight <span class="token operator">=</span> size<span class="token punctuation">)</span> <span class="token operator">+</span>
+    geom_node_circle<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>fill <span class="token operator">=</span> depth<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    theme_void<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    coord_fixed<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">"FALSE"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    scale_fill_viridis<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> p2
+  export<span class="token operator">::</span>graph2ppt<span class="token punctuation">(</span>p2<span class="token punctuation">,</span>
+    file <span class="token operator">=</span> paste0<span class="token punctuation">(</span>group<span class="token punctuation">,</span> <span class="token string">"(无标签).pptx"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    width <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">10</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+df.size <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  xlsx<span class="token operator">::</span>write.xlsx<span class="token punctuation">(</span>
+    file <span class="token operator">=</span> <span class="token string">"丰度数据.xlsx"</span><span class="token punctuation">,</span>
+    row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span>
+  <span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="实现逻辑与使用注意事项"><a class="header-anchor" href="#实现逻辑与使用注意事项">¶</a>实现逻辑与使用注意事项</h2>
+<h3 id="层级关系与节点权重构建"><a class="header-anchor" href="#层级关系与节点权重构建">¶</a>层级关系与节点权重构建</h3>
+<ol>
+<li><strong>构建边表（<code>df.ft</code>）</strong>：依次拼接相邻两个分类级别（<code>K→P</code>、<code>P→C</code>、<code>C→O</code>、<code>O→F</code>、<code>F→G</code>）形成父子节点关系，去除 3 字符前缀及空值。</li>
+<li><strong>汇总节点丰度（<code>df.size</code>）</strong>：按每一级分类单元对 <code>average_abundance</code> 求和并去重，同时过滤名称出现次数大于 1 的重复条目（<code>filter(n &lt;= 1)</code>），再将 <code>df.ft</code> 的起点与终点同步过滤至 <code>df.size$name</code> 集合内，避免 <code>graph_from_data_frame()</code> 因节点名称冲突或缺失而报错。</li>
+</ol>
+<h3 id="布局绘制与结果导出"><a class="header-anchor" href="#布局绘制与结果导出">¶</a>布局绘制与结果导出</h3>
+<ul>
+<li>绘图前两次调用均固定随机种子 <code>set.seed(123)</code>，确保有标签图（<code>p1</code>）与无标签图（<code>p2</code>）的圆排列位置完全一致，便于后续在 PowerPoint 中叠加排版。</li>
+<li>颜色映射采用 <code>scale_fill_viridis()</code> 按节点深度（<code>depth</code>）着色，并通过 <code>coord_fixed()</code> 保证圆形比例不失真；标签版本仅对末梢叶节点（<code>filter = leaf</code>）渲染文字。</li>
+<li>循环末尾使用 <code>df.size</code> 导出 <code>丰度数据.xlsx</code>（仅包含最后一轮即第 3 个工作表的数据）；若需导出全部 3 个分组的汇总结果，可将末尾导出对象的 <code>df.size</code> 替换为循环中累积的 <code>df.abun</code>。</li>
+</ul>
+<h2 id="效果示例与资源下载"><a class="header-anchor" href="#效果示例与资源下载">¶</a>效果示例与资源下载</h2>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202112201947466.png" alt="" loading="lazy" decoding="async"></p>
 <p><a href="test.xlsx">点击下载示例数据</a></p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -343,20 +375,25 @@ df.size %&gt;%
       
       <a class="hig-nav-card" href="/article/hexoall/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Hexo博客搭建中遇到的问题及解决方法</span>
+        <span class="hig-nav-card-title">Hexo 博客搭建、部署、RSS 配置与常见故障排除指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/naturecolor/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Nature系列文章图表配色</span>
+        <span class="hig-nav-card-title">Nature 系列文章图表配色</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E7%8E%AF%E5%A2%83%E4%BE%9D%E8%B5%96"><span class="toc-text">输入数据与环境依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E7%BB%98%E5%9B%BE%E8%84%9A%E6%9C%AC"><span class="toc-text">完整绘图脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E9%80%BB%E8%BE%91%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">实现逻辑与使用注意事项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B1%82%E7%BA%A7%E5%85%B3%E7%B3%BB%E4%B8%8E%E8%8A%82%E7%82%B9%E6%9D%83%E9%87%8D%E6%9E%84%E5%BB%BA"><span class="toc-text">层级关系与节点权重构建</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B1%80%E7%BB%98%E5%88%B6%E4%B8%8E%E7%BB%93%E6%9E%9C%E5%AF%BC%E5%87%BA"><span class="toc-text">布局绘制与结果导出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%88%E6%9E%9C%E7%A4%BA%E4%BE%8B%E4%B8%8E%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">效果示例与资源下载</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -413,7 +450,7 @@ df.size %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

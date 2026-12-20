@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>超算上使用Parabricks · 小蓝哥的知识荒原</title>
-  <meta name="description" content="功能概述 自动识别样品信息，批量运行Parabricks. Python脚本 可以命名为 05.run_parabricks.py 执行脚本 可以命名为 06.run_parabricks.sh 提交作业 会自动根据CPU数量选择GPU数量， -n 设置为16就使用一个GPU，设…">
+  <title>超算上批量使用 Parabricks · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍在超算集群上通过 Python 与 Shell 脚本自动识别样品信息并批量运行 Parabricks 的流程，并说明使用 csub 提交作业时 CPU 核数与 GPU 数量的对应分配规则。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">超算上使用Parabricks</h1>
+    <h1 class="hig-article-title">超算上批量使用 Parabricks</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        93 字
+        411 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,7 +198,13 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Parabricks/">#Parabricks</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E9%AB%98%E6%80%A7%E8%83%BD%E8%AE%A1%E7%AE%97/">#高性能计算</a>
+      
+      <a class="hig-tag-mini" href="/tags/GPU-%E5%8A%A0%E9%80%9F/">#GPU 加速</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%88%86%E6%9E%90/">#基因组分析</a>
       
     </div>
     
@@ -210,16 +216,15 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8A%9F%E8%83%BD%E6%A6%82%E8%BF%B0"><span class="toc-text">功能概述</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Python%E8%84%9A%E6%9C%AC"><span class="toc-text">Python脚本</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E8%84%9A%E6%9C%AC"><span class="toc-text">执行脚本</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">提交作业</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E8%B0%83%E5%BA%A6%E8%84%9A%E6%9C%AC%EF%BC%88Python%EF%BC%89"><span class="toc-text">批量调度脚本（Python）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E6%89%A7%E8%A1%8C%E8%84%9A%E6%9C%AC%EF%BC%88Shell%EF%BC%89"><span class="toc-text">作业执行脚本（Shell）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A%E4%B8%8E%E8%B5%84%E6%BA%90%E5%8C%B9%E9%85%8D"><span class="toc-text">提交作业与资源匹配</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="功能概述">功能概述</h1>
-<p>自动识别样品信息，批量运行Parabricks.</p>
-<h1 id="Python脚本">Python脚本</h1>
-<p>可以命名为<code>05.run_parabricks.py</code></p>
+      <p>在配置有 GPU 的超算集群上运行 Parabricks 处理测序数据时，手工逐样编写提交命令既耗时又容易出错。本流程通过 Python 脚本自动识别输入目录中的样品信息，再由 Shell 包装脚本统一触发批量分析，并配合集群调度系统完成资源分配与作业提交。</p>
+<h2 id="批量调度脚本（Python）"><a class="header-anchor" href="#批量调度脚本（Python）">¶</a>批量调度脚本（Python）</h2>
+<p>该脚本用于自动扫描并解析样品信息，按样品批量组织并运行 Parabricks 任务，可命名为 <code>05.run_parabricks.py</code>。执行前需确认脚本内的输入数据目录、参考基因组及输出路径与当前项目一致。</p>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment">#!/usr/bin/env python3</span>
 <span class="token comment"># -*- coding: utf-8 -*-</span>
 
@@ -593,8 +598,8 @@ Parabricks GPU加速全基因组重测序批量分析脚本 (Python版本) - 正
 
 <span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">"__main__"</span><span class="token punctuation">:</span>
     main<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="执行脚本">执行脚本</h1>
-<p>可以命名为<code>06.run_parabricks.sh</code></p>
+<h2 id="作业执行脚本（Shell）"><a class="header-anchor" href="#作业执行脚本（Shell）">¶</a>作业执行脚本（Shell）</h2>
+<p>配套的 Shell 执行脚本用于加载运行环境并调用上述 Python 批量脚本，可命名为 <code>06.run_parabricks.sh</code>，一般放置于代码目录（如 <code>00.code/</code>）中，作为作业调度系统的直接入口。</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
 
 <span class="token builtin class-name">echo</span> <span class="token string">"========================================================"</span>
@@ -635,9 +640,15 @@ python3 <span class="token punctuation">\</span>
     --max-parallel <span class="token number">1</span> <span class="token punctuation">\</span>
     --fastq-pattern <span class="token string">"*_1.fq.gz"</span>
 <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="提交作业">提交作业</h1>
+<h2 id="提交作业与资源匹配"><a class="header-anchor" href="#提交作业与资源匹配">¶</a>提交作业与资源匹配</h2>
+<p>通过 <code>csub</code> 将执行脚本提交至集群计算节点（实际使用时请将 <code>-q</code> 后的 <code>xxx</code> 替换为可用的 GPU 队列名）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">csub <span class="token parameter variable">-n</span> <span class="token number">32</span> <span class="token parameter variable">-m</span> <span class="token number">200</span> <span class="token parameter variable">-J</span> <span class="token string">"parabricks"</span> <span class="token parameter variable">-q</span> xxx 00.code/06.run_parabricks.sh<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p><strong>会自动根据CPU数量选择GPU数量，<code>-n</code>设置为16就使用一个GPU，设置为32就使用两个CPU</strong>. 因为这个主机的配置是64核+4个GPU.</p>
+<p>该超算节点的硬件配置为 64 个 CPU 核心与 4 张 GPU，调度系统会依据 <code>-n</code> 指定的 CPU 核数按比例自动分配 GPU 资源：</p>
+<ul>
+<li><code>-n 16</code>：自动分配 1 张 GPU；</li>
+<li><code>-n 32</code>：自动分配 2 张 GPU（上述示例同时通过 <code>-m 200</code> 指定作业内存上限）。</li>
+</ul>
+<p>提交前可根据目标计算节点的核卡比以及任务所需的内存规模调整 <code>-n</code> 与 <code>-m</code> 参数，以确保 GPU 资源得到充分利用。</p>
 
     </div>
 
@@ -663,14 +674,14 @@ python3 <span class="token punctuation">\</span>
       
       <a class="hig-nav-card" href="/article/annovar/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Annovar自动化脚本</span>
+        <span class="hig-nav-card-title">ANNOVAR 自动化注释流程脚本</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/cnvs/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">关于拷贝数变异CNVs</span>
+        <span class="hig-nav-card-title">关于拷贝数变异（CNV）：从传统检测到泛基因组分析</span>
       </a>
       
     </nav>
@@ -680,7 +691,7 @@ python3 <span class="token punctuation">\</span>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8A%9F%E8%83%BD%E6%A6%82%E8%BF%B0"><span class="toc-text">功能概述</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Python%E8%84%9A%E6%9C%AC"><span class="toc-text">Python脚本</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E8%84%9A%E6%9C%AC"><span class="toc-text">执行脚本</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A"><span class="toc-text">提交作业</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E8%B0%83%E5%BA%A6%E8%84%9A%E6%9C%AC%EF%BC%88Python%EF%BC%89"><span class="toc-text">批量调度脚本（Python）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%9C%E4%B8%9A%E6%89%A7%E8%A1%8C%E8%84%9A%E6%9C%AC%EF%BC%88Shell%EF%BC%89"><span class="toc-text">作业执行脚本（Shell）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4%E4%BD%9C%E4%B8%9A%E4%B8%8E%E8%B5%84%E6%BA%90%E5%8C%B9%E9%85%8D"><span class="toc-text">提交作业与资源匹配</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -738,7 +749,7 @@ python3 <span class="token punctuation">\</span>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

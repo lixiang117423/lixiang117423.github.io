@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>一些Hi-C的脚本 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="Puzzle-Hi-C ALLHiC">
+  <title>Hi-C 基因组挂载常用脚本整理（Puzzle-Hi-C 与 ALLHiC） · 小蓝哥的知识荒原</title>
+  <meta name="description" content="整理基因组染色体水平挂载中常用的 Puzzle-Hi-C 与 ALLHiC 流程脚本，说明两类 Hi-C 辅助组装工具的适用场景、基础输入准备及实际运行命令，便于快速复用于从头组装流程。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">一些Hi-C的脚本</h1>
+    <h1 class="hig-article-title">Hi-C 基因组挂载常用脚本整理（Puzzle-Hi-C 与 ALLHiC）</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,20 +183,28 @@
       </span>
       
       
+      <span class="hig-meta-item">更新于 2026-12-20</span>
+      
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        4 字
+        549 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84%E7%BB%84%E8%A3%85/">#基因组组装</a>
+      
+      <a class="hig-tag-mini" href="/tags/Hi-C/">#Hi-C</a>
+      
+      <a class="hig-tag-mini" href="/tags/Puzzle-Hi-C/">#Puzzle-Hi-C</a>
+      
+      <a class="hig-tag-mini" href="/tags/ALLHiC/">#ALLHiC</a>
       
     </div>
     
@@ -208,13 +216,16 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Puzzle-Hi-C"><span class="toc-text">Puzzle-Hi-C</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#ALLHiC"><span class="toc-text">ALLHiC</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Puzzle-Hi-C"><span class="toc-text">Puzzle-Hi-C</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ALLHiC"><span class="toc-text">ALLHiC</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="Puzzle-Hi-C">Puzzle-Hi-C</h1>
+      <p>在基因组从头组装（<em>de novo</em> assembly）中，利用染色质构象捕获（Hi-C）数据提供的长程交互信号，可将初步组装得到的重叠群（contig）进一步聚类、排序并定向，最终挂载至染色体水平。本文整理了 Puzzle-Hi-C 与 ALLHiC 两类常用 Hi-C 辅助挂载流程的参考脚本，并简要说明各自的适用场景与基础输入要求。</p>
+<h2 id="Puzzle-Hi-C"><a class="header-anchor" href="#Puzzle-Hi-C">¶</a>Puzzle-Hi-C</h2>
+<p>Puzzle-Hi-C 适用于基因组染色体水平辅助挂载分析，通常通过将双端 Hi-C 测序读段比对至初步组装的 contig 序列，过滤无效交互对与重复序列信号后，依据染色质交互频率矩阵完成 contig 的分群、排序与定向，并输出用于接触图谱检查与人工调整的中间文件。</p>
+<p>运行该流程前需准备两类基础输入：一是已完成初步拼接与冗余清理的 contig FASTA 序列文件，二是经过质控过滤的双端 Hi-C 测序 FASTQ 数据。在实际任务中，应根据目标物种的染色体数目、建库所用限制性内切酶类型及运行环境调整脚本中的输入路径、线程数与资源配置。以下为 Puzzle-Hi-C 参考运行脚本：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
 <span class="token builtin class-name">set</span> <span class="token parameter variable">-e</span>  <span class="token comment"># 遇到错误立即停止</span>
 <span class="token builtin class-name">set</span> <span class="token parameter variable">-u</span>  <span class="token comment"># 使用未定义变量时报错</span>
@@ -635,7 +646,9 @@ log_info <span class="token string">"结果摘要已保存到: <span class="toke
 <span class="token builtin class-name">echo</span> <span class="token string">""</span>
 <span class="token builtin class-name">echo</span> <span class="token string">"✨ 所有任务完成！请查看上述路径中的结果文件。"</span>
 <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="ALLHiC">ALLHiC</h1>
+<h2 id="ALLHiC"><a class="header-anchor" href="#ALLHiC">¶</a>ALLHiC</h2>
+<p>ALLHiC 面向高杂合基因组及同源多倍体等复杂体系设计，能够在挂载前通过等位基因剪枝（pruning）去除同源染色体之间的跨套交互干扰，从而实现等位分型或单倍型解析（haplotype-resolved）的染色体水平组装。</p>
+<p>除初步组装的 contig 序列与质控后的双端 Hi-C 测序数据外，ALLHiC 通常还需要指定限制性内切酶识别位点、目标染色体/单倍型数目，并在需要分型剪枝时提供近缘参考基因组的基因注释或序列比对信息以构建等位基因对应表。使用前需结合实际目录结构与集群环境核对脚本中的文件命名与参数设置。以下为 ALLHiC 参考运行脚本：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
 
 <span class="token comment"># ==============================================================================</span>
@@ -1347,14 +1360,14 @@ main <span class="token string">"<span class="token variable">$@</span>"</span><
       
       <a class="hig-nav-card" href="/article/linux_tassel/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">linux运行tassel做GWAS的脚本</span>
+        <span class="hig-nav-card-title">Linux 环境下使用 TASSEL 运行 GWAS 的命令行脚本</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/undefined/">
+      <a class="hig-nav-card is-next" href="/article/natureNLR/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title"></span>
+        <span class="hig-nav-card-title">Nature 论文中的 NLR 抗病基因分析流程解析</span>
       </a>
       
     </nav>
@@ -1364,7 +1377,7 @@ main <span class="token string">"<span class="token variable">$@</span>"</span><
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Puzzle-Hi-C"><span class="toc-text">Puzzle-Hi-C</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#ALLHiC"><span class="toc-text">ALLHiC</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Puzzle-Hi-C"><span class="toc-text">Puzzle-Hi-C</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ALLHiC"><span class="toc-text">ALLHiC</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -1422,7 +1435,7 @@ main <span class="token string">"<span class="token variable">$@</span>"</span><
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

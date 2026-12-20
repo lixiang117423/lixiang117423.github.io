@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>blogdown部署到云服务器 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="部署到服务器 服务器端 服务器端主要是构建目录接受和存放博客内容。 本地端 本地端就是本地的博客目录。 端口转发 请参考 博客 。 修改网站图片 只需要将下面路径的文件替换成想要的图片即可。 修改页面宽度 找到这个文件： 添加下面一行内容(85%是比例)：">
+  <title>blogdown 博客部署到云服务器 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍如何通过 Git 裸仓库与 post-receive 钩子将本地生成的 blogdown 静态网站自动部署到云服务器，并说明端口转发参考及 Wowchemy 主题图标替换与页面宽度调整方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">blogdown部署到云服务器</h1>
+    <h1 class="hig-article-title">blogdown 博客部署到云服务器</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        105 字
+        643 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Git/">#Git</a>
+      
+      <a class="hig-tag-mini" href="/tags/blogdown/">#blogdown</a>
+      
+      <a class="hig-tag-mini" href="/tags/Hugo/">#Hugo</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%99%A8/">#云服务器</a>
       
     </div>
     
@@ -210,41 +216,45 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">部署到服务器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF"><span class="toc-text">服务器端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E7%AB%AF"><span class="toc-text">本地端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">端口转发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E7%BD%91%E7%AB%99%E5%9B%BE%E7%89%87"><span class="toc-text">修改网站图片</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E9%A1%B5%E9%9D%A2%E5%AE%BD%E5%BA%A6"><span class="toc-text">修改页面宽度</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E5%88%B0%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">部署到云服务器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">服务器端配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E7%AB%AF%E6%8E%A8%E9%80%81"><span class="toc-text">本地端推送</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">端口转发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9-Wowchemy-%E4%B8%BB%E9%A2%98%E6%A0%B7%E5%BC%8F"><span class="toc-text">修改 Wowchemy 主题样式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E7%BD%91%E7%AB%99%E5%9B%BE%E6%A0%87"><span class="toc-text">修改网站图标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E9%A1%B5%E9%9D%A2%E5%AE%BD%E5%BA%A6"><span class="toc-text">修改页面宽度</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="部署到服务器"><a class="header-anchor" href="#部署到服务器">¶</a>部署到服务器</h2>
-<h3 id="服务器端"><a class="header-anchor" href="#服务器端">¶</a>服务器端</h3>
-<p>服务器端主要是构建目录接受和存放博客内容。</p>
-<pre class="line-numbers language-{bash" data-language="{bash"><div class="caption"><span>eval</span></div><code class="language-{bash">mkdir myblog
-cd myblog
-git init --bare myblog.git
-vi myblog.git/hooks/post-receive
-## 输入下面一行内容，目录换成自己的
-git --work-tree=/home/hexo/blog --git-dir=/home/hexo/hexo.git checkout -f
-chmod +x myblog.git/hooks/post-receive<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
-<h3 id="本地端"><a class="header-anchor" href="#本地端">¶</a>本地端</h3>
-<p>本地端就是本地的博客目录。</p>
-<pre class="line-numbers language-{bash" data-language="{bash"><div class="caption"><span>eval</span></div><code class="language-{bash">gti init
-git remote add txyfwq root@106.xx.xx.xx:/root/myblog/myblog.git
-git add .
-git commit -m "20220627 upload"
-git push --set-upstream txyfwq master<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+      <p>使用 R 语言 <code>blogdown</code>（底层基于 Hugo 静态网站生成器）构建博客后，可以通过在云服务器上配置 Git 裸仓库（bare repository）与 <code>post-receive</code> 钩子脚本，在本地推送构建产物时自动将最新文件检出至网站根目录。本文记录服务器端与本地端的配置步骤、端口转发参考，以及 Wowchemy 主题图标和正文容器宽度的自定义方式。</p>
+<h2 id="部署到云服务器"><a class="header-anchor" href="#部署到云服务器">¶</a>部署到云服务器</h2>
+<p>该部署方案的核心逻辑是：在云服务器上建立一个仅用于接收 Git 推送的裸仓库，并在 <code>hooks/post-receive</code> 中定义检出命令；每当本地执行 <code>git push</code> 时，服务端会自动把最新提交的静态文件覆盖检出到 Web 服务器读取的工作目录（<code>--work-tree</code>）中。</p>
+<h3 id="服务器端配置"><a class="header-anchor" href="#服务器端配置">¶</a>服务器端配置</h3>
+<p>登录云服务器后，创建目录并初始化一个裸仓库 <code>myblog.git</code>，随后编辑其 <code>post-receive</code> 钩子并赋予可执行权限。实际配置时，需将 <code>--work-tree</code>（Nginx 或 Apache 等 Web 服务指向的站点根目录）与 <code>--git-dir</code>（上一步创建的裸仓库绝对路径，如 <code>/root/myblog/myblog.git</code>）替换为服务器上的真实路径。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> myblog
+<span class="token builtin class-name">cd</span> myblog
+<span class="token function">git</span> init <span class="token parameter variable">--bare</span> myblog.git
+<span class="token function">vi</span> myblog.git/hooks/post-receive
+<span class="token comment">## 输入下面一行内容，目录换成自己的</span>
+<span class="token function">git</span> --work-tree<span class="token operator">=</span>/home/hexo/blog --git-dir<span class="token operator">=</span>/home/hexo/hexo.git checkout <span class="token parameter variable">-f</span>
+<span class="token function">chmod</span> +x myblog.git/hooks/post-receive<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="本地端推送"><a class="header-anchor" href="#本地端推送">¶</a>本地端推送</h3>
+<p>在本地 <code>blogdown</code> 生成的静态站点发布目录（通常为构建输出的 <code>public/</code> 目录）下初始化 Git 仓库，添加云服务器上的裸仓库为远程节点，然后提交并推送至 <code>master</code> 分支。命令中的 <code>106.xx.xx.xx</code> 与远端仓库路径需替换为实际服务器 IP 及路径。</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">git</span> init
+<span class="token function">git</span> remote <span class="token function">add</span> txyfwq root@106.xx.xx.xx:/root/myblog/myblog.git
+<span class="token function">git</span> <span class="token function">add</span> <span class="token builtin class-name">.</span>
+<span class="token function">git</span> commit <span class="token parameter variable">-m</span> <span class="token string">"20220627 upload"</span>
+<span class="token function">git</span> push --set-upstream txyfwq master<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h3 id="端口转发"><a class="header-anchor" href="#端口转发">¶</a>端口转发</h3>
-<p>请参考<a target="_blank" rel="noopener" href="https://blog.web4xiang.top/posts/ssldkzf/">博客</a>。</p>
-<h2 id="修改网站图片"><a class="header-anchor" href="#修改网站图片">¶</a>修改网站图片</h2>
-<p>只需要将下面路径的文件替换成想要的图片即可。</p>
-<pre class="line-numbers language-{bash" data-language="{bash"><div class="caption"><span>eval</span></div><code class="language-{bash">themes\github.com\wowchemy\wowchemy-hugo-modules\wowchemy\v5\assets\media\icon.png<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-<h2 id="修改页面宽度"><a class="header-anchor" href="#修改页面宽度">¶</a>修改页面宽度</h2>
-<p>找到这个文件：</p>
-<pre class="line-numbers language-{css}" data-language="{css}"><code class="language-{css}">themes\github.com\wowchemy\wowchemy-hugo-modules\wowchemy\v5\assets\scss\custom.scss<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
-<p>添加下面一行内容(85%是比例)：</p>
-<pre class="line-numbers language-{css}" data-language="{css}"><code class="language-{css}">.article-container{
-    max-width: 85%
-}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>若需通过反向代理或 HTTPS（SSL）端口转发将域名请求映射至该静态站点，具体配置可参考<a target="_blank" rel="noopener" href="https://blog.web4xiang.top/posts/ssldkzf/">端口转发配置笔记</a>。</p>
+<h2 id="修改-Wowchemy-主题样式"><a class="header-anchor" href="#修改-Wowchemy-主题样式">¶</a>修改 Wowchemy 主题样式</h2>
+<p>当 <code>blogdown</code> 使用 Wowchemy（原 Hugo Academic）主题时，可通过直接替换主题资源或追加自定义 SCSS 样式来调整站点外观（以下路径以主题默认目录结构为例，非 Windows 系统请将反斜杠 <code>\</code> 对应为正斜杠 <code>/</code>）。</p>
+<h3 id="修改网站图标"><a class="header-anchor" href="#修改网站图标">¶</a>修改网站图标</h3>
+<p>将主题媒体资源目录下的 <code>icon.png</code> 替换为自定义图标文件即可更新网站图标：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">themes\github.com\wowchemy\wowchemy-hugo-modules\wowchemy\v5\assets\media\icon.png<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="修改页面宽度"><a class="header-anchor" href="#修改页面宽度">¶</a>修改页面宽度</h3>
+<p>定位到主题样式目录中的 <code>custom.scss</code> 文件：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">themes\github.com\wowchemy\wowchemy-hugo-modules\wowchemy\v5\assets\scss\custom.scss<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>在文件末尾添加如下 CSS 规则以放宽文章容器的最大宽度限制（其中 <code>85%</code> 表示相对于父级容器的最大宽度比例，可根据阅读体验按需调整）：</p>
+<div class="hig-codeblock" data-lang="CSS"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">CSS</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-css" data-language="css"><code class="language-css"><span class="token selector">.article-container</span><span class="token punctuation">{</span>
+    <span class="token property">max-width</span><span class="token punctuation">:</span> 85%
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -270,14 +280,14 @@ git push --set-upstream txyfwq master<span aria-hidden="true" class="line-number
       
       <a class="hig-nav-card" href="/article/monocotdicotncbi/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">NCBI爬取单子叶双子叶信息</span>
+        <span class="hig-nav-card-title">使用 Python 从 NCBI Taxonomy 批量获取单子叶与双子叶分类信息</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/bedtoolserror/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">bedtools报错序列长度不一样的解决方法</span>
+        <span class="hig-nav-card-title">bedtools 报错序列行长度不一致的解决方法</span>
       </a>
       
     </nav>
@@ -287,7 +297,7 @@ git push --set-upstream txyfwq master<span aria-hidden="true" class="line-number
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">部署到服务器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF"><span class="toc-text">服务器端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E7%AB%AF"><span class="toc-text">本地端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">端口转发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E7%BD%91%E7%AB%99%E5%9B%BE%E7%89%87"><span class="toc-text">修改网站图片</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E9%A1%B5%E9%9D%A2%E5%AE%BD%E5%BA%A6"><span class="toc-text">修改页面宽度</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E5%88%B0%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">部署到云服务器</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">服务器端配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E7%AB%AF%E6%8E%A8%E9%80%81"><span class="toc-text">本地端推送</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91"><span class="toc-text">端口转发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9-Wowchemy-%E4%B8%BB%E9%A2%98%E6%A0%B7%E5%BC%8F"><span class="toc-text">修改 Wowchemy 主题样式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E7%BD%91%E7%AB%99%E5%9B%BE%E6%A0%87"><span class="toc-text">修改网站图标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E9%A1%B5%E9%9D%A2%E5%AE%BD%E5%BA%A6"><span class="toc-text">修改页面宽度</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -345,7 +355,7 @@ git push --set-upstream txyfwq master<span aria-hidden="true" class="line-number
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

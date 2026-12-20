@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>NCBI数据库BioProject中的Description · 小蓝哥的知识荒原</title>
-  <meta name="description" content="">
+  <title>批量抓取 NCBI BioProject 中的 Description 信息 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍如何基于 Python 的 requests 与 BeautifulSoup 库，读取本地 NCBI BioProject 编号列表并批量请求对应网页，解析提取项目描述区块后导出为制表符分隔的文本文件。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Python/">Python</a>
       
     </nav>
 
-    <h1 class="hig-article-title">NCBI数据库BioProject中的Description</h1>
+    <h1 class="hig-article-title">批量抓取 NCBI BioProject 中的 Description 信息</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        0 字
+        501 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,13 +200,36 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/NCBI/">#NCBI</a>
+      
+      <a class="hig-tag-mini" href="/tags/BioProject/">#BioProject</a>
+      
+      <a class="hig-tag-mini" href="/tags/BeautifulSoup/">#BeautifulSoup</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">准备输入数据与运行环境</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%8A%93%E5%8F%96%E4%B8%8E%E8%A7%A3%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">批量抓取与解析脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用注意事项</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> requests
+      <p>在进行公共测序数据调研或元分析时，往往需要批量核对大量项目的背景说明。本文提供一个基于 Python 的轻量级脚本，通过读取本地的 BioProject 编号清单，直接解析 NCBI BioProject 网页中的完整描述区块（<code>DescrAll</code>），并将编号与描述文本整理为制表符分隔的文件。</p>
+<h2 id="准备输入数据与运行环境"><a class="header-anchor" href="#准备输入数据与运行环境">¶</a>准备输入数据与运行环境</h2>
+<p>运行脚本前，需确保本地 Python 环境中已安装网页请求库 <code>requests</code> 与 HTML 解析库 <code>beautifulsoup4</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">pip <span class="token function">install</span> requests beautifulsoup4<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>输入文件（如示例中的 <code>NCBI.BioProject.Rice.txt</code>）为纯文本格式，每行存放一个 BioProject 登录号（如 <code>PRJNAxxxxxx</code> 或 <code>PRJDBxxxxxx</code>）。脚本默认按行拼接 <code>https://www.ncbi.nlm.nih.gov/bioproject/</code> 前缀构造目标页面地址，使用前需将代码中的输入输出文件路径替换为实际路径。</p>
+<h2 id="批量抓取与解析脚本"><a class="header-anchor" href="#批量抓取与解析脚本">¶</a>批量抓取与解析脚本</h2>
+<p>下面为完整的 Python 实现代码。脚本逐行读取编号并发送 <code>GET</code> 请求，在响应状态码为 <code>200</code> 时定位页面中 <code>id="DescrAll"</code> 的 <code>&lt;div&gt;</code> 容器，将提取到的文本去除首尾空白并将内部换行符替换为空格，最后以 <code>&lt;BioProject编号&gt;\t&lt;Description&gt;</code> 的格式写入目标文件；若页面缺失该区块，则记录为 <code>"None"</code>。</p>
+<div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> requests
 <span class="token keyword">from</span> bs4 <span class="token keyword">import</span> BeautifulSoup
 
 file_path <span class="token operator">=</span> <span class="token string">"D:/OneDrive/NAS/科研相关/PhData/data/生信挖掘/水稻多效基因/data/NCBI.BioProject.Rice.txt"</span>
@@ -250,6 +273,12 @@ file_out <span class="token operator">=</span> <span class="token builtin">open<
             <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"================================================"</span><span class="token punctuation">)</span>
         <span class="token keyword">else</span><span class="token punctuation">:</span>
             <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"BioProject</span><span class="token interpolation"><span class="token punctuation">{</span>line<span class="token punctuation">}</span></span><span class="token string">: Failed to retrieve the webpage. Status code: </span><span class="token interpolation"><span class="token punctuation">{</span>response<span class="token punctuation">.</span>status_code<span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="使用注意事项"><a class="header-anchor" href="#使用注意事项">¶</a>使用注意事项</h2>
+<ul>
+<li><strong>控制请求频率</strong>：批量查询较多编号时，建议在循环中加入 <code>time.sleep()</code> 适当间隔请求，避免因高频访问触发 NCBI 服务器的限流拦截。</li>
+<li><strong>文件句柄管理</strong>：上述脚本以直接 <code>open()</code> 的方式打开输出文件，在后续扩展或整合进流程时，建议改用 <code>with open(...)</code> 上下文管理器或显式调用 <code>file_out.close()</code>，确保缓冲区内容完整落盘。</li>
+<li><strong>编码与异常排查</strong>：若个别页面返回非 <code>200</code> 状态码，脚本会在终端打印对应编号与状态码，便于后续对失败条目单独重试或人工核查。</li>
+</ul>
 
     </div>
 
@@ -275,20 +304,25 @@ file_out <span class="token operator">=</span> <span class="token builtin">open<
       
       <a class="hig-nav-card" href="/article/positronshortcuts/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Positron设置快捷键</span>
+        <span class="hig-nav-card-title">Positron 自定义快捷键：配置 keybindings.json 快速输入 R 常用符号</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/callDAMs/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">代谢物鉴定函数</span>
+        <span class="hig-nav-card-title">差异代谢物多方法联合筛选函数 callDAMs</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">准备输入数据与运行环境</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%B9%E9%87%8F%E6%8A%93%E5%8F%96%E4%B8%8E%E8%A7%A3%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">批量抓取与解析脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">使用注意事项</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -345,7 +379,7 @@ file_out <span class="token operator">=</span> <span class="token builtin">open<
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>本地构建UniProt数据库进行blast比对 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="数据库下载 下载地址： https://www.uniprot.org/help/downloads 镜像下载地址： https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/…">
+  <title>本地构建 UniProt 数据库进行 BLAST 比对 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录 UniProt 蛋白数据库官方与 Expasy FTP 镜像下载地址及海外服务器中转思路，并补充解压后使用 NCBI BLAST+ 构建本地蛋白索引库并执行批量序列比对的基本步骤。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">本地构建UniProt数据库进行blast比对</h1>
+    <h1 class="hig-article-title">本地构建 UniProt 数据库进行 BLAST 比对</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        57 字
+        473 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,7 +198,13 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/BLAST/">#BLAST</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9/">#序列比对</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E5%BA%93/">#本地数据库</a>
+      
+      <a class="hig-tag-mini" href="/tags/UniProt/">#UniProt</a>
       
     </div>
     
@@ -210,22 +216,32 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据库下载</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据库下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E5%BB%BA%E5%BA%93%E4%B8%8E%E6%AF%94%E5%AF%B9%E5%9F%BA%E6%9C%AC%E6%AD%A5%E9%AA%A4"><span class="toc-text">本地建库与比对基本步骤</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="数据库下载"><a class="header-anchor" href="#数据库下载">¶</a>数据库下载</h2>
-<p>下载地址：</p>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.uniprot.org/help/downloads">https://www.uniprot.org/help/downloads</a></p>
-</blockquote>
-<p>镜像下载地址：</p>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/">https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/</a></p>
-</blockquote>
-<p>下载速度可以说是非常慢了。买个阿里云的海外服务器中转一下。</p>
+      <p>在基因功能注释与同源序列检索流程中，将 UniProt 蛋白质数据库部署到本地，可以避免在线网页或 API 的并发与请求频率限制，适合大批量蛋白序列的高效比对。本文记录 UniProt 数据的官方与镜像获取地址、大文件下载中转方式，以及解压后使用 NCBI BLAST+ 建库与比对的基本用法。</p>
+<h2 id="数据库下载"><a class="header-anchor" href="#数据库下载">¶</a>数据库下载</h2>
+<p>可根据实际需求从官方下载页面或 Expasy 镜像站获取对应版本的 FASTA 序列压缩包：</p>
+<ul>
+<li>官方下载页面：<a target="_blank" rel="noopener" href="https://www.uniprot.org/help/downloads">https://www.uniprot.org/help/downloads</a></li>
+<li>Expasy FTP 镜像地址：<a target="_blank" rel="noopener" href="https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/">https://ftp.expasy.org/databases/uniprot/current_release/knowledgebase/complete/</a></li>
+</ul>
+<p>在 <code>knowledgebase/complete/</code> 目录中，常用蛋白序列文件包括人工审校的 <code>uniprot_sprot.fasta.gz</code>（Swiss-Prot）与自动注释的 <code>uniprot_trembl.fasta.gz</code>（TrEMBL）。前者体积相对较小、注释可靠，适合常规快速功能注释；后者体量庞大，需预留充足的磁盘空间与带宽。</p>
+<p>国内网络环境直接拉取上述站点时下载速度通常较慢。实际部署时，可以先借助海外云服务器（例如阿里云海外节点）作为中转将压缩包拉取至服务器，再回传到本地工作站或计算集群。</p>
+<h2 id="本地建库与比对基本步骤"><a class="header-anchor" href="#本地建库与比对基本步骤">¶</a>本地建库与比对基本步骤</h2>
+<p>将下载得到的 <code>.fasta.gz</code> 文件解压后，即可使用 NCBI BLAST+ 工具包中的 <code>makeblastdb</code> 构建蛋白数据库索引，并通过 <code>blastp</code>（蛋白对蛋白）或 <code>blastx</code>（核酸翻译后对蛋白）执行批量检索。常规建库与制表符输出比对示例如下：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 解压 FASTA 序列（以 Swiss-Prot 为例）</span>
+<span class="token function">gzip</span> <span class="token parameter variable">-d</span> uniprot_sprot.fasta.gz
+
+<span class="token comment"># 构建本地蛋白 BLAST 索引库</span>
+makeblastdb <span class="token parameter variable">-in</span> uniprot_sprot.fasta <span class="token parameter variable">-dbtype</span> prot <span class="token parameter variable">-out</span> uniprot_sprot
+
+<span class="token comment"># 执行蛋白序列批量比对（输出格式 6 为制表符分隔结果）</span>
+blastp <span class="token parameter variable">-query</span> query.faa <span class="token parameter variable">-db</span> uniprot_sprot <span class="token parameter variable">-out</span> blastp_result.tsv <span class="token parameter variable">-outfmt</span> <span class="token number">6</span> <span class="token parameter variable">-evalue</span> 1e-5 <span class="token parameter variable">-num_threads</span> <span class="token number">8</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>若使用 TrEMBL 或完整 UniProtKB 数据集建库，索引文件体积会显著增大，建议将数据库置于读写性能较好的存储路径，并根据机器核心数与内存条件调整 <code>-num_threads</code> 参数。</p>
 
     </div>
 
@@ -258,7 +274,7 @@
       
       <a class="hig-nav-card is-next" href="/article/rmap/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">R语言绘制地图</span>
+        <span class="hig-nav-card-title">R语言绘制地图：基于 sf 与 ggplot2 的矢量边界与采样点可视化</span>
       </a>
       
     </nav>
@@ -268,7 +284,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据库下载</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%BA%93%E4%B8%8B%E8%BD%BD"><span class="toc-text">数据库下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E5%BB%BA%E5%BA%93%E4%B8%8E%E6%AF%94%E5%AF%B9%E5%9F%BA%E6%9C%AC%E6%AD%A5%E9%AA%A4"><span class="toc-text">本地建库与比对基本步骤</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -326,7 +342,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>服务器安装JupyterLab · 小蓝哥的知识荒原</title>
-  <meta name="description" content="安装conda 修改文件~/.condarc 安装JupyterLab 生成配置文件 生成登录密码 在配置文件中找到哈希值。 有可能哈希值长下面这样，一样的可以用的。 设置配置文件 后台启动jupyterlab 设置开机自动启动Jupyterlab 安装Julia 安装Jupyt…">
+  <title>Ubuntu 服务器安装与配置 JupyterLab · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录在 Ubuntu 服务器基于 Miniconda 安装与配置 JupyterLab 的完整步骤，涵盖国内镜像源、密码哈希、systemd 自启、Nginx HTTPS 反向代理及 R 与 Julia 内核配置。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8/">软件使用</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">服务器安装JupyterLab</h1>
+    <h1 class="hig-article-title">Ubuntu 服务器安装与配置 JupyterLab</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,24 +183,26 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        102 字
+        748 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8/">#软件使用</a>
-      
       <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      
+      <a class="hig-tag-mini" href="/tags/Nginx/">#Nginx</a>
+      
+      <a class="hig-tag-mini" href="/tags/Conda/">#Conda</a>
       
       <a class="hig-tag-mini" href="/tags/JupyterLab/">#JupyterLab</a>
       
@@ -208,139 +210,132 @@
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E-Conda-%E5%AE%89%E8%A3%85"><span class="toc-text">环境准备与 Conda 安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%B9%B6%E5%AE%89%E8%A3%85-Miniconda"><span class="toc-text">下载并安装 Miniconda</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E9%95%9C%E5%83%8F%E6%BA%90"><span class="toc-text">配置镜像源</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE-JupyterLab"><span class="toc-text">安装与配置 JupyterLab</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E8%BD%AF%E4%BB%B6%E5%8C%85%E5%B9%B6%E7%94%9F%E6%88%90%E9%BB%98%E8%AE%A4%E9%85%8D%E7%BD%AE"><span class="toc-text">安装软件包并生成默认配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90%E7%99%BB%E5%BD%95%E5%AF%86%E7%A0%81%E4%B8%8E%E5%93%88%E5%B8%8C%E5%80%BC"><span class="toc-text">生成登录密码与哈希值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E4%B8%BB%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">修改主配置文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E4%B8%8E%E8%BF%9B%E7%A8%8B%E6%89%98%E7%AE%A1"><span class="toc-text">启动与进程托管</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%B4%E6%97%B6%E5%90%8E%E5%8F%B0%E5%90%AF%E5%8A%A8"><span class="toc-text">临时后台启动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-systemd-%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="toc-text">配置 systemd 开机自启</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Nginx-HTTPS-%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86"><span class="toc-text">Nginx HTTPS 反向代理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E5%86%85%E6%A0%B8%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">扩展内核与运行环境</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-R-%E5%86%85%E6%A0%B8"><span class="toc-text">配置 R 内核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Julia-%E5%86%85%E6%A0%B8"><span class="toc-text">配置 Julia 内核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%87%E7%BA%A7-Node-js"><span class="toc-text">升级 Node.js</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>安装conda</li>
-</ul>
+      <p>在远程 Ubuntu 服务器部署交互式计算环境时，JupyterLab 能够将代码编辑、终端操作与数据可视化整合到统一的网页界面中。本文整理了从 Miniconda 环境搭建、JupyterLab 安全配置、systemd 守护进程托管到 Nginx HTTPS 反向代理与多语言内核扩展的完整操作流程。</p>
+<h2 id="环境准备与-Conda-安装"><a class="header-anchor" href="#环境准备与-Conda-安装">¶</a>环境准备与 Conda 安装</h2>
+<p>为避免系统 Python 环境冲突，建议通过 Miniconda 管理独立的计算环境，并配置国内镜像源以加速依赖解析与下载。</p>
+<h3 id="下载并安装-Miniconda"><a class="header-anchor" href="#下载并安装-Miniconda">¶</a>下载并安装 Miniconda</h3>
+<p>从清华大学开源软件镜像站获取 Linux 安装脚本后执行安装。注意运行 <code>bash</code> 命令时，文件名需与实际下载的安装包版本保持一致（例如将下方示例中的脚本名对应为下载的 <code>Miniconda3-py39_4.9.2-Linux-x86_64.sh</code>）。</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-py39_4.9.2-Linux-x86_64.sh
 
 <span class="token function">bash</span> Miniconda2-latest-Linux-x86_64.sh<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>修改文件~/.condarc</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">auto_activate_base: <span class="token boolean">false</span>
-channels:
-  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
-  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge/
-  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/msys2/
-  - defaults
-show_channel_urls: <span class="token boolean">true</span>
-ssl_verify: <span class="token boolean">false</span>
-report_errors: <span class="token boolean">false</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>安装JupyterLab</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda <span class="token function">install</span> jupyterlab<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>生成配置文件</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">jupyter lab --generate-config<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>生成登录密码</li>
-</ul>
+<h3 id="配置镜像源"><a class="header-anchor" href="#配置镜像源">¶</a>配置镜像源</h3>
+<p>编辑用户主目录下的 <code>~/.condarc</code> 文件，关闭自动激活 <code>base</code> 环境并添加清华镜像频道：</p>
+<div class="hig-codeblock" data-lang="YAML"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">YAML</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-yaml" data-language="yaml"><code class="language-yaml"><span class="token key atrule">auto_activate_base</span><span class="token punctuation">:</span> <span class="token boolean important">false</span>
+<span class="token key atrule">channels</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> https<span class="token punctuation">:</span>//mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+  <span class="token punctuation">-</span> https<span class="token punctuation">:</span>//mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda<span class="token punctuation">-</span>forge/
+  <span class="token punctuation">-</span> https<span class="token punctuation">:</span>//mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/msys2/
+  <span class="token punctuation">-</span> defaults
+<span class="token key atrule">show_channel_urls</span><span class="token punctuation">:</span> <span class="token boolean important">true</span>
+<span class="token key atrule">ssl_verify</span><span class="token punctuation">:</span> <span class="token boolean important">false</span>
+<span class="token key atrule">report_errors</span><span class="token punctuation">:</span> <span class="token boolean important">false</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="安装与配置-JupyterLab"><a class="header-anchor" href="#安装与配置-JupyterLab">¶</a>安装与配置 JupyterLab</h2>
+<h3 id="安装软件包并生成默认配置"><a class="header-anchor" href="#安装软件包并生成默认配置">¶</a>安装软件包并生成默认配置</h3>
+<p>在目标 Conda 环境中安装 <code>jupyterlab</code>，并初始化配置文件：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">conda <span class="token function">install</span> jupyterlab
+jupyter lab --generate-config<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="生成登录密码与哈希值"><a class="header-anchor" href="#生成登录密码与哈希值">¶</a>生成登录密码与哈希值</h3>
+<p>执行密码设置命令，按提示输入并确认登录密码：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">jupyter lab password
-<span class="token comment"># jupyter_server_config.json</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<ul>
-<li>在配置文件中找到哈希值。</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token punctuation">{</span>
-  <span class="token string">"ServerApp"</span><span class="token builtin class-name">:</span> <span class="token punctuation">{</span>
-    <span class="token string">"password"</span><span class="token builtin class-name">:</span> <span class="token string">"sha1:****************91db429e"</span>
-  <span class="token punctuation">}</span>
-<span class="token punctuation">}</span><span class="token comment"># </span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>有可能哈希值长下面这样，一样的可以用的。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">"password": "argon2:$argon2id$v=19$m=10240,t=10,p=8$X/O4IXwqqvVVjPAJi<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>设置配置文件</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 编辑文件</span>
-<span class="token function">vim</span> ~/.jupyter/jupyter_lab_config.py
-
-c.NotebookApp.ip <span class="token operator">=</span> <span class="token string">'*'</span> <span class="token comment">#哪些IP可以访问</span>
-c.NotebookApp.allow_root <span class="token operator">=</span> True <span class="token comment"># root用户启动</span>
-c.NotebookApp.open_browser <span class="token operator">=</span> False <span class="token comment"># 不开启浏览器</span>
-c.NotebookApp.port <span class="token operator">=</span> <span class="token number">9999</span> <span class="token comment"># 端口</span>
-c.NotebookApp.password <span class="token operator">=</span> u<span class="token string">'sha1:****************b429e'</span> <span class="token comment"># 上一步的哈希值</span>
-c.ContentsManager.root_dir <span class="token operator">=</span> <span class="token string">'/srv/jupyterlab/'</span>  <span class="token comment"># 文件存放的位置</span>
-c.ServerApp.allow_remote_access <span class="token operator">=</span> True<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>后台启动jupyterlab</li>
-</ul>
+<span class="token comment"># 生成的哈希值默认保存在 ~/.jupyter/jupyter_server_config.json</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>打开生成的 <code>jupyter_server_config.json</code>，可以看到类似如下的密码哈希字段（旧版或不同环境下可能显示为 <code>sha1</code> 或 <code>argon2</code> 格式，均可正常使用）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">{
+  "ServerApp": {
+    "password": "sha1:****************91db429e"
+  }
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>若生成为 <code>argon2</code> 格式，形式如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">"password": "argon2:$argon2id$v=19$m=10240,t=10,p=8$X/O4IXwqqvVVjPAJi<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="修改主配置文件"><a class="header-anchor" href="#修改主配置文件">¶</a>修改主配置文件</h3>
+<p>打开 <code>~/.jupyter/jupyter_lab_config.py</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">vim</span> ~/.jupyter/jupyter_lab_config.py<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>根据服务器的访问需求、监听端口与工作目录，在文件中设置以下参数（将密码哈希替换为上一步获取的实际值）：</p>
+<div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python">c<span class="token punctuation">.</span>NotebookApp<span class="token punctuation">.</span>ip <span class="token operator">=</span> <span class="token string">'*'</span> <span class="token comment"># 哪些 IP 可以访问</span>
+c<span class="token punctuation">.</span>NotebookApp<span class="token punctuation">.</span>allow_root <span class="token operator">=</span> <span class="token boolean">True</span> <span class="token comment"># root 用户启动</span>
+c<span class="token punctuation">.</span>NotebookApp<span class="token punctuation">.</span>open_browser <span class="token operator">=</span> <span class="token boolean">False</span> <span class="token comment"># 不开启浏览器</span>
+c<span class="token punctuation">.</span>NotebookApp<span class="token punctuation">.</span>port <span class="token operator">=</span> <span class="token number">9999</span> <span class="token comment"># 端口</span>
+c<span class="token punctuation">.</span>NotebookApp<span class="token punctuation">.</span>password <span class="token operator">=</span> <span class="token string">u'sha1:****************b429e'</span> <span class="token comment"># 上一步的哈希值</span>
+c<span class="token punctuation">.</span>ContentsManager<span class="token punctuation">.</span>root_dir <span class="token operator">=</span> <span class="token string">'/srv/jupyterlab/'</span>  <span class="token comment"># 文件存放的位置</span>
+c<span class="token punctuation">.</span>ServerApp<span class="token punctuation">.</span>allow_remote_access <span class="token operator">=</span> <span class="token boolean">True</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="启动与进程托管"><a class="header-anchor" href="#启动与进程托管">¶</a>启动与进程托管</h2>
+<h3 id="临时后台启动"><a class="header-anchor" href="#临时后台启动">¶</a>临时后台启动</h3>
+<p>测试阶段可直接通过 <code>nohup</code> 将进程放入后台运行，并将标准输出与错误日志重定向至 <code>jupyter.log</code>：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> jupyter lab --allow-root <span class="token operator">&gt;</span> jupyter.log <span class="token operator"><span class="token file-descriptor important">2</span>&gt;</span><span class="token file-descriptor important">&amp;1</span> <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>设置开机自动启动Jupyterlab</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 创建文件/etc/systemd/system/jupyterlab.service，写入下面的内容</span>
-<span class="token punctuation">[</span>Unit<span class="token punctuation">]</span>
-<span class="token assign-left variable">Description</span><span class="token operator">=</span>Jupyter Notebook
-<span class="token assign-left variable">After</span><span class="token operator">=</span>network.target
-<span class="token punctuation">[</span>Service<span class="token punctuation">]</span>
-<span class="token assign-left variable">Type</span><span class="token operator">=</span>simple
-<span class="token assign-left variable">ExecStart</span><span class="token operator">=</span>/home/lixiang/miniconda3/bin/jupyter-lab <span class="token parameter variable">--config</span><span class="token operator">=</span>/home/lixiang/.jupyter/jupyter_lab_config.py --no-browser
-<span class="token assign-left variable">User</span><span class="token operator">=</span>lixiang
-<span class="token assign-left variable">Group</span><span class="token operator">=</span>lixiang
-<span class="token assign-left variable">WorkingDirectory</span><span class="token operator">=</span>/home/lixiang/jupyterlab/
-<span class="token assign-left variable">Restart</span><span class="token operator">=</span>always
-<span class="token assign-left variable">RestartSec</span><span class="token operator">=</span><span class="token number">10</span>
-<span class="token punctuation">[</span>Install<span class="token punctuation">]</span>
-<span class="token assign-left variable">WantedBy</span><span class="token operator">=</span>multi-user.target<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>安装Julia</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> julia<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>安装JupyterLab中的julia内核</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">using Pkg
-Pkg.add<span class="token punctuation">(</span><span class="token string">"IJulia"</span><span class="token punctuation">)</span>
-Pkg.build<span class="token punctuation">(</span><span class="token string">"IJulia"</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>Nginx端口转发</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># jupyterlab</span>
-server <span class="token punctuation">{</span>
-    server_name xxxx<span class="token punctuation">;</span>
-    listen <span class="token number">443</span> ssl<span class="token punctuation">;</span>
+<h3 id="配置-systemd-开机自启"><a class="header-anchor" href="#配置-systemd-开机自启">¶</a>配置 systemd 开机自启</h3>
+<p>生产环境中建议使用 <code>systemd</code> 托管服务，以便在服务器重启或进程异常退出后自动拉起。创建 <code>/etc/systemd/system/jupyterlab.service</code> 并写入以下单元配置（请按实际用户名、Miniconda 路径及工作目录调整）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[Unit]
+Description=Jupyter Notebook
+After=network.target
 
-    ssl_certificate /etc/nginx/sites-available/cert/xxxx_bundle.crt<span class="token punctuation">;</span>  <span class="token comment"># 腾讯云给出的证书(名字要改成自己的）</span>
-    ssl_certificate_key /etc/nginx/sites-available/cert/xxxx.key<span class="token punctuation">;</span>   <span class="token comment"># 腾讯云给出的私钥(名字要改成自己的）</span>
-    ssl_session_timeout 5m<span class="token punctuation">;</span>
-    ssl_protocols TLSv1 TLSv1.1 TLSv1.2<span class="token punctuation">;</span> 
-    ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:<span class="token operator">!</span>aNULL:<span class="token operator">!</span>MD5:<span class="token operator">!</span>RC4:<span class="token operator">!</span>DHE<span class="token punctuation">;</span> 
-    ssl_prefer_server_ciphers on<span class="token punctuation">;</span>
+[Service]
+Type=simple
+ExecStart=/home/lixiang/miniconda3/bin/jupyter-lab --config=/home/lixiang/.jupyter/jupyter_lab_config.py --no-browser
+User=lixiang
+Group=lixiang
+WorkingDirectory=/home/lixiang/jupyterlab/
+Restart=always
+RestartSec=10
 
-    location / <span class="token punctuation">{</span>
-        proxy_pass http://localhost:9999<span class="token punctuation">;</span>
-        proxy_redirect http://localhost:9999/ <span class="token variable">$scheme</span>://<span class="token variable">$host</span>/<span class="token punctuation">;</span>
-        proxy_http_version <span class="token number">1.1</span><span class="token punctuation">;</span>
-        proxy_set_header Host <span class="token variable">$host</span><span class="token punctuation">;</span>
-        proxy_set_header X-Forwarded-Host <span class="token variable">$host</span><span class="token punctuation">;</span>
-        proxy_set_header X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span><span class="token punctuation">;</span>
-        proxy_set_header X-Real-IP <span class="token variable">$remote_addr</span><span class="token punctuation">;</span>
-        proxy_ssl_verify off<span class="token punctuation">;</span>
-        proxy_set_header Upgrade <span class="token variable">$http_upgrade</span><span class="token punctuation">;</span>
-        proxy_set_header Connection <span class="token string">"upgrade"</span><span class="token punctuation">;</span>
+[Install]
+WantedBy=multi-user.target<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="Nginx-HTTPS-反向代理"><a class="header-anchor" href="#Nginx-HTTPS-反向代理">¶</a>Nginx HTTPS 反向代理</h2>
+<p>为通过域名与 443 端口安全访问 JupyterLab，可在 Nginx 站点配置中添加反向代理规则。由于 JupyterLab 依赖 WebSocket 进行内核通信，配置中必须透传 <code>Upgrade</code> 与 <code>Connection</code> 请求头。</p>
+<div class="hig-codeblock" data-lang="Nginx"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Nginx</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-nginx" data-language="nginx"><code class="language-nginx"><span class="token comment"># jupyterlab</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">server_name</span> xxxx</span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">listen</span> <span class="token number">443</span> ssl</span><span class="token punctuation">;</span>
+
+    <span class="token directive"><span class="token keyword">ssl_certificate</span> /etc/nginx/sites-available/cert/xxxx_bundle.crt</span><span class="token punctuation">;</span>  <span class="token comment"># 腾讯云给出的证书（名字要改成自己的）</span>
+    <span class="token directive"><span class="token keyword">ssl_certificate_key</span> /etc/nginx/sites-available/cert/xxxx.key</span><span class="token punctuation">;</span>   <span class="token comment"># 腾讯云给出的私钥（名字要改成自己的）</span>
+    <span class="token directive"><span class="token keyword">ssl_session_timeout</span> <span class="token number">5m</span></span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">ssl_protocols</span> TLSv1 TLSv1.1 TLSv1.2</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">ssl_ciphers</span> ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">ssl_prefer_server_ciphers</span> <span class="token boolean">on</span></span><span class="token punctuation">;</span>
+
+    <span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
+        <span class="token directive"><span class="token keyword">proxy_pass</span> http://localhost:9999</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_redirect</span> http://localhost:9999/ <span class="token variable">$scheme</span>://<span class="token variable">$host</span>/</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_http_version</span> 1.1</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Host <span class="token variable">$host</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-Host <span class="token variable">$host</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Real-IP <span class="token variable">$remote_addr</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_ssl_verify</span> <span class="token boolean">off</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Upgrade <span class="token variable">$http_upgrade</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Connection <span class="token string">"upgrade"</span></span><span class="token punctuation">;</span>
     <span class="token punctuation">}</span>
 <span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>安装R内核</li>
-</ul>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">install.packages(c('repr', 'IRdisplay', 'evaluate', 'crayon', 'pbdZMQ', 'devtools', 'uuid', 'digest'))
+<h2 id="扩展内核与运行环境"><a class="header-anchor" href="#扩展内核与运行环境">¶</a>扩展内核与运行环境</h2>
+<h3 id="配置-R-内核"><a class="header-anchor" href="#配置-R-内核">¶</a>配置 R 内核</h3>
+<p>在服务器的 R 控制台中安装 <code>IRkernel</code> 及其依赖包，并将内核规格注册到系统级 Jupyter 目录中：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'repr'</span><span class="token punctuation">,</span> <span class="token string">'IRdisplay'</span><span class="token punctuation">,</span> <span class="token string">'evaluate'</span><span class="token punctuation">,</span> <span class="token string">'crayon'</span><span class="token punctuation">,</span> <span class="token string">'pbdZMQ'</span><span class="token punctuation">,</span> <span class="token string">'devtools'</span><span class="token punctuation">,</span> <span class="token string">'uuid'</span><span class="token punctuation">,</span> <span class="token string">'digest'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-install.packages('IRkernel')
+install.packages<span class="token punctuation">(</span><span class="token string">'IRkernel'</span><span class="token punctuation">)</span>
 
-IRkernel::installspec(user = FALSE)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>升级Nodejs</li>
-</ul>
+IRkernel<span class="token operator">::</span>installspec<span class="token punctuation">(</span>user <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="配置-Julia-内核"><a class="header-anchor" href="#配置-Julia-内核">¶</a>配置 Julia 内核</h3>
+<p>通过 <code>apt-get</code> 安装 Julia 后，在 Julia 交互式命令行中安装并构建 <code>IJulia</code> 包即可注册内核：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> julia<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">using Pkg
+Pkg.add("IJulia")
+Pkg.build("IJulia")<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="升级-Node-js"><a class="header-anchor" href="#升级-Node-js">¶</a>升级 Node.js</h3>
+<p>在 JupyterLab 中安装部分前端扩展插件时，通常需要较高版本的 Node.js，可通过 NodeSource 仓库更新至 16.x 版本：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-sL</span> https://deb.nodesource.com/setup_16.x <span class="token operator">|</span> <span class="token function">sudo</span> <span class="token parameter variable">-E</span> <span class="token function">bash</span> -
 
 <span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> nodejs<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
 
     </div>
 
@@ -366,20 +361,25 @@ IRkernel::installspec(user = FALSE)<span aria-hidden="true" class="line-numbers-
       
       <a class="hig-nav-card" href="/article/julianote/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Julia学习笔记</span>
+        <span class="hig-nav-card-title">Julia 学习笔记</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/hexo+rss/">
+      <a class="hig-nav-card is-next" href="/article/hexoall/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">hexo添加RSS订阅按钮</span>
+        <span class="hig-nav-card-title">Hexo 博客搭建、部署、RSS 配置与常见故障排除指南</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E-Conda-%E5%AE%89%E8%A3%85"><span class="toc-text">环境准备与 Conda 安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E5%B9%B6%E5%AE%89%E8%A3%85-Miniconda"><span class="toc-text">下载并安装 Miniconda</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E9%95%9C%E5%83%8F%E6%BA%90"><span class="toc-text">配置镜像源</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE-JupyterLab"><span class="toc-text">安装与配置 JupyterLab</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E8%BD%AF%E4%BB%B6%E5%8C%85%E5%B9%B6%E7%94%9F%E6%88%90%E9%BB%98%E8%AE%A4%E9%85%8D%E7%BD%AE"><span class="toc-text">安装软件包并生成默认配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90%E7%99%BB%E5%BD%95%E5%AF%86%E7%A0%81%E4%B8%8E%E5%93%88%E5%B8%8C%E5%80%BC"><span class="toc-text">生成登录密码与哈希值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E4%B8%BB%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">修改主配置文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E4%B8%8E%E8%BF%9B%E7%A8%8B%E6%89%98%E7%AE%A1"><span class="toc-text">启动与进程托管</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%B4%E6%97%B6%E5%90%8E%E5%8F%B0%E5%90%AF%E5%8A%A8"><span class="toc-text">临时后台启动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-systemd-%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="toc-text">配置 systemd 开机自启</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Nginx-HTTPS-%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86"><span class="toc-text">Nginx HTTPS 反向代理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A9%E5%B1%95%E5%86%85%E6%A0%B8%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83"><span class="toc-text">扩展内核与运行环境</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-R-%E5%86%85%E6%A0%B8"><span class="toc-text">配置 R 内核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE-Julia-%E5%86%85%E6%A0%B8"><span class="toc-text">配置 Julia 内核</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%87%E7%BA%A7-Node-js"><span class="toc-text">升级 Node.js</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -436,7 +436,7 @@ IRkernel::installspec(user = FALSE)<span aria-hidden="true" class="line-numbers-
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

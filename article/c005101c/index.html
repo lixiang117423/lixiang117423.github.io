@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>ggplot2柱状图相关 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="之前在公众号上的文章，查看不方便，搬到个人博客好了。">
+  <title>ggplot2 科研柱状图绘制指南：分组、散点叠加与连线堆积图 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统整理使用 ggplot2 绘制科研柱状图的实用方案，涵盖基础分组与堆叠图、百分比标签柱状图、不等样本量均数误差线校正、分面分组叠加散点，以及带组间趋势连线的百分比堆积图。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">ggplot2柱状图相关</h1>
+    <h1 class="hig-article-title">ggplot2 科研柱状图绘制指南：分组、散点叠加与连线堆积图</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        29 字
+        708 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,87 +200,261 @@
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
+      <a class="hig-tag-mini" href="/tags/ggplot2/">#ggplot2</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/">#数据可视化</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%9F%B1%E7%8A%B6%E5%9B%BE/">#柱状图</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%88%86%E7%BB%84%E3%80%81%E5%A0%86%E5%8F%A0%E4%B8%8E%E7%99%BE%E5%88%86%E6%AF%94%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">基础分组、堆叠与百分比柱状图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E7%AD%89%E6%A0%B7%E6%9C%AC%E9%87%8F%E5%88%86%E7%BB%84%E7%9A%84%E6%9F%B1%E7%8A%B6%E5%9B%BE%E3%80%81%E8%AF%AF%E5%B7%AE%E7%BA%BF%E4%B8%8E%E6%98%BE%E8%91%97%E6%80%A7%E6%A0%87%E6%B3%A8"><span class="toc-text">不等样本量分组的柱状图、误差线与显著性标注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E9%9D%A2%E5%88%86%E7%BB%84%E6%9F%B1%E7%8A%B6%E5%9B%BE%E5%8F%A0%E5%8A%A0%E6%95%A3%E7%82%B9%E4%B8%8E%E8%AF%AF%E5%B7%AE%E7%BA%BF"><span class="toc-text">分面分组柱状图叠加散点与误差线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%A6%E7%BB%84%E9%97%B4%E8%BF%9E%E6%8E%A5%E7%BA%BF%E7%9A%84%E7%99%BE%E5%88%86%E6%AF%94%E5%A0%86%E7%A7%AF%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">带组间连接线的百分比堆积柱状图</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>之前在公众号上的文章，查看不方便，搬到个人博客好了。<span id="more"></span></p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+      <p>本文汇总 R 语言中基于 <code>ggplot2</code> 绘制科研柱状图的四类高频场景与完整实现代码，涵盖基础分组/堆叠/百分比标签柱状图、不等样本量分组的柱高与误差线校正、分面分组柱状图叠加原始散点，以及带组间连线的百分比堆积柱状图。</p>
+<h2 id="基础分组、堆叠与百分比柱状图"><a class="header-anchor" href="#基础分组、堆叠与百分比柱状图">¶</a>基础分组、堆叠与百分比柱状图</h2>
+<p>以内置数据集 <code>iris</code> 为例，通过 <code>reshape2::melt()</code> 将宽表转为长表后，可分别通过调整 <code>position</code> 参数绘制并列分组柱状图（<code>'dodge'</code>）、常规堆叠柱状图（默认 <code>'stack'</code>）及比例堆叠柱状图（<code>'fill'</code>）。当需要在堆叠柱内直接标注精确百分比时，先汇总各组总量与子类别占比，再借助 <code>geom_col()</code> 与 <code>geom_text(position = position_stack(vjust = .5))</code> 将标签居中放置于对应色块内部。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(tidyverse)
-library(ggplot2)
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
 
-library(ggsci)
-library(reshape2)
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>reshape2<span class="token punctuation">)</span>
 
-data = melt(iris, id.vars = ncol(iris))
+data <span class="token operator">=</span> melt<span class="token punctuation">(</span>iris<span class="token punctuation">,</span> id.vars <span class="token operator">=</span> ncol<span class="token punctuation">(</span>iris<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-# 普通柱状图
-p0 = ggplot(data, aes(Species, value)) +
-        geom_bar(aes(fill = variable),
-                 stat = 'identity',
-                 position = 'dodge') +
-        scale_y_continuous(expand = c(0,0)) +
-        scale_fill_aaas() +
-        theme_bw()
-ggsave(p0, filename = '普通柱状图.pdf',width = 5, height = 5)
+<span class="token comment"># 普通柱状图</span>
+p0 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>data<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>Species<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_bar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>fill <span class="token operator">=</span> variable<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                 stat <span class="token operator">=</span> <span class="token string">'identity'</span><span class="token punctuation">,</span>
+                 position <span class="token operator">=</span> <span class="token string">'dodge'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>p0<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'普通柱状图.pdf'</span><span class="token punctuation">,</span>width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span>
 
-# 堆叠柱状图
-p1 = ggplot(data, aes(Species, value)) +
-        geom_bar(aes(fill = variable),
-                 stat = 'identity') +
-        scale_y_continuous(expand = c(0,0)) +
-        scale_fill_aaas() +
-        theme_bw()
+<span class="token comment"># 堆叠柱状图</span>
+p1 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>data<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>Species<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_bar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>fill <span class="token operator">=</span> variable<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                 stat <span class="token operator">=</span> <span class="token string">'identity'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-ggsave(p1, filename = '堆叠柱状图.pdf',width = 5, height = 5)
+ggsave<span class="token punctuation">(</span>p1<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'堆叠柱状图.pdf'</span><span class="token punctuation">,</span>width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span>
 
-# 百分比柱状图
-p2 = ggplot(data, aes(Species, value)) +
-        geom_bar(aes(fill = variable),
-                 stat = 'identity',
-                 position = 'fill') +
-        scale_y_continuous(labels = scales::percent) +
-        scale_fill_aaas() +
-        theme_bw()
-ggsave(p2, filename = '百分比柱状图.pdf',width = 5, height = 5)
+<span class="token comment"># 百分比柱状图</span>
+p2 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>data<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>Species<span class="token punctuation">,</span> value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_bar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>fill <span class="token operator">=</span> variable<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                 stat <span class="token operator">=</span> <span class="token string">'identity'</span><span class="token punctuation">,</span>
+                 position <span class="token operator">=</span> <span class="token string">'fill'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_y_continuous<span class="token punctuation">(</span>labels <span class="token operator">=</span> scales<span class="token operator">::</span>percent<span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>p2<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'百分比柱状图.pdf'</span><span class="token punctuation">,</span>width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span>
 
-# 带百分比标签的堆积柱状图
-data.2 = data %&gt;%
-        mutate(cat = paste(data$variable, data$Species, sep = '_'))
-data.2 = aggregate(data.2$value, by = list(as.character(data.2$Species), 
-                                          as.character(data.2$variable)), FUN = sum)
-colnames(data.2) = c('Species', 'variable','value')
+<span class="token comment"># 带百分比标签的堆积柱状图</span>
+data.<span class="token number">2</span> <span class="token operator">=</span> data <span class="token percent-operator operator">%&gt;%</span>
+        mutate<span class="token punctuation">(</span>cat <span class="token operator">=</span> paste<span class="token punctuation">(</span>data<span class="token operator">$</span>variable<span class="token punctuation">,</span> data<span class="token operator">$</span>Species<span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">'_'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+data.<span class="token number">2</span> <span class="token operator">=</span> aggregate<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>value<span class="token punctuation">,</span> by <span class="token operator">=</span> list<span class="token punctuation">(</span>as.character<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>Species<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                                          as.character<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>variable<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> FUN <span class="token operator">=</span> sum<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'Species'</span><span class="token punctuation">,</span> <span class="token string">'variable'</span><span class="token punctuation">,</span><span class="token string">'value'</span><span class="token punctuation">)</span>
 
-sum.temp = aggregate(data.2$value, by = list(data.2$Species), FUN = sum)
+sum.temp <span class="token operator">=</span> aggregate<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>value<span class="token punctuation">,</span> by <span class="token operator">=</span> list<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>Species<span class="token punctuation">)</span><span class="token punctuation">,</span> FUN <span class="token operator">=</span> sum<span class="token punctuation">)</span>
 
-data.2$per = ifelse(data.2$Species == 'setosa', 
-                    data.2$value / sum.temp[1,2],
-                    ifelse(data.2$Species == 'versicolor', 
-                           data.2$value / sum.temp[2,2],
-                           data.2$value / sum.temp[3,2]))
-data.2$per2 = paste(round(data.2$per *100, 2), '%', sep = '')
-data.2$variable = factor(data.2$variable, levels = unique(data.2$variable))
+data.<span class="token number">2</span><span class="token operator">$</span>per <span class="token operator">=</span> ifelse<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>Species <span class="token operator">==</span> <span class="token string">'setosa'</span><span class="token punctuation">,</span> 
+                    data.<span class="token number">2</span><span class="token operator">$</span>value <span class="token operator">/</span> sum.temp<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+                    ifelse<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>Species <span class="token operator">==</span> <span class="token string">'versicolor'</span><span class="token punctuation">,</span> 
+                           data.<span class="token number">2</span><span class="token operator">$</span>value <span class="token operator">/</span> sum.temp<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+                           data.<span class="token number">2</span><span class="token operator">$</span>value <span class="token operator">/</span> sum.temp<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+data.<span class="token number">2</span><span class="token operator">$</span>per2 <span class="token operator">=</span> paste<span class="token punctuation">(</span>round<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>per <span class="token operator">*</span><span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">'%'</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">)</span>
+data.<span class="token number">2</span><span class="token operator">$</span>variable <span class="token operator">=</span> factor<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>variable<span class="token punctuation">,</span> levels <span class="token operator">=</span> unique<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token operator">$</span>variable<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
 
-p3 = ggplot(data.2, aes(Species, per, 
-                     fill = variable,
-                     label = per2)) +
-        geom_col(position = position_stack()) +
-        geom_text(position = position_stack(vjust = .5), 
-                  size = 2.5, color = 'white') +
-        scale_y_continuous(labels = scales::percent) +
-        theme_bw() +
-        scale_fill_aaas() +
-        theme(axis.text = element_text(color = 'black'))
+p3 <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>data.<span class="token number">2</span><span class="token punctuation">,</span> aes<span class="token punctuation">(</span>Species<span class="token punctuation">,</span> per<span class="token punctuation">,</span> 
+                     fill <span class="token operator">=</span> variable<span class="token punctuation">,</span>
+                     label <span class="token operator">=</span> per2<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_col<span class="token punctuation">(</span>position <span class="token operator">=</span> position_stack<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        geom_text<span class="token punctuation">(</span>position <span class="token operator">=</span> position_stack<span class="token punctuation">(</span>vjust <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                  size <span class="token operator">=</span> <span class="token number">2.5</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_y_continuous<span class="token punctuation">(</span>labels <span class="token operator">=</span> scales<span class="token operator">::</span>percent<span class="token punctuation">)</span> <span class="token operator">+</span>
+        theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+        theme<span class="token punctuation">(</span>axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-ggsave(p3, filename = '带百分比标签的堆积柱状图.pdf',width = 5, height = 5)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+ggsave<span class="token punctuation">(</span>p3<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'带百分比标签的堆积柱状图.pdf'</span><span class="token punctuation">,</span>width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="不等样本量分组的柱状图、误差线与显著性标注"><a class="header-anchor" href="#不等样本量分组的柱状图、误差线与显著性标注">¶</a>不等样本量分组的柱状图、误差线与显著性标注</h2>
+<p>当不同分组包含的生物学重复数量不一致（例如 A 组 6 个重复、B 组 3 个重复）时，如果直接将包含重复观测的长表传入 <code>geom_bar(stat = 'identity')</code>，同一组内的多行数据会被直接累加，导致柱高远远高于真实均值与误差线位置：</p>
+<p><img src="/img/posts/c005101c/p1_1.png" alt="组内重复被直接叠加导致的柱高与误差线偏离问题" loading="lazy" decoding="async"></p>
+<p>解决思路是先分组计算均值（<code>mean</code>）、标准差（<code>sd</code>）与按实际样本量计算的标准误（<code>se</code>），并将该汇总结果合并回原始长表；在绘制柱体时按各组重复数对 <code>mean</code> 做对应除数校正（<code>ifelse(group == 'A', mean/6, mean/3)</code>），同时用原始长表数据叠加散点（<code>geom_point</code>）、误差线（<code>geom_errorbar</code>）及 <code>ggsignif::geom_signif()</code> 的 Wilcoxon 检验显著性标记，最后通过 <code>cairo_pdf</code> 设备导出以保证 <code>Arial</code> 字体正常嵌入。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>dplyr<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggplot2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsignif<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>extrafont<span class="token punctuation">)</span>
+loadfonts<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+df <span class="token operator">=</span> data.frame<span class="token punctuation">(</span>value <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token number">20</span><span class="token operator">:</span><span class="token number">25</span><span class="token punctuation">,</span><span class="token number">25</span><span class="token operator">:</span><span class="token number">27</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                group <span class="token operator">=</span> rep<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'A'</span><span class="token punctuation">,</span><span class="token string">'B'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+mean <span class="token operator">=</span> aggregate<span class="token punctuation">(</span>df<span class="token operator">$</span>value<span class="token punctuation">,</span> by <span class="token operator">=</span> list<span class="token punctuation">(</span>df<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">,</span> FUN <span class="token operator">=</span> mean<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>mean<span class="token punctuation">)</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'group'</span><span class="token punctuation">,</span><span class="token string">'mean'</span><span class="token punctuation">)</span>
+df <span class="token operator">=</span> merge<span class="token punctuation">(</span>df<span class="token punctuation">,</span>mean<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">'group'</span><span class="token punctuation">)</span>
+
+sd <span class="token operator">=</span> aggregate<span class="token punctuation">(</span>df<span class="token operator">$</span>value<span class="token punctuation">,</span> by <span class="token operator">=</span> list<span class="token punctuation">(</span>df<span class="token operator">$</span>group<span class="token punctuation">)</span><span class="token punctuation">,</span> FUN <span class="token operator">=</span> sd<span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>sd<span class="token punctuation">)</span> <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'group'</span><span class="token punctuation">,</span><span class="token string">'sd'</span><span class="token punctuation">)</span>
+df <span class="token operator">=</span> merge<span class="token punctuation">(</span>sd<span class="token punctuation">,</span>df<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">'group'</span><span class="token punctuation">)</span>
+
+df<span class="token operator">$</span>se <span class="token operator">=</span> ifelse<span class="token punctuation">(</span>df<span class="token operator">$</span>group <span class="token operator">==</span> <span class="token string">'A'</span><span class="token punctuation">,</span>
+                 df<span class="token operator">$</span>sd<span class="token operator">/</span>sqrt<span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                 df<span class="token operator">$</span>sd<span class="token operator">/</span>sqrt<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+complist <span class="token operator">=</span> list<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">'A'</span><span class="token punctuation">,</span><span class="token string">'B'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+p <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>df<span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_bar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>group<span class="token punctuation">,</span> ifelse<span class="token punctuation">(</span>group <span class="token operator">==</span> <span class="token string">'A'</span><span class="token punctuation">,</span>mean<span class="token operator">/</span><span class="token number">6</span><span class="token punctuation">,</span> mean<span class="token operator">/</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">,</span>fill <span class="token operator">=</span> group<span class="token punctuation">)</span><span class="token punctuation">,</span>
+           stat <span class="token operator">=</span> <span class="token string">'identity'</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>group<span class="token punctuation">,</span>value<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_errorbar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>group<span class="token punctuation">,</span> 
+                    ymin <span class="token operator">=</span> mean <span class="token operator">-</span> se<span class="token punctuation">,</span> 
+                    ymax <span class="token operator">=</span> mean <span class="token operator">+</span> se<span class="token punctuation">)</span><span class="token punctuation">,</span>
+                width <span class="token operator">=</span> <span class="token number">0.2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_signif<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>group<span class="token punctuation">,</span>value<span class="token punctuation">)</span><span class="token punctuation">,</span>
+              comparisons <span class="token operator">=</span> complist<span class="token punctuation">,</span>
+              test <span class="token operator">=</span> <span class="token string">'wilcox.test'</span><span class="token punctuation">,</span>
+              step_increase <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">,</span>
+              map_signif_level <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span>
+              vjust <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">,</span>
+              y_position <span class="token operator">=</span> <span class="token number">30</span><span class="token punctuation">,</span>
+              tip_length <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.1</span><span class="token punctuation">,</span><span class="token number">0.05</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+              linetype <span class="token operator">=</span> <span class="token string">'dashed'</span><span class="token punctuation">,</span>
+              color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">35</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span><span class="token string">'text'</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">33</span><span class="token punctuation">,</span> label <span class="token operator">=</span> <span class="token string">'Wilcox.test'</span><span class="token punctuation">,</span>
+           color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">,</span> breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">36</span><span class="token punctuation">,</span><span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">'Mean value'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>legend.position <span class="token operator">=</span> <span class="token string">'none'</span><span class="token punctuation">,</span>
+        legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">,</span> 
+                                 family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+p
+ggsave<span class="token punctuation">(</span>p<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'2.pdf'</span><span class="token punctuation">,</span>
+       width <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">3.5</span><span class="token punctuation">,</span> device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/c005101c/p1_2.png" alt="按分组样本量校正柱高并叠加散点与显著性标注的结果" loading="lazy" decoding="async"></p>
+<h2 id="分面分组柱状图叠加散点与误差线"><a class="header-anchor" href="#分面分组柱状图叠加散点与误差线">¶</a>分面分组柱状图叠加散点与误差线</h2>
+<p>在按 <code>facet_grid(~ receptor)</code> 分面的多组并列柱状图中，要使原始观测散点和误差线精准对齐到对应的分组柱中心，关键在于为 <code>geom_point()</code> 与 <code>geom_errorbar()</code> 同时声明 <code>group = Neighbored.by</code> 分组映射，并显式设置与柱宽一致的 <code>position = position_dodge(width = 1)</code>。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>reshape2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>extrafont<span class="token punctuation">)</span>
+loadfonts<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token comment"># loading data</span>
+df <span class="token operator">=</span> read.csv<span class="token punctuation">(</span><span class="token string">'data_for_plot.csv'</span><span class="token punctuation">,</span> header <span class="token operator">=</span> T<span class="token punctuation">,</span> encoding <span class="token operator">=</span> <span class="token string">'utf-8'</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  reshape2<span class="token operator">::</span>melt<span class="token punctuation">(</span>id.vars <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">16</span><span class="token operator">:</span><span class="token number">18</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token string">'receptor'</span>
+df<span class="token operator">$</span>receptor <span class="token operator">=</span> as.character<span class="token punctuation">(</span>df<span class="token operator">$</span>receptor<span class="token punctuation">)</span>
+df<span class="token operator">$</span>Neighbored.by <span class="token operator">=</span> as.character<span class="token punctuation">(</span>df<span class="token operator">$</span>Neighbored.by<span class="token punctuation">)</span>
+
+p <span class="token operator">=</span> ggplot<span class="token punctuation">(</span>df<span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_bar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>gene<span class="token punctuation">,</span> mean<span class="token punctuation">,</span> fill <span class="token operator">=</span> Neighbored.by<span class="token punctuation">)</span><span class="token punctuation">,</span>
+           stat <span class="token operator">=</span> <span class="token string">'identity'</span><span class="token punctuation">,</span>position <span class="token operator">=</span> <span class="token string">'dodge'</span><span class="token punctuation">,</span>width <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>gene<span class="token punctuation">,</span> value<span class="token punctuation">,</span> group <span class="token operator">=</span> Neighbored.by<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+             position <span class="token operator">=</span> position_dodge<span class="token punctuation">(</span>width <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_hline<span class="token punctuation">(</span>yintercept <span class="token operator">=</span> <span class="token number">4.5</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'white'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_errorbar<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>gene<span class="token punctuation">,</span> 
+                    ymin <span class="token operator">=</span> mean <span class="token operator">-</span> se<span class="token punctuation">,</span> 
+                    ymax <span class="token operator">=</span> mean <span class="token operator">+</span> se<span class="token punctuation">,</span>
+                    group <span class="token operator">=</span> Neighbored.by<span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                position <span class="token operator">=</span> position_dodge<span class="token punctuation">(</span>width <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> 
+                width <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_fill_manual<span class="token punctuation">(</span>values <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">'#008000'</span><span class="token punctuation">,</span><span class="token string">'#FFA74F'</span><span class="token punctuation">,</span>
+                               <span class="token string">'#663300'</span><span class="token punctuation">,</span><span class="token string">'#FF5900'</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  facet_grid<span class="token punctuation">(</span><span class="token operator">~</span> receptor<span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">''</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">'Relatice expression'</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>axis.ticks.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">12</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">15</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+p
+ggsave<span class="token punctuation">(</span>p<span class="token punctuation">,</span> filename <span class="token operator">=</span> <span class="token string">'res.pdf'</span><span class="token punctuation">,</span> 
+       width <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">4</span><span class="token punctuation">,</span>
+       device <span class="token operator">=</span> cairo_pdf<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="带组间连接线的百分比堆积柱状图"><a class="header-anchor" href="#带组间连接线的百分比堆积柱状图">¶</a>带组间连接线的百分比堆积柱状图</h2>
+<p>在微生物组或转录组构成分析中，为相邻样本或分组的堆积柱状图添加组间连接线，可以直观反映同一分类单元（如 <code>Phylum</code>）在各组间的比例变化趋势。以下代码参照<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/FZWinr14RTs6YSUE_juaug">宏基因组教程</a>改写并封装为函数 <code>bar_percent_segemnt()</code>：输入宽表默认第一列为分类名称、其余各列为样本或分组计数，函数内部完成列归一化、长表转换、堆叠累计坐标计算，并依据柱宽 <code>bar.width &lt;- 0.7</code> 定位相邻柱边缘起止点后通过 <code>geom_segment()</code> 绘制连线。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">bar_percent_segemnt <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">{</span>
+  
+  library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+  library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+  
+  colnames<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token string">'cat'</span>
+  
+  sum_group <span class="token operator">=</span> apply<span class="token punctuation">(</span>df<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> sum<span class="token punctuation">)</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">1</span><span class="token operator">:</span>length<span class="token punctuation">(</span>sum_group<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    df<span class="token punctuation">[</span><span class="token punctuation">,</span>i<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> df<span class="token punctuation">[</span><span class="token punctuation">,</span>i<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> sum_group<span class="token punctuation">[</span>i<span class="token punctuation">]</span>
+  <span class="token punctuation">}</span>
+  
+  df.long <span class="token operator">&lt;-</span> df <span class="token percent-operator operator">%&gt;%</span> reshape2<span class="token operator">::</span>melt<span class="token punctuation">(</span>id.vars <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span>
+  colnames<span class="token punctuation">(</span>df.long<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span><span class="token string">'cat'</span><span class="token punctuation">,</span><span class="token string">'group'</span><span class="token punctuation">,</span><span class="token string">'value'</span><span class="token punctuation">)</span>
+  
+  <span class="token comment">## 组间连线数据：</span>
+  <span class="token comment">## 假设第一列是Phylum</span>
+  link_dat <span class="token operator">&lt;-</span> df <span class="token percent-operator operator">%&gt;%</span> 
+    arrange<span class="token punctuation">(</span>by<span class="token operator">=</span>desc<span class="token punctuation">(</span>cat<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> 
+    mutate_if<span class="token punctuation">(</span>is.numeric<span class="token punctuation">,</span> cumsum<span class="token punctuation">)</span> 
+  
+  bar.width <span class="token operator">&lt;-</span> <span class="token number">0.7</span>
+  link_dat <span class="token operator">&lt;-</span> link_dat<span class="token punctuation">[</span><span class="token punctuation">,</span> c<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span>rep<span class="token punctuation">(</span><span class="token number">3</span><span class="token operator">:</span><span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>link_dat<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span>each<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> ncol<span class="token punctuation">(</span>link_dat<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+  
+  link_dat <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>y<span class="token operator">=</span>t<span class="token punctuation">(</span>matrix<span class="token punctuation">(</span>t<span class="token punctuation">(</span>link_dat<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> nrow<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  
+  link_dat<span class="token operator">$</span>x.<span class="token number">1</span> <span class="token operator">&lt;-</span> <span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token operator">+</span>bar.width<span class="token operator">/</span><span class="token number">2</span>
+  link_dat<span class="token operator">$</span>x.<span class="token number">2</span> <span class="token operator">&lt;-</span> <span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>df<span class="token punctuation">)</span><span class="token operator">-</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token operator">+</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">-</span>bar.width<span class="token operator">/</span><span class="token number">2</span><span class="token punctuation">)</span>
+  
+  p <span class="token operator">&lt;-</span> ggplot<span class="token punctuation">(</span>df.long<span class="token punctuation">,</span> aes<span class="token punctuation">(</span>x <span class="token operator">=</span> group<span class="token punctuation">,</span> y <span class="token operator">=</span> value<span class="token punctuation">,</span> fill <span class="token operator">=</span> cat<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span> 
+    geom_bar<span class="token punctuation">(</span>stat <span class="token operator">=</span> <span class="token string">"identity"</span><span class="token punctuation">,</span> width<span class="token operator">=</span>bar.width<span class="token punctuation">,</span> 
+             col<span class="token operator">=</span><span class="token string">'black'</span><span class="token punctuation">)</span>  <span class="token operator">+</span> 
+    geom_segment<span class="token punctuation">(</span>data<span class="token operator">=</span>link_dat<span class="token punctuation">,</span>
+                 aes<span class="token punctuation">(</span>x<span class="token operator">=</span>x.<span class="token number">1</span><span class="token punctuation">,</span> xend<span class="token operator">=</span>x.<span class="token number">2</span><span class="token punctuation">,</span> y<span class="token operator">=</span>y.<span class="token number">1</span><span class="token punctuation">,</span> yend<span class="token operator">=</span>y.<span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> inherit.aes <span class="token operator">=</span> F<span class="token punctuation">)</span> <span class="token operator">+</span>
+    scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">,</span>labels <span class="token operator">=</span> scales<span class="token operator">::</span>percent<span class="token punctuation">)</span> <span class="token operator">+</span>
+    scale_fill_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+    theme<span class="token punctuation">(</span>legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          panel.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          panel.grid <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          axis.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          axis.title <span class="token operator">=</span> element_text<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">,</span>size <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">,</span> family <span class="token operator">=</span> <span class="token string">'Arial'</span><span class="token punctuation">,</span> face <span class="token operator">=</span> <span class="token string">'plain'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+          axis.ticks <span class="token operator">=</span> element_line<span class="token punctuation">(</span>color <span class="token operator">=</span> <span class="token string">'black'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  
+  return<span class="token punctuation">(</span>p<span class="token punctuation">)</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p><img src="/img/posts/c005101c/p3_1.png" alt="带组间连接线的百分比堆积柱状图效果" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -306,20 +480,25 @@ ggsave(p3, filename = '带百分比标签的堆积柱状图.pdf',width = 5, heig
       
       <a class="hig-nav-card" href="/article/89753032/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">MiKTeX安装报错解决办法</span>
+        <span class="hig-nav-card-title">MiKTeX 安装报错解决办法</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/258e55c8/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">WGS学习笔记</span>
+        <span class="hig-nav-card-title">WGS 学习笔记：测序文件格式与数据质控</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E5%88%86%E7%BB%84%E3%80%81%E5%A0%86%E5%8F%A0%E4%B8%8E%E7%99%BE%E5%88%86%E6%AF%94%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">基础分组、堆叠与百分比柱状图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E7%AD%89%E6%A0%B7%E6%9C%AC%E9%87%8F%E5%88%86%E7%BB%84%E7%9A%84%E6%9F%B1%E7%8A%B6%E5%9B%BE%E3%80%81%E8%AF%AF%E5%B7%AE%E7%BA%BF%E4%B8%8E%E6%98%BE%E8%91%97%E6%80%A7%E6%A0%87%E6%B3%A8"><span class="toc-text">不等样本量分组的柱状图、误差线与显著性标注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E9%9D%A2%E5%88%86%E7%BB%84%E6%9F%B1%E7%8A%B6%E5%9B%BE%E5%8F%A0%E5%8A%A0%E6%95%A3%E7%82%B9%E4%B8%8E%E8%AF%AF%E5%B7%AE%E7%BA%BF"><span class="toc-text">分面分组柱状图叠加散点与误差线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%A6%E7%BB%84%E9%97%B4%E8%BF%9E%E6%8E%A5%E7%BA%BF%E7%9A%84%E7%99%BE%E5%88%86%E6%AF%94%E5%A0%86%E7%A7%AF%E6%9F%B1%E7%8A%B6%E5%9B%BE"><span class="toc-text">带组间连接线的百分比堆积柱状图</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -376,7 +555,7 @@ ggsave(p3, filename = '带百分比标签的堆积柱状图.pdf',width = 5, heig
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>微生物组VSEARCH学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="文献 Rognes T, Flouri T, Nichols B, et al. VSEARCH: a versatile open source tool for metagenomics[J]. PeerJ, 2016, 4: e2584. 安装 直接使用 mamba 安装：…">
+  <title>微生物组 VSEARCH 学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理基于 VSEARCH 的扩增子微生物组分析流程，涵盖双端序列合并、引物剪切、质量过滤、去冗余、97% 相似度 OTU 聚类、嵌合体去除、丰度表生成及 SINTAX 物种注释的完整命令与运行参数。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">微生物组VSEARCH学习笔记</h1>
+    <h1 class="hig-article-title">微生物组 VSEARCH 学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        219 字
+        1.2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 4 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/OTU/">#OTU</a>
+      
+      <a class="hig-tag-mini" href="/tags/VSEARCH/">#VSEARCH</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%89%A9%E5%A2%9E%E5%AD%90%E6%B5%8B%E5%BA%8F/">#扩增子测序</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84/">#微生物组</a>
       
     </div>
     
@@ -210,26 +216,28 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E7%8C%AE"><span class="toc-text">文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B"><span class="toc-text">流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E6%95%B0%E6%8D%AE"><span class="toc-text">合并数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E9%99%A4%E5%BC%95%E7%89%A9%E6%8E%A5%E5%A4%B4"><span class="toc-text">切除引物接头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E6%8E%A7"><span class="toc-text">质控</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%BB%E5%86%97%E4%BD%99"><span class="toc-text">去冗余</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90OTU"><span class="toc-text">生成OTU</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90OTU%E8%A1%A8"><span class="toc-text">生成OTU表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OTU%E6%B3%A8%E9%87%8A"><span class="toc-text">OTU注释</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%80%E6%9C%89%E4%BB%A3%E7%A0%81"><span class="toc-text">所有代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%9F%E8%8F%8C%E5%8F%82%E6%95%B0"><span class="toc-text">真菌参数</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E5%B7%A5%E5%85%B7%E5%AE%89%E8%A3%85"><span class="toc-text">参考资料与工具安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%84%E6%89%A9%E5%A2%9E%E5%AD%90%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">常规扩增子分析流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8C%E7%AB%AF%E5%BA%8F%E5%88%97%E5%90%88%E5%B9%B6"><span class="toc-text">双端序列合并</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E9%99%A4%E5%BC%95%E7%89%A9%E4%B8%8E%E6%8E%A5%E5%A4%B4"><span class="toc-text">切除引物与接头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-text">质量控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%8E%BB%E5%86%97%E4%BD%99"><span class="toc-text">序列去冗余</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OTU-%E8%81%9A%E7%B1%BB%E4%B8%8E%E5%B5%8C%E5%90%88%E4%BD%93%E5%8E%BB%E9%99%A4"><span class="toc-text">OTU 聚类与嵌合体去除</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA-OTU-%E4%B8%B0%E5%BA%A6%E8%A1%A8"><span class="toc-text">构建 OTU 丰度表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OTU-%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB%E6%B3%A8%E9%87%8A"><span class="toc-text">OTU 物种分类注释</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%B1%87%E6%80%BB%E8%84%9A%E6%9C%AC"><span class="toc-text">完整汇总脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%86%E8%8F%8C-16S-%E5%88%86%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">细菌 16S 分析脚本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9C%9F%E8%8F%8C-ITS-%E5%88%86%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">真菌 ITS 分析脚本</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="文献"><a class="header-anchor" href="#文献">¶</a>文献</h2>
+      <p>VSEARCH 是一款开源、多线程且不设内存上限的宏基因组与扩增子序列分析工具，常用于替代商业版 USEARCH 完成 16S rRNA 基因或 ITS 扩增子测序数据的上游处理。本文记录了从双端序列拼接到 OTU（Operational Taxonomic Unit，可操作分类单元）丰度表构建及物种注释的完整实操命令与运行日志，并附带细菌与真菌两套批处理脚本参考。</p>
+<h2 id="参考资料与工具安装"><a class="header-anchor" href="#参考资料与工具安装">¶</a>参考资料与工具安装</h2>
+<p>VSEARCH 的核心算法与性能评估详见原始发表文献：</p>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://peerj.com/articles/2584/#fig-7">Rognes T, Flouri T, Nichols B, et al. VSEARCH: a versatile open source tool for metagenomics[J]. PeerJ, 2016, 4: e2584.</a></p>
 </blockquote>
-<h2 id="安装"><a class="header-anchor" href="#安装">¶</a>安装</h2>
-<p>直接使用<code>mamba</code>安装：</p>
+<p>在 Linux 分析环境中，推荐通过 <code>mamba</code>（或 <code>conda</code>）从 Bioconda 频道直接安装：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mamba <span class="token function">install</span> bioconda::vsearch<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="流程"><a class="header-anchor" href="#流程">¶</a>流程</h2>
-<p>常规的扩增子流程：</p>
+<h2 id="常规扩增子分析流程"><a class="header-anchor" href="#常规扩增子分析流程">¶</a>常规扩增子分析流程</h2>
+<p>标准扩增子分析通常包含以下串联步骤：</p>
 <blockquote>
-<p>序列双端合并；去除两端接头，Fastqc 质量检测；序列去重复；嵌合体检测；OTU 聚类；分类信息注释等步骤。</p>
+<p>双端序列合并 → 切除引物与接头 → 质量控制与过滤 → 序列去冗余 → OTU 聚类 → 嵌合体检测与去除 → 构建 OTU 丰度表 → 分类学注释。</p>
 </blockquote>
-<h3 id="合并数据"><a class="header-anchor" href="#合并数据">¶</a>合并数据</h3>
-<p>将双末端数据合并为一个,对<code>bash</code>批处理不是很熟悉，我选择使用<code>R</code>时长批量处理代码：</p>
+<p>以下各步骤以 102 个细菌 16S（<code>338F_806R</code> 引物区段）样本为例，输入为经过初步质控的双端 FASTQ 文件（总数据量约 5.9 GB）。</p>
+<h3 id="双端序列合并"><a class="header-anchor" href="#双端序列合并">¶</a>双端序列合并</h3>
+<p>使用 <code>--fastq_mergepairs</code> 将每个样本的 R1 和 R2 双端序列根据末端重叠区拼接为一条完整序列，同时通过 <code>--relabel</code> 为序列标头加上样本前缀以便后续合并建表。若对 Shell 循环不够熟悉，可以先用 R 读取 <code>./01.data/</code> 目录下的文件名并批量生成 Shell 脚本 <code>./00.code/01.vsearch.merge.sh</code>：</p>
 <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
 dir<span class="token punctuation">(</span><span class="token string">"./01.data/"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
@@ -250,100 +258,109 @@ comm <span class="token operator">=</span> <span class="token keyword">NULL</spa
 <span class="token punctuation">}</span>
 
 comm <span class="token percent-operator operator">%&gt;%</span>
-  write.table<span class="token punctuation">(</span><span class="token string">"./00.code/01.vsearch.merge.sh"</span><span class="token punctuation">,</span> col.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span> quote <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>生成的批处理代码：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">vsearch --threads 60 --fastq_mergepairs ./01.data/LXZR_6.338F_806R.R1.clean.fastq --reverse ./01.data/LXZR_6.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXZR_6.merged.fq --relabel LXZR_6
-vsearch --threads 60 --fastq_mergepairs ./01.data/LXZR_5.338F_806R.R1.clean.fastq --reverse ./01.data/LXZR_5.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXZR_5.merged.fq --relabel LXZR_5
-vsearch --threads 60 --fastq_mergepairs ./01.data/LXZR_4.338F_806R.R1.clean.fastq --reverse ./01.data/LXZR_4.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXZR_4.merged.fq --relabel LXZR_4
-vsearch --threads 60 --fastq_mergepairs ./01.data/LXZR_3.338F_806R.R1.clean.fastq --reverse ./01.data/LXZR_3.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXZR_3.merged.fq --relabel LXZR_3
-vsearch --threads 60 --fastq_mergepairs ./01.data/LXZR_2.338F_806R.R1.clean.fastq --reverse ./01.data/LXZR_2.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXZR_2.merged.fq --relabel LXZR_2
-vsearch --threads 60 --fastq_mergepairs ./01.data/LXZR_1.338F_806R.R1.clean.fastq --reverse ./01.data/LXZR_1.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXZR_1.merged.fq --relabel LXZR_1
-vsearch --threads 60 --fastq_mergepairs ./01.data/LXXG_6.338F_806R.R1.clean.fastq --reverse ./01.data/LXXG_6.338F_806R.R2.clean.fastq --fastqout ./02.merge/LXXG_6.merged.fq --relabel LXXG_6<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="切除引物接头"><a class="header-anchor" href="#切除引物接头">¶</a>切除引物接头</h3>
-<p>由于我用<code>fastp</code>质控过数据，就省略了这一步。参考的代码是：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">cat 02.merge/* &gt; 02.merge/all.fq
+  write.table<span class="token punctuation">(</span><span class="token string">"./00.code/01.vsearch.merge.sh"</span><span class="token punctuation">,</span> col.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span> quote <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>生成的批处理命令示例（按实际样本名依次调用 <code>vsearch</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXZR_6.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXZR_6.338F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXZR_6.merged.fq <span class="token parameter variable">--relabel</span> LXZR_6
+vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXZR_5.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXZR_5.338F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXZR_5.merged.fq <span class="token parameter variable">--relabel</span> LXZR_5
+vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXZR_4.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXZR_4.338F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXZR_4.merged.fq <span class="token parameter variable">--relabel</span> LXZR_4
+vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXZR_3.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXZR_3.38F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXZR_3.merged.fq <span class="token parameter variable">--relabel</span> LXZR_3
+vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXZR_2.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXZR_2.338F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXZR_2.merged.fq <span class="token parameter variable">--relabel</span> LXZR_2
+vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXZR_1.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXZR_1.338F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXZR_1.merged.fq <span class="token parameter variable">--relabel</span> LXZR_1
+vsearch <span class="token parameter variable">--threads</span> <span class="token number">60</span> <span class="token parameter variable">--fastq_mergepairs</span> ./01.data/LXXG_6.338F_806R.R1.clean.fastq <span class="token parameter variable">--reverse</span> ./01.data/LXXG_6.338F_806R.R2.clean.fastq <span class="token parameter variable">--fastqout</span> ./02.merge/LXXG_6.merged.fq <span class="token parameter variable">--relabel</span> LXXG_6<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="切除引物与接头"><a class="header-anchor" href="#切除引物与接头">¶</a>切除引物与接头</h3>
+<p>若原始数据在前期已使用 <code>fastp</code> 完成接头和引物剪切，可跳过此步。如需在合并后按固定碱基长度裁切左右两端引物（例如左端 29 bp、右端 18 bp），可先将所有样本合并为 <code>all.fq</code>，再使用 <code>--fastq_stripleft</code> 和 <code>--fastq_stripright</code> 参数处理：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">cat</span> 02.merge/* <span class="token operator">&gt;</span> 02.merge/all.fq
 
-time vsearch --fastx_filter temp/all.fq \
-  --fastq_stripleft 29 --fastq_stripright 18 \
-  --fastqout temp/stripped.fq # 34s<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="质控"><a class="header-anchor" href="#质控">¶</a>质控</h3>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># cat 02.merge/* &gt; 02.merge/all.fq
-vsearch --fastx_filter 02.merge/all.fq --fastq_maxee_rate 0.01 --fastaout 02.merge/all.filtered.fq<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">vsearch v2.27.0_linux_x86_64, 503.3GB RAM, 80 cores
+<span class="token function">time</span> vsearch <span class="token parameter variable">--fastx_filter</span> temp/all.fq <span class="token punctuation">\</span>
+  <span class="token parameter variable">--fastq_stripleft</span> <span class="token number">29</span> <span class="token parameter variable">--fastq_stripright</span> <span class="token number">18</span> <span class="token punctuation">\</span>
+  <span class="token parameter variable">--fastqout</span> temp/stripped.fq <span class="token comment"># 34s</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="质量控制"><a class="header-anchor" href="#质量控制">¶</a>质量控制</h3>
+<p>使用 <code>--fastx_filter</code> 对合并后的序列进行质量过滤。这里设置 <code>--fastq_maxee_rate 0.01</code>（最大期望错误率不超过 1%），并将输出直接转为 FASTA 格式以便下游去冗余和聚类：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># cat 02.merge/* &gt; 02.merge/all.fq</span>
+vsearch <span class="token parameter variable">--fastx_filter</span> 02.merge/all.fq <span class="token parameter variable">--fastq_maxee_rate</span> <span class="token number">0.01</span> <span class="token parameter variable">--fastaout</span> 02.merge/all.filtered.fq<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>运行日志显示共保留 6,566,012 条序列，过滤掉 66,629 条低质量序列；102 个样品的数据体积由质控前的 5.9 GB 降至 3.0 GB：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vsearch v2.27.0_linux_x86_64, 503.3GB RAM, 80 cores
 https://github.com/torognes/vsearch
 
 Reading input file 100%  
 6566012 sequences kept (of which 0 truncated), 66629 sequences discarded.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>102个样品，5.9G数据质控后还有3.0G.</p>
-<h3 id="去冗余"><a class="header-anchor" href="#去冗余">¶</a>去冗余</h3>
+<h3 id="序列去冗余"><a class="header-anchor" href="#序列去冗余">¶</a>序列去冗余</h3>
+<p>通过 <code>--derep_fulllength</code> 将完全相同的全长序列合并为唯一代表序列（uniques），配合 <code>--sizeout</code> 在序列标头记录丰度信息，并使用 <code>--minuniquesize 8</code> 过滤掉出现次数少于 8 次的低丰度序列（单条或极低频序列多由测序错误引起）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--derep_fulllength</span> 02.merge/all.filtered.fq <span class="token parameter variable">--sizeout</span> <span class="token parameter variable">--minuniquesize</span> <span class="token number">8</span> <span class="token parameter variable">--output</span> 02.merge/unique.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch v2.27.0_linux_x86_64, <span class="token number">503</span>.3GB RAM, <span class="token number">80</span> cores
+<p>运行输出如下，从 6,566,009 条序列中共识别出 4,570,066 条唯一序列，经过丰度阈值筛选后保留 30,033 条代表序列用于后续聚类：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vsearch v2.27.0_linux_x86_64, 503.3GB RAM, 80 cores
 https://github.com/torognes/vsearch
 
-Dereplicating <span class="token function">file</span> 02.merge/all.filtered.fq <span class="token number">100</span>%  
-<span class="token number">3053614330</span> nt <span class="token keyword">in</span> <span class="token number">6566009</span> seqs, min <span class="token number">32</span>, max <span class="token number">578</span>, avg <span class="token number">465</span>
-minseqlength <span class="token number">32</span>: <span class="token number">3</span> sequences discarded.
-Sorting <span class="token number">100</span>%
-<span class="token number">4570066</span> unique sequences, avg cluster <span class="token number">1.4</span>, median <span class="token number">1</span>, max <span class="token number">897</span>
-Writing FASTA output <span class="token function">file</span> <span class="token number">100</span>% 
-<span class="token number">30033</span> uniques written, <span class="token number">4540033</span> clusters discarded <span class="token punctuation">(</span><span class="token number">99.3</span>%<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="生成OTU"><a class="header-anchor" href="#生成OTU">¶</a>生成OTU</h3>
+Dereplicating file 02.merge/all.filtered.fq 100%  
+3053614330 nt in 6566009 seqs, min 32, max 578, avg 465
+minseqlength 32: 3 sequences discarded.
+Sorting 100%
+4570066 unique sequences, avg cluster 1.4, median 1, max 897
+Writing FASTA output file 100% 
+30033 uniques written, 4540033 clusters discarded (99.3%)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="OTU-聚类与嵌合体去除"><a class="header-anchor" href="#OTU-聚类与嵌合体去除">¶</a>OTU 聚类与嵌合体去除</h3>
+<p>使用 <code>--cluster_fast</code> 按 97% 序列相似度（<code>--id 0.97</code>）对去冗余后的代表序列进行聚类，生成 OTU 代表序列并按 <code>OTU_</code> 前缀重新编号：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--cluster_fast</span> 02.merge/unique.fa <span class="token parameter variable">--id</span> <span class="token number">0.97</span> <span class="token parameter variable">--centroids</span> 04.otu/otus.fa <span class="token parameter variable">--relabel</span> OTU_<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch v2.27.0_linux_x86_64, <span class="token number">503</span>.3GB RAM, <span class="token number">80</span> cores
+<p>共得到 1,025 个 OTU 聚类簇：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vsearch v2.27.0_linux_x86_64, 503.3GB RAM, 80 cores
 https://github.com/torognes/vsearch
 
-Reading <span class="token function">file</span> 02.merge/unique.fa <span class="token number">100</span>%  
-<span class="token number">13862140</span> nt <span class="token keyword">in</span> <span class="token number">30033</span> seqs, min <span class="token number">141</span>, max <span class="token number">500</span>, avg <span class="token number">462</span>
-Masking <span class="token number">100</span>% 
-Sorting by length <span class="token number">100</span>%
-Counting k-mers <span class="token number">100</span>% 
-Clustering <span class="token number">100</span>%  
-Sorting clusters <span class="token number">100</span>%
-Writing clusters <span class="token number">100</span>% 
-Clusters: <span class="token number">1025</span> Size min <span class="token number">1</span>, max <span class="token number">856</span>, avg <span class="token number">29.3</span>
-Singletons: <span class="token number">318</span>, <span class="token number">1.1</span>% of seqs, <span class="token number">31.0</span>% of clusters<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>细菌可以使用Usearch作者整理的RDP Gold数据库去除嵌合体：</p>
-<p>下载：</p>
+Reading file 02.merge/unique.fa 100%  
+13862140 nt in 30033 seqs, min 141, max 500, avg 462
+Masking 100% 
+Sorting by length 100%
+Counting k-mers 100% 
+Clustering 100%  
+Sorting clusters 100%
+Writing clusters 100% 
+Clusters: 1025 Size min 1, max 856, avg 29.3
+Singletons: 318, 1.1% of seqs, 31.0% of clusters<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>细菌 16S 数据可下载 USEARCH 作者整理的 RDP Gold 参考库，利用 <code>--uchime_ref</code> 去除 PCR 扩增过程中产生的嵌合体序列：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">wget</span> http://drive5.com/uchime/rdp_gold.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--uchime_ref</span> 04.otu/otus.fa <span class="token parameter variable">--db</span> rdp_gold.fa <span class="token parameter variable">--nonchimeras</span> 04.otu/otus.nochimer.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch v2.27.0_linux_x86_64, <span class="token number">503</span>.3GB RAM, <span class="token number">80</span> cores
+<p>日志显示在 1,025 条 OTU 代表序列中检测到 31 条嵌合体（3.0%）及 2 条边界序列（0.2%），最终保留 992 条非嵌合 OTU 序列：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vsearch v2.27.0_linux_x86_64, 503.3GB RAM, 80 cores
 https://github.com/torognes/vsearch
 
-Reading <span class="token function">file</span> rdp_gold.fa <span class="token number">100</span>%  
-<span class="token number">29007378</span> nt <span class="token keyword">in</span> <span class="token number">20098</span> seqs, min <span class="token number">320</span>, max <span class="token number">2210</span>, avg <span class="token number">1443</span>
-Masking <span class="token number">100</span>% 
-Counting k-mers <span class="token number">100</span>% 
-Creating k-mer index <span class="token number">100</span>% 
-Detecting chimeras <span class="token number">100</span>%  
-Found <span class="token number">31</span> <span class="token punctuation">(</span><span class="token number">3.0</span>%<span class="token punctuation">)</span> chimeras, <span class="token number">992</span> <span class="token punctuation">(</span><span class="token number">96.8</span>%<span class="token punctuation">)</span> non-chimeras,
-and <span class="token number">2</span> <span class="token punctuation">(</span><span class="token number">0.2</span>%<span class="token punctuation">)</span> borderline sequences <span class="token keyword">in</span> <span class="token number">1025</span> unique sequences.
+Reading file rdp_gold.fa 100%  
+29007378 nt in 20098 seqs, min 320, max 2210, avg 1443
+Masking 100% 
+Counting k-mers 100% 
+Creating k-mer index 100% 
+Detecting chimeras 100%  
+Found 31 (3.0%) chimeras, 992 (96.8%) non-chimeras,
+and 2 (0.2%) borderline sequences in 1025 unique sequences.
 Taking abundance information into account, this corresponds to
-<span class="token number">31</span> <span class="token punctuation">(</span><span class="token number">3.0</span>%<span class="token punctuation">)</span> chimeras, <span class="token number">992</span> <span class="token punctuation">(</span><span class="token number">96.8</span>%<span class="token punctuation">)</span> non-chimeras,
-and <span class="token number">2</span> <span class="token punctuation">(</span><span class="token number">0.2</span>%<span class="token punctuation">)</span> borderline sequences <span class="token keyword">in</span> <span class="token number">1025</span> total sequences.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="生成OTU表"><a class="header-anchor" href="#生成OTU表">¶</a>生成OTU表</h3>
+31 (3.0%) chimeras, 992 (96.8%) non-chimeras,
+and 2 (0.2%) borderline sequences in 1025 total sequences.<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="构建-OTU-丰度表"><a class="header-anchor" href="#构建-OTU-丰度表">¶</a>构建 OTU 丰度表</h3>
+<p>利用 <code>--usearch_global</code> 将质控后的全部序列（<code>all.filtered.fq</code>）按 97% 相似度回贴到去嵌合体后的 OTU 代表序列集，统计每个样本在各 OTU 中的序列计数，输出经典制表符分隔的 OTU 丰度表：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--usearch_global</span> 02.merge/all.filtered.fq <span class="token parameter variable">--db</span> 04.otu/otus.nochimer.fa <span class="token parameter variable">--id</span> <span class="token number">0.97</span> <span class="token parameter variable">--otutabout</span> 04.otu/bacteria.otu.abun.txt <span class="token parameter variable">--threads</span> <span class="token number">60</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch v2.27.0_linux_x86_64, <span class="token number">503</span>.3GB RAM, <span class="token number">80</span> cores
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">vsearch v2.27.0_linux_x86_64, 503.3GB RAM, 80 cores
 https://github.com/torognes/vsearch
 
-Reading <span class="token function">file</span> 04.otu/otus.nochimer.fa <span class="token number">100</span>%  
-<span class="token number">460361</span> nt <span class="token keyword">in</span> <span class="token number">992</span> seqs, min <span class="token number">141</span>, max <span class="token number">500</span>, avg <span class="token number">464</span>
-Masking <span class="token number">100</span>% 
-Counting k-mers <span class="token number">100</span>% 
-Creating k-mer index <span class="token number">100</span>% 
-Searching <span class="token number">100</span>%  
-Matching unique query sequences: <span class="token number">2383628</span> of <span class="token number">6566012</span> <span class="token punctuation">(</span><span class="token number">36.30</span>%<span class="token punctuation">)</span>
-Writing OTU table <span class="token punctuation">(</span>classic<span class="token punctuation">)</span> <span class="token number">100</span>% <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="OTU注释"><a class="header-anchor" href="#OTU注释">¶</a>OTU注释</h3>
+Reading file 04.otu/otus.nochimer.fa 100%  
+460361 nt in 992 seqs, min 141, max 500, avg 464
+Masking 100% 
+Counting k-mers 100% 
+Creating k-mer index 100% 
+Searching 100%  
+Matching unique query sequences: 2383628 of 6566012 (36.30%)
+Writing OTU table (classic) 100% <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="OTU-物种分类注释"><a class="header-anchor" href="#OTU-物种分类注释">¶</a>OTU 物种分类注释</h3>
+<p>使用 <code>--sintax</code> 算法将 OTU 代表序列与 SILVA 16S 参考数据库（<code>silva_16s_v123.fa</code>）进行比对注释，设定置信度阈值 <code>--sintax_cutoff 0.1</code>（注：实际分析中可根据严谨度要求调高至 0.6–0.8）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--sintax</span> 04.otu/otus.nochimer.fa <span class="token parameter variable">-db</span> silva_16s_v123.fa <span class="token parameter variable">--sintax_cutoff</span> <span class="token number">0.1</span> <span class="token parameter variable">--tabbedout</span> 04.otu/bacteria.otu.tax.txt <span class="token parameter variable">--threads</span> <span class="token number">60</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="所有代码"><a class="header-anchor" href="#所有代码">¶</a>所有代码</h2>
+<h2 id="完整汇总脚本"><a class="header-anchor" href="#完整汇总脚本">¶</a>完整汇总脚本</h2>
+<p>以下是串联质控、去冗余（示例中 <code>--minuniquesize</code> 放宽至 4）、聚类、去嵌合、建表与物种注释的完整运行脚本，分别对应细菌 16S 与真菌 ITS 扩增子场景。</p>
+<h3 id="细菌-16S-分析脚本"><a class="header-anchor" href="#细菌-16S-分析脚本">¶</a>细菌 16S 分析脚本</h3>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--fastx_filter</span> 02.merge/all.fq <span class="token parameter variable">--fastq_maxee_rate</span> <span class="token number">0.01</span> <span class="token parameter variable">--fastaout</span> 02.merge/all.filtered.fq
 vsearch <span class="token parameter variable">--derep_fulllength</span> 02.merge/all.filtered.fq <span class="token parameter variable">--sizeout</span> <span class="token parameter variable">--minuniquesize</span> <span class="token number">4</span> <span class="token parameter variable">--output</span> 02.merge/unique.fa
 vsearch <span class="token parameter variable">--cluster_fast</span> 02.merge/unique.fa <span class="token parameter variable">--id</span> <span class="token number">0.97</span> <span class="token parameter variable">--centroids</span> 04.otu/otus.fa <span class="token parameter variable">--relabel</span> OTU_
 vsearch <span class="token parameter variable">--uchime_ref</span> 04.otu/otus.fa <span class="token parameter variable">--db</span> rdp_gold.fa <span class="token parameter variable">--nonchimeras</span> 04.otu/otus.nochimer.fa
 vsearch <span class="token parameter variable">--usearch_global</span> 02.merge/all.filtered.fq <span class="token parameter variable">--db</span> 04.otu/otus.nochimer.fa <span class="token parameter variable">--id</span> <span class="token number">0.97</span> <span class="token parameter variable">--otutabout</span> 04.otu/bacteria.otu.abun.txt <span class="token parameter variable">--threads</span> <span class="token number">60</span>
 vsearch <span class="token parameter variable">--sintax</span> 04.otu/otus.nochimer.fa <span class="token parameter variable">-db</span> silva_16s_v123.fa <span class="token parameter variable">--sintax_cutoff</span> <span class="token number">0.1</span> <span class="token parameter variable">--tabbedout</span> 04.otu/bacteria.otu.tax.txt <span class="token parameter variable">--threads</span> <span class="token number">60</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h2 id="真菌参数"><a class="header-anchor" href="#真菌参数">¶</a>真菌参数</h2>
+<h3 id="真菌-ITS-分析脚本"><a class="header-anchor" href="#真菌-ITS-分析脚本">¶</a>真菌 ITS 分析脚本</h3>
+<p>真菌分析将物种注释数据库替换为 UNITE（<code>fungi.unite.9.0.fa</code>）并调整输出文件名。需要注意：下述原始记录中 <code>--uchime_ref</code> 仍沿用了 <code>rdp_gold.fa</code>，在实际真菌 ITS 项目中建议按扩增子类型替换为对应的 ITS 嵌合体参考库（或结合 <code>--uchime_denovo</code> 从头检测）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">vsearch <span class="token parameter variable">--fastx_filter</span> 02.merge/all.fq <span class="token parameter variable">--fastq_maxee_rate</span> <span class="token number">0.01</span> <span class="token parameter variable">--fastaout</span> 02.merge/all.filtered.fq
 vsearch <span class="token parameter variable">--derep_fulllength</span> 02.merge/all.filtered.fq <span class="token parameter variable">--sizeout</span> <span class="token parameter variable">--minuniquesize</span> <span class="token number">4</span> <span class="token parameter variable">--output</span> 02.merge/unique.fa
 vsearch <span class="token parameter variable">--cluster_fast</span> 02.merge/unique.fa <span class="token parameter variable">--id</span> <span class="token number">0.97</span> <span class="token parameter variable">--centroids</span> 04.otu/otus.fa <span class="token parameter variable">--relabel</span> OTU_
@@ -373,16 +390,16 @@ vsearch <span class="token parameter variable">--sintax</span> 04.otu/fungi.otus
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/mixefflearning/">
+      <a class="hig-nav-card" href="/article/jaspar/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">混合效应模型学习笔记</span>
+        <span class="hig-nav-card-title">Python 批量爬取 JASPAR 转录因子 Class 信息</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/TASSELGWAS/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">TASSEL进行GWAS分析</span>
+        <span class="hig-nav-card-title">使用 TASSEL 进行 GWAS 分析</span>
       </a>
       
     </nav>
@@ -392,7 +409,7 @@ vsearch <span class="token parameter variable">--sintax</span> 04.otu/fungi.otus
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E7%8C%AE"><span class="toc-text">文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%81%E7%A8%8B"><span class="toc-text">流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%E6%95%B0%E6%8D%AE"><span class="toc-text">合并数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E9%99%A4%E5%BC%95%E7%89%A9%E6%8E%A5%E5%A4%B4"><span class="toc-text">切除引物接头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E6%8E%A7"><span class="toc-text">质控</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%BB%E5%86%97%E4%BD%99"><span class="toc-text">去冗余</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90OTU"><span class="toc-text">生成OTU</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90OTU%E8%A1%A8"><span class="toc-text">生成OTU表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OTU%E6%B3%A8%E9%87%8A"><span class="toc-text">OTU注释</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%80%E6%9C%89%E4%BB%A3%E7%A0%81"><span class="toc-text">所有代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9C%9F%E8%8F%8C%E5%8F%82%E6%95%B0"><span class="toc-text">真菌参数</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99%E4%B8%8E%E5%B7%A5%E5%85%B7%E5%AE%89%E8%A3%85"><span class="toc-text">参考资料与工具安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%84%E6%89%A9%E5%A2%9E%E5%AD%90%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">常规扩增子分析流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8C%E7%AB%AF%E5%BA%8F%E5%88%97%E5%90%88%E5%B9%B6"><span class="toc-text">双端序列合并</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%87%E9%99%A4%E5%BC%95%E7%89%A9%E4%B8%8E%E6%8E%A5%E5%A4%B4"><span class="toc-text">切除引物与接头</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E9%87%8F%E6%8E%A7%E5%88%B6"><span class="toc-text">质量控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%8F%E5%88%97%E5%8E%BB%E5%86%97%E4%BD%99"><span class="toc-text">序列去冗余</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OTU-%E8%81%9A%E7%B1%BB%E4%B8%8E%E5%B5%8C%E5%90%88%E4%BD%93%E5%8E%BB%E9%99%A4"><span class="toc-text">OTU 聚类与嵌合体去除</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA-OTU-%E4%B8%B0%E5%BA%A6%E8%A1%A8"><span class="toc-text">构建 OTU 丰度表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#OTU-%E7%89%A9%E7%A7%8D%E5%88%86%E7%B1%BB%E6%B3%A8%E9%87%8A"><span class="toc-text">OTU 物种分类注释</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%B1%87%E6%80%BB%E8%84%9A%E6%9C%AC"><span class="toc-text">完整汇总脚本</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%86%E8%8F%8C-16S-%E5%88%86%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">细菌 16S 分析脚本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9C%9F%E8%8F%8C-ITS-%E5%88%86%E6%9E%90%E8%84%9A%E6%9C%AC"><span class="toc-text">真菌 ITS 分析脚本</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -450,7 +467,7 @@ vsearch <span class="token parameter variable">--sintax</span> 04.otu/fungi.otus
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

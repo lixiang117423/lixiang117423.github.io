@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>结构方程模型计算Fisher&#39;s C值 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="">
+  <title>结构方程模型计算 Fisher&#39;s C 值 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍如何在 R 中使用 piecewiseSEM 将结构方程模型拆解为一组线性回归方程，完成数据缩放、分段模型构建及 Fisher&#39;s C 检验与结果汇总。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">结构方程模型计算Fisher&#39;s C值</h1>
+    <h1 class="hig-article-title">结构方程模型计算 Fisher&#39;s C 值</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,57 +183,84 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        0 字
+        591 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/R/">#R</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BB%93%E6%9E%84%E6%96%B9%E7%A8%8B%E6%A8%A1%E5%9E%8B/">#结构方程模型</a>
+      
+      <a class="hig-tag-mini" href="/tags/piecewiseSEM/">#piecewiseSEM</a>
+      
+      <a class="hig-tag-mini" href="/tags/Fisher-s-C/">#Fisher&#39;s C</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84"><span class="toc-text">输入数据与模型结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">R 实现代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%A6%81%E7%82%B9"><span class="toc-text">结果解读与使用要点</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">))</span>
+      <p>在结构方程模型（Structural Equation Modeling，SEM）分析中，<code>piecewiseSEM</code> 采用分段回归（piecewise regression）思路，将整体因果网络拆解为若干独立的局部回归方程进行拟合。相比基于全局协方差矩阵的传统方法，该框架更适合小样本或包含非正态分布、分层结构的生态与生信数据，并通过有向分离检验（d-separation test）汇总得到的 Fisher’s <em>C</em> 统计量评估模型整体的全局适配度。</p>
+<h2 id="输入数据与模型结构"><a class="header-anchor" href="#输入数据与模型结构">¶</a>输入数据与模型结构</h2>
+<p>以下流程以一份包含样本行名与数值指标的 CSV 表格为输入，涉及变量 <code>ST</code>、<code>I</code>、<code>PS</code>、<code>AB</code>、<code>TF</code>、<code>RR</code> 和 <code>APH</code>。在拟合路径模型前，脚本先读取数据并对其进行无中心化缩放，随后根据预设的因果假设建立 6 个多元线性回归子模型（<code>model1</code> 至 <code>model6</code>），其中 <code>model3</code> 保留了变量 <code>I</code> 对 <code>APH</code> 的直接效应路径。</p>
+<p>最后通过 <code>psem()</code> 将各子模型组合为分段结构方程模型对象，分别调用 <code>fisherC()</code> 提取全局适配度检验统计量，并使用 <code>summary()</code> 输出各路径的估计系数、决定系数与独立性声明检验结果。</p>
+<h2 id="R-实现代码"><a class="header-anchor" href="#R-实现代码">¶</a>R 实现代码</h2>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
 <span class="token comment"># 安装并加载必要的包</span>
 library<span class="token punctuation">(</span>piecewiseSEM<span class="token punctuation">)</span>
 library<span class="token punctuation">(</span>lavaan<span class="token punctuation">)</span>
 
 <span class="token comment"># 读取数据</span>
-dat <span class="token operator">&lt;</span>- read.csv<span class="token punctuation">(</span><span class="token string">"~/Downloads/MYDATA(1).csv"</span>, header <span class="token operator">=</span> T, row.names <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span>
-all.scaled <span class="token operator">&lt;</span>- as.data.frame<span class="token punctuation">(</span>scale<span class="token punctuation">(</span>dat, center <span class="token operator">=</span> FALSE<span class="token punctuation">))</span>
+dat <span class="token operator">&lt;-</span> read.csv<span class="token punctuation">(</span><span class="token string">"~/Downloads/MYDATA(1).csv"</span><span class="token punctuation">,</span> header <span class="token operator">=</span> T<span class="token punctuation">,</span> row.names <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span>
+all.scaled <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>scale<span class="token punctuation">(</span>dat<span class="token punctuation">,</span> center <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
 <span class="token comment"># 转换为分段回归模型</span>
 <span class="token comment"># 将SEM模型转换为多个回归方程，分别创建每个模型</span>
-model1 <span class="token operator">&lt;</span>- lm<span class="token punctuation">(</span>RR ~ ST + I + AB + TF + PS, data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
-model2 <span class="token operator">&lt;</span>- lm<span class="token punctuation">(</span>AB ~ ST + I, data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
-model3 <span class="token operator">&lt;</span>- lm<span class="token punctuation">(</span>APH ~ AB + TF + PS + ST + I, data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>  <span class="token comment"># 注意这里包含了直接效应 I</span>
-model4 <span class="token operator">&lt;</span>- lm<span class="token punctuation">(</span>TF ~ ST + PS, data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
-model5 <span class="token operator">&lt;</span>- lm<span class="token punctuation">(</span>PS ~ I, data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
-model6 <span class="token operator">&lt;</span>- lm<span class="token punctuation">(</span>I ~ ST, data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
+model1 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>RR <span class="token operator">~</span> ST <span class="token operator">+</span> I <span class="token operator">+</span> AB <span class="token operator">+</span> TF <span class="token operator">+</span> PS<span class="token punctuation">,</span> data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
+model2 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>AB <span class="token operator">~</span> ST <span class="token operator">+</span> I<span class="token punctuation">,</span> data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
+model3 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>APH <span class="token operator">~</span> AB <span class="token operator">+</span> TF <span class="token operator">+</span> PS <span class="token operator">+</span> ST <span class="token operator">+</span> I<span class="token punctuation">,</span> data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>  <span class="token comment"># 注意这里包含了直接效应 I</span>
+model4 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>TF <span class="token operator">~</span> ST <span class="token operator">+</span> PS<span class="token punctuation">,</span> data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
+model5 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>PS <span class="token operator">~</span> I<span class="token punctuation">,</span> data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
+model6 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>I <span class="token operator">~</span> ST<span class="token punctuation">,</span> data <span class="token operator">=</span> all.scaled<span class="token punctuation">)</span>
 
 <span class="token comment"># 创建piecewiseSEM对象</span>
-psem_model <span class="token operator">&lt;</span>- psem<span class="token punctuation">(</span>model1, model2, model3, model4, model5, model6<span class="token punctuation">)</span>
+psem_model <span class="token operator">&lt;-</span> psem<span class="token punctuation">(</span>model1<span class="token punctuation">,</span> model2<span class="token punctuation">,</span> model3<span class="token punctuation">,</span> model4<span class="token punctuation">,</span> model5<span class="token punctuation">,</span> model6<span class="token punctuation">)</span>
 
 <span class="token comment"># 获取Fisher's C统计量</span>
-fisher_c_result <span class="token operator">&lt;</span>- fisherC<span class="token punctuation">(</span>psem_model<span class="token punctuation">)</span>
+fisher_c_result <span class="token operator">&lt;-</span> fisherC<span class="token punctuation">(</span>psem_model<span class="token punctuation">)</span>
 print<span class="token punctuation">(</span>fisher_c_result<span class="token punctuation">)</span>
 
 <span class="token comment"># 获取模型汇总，包括Fisher's C值</span>
 summary<span class="token punctuation">(</span>psem_model<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="结果解读与使用要点"><a class="header-anchor" href="#结果解读与使用要点">¶</a>结果解读与使用要点</h2>
+<ul>
+<li><strong>Fisher’s <em>C</em> 检验判断标准</strong>：<code>fisherC()</code> 会检验模型中未显式连接（被假设为条件独立）的变量对是否确实无显著遗漏路径。若 Fisher’s <em>C</em> 对应的 <em>P</em> 值不显著（通常要求 <em>P</em> &gt; 0.05），说明未发现被遗漏的关键路径，当前网络结构与观测数据一致；若 <em>P</em> ≤ 0.05，则需要检查 <code>summary(psem_model)</code> 输出的独立性声明表，补充遗漏的显著路径或调整因果结构。</li>
+<li><strong>数据缩放参数</strong>：示例中使用 <code>scale(dat, center = FALSE)</code> 对各列按均方根缩放而不做均值中心化；若希望得到标准化的均值中心化回归系数（即均值为 0、标准差为 1），可将 <code>center</code> 设为 <code>TRUE</code>。</li>
+<li><strong>路径与输入替换</strong>：实际使用时需将 <code>read.csv()</code> 中的路径替换为本地数据文件的真实路径，并确保各变量列名与各 <code>lm()</code> 公式中的名称完全一致；若无需调用 <code>lavaan</code> 的额外功能，可仅加载 <code>piecewiseSEM</code>。</li>
+</ul>
 
     </div>
 
@@ -259,20 +286,25 @@ summary<span class="token punctuation">(</span>psem_model<span class="token punc
       
       <a class="hig-nav-card" href="/article/biohelpers_python/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">README4biohelpers</span>
+        <span class="hig-nav-card-title">biohelpers：生信数据处理常用 Python 命令行工具集使用说明</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/bioinftools/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">生物信息学常用软件</span>
+        <span class="hig-nav-card-title">生物信息学常用分析方法与核心软件工具清单</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84"><span class="toc-text">输入数据与模型结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">R 实现代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%A6%81%E7%82%B9"><span class="toc-text">结果解读与使用要点</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -329,7 +361,7 @@ summary<span class="token punctuation">(</span>psem_model<span class="token punc
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

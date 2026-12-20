@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Python 爬取知乎问题 即将步入研究生，有什么忠告？ 所有回答后将数据写入 Excel 并生成.html 文件 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="学Python爬虫一周多，今天练练手，爬取了一个自己感兴趣的知乎话题 即将步入研究生，有什么忠告？ 。一共是272个答案，本次爬取的目的是爬取到所有回答者的昵称、个性签名、赞同数以及具体的内容。">
+  <title>Python 爬取知乎问题“即将步入研究生，有什么忠告？”所有回答并导出 Excel 与 HTML 文件 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="记录使用 Python 的 requests 库分析知乎问题接口并抓取 272 条回答的完整过程，提取回答者昵称、签名、赞同数与正文内容，并通过 openpyxl 导出 Excel 表格及 HTML 文件。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Python 爬取知乎问题 即将步入研究生，有什么忠告？ 所有回答后将数据写入 Excel 并生成.html 文件</h1>
+    <h1 class="hig-article-title">Python 爬取知乎问题“即将步入研究生，有什么忠告？”所有回答并导出 Excel 与 HTML 文件</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        319 字
+        664 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,141 +200,148 @@
       
       <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
       
+      <a class="hig-tag-mini" href="/tags/%E7%BD%91%E7%BB%9C%E7%88%AC%E8%99%AB/">#网络爬虫</a>
+      
+      <a class="hig-tag-mini" href="/tags/requests/">#requests</a>
+      
+      <a class="hig-tag-mini" href="/tags/openpyxl/">#openpyxl</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E5%8F%A3%E5%88%86%E6%9E%90%E4%B8%8E%E5%88%86%E9%A1%B5%E8%A7%84%E5%BE%8B"><span class="toc-text">接口分析与分页规律</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%8A%93%E5%8F%96%E4%B8%8E%E5%AF%BC%E5%87%BA%E8%84%9A%E6%9C%AC"><span class="toc-text">完整抓取与导出脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E9%80%BB%E8%BE%91%E8%AF%B4%E6%98%8E"><span class="toc-text">脚本逻辑说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E4%BB%B6%E4%B8%8E%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6"><span class="toc-text">附件与输出文件</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>学Python爬虫一周多，今天练练手，爬取了一个自己感兴趣的知乎话题<a target="_blank" rel="noopener" href="https://www.zhihu.com/question/64270965">即将步入研究生，有什么忠告？</a>。一共是272个答案，本次爬取的目的是爬取到所有回答者的昵称、个性签名、赞同数以及具体的内容。</p>
-<span id="more"></span>
-<p>先检查一波：</p>
+      <p>本文记录了使用 Python 抓取知乎话题<a target="_blank" rel="noopener" href="https://www.zhihu.com/question/64270965">即将步入研究生，有什么忠告？</a>下全部 272 条回答的实践过程。脚本通过请求网页异步加载接口获取 JSON 数据，提取回答者昵称、个性签名、赞同数与正文内容，并分别导出为 Excel 表格与 HTML 文件。</p>
+<h2 id="接口分析与分页规律"><a class="header-anchor" href="#接口分析与分页规律">¶</a>接口分析与分页规律</h2>
+<p>在浏览器开发者工具中检查页面结构时，直接查看 <code>Elements</code> 面板无法获取全部回答内容，因为知乎问答列表采用异步动态加载机制。切换到 <code>Network</code> 面板并筛选 <code>XHR</code> 请求后，每次向下滚动加载新回答时，都会触发前缀为 <code>answers?...</code> 的接口请求（原 Hexo 截图已省略）。</p>
+<p>逐一对比连续触发的 <code>answers</code> 请求参数可以发现：前两次加载的偏移量（<code>offset</code>）与单次条数（<code>limit</code>）并不固定（例如首次请求 <code>offset=0</code>、<code>limit=3</code>），而从第 3 次请求起呈现出稳定规律——<code>limit</code> 固定为 <code>5</code>，<code>offset</code> 每次递增 <code>5</code>（原 Hexo 请求参数截图已省略）。基于这一分页规律，只需先处理起始偏移请求，再用 <code>for</code> 循环依次递增 <code>offset</code> 即可覆盖全部回答。</p>
+<h2 id="完整抓取与导出脚本"><a class="header-anchor" href="#完整抓取与导出脚本">¶</a>完整抓取与导出脚本</h2>
+<p>以下脚本使用 <code>requests</code> 发起带 <code>User-Agent</code> 请求头的 GET 请求解析 JSON 字段，并通过 <code>openpyxl</code> 写入 <code>.xlsx</code> 工作簿，同时将各条回答的 HTML 正文片段拼接写入 <code>.html</code> 文件：</p>
+<div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token comment"># 载入相应的模块</span>
+<span class="token keyword">import</span> time
+<span class="token keyword">import</span> requests
+<span class="token keyword">import</span> openpyxl
 
-<p>我天真地以为全部都在“Elements”这个页面里面，DuangDuangDuang一阵代码。呵呵，太天真了。<br>
-既然在“Elements”没有，那就一定是带参数请求数据的。<br>
-那看看“Network”下的“XHR”，每次下拉出现新的内容，总是会有个“answers?..”的东西，直觉告诉我应该就是这个鬼东西了。看看吧：</p>
+time1 <span class="token operator">=</span> time<span class="token punctuation">.</span>time<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
+lists <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+lists<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token string">'answer_kname'</span><span class="token punctuation">,</span><span class="token string">'headline'</span><span class="token punctuation">,</span><span class="token string">'voteup_count'</span><span class="token punctuation">,</span><span class="token string">'content'</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
 
+<span class="token comment">##################</span>
+<span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    url <span class="token operator">=</span> <span class="token string">'https://www.zhihu.com/api/v4/questions/64270965/answers'</span>
+    headers <span class="token operator">=</span> <span class="token punctuation">{</span>
+        <span class="token string">'user-agent'</span><span class="token punctuation">:</span> <span class="token string">'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36'</span>
+    <span class="token punctuation">}</span>
+    params <span class="token operator">=</span> <span class="token punctuation">{</span>
+        <span class="token string">'include'</span><span class="token punctuation">:</span> <span class="token string">'data[*].is_normal,admin_closed_comment,reward_info,is_collapsed,annotation_action,annotation_detail,collapse_reason,is_sticky,collapsed_by,suggest_edit,comment_count,can_comment,content,editable_content,voteup_count,reshipment_settings,comment_permission,created_time,updated_time,review_info,relevant_info,question,excerpt,relationship.is_authorized,is_author,voting,is_thanked,is_nothelp,is_labeled,is_recognized,paid_info,paid_info_content;data[*].mark_infos[*].url;data[*].author.follower_count,badge[*].topics'</span><span class="token punctuation">,</span>
+        <span class="token string">'offset'</span><span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token string">'limit'</span><span class="token punctuation">:</span> <span class="token string">'3'</span><span class="token punctuation">,</span>
+        <span class="token string">'sort_by'</span><span class="token punctuation">:</span> <span class="token string">'default'</span><span class="token punctuation">,</span>
+        <span class="token string">'platform'</span><span class="token punctuation">:</span> <span class="token string">'desktop'</span>
+    <span class="token punctuation">}</span>
+    res <span class="token operator">=</span> requests<span class="token punctuation">.</span>get<span class="token punctuation">(</span>url<span class="token punctuation">,</span> headers<span class="token operator">=</span>headers<span class="token punctuation">,</span> params<span class="token operator">=</span>params<span class="token punctuation">)</span>
+    res_json <span class="token operator">=</span> res<span class="token punctuation">.</span>json<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    items <span class="token operator">=</span> res_json<span class="token punctuation">[</span><span class="token string">'data'</span><span class="token punctuation">]</span>
+    <span class="token keyword">for</span> item <span class="token keyword">in</span> items<span class="token punctuation">:</span>
+        answer_kname <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'author'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'name'</span><span class="token punctuation">]</span>
+        headline <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'author'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'headline'</span><span class="token punctuation">]</span>
+        content <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'content'</span><span class="token punctuation">]</span>
+        voteup_count <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'voteup_count'</span><span class="token punctuation">]</span>
 
-<p><strong>完犊子了，完全没规律啊！！！！！！</strong><br>
-这种大网站是不可能没有规律的，再看看、、、、、、</p>
+        lists<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token punctuation">[</span>answer_kname<span class="token punctuation">,</span>headline<span class="token punctuation">,</span>voteup_count<span class="token punctuation">,</span>content<span class="token punctuation">]</span><span class="token punctuation">)</span>
 
+<span class="token comment">##################</span>
+<span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    url <span class="token operator">=</span> <span class="token string">'https://www.zhihu.com/api/v4/questions/64270965/answers'</span>
+    headers <span class="token operator">=</span> <span class="token punctuation">{</span>
+        <span class="token string">'user-agent'</span><span class="token punctuation">:</span> <span class="token string">'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36'</span>
+    <span class="token punctuation">}</span>
+    params <span class="token operator">=</span> <span class="token punctuation">{</span>
+        <span class="token string">'include'</span><span class="token punctuation">:</span> <span class="token string">'data[*].is_normal,admin_closed_comment,reward_info,is_collapsed,annotation_action,annotation_detail,collapse_reason,is_sticky,collapsed_by,suggest_edit,comment_count,can_comment,content,editable_content,voteup_count,reshipment_settings,comment_permission,created_time,updated_time,review_info,relevant_info,question,excerpt,relationship.is_authorized,is_author,voting,is_thanked,is_nothelp,is_labeled,is_recognized,paid_info,paid_info_content;data[*].mark_infos[*].url;data[*].author.follower_count,badge[*].topics'</span><span class="token punctuation">,</span>
+        <span class="token string">'offset'</span><span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token string">'limit'</span><span class="token punctuation">:</span> <span class="token string">'5'</span><span class="token punctuation">,</span>
+        <span class="token string">'sort_by'</span><span class="token punctuation">:</span> <span class="token string">'default'</span><span class="token punctuation">,</span>
+        <span class="token string">'platform'</span><span class="token punctuation">:</span> <span class="token string">'desktop'</span>
+    <span class="token punctuation">}</span>
+    res <span class="token operator">=</span> requests<span class="token punctuation">.</span>get<span class="token punctuation">(</span>url<span class="token punctuation">,</span> headers<span class="token operator">=</span>headers<span class="token punctuation">,</span> params<span class="token operator">=</span>params<span class="token punctuation">)</span>
+    res_json <span class="token operator">=</span> res<span class="token punctuation">.</span>json<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    items <span class="token operator">=</span> res_json<span class="token punctuation">[</span><span class="token string">'data'</span><span class="token punctuation">]</span>
+    <span class="token keyword">for</span> item <span class="token keyword">in</span> items<span class="token punctuation">:</span>
+        answer_kname <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'author'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'name'</span><span class="token punctuation">]</span>
+        headline <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'author'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'headline'</span><span class="token punctuation">]</span>
+        content <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'content'</span><span class="token punctuation">]</span>
+        voteup_count <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'voteup_count'</span><span class="token punctuation">]</span>
 
-<p>果然，第3个“answers?..”开始就有规律了，“limit”始终是5，“offset”依次叠加5。<br>
-针对前两个，两次代码，之后剩下的，一个大的for循环搞定（前两个是可以不用for循环的，但是为了后面的for循环，就索性都用了）。</p>
-<p>代码如下：</p>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 载入相应的模块
-import time
-import requests
-import openpyxl
+        lists<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token punctuation">[</span>answer_kname<span class="token punctuation">,</span>headline<span class="token punctuation">,</span>voteup_count<span class="token punctuation">,</span>content<span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-time1 = time.time()
+<span class="token comment">##################</span>
+<span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span><span class="token number">278</span><span class="token punctuation">,</span><span class="token number">5</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    url <span class="token operator">=</span> <span class="token string">'https://www.zhihu.com/api/v4/questions/64270965/answers'</span>
+    headers <span class="token operator">=</span> <span class="token punctuation">{</span>
+        <span class="token string">'user-agent'</span><span class="token punctuation">:</span> <span class="token string">'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36'</span>
+    <span class="token punctuation">}</span>
+    params <span class="token operator">=</span> <span class="token punctuation">{</span>
+        <span class="token string">'include'</span><span class="token punctuation">:</span> <span class="token string">'data[*].is_normal,admin_closed_comment,reward_info,is_collapsed,annotation_action,annotation_detail,collapse_reason,is_sticky,collapsed_by,suggest_edit,comment_count,can_comment,content,editable_content,voteup_count,reshipment_settings,comment_permission,created_time,updated_time,review_info,relevant_info,question,excerpt,relationship.is_authorized,is_author,voting,is_thanked,is_nothelp,is_labeled,is_recognized,paid_info,paid_info_content;data[*].mark_infos[*].url;data[*].author.follower_count,badge[*].topics'</span><span class="token punctuation">,</span>
+        <span class="token string">'offset'</span><span class="token punctuation">:</span> <span class="token builtin">str</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token string">'limit'</span><span class="token punctuation">:</span> <span class="token string">'5'</span><span class="token punctuation">,</span>
+        <span class="token string">'sort_by'</span><span class="token punctuation">:</span> <span class="token string">'default'</span><span class="token punctuation">,</span>
+        <span class="token string">'platform'</span><span class="token punctuation">:</span> <span class="token string">'desktop'</span>
+    <span class="token punctuation">}</span>
+    res <span class="token operator">=</span> requests<span class="token punctuation">.</span>get<span class="token punctuation">(</span>url<span class="token punctuation">,</span> headers<span class="token operator">=</span>headers<span class="token punctuation">,</span> params<span class="token operator">=</span>params<span class="token punctuation">)</span>
+    res_json <span class="token operator">=</span> res<span class="token punctuation">.</span>json<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    items <span class="token operator">=</span> res_json<span class="token punctuation">[</span><span class="token string">'data'</span><span class="token punctuation">]</span>
+    <span class="token keyword">for</span> item <span class="token keyword">in</span> items<span class="token punctuation">:</span>
+        answer_kname <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'author'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'name'</span><span class="token punctuation">]</span>
+        headline <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'author'</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token string">'headline'</span><span class="token punctuation">]</span>
+        content <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'content'</span><span class="token punctuation">]</span>
+        voteup_count <span class="token operator">=</span> item<span class="token punctuation">[</span><span class="token string">'voteup_count'</span><span class="token punctuation">]</span>
 
-lists = []
-lists.append(['answer_kname','headline','voteup_count','content'])
-
-##################
-for i in range(0,1,1):
-    url = 'https://www.zhihu.com/api/v4/questions/64270965/answers'
-    headers = {
-        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36'
-    }
-    params = {
-        'include': 'data[*].is_normal,admin_closed_comment,reward_info,is_collapsed,annotation_action,annotation_detail,collapse_reason,is_sticky,collapsed_by,suggest_edit,comment_count,can_comment,content,editable_content,voteup_count,reshipment_settings,comment_permission,created_time,updated_time,review_info,relevant_info,question,excerpt,relationship.is_authorized,is_author,voting,is_thanked,is_nothelp,is_labeled,is_recognized,paid_info,paid_info_content;data[*].mark_infos[*].url;data[*].author.follower_count,badge[*].topics',
-        'offset': str(i),
-        'limit': '3',
-        'sort_by': 'default',
-        'platform': 'desktop'
-    }
-    res = requests.get(url, headers=headers, params=params)
-    res_json = res.json()
-    items = res_json['data']
-    for item in items:
-        answer_kname = item['author']['name']
-        headline = item['author']['headline']
-        content = item['content']
-        voteup_count = item['voteup_count']
-
-        lists.append([answer_kname,headline,voteup_count,content])
-
-##################
-for i in range(3,3,1):
-    url = 'https://www.zhihu.com/api/v4/questions/64270965/answers'
-    headers = {
-        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36'
-    }
-    params = {
-        'include': 'data[*].is_normal,admin_closed_comment,reward_info,is_collapsed,annotation_action,annotation_detail,collapse_reason,is_sticky,collapsed_by,suggest_edit,comment_count,can_comment,content,editable_content,voteup_count,reshipment_settings,comment_permission,created_time,updated_time,review_info,relevant_info,question,excerpt,relationship.is_authorized,is_author,voting,is_thanked,is_nothelp,is_labeled,is_recognized,paid_info,paid_info_content;data[*].mark_infos[*].url;data[*].author.follower_count,badge[*].topics',
-        'offset': str(i),
-        'limit': '5',
-        'sort_by': 'default',
-        'platform': 'desktop'
-    }
-    res = requests.get(url, headers=headers, params=params)
-    res_json = res.json()
-    items = res_json['data']
-    for item in items:
-        answer_kname = item['author']['name']
-        headline = item['author']['headline']
-        content = item['content']
-        voteup_count = item['voteup_count']
-
-        lists.append([answer_kname,headline,voteup_count,content])
-
-##################
-for i in range(8,278,5):
-    url = 'https://www.zhihu.com/api/v4/questions/64270965/answers'
-    headers = {
-        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36'
-    }
-    params = {
-        'include': 'data[*].is_normal,admin_closed_comment,reward_info,is_collapsed,annotation_action,annotation_detail,collapse_reason,is_sticky,collapsed_by,suggest_edit,comment_count,can_comment,content,editable_content,voteup_count,reshipment_settings,comment_permission,created_time,updated_time,review_info,relevant_info,question,excerpt,relationship.is_authorized,is_author,voting,is_thanked,is_nothelp,is_labeled,is_recognized,paid_info,paid_info_content;data[*].mark_infos[*].url;data[*].author.follower_count,badge[*].topics',
-        'offset': str(i),
-        'limit': '5',
-        'sort_by': 'default',
-        'platform': 'desktop'
-    }
-    res = requests.get(url, headers=headers, params=params)
-    res_json = res.json()
-    items = res_json['data']
-    for item in items:
-        answer_kname = item['author']['name']
-        headline = item['author']['headline']
-        content = item['content']
-        voteup_count = item['voteup_count']
-
-        lists.append([answer_kname,headline,voteup_count,content])
+        lists<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token punctuation">[</span>answer_kname<span class="token punctuation">,</span>headline<span class="token punctuation">,</span>voteup_count<span class="token punctuation">,</span>content<span class="token punctuation">]</span><span class="token punctuation">)</span>
 
 
-##################
-file = openpyxl.Workbook()
-sheet = file.active
-sheet.title = 'answers'
-for i in lists:
-    sheet.append(i)
+<span class="token comment">##################</span>
+<span class="token builtin">file</span> <span class="token operator">=</span> openpyxl<span class="token punctuation">.</span>Workbook<span class="token punctuation">(</span><span class="token punctuation">)</span>
+sheet <span class="token operator">=</span> <span class="token builtin">file</span><span class="token punctuation">.</span>active
+sheet<span class="token punctuation">.</span>title <span class="token operator">=</span> <span class="token string">'answers'</span>
+<span class="token keyword">for</span> i <span class="token keyword">in</span> lists<span class="token punctuation">:</span>
+    sheet<span class="token punctuation">.</span>append<span class="token punctuation">(</span>i<span class="token punctuation">)</span>
 
-file.save('即将步入研究生，有什么忠告.xlsx')
+<span class="token builtin">file</span><span class="token punctuation">.</span>save<span class="token punctuation">(</span><span class="token string">'即将步入研究生，有什么忠告.xlsx'</span><span class="token punctuation">)</span>
 
-##################
-file_html = open('知乎：即将步入研究生，有什么忠告.html','w',encoding= 'utf-8')
+<span class="token comment">##################</span>
+file_html <span class="token operator">=</span> <span class="token builtin">open</span><span class="token punctuation">(</span><span class="token string">'知乎：即将步入研究生，有什么忠告.html'</span><span class="token punctuation">,</span><span class="token string">'w'</span><span class="token punctuation">,</span>encoding<span class="token operator">=</span> <span class="token string">'utf-8'</span><span class="token punctuation">)</span>
 
-for i in lists:
-    file_html.write(i[3])
-file_html.close()
+<span class="token keyword">for</span> i <span class="token keyword">in</span> lists<span class="token punctuation">:</span>
+    file_html<span class="token punctuation">.</span>write<span class="token punctuation">(</span>i<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+file_html<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-##################
-time2 = time.time()
-print('爬虫耗时：%.3f'%(float(time2-time1)),'秒')
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>附件：</p>
+<span class="token comment">##################</span>
+time2 <span class="token operator">=</span> time<span class="token punctuation">.</span>time<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">'爬虫耗时：%.3f'</span><span class="token operator">%</span><span class="token punctuation">(</span><span class="token builtin">float</span><span class="token punctuation">(</span>time2<span class="token operator">-</span>time1<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token string">'秒'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="脚本逻辑说明"><a class="header-anchor" href="#脚本逻辑说明">¶</a>脚本逻辑说明</h2>
+<ul>
+<li><strong>接口与参数构造</strong>：请求地址为知乎 v4 问答接口 <code>https://www.zhihu.com/api/v4/questions/64270965/answers</code>，通过 <code>params['include']</code> 指定返回字段，并由 <code>offset</code> 和 <code>limit</code> 控制分页窗口。其中第 2 段 <code>range(3,3,1)</code> 在 Python 中为空区间，实际复用时若需补齐 <code>offset=3</code> 的 5 条数据，可将其调整为 <code>range(3,4,1)</code> 或在统一循环中按 <code>limit=5</code> 从 <code>0</code> 步进。</li>
+<li><strong>字段解析</strong>：返回 JSON 的 <code>data</code> 列表中，每条回答通过 <code>item['author']['name']</code>、<code>item['author']['headline']</code>、<code>item['voteup_count']</code> 与 <code>item['content']</code> 分别提取昵称、签名、赞同数和带 HTML 标签的正文。</li>
+<li><strong>双格式导出</strong>：利用 <code>openpyxl.Workbook()</code> 将表头与全部记录按行写入名为 <code>answers</code> 的工作表并保存为 <code>即将步入研究生，有什么忠告.xlsx</code>；同时遍历 <code>lists</code> 将第 4 列正文内容直接写入 <code>知乎：即将步入研究生，有什么忠告.html</code>，便于在浏览器中连续阅读。</li>
+</ul>
+<h2 id="附件与输出文件"><a class="header-anchor" href="#附件与输出文件">¶</a>附件与输出文件</h2>
 <ol>
 <li><a target="_blank" rel="noopener" href="https://github.com/GitHub-LiXiang/Python/blob/master/%E7%88%AC%E8%99%AB/%E7%9F%A5%E4%B9%8E%E8%AF%9D%E9%A2%98%EF%BC%9A%E5%8D%B3%E5%B0%86%E6%AD%A5%E5%85%A5%E7%A0%94%E7%A9%B6%E7%94%9F%EF%BC%8C%E6%9C%89%E4%BB%80%E4%B9%88%E5%BF%A0%E5%91%8A/%E5%8D%B3%E5%B0%86%E6%AD%A5%E5%85%A5%E7%A0%94%E7%A9%B6%E7%94%9F%EF%BC%8C%E6%9C%89%E4%BB%80%E4%B9%88%E5%BF%A0%E5%91%8A.py">代码</a></li>
 <li><a target="_blank" rel="noopener" href="https://github.com/GitHub-LiXiang/Python/blob/master/%E7%88%AC%E8%99%AB/%E7%9F%A5%E4%B9%8E%E8%AF%9D%E9%A2%98%EF%BC%9A%E5%8D%B3%E5%B0%86%E6%AD%A5%E5%85%A5%E7%A0%94%E7%A9%B6%E7%94%9F%EF%BC%8C%E6%9C%89%E4%BB%80%E4%B9%88%E5%BF%A0%E5%91%8A/%E5%8D%B3%E5%B0%86%E6%AD%A5%E5%85%A5%E7%A0%94%E7%A9%B6%E7%94%9F%EF%BC%8C%E6%9C%89%E4%BB%80%E4%B9%88%E5%BF%A0%E5%91%8A.xlsx">即将步入研究生，有什么忠告.xlsx</a></li>
 <li><a target="_blank" rel="noopener" href="https://github.com/GitHub-LiXiang/Python/blob/master/%E7%88%AC%E8%99%AB/%E7%9F%A5%E4%B9%8E%E8%AF%9D%E9%A2%98%EF%BC%9A%E5%8D%B3%E5%B0%86%E6%AD%A5%E5%85%A5%E7%A0%94%E7%A9%B6%E7%94%9F%EF%BC%8C%E6%9C%89%E4%BB%80%E4%B9%88%E5%BF%A0%E5%91%8A/%E7%9F%A5%E4%B9%8E%EF%BC%9A%E5%8D%B3%E5%B0%86%E6%AD%A5%E5%85%A5%E7%A0%94%E7%A9%B6%E7%94%9F%EF%BC%8C%E6%9C%89%E4%BB%80%E4%B9%88%E5%BF%A0%E5%91%8A.html">知乎：即将步入研究生，有什么忠告.html</a></li>
 </ol>
-<hr>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
 
     </div>
 
@@ -367,13 +374,18 @@ print('爬虫耗时：%.3f'%(float(time2-time1)),'秒')
       
       <a class="hig-nav-card is-next" href="/article/b213e513/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">通过Linux命令行使用Aspera全速上传测序数据到NCBI数据库</span>
+        <span class="hig-nav-card-title">Aspera 全平台安装与 NCBI 测序数据高速上传指南</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E5%8F%A3%E5%88%86%E6%9E%90%E4%B8%8E%E5%88%86%E9%A1%B5%E8%A7%84%E5%BE%8B"><span class="toc-text">接口分析与分页规律</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%8A%93%E5%8F%96%E4%B8%8E%E5%AF%BC%E5%87%BA%E8%84%9A%E6%9C%AC"><span class="toc-text">完整抓取与导出脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E9%80%BB%E8%BE%91%E8%AF%B4%E6%98%8E"><span class="toc-text">脚本逻辑说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%E4%BB%B6%E4%B8%8E%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6"><span class="toc-text">附件与输出文件</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -430,7 +442,7 @@ print('爬虫耗时：%.3f'%(float(time2-time1)),'秒')
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Ubuntu将home目录挂载到新硬盘上 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="创建硬盘分区：按提示操作即可（容量大于2T的硬盘用parted命令） 创建文件系统 查看UUID 同步保存原来/home目录下的所有文件 确认同步成功后删除原来的/home目录（一定要确认成功以后才能删除！！！！！！！！！！！！！） 卸载挂载 重新挂载 编辑/etc/fstab：…">
+  <title>Ubuntu 将 /home 目录迁移并挂载到新硬盘 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍在 Ubuntu 中将 `/home` 或数据目录迁移挂载至新硬盘的方法，涵盖 `parted` 创建 GPT 分区、`mkfs.ext4` 格式化、`rsync` 同步旧数据，以及配置 `/etc/fstab` 自动挂载。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">Ubuntu将home目录挂载到新硬盘上</h1>
+    <h1 class="hig-article-title">Ubuntu 将 /home 目录迁移并挂载到新硬盘</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,160 +183,145 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        152 字
+        964 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
-      
       <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      
+      <a class="hig-tag-mini" href="/tags/Linux/">#Linux</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%A1%AC%E7%9B%98%E6%8C%82%E8%BD%BD/">#硬盘挂载</a>
+      
+      <a class="hig-tag-mini" href="/tags/parted/">#parted</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9A%E5%88%9B%E5%BB%BA-GPT-%E5%88%86%E5%8C%BA%E5%B9%B6%E8%BF%81%E7%A7%BB-home-%E7%9B%AE%E5%BD%95"><span class="toc-text">方法一：创建 GPT 分区并迁移 &#x2F;home 目录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%88%9B%E5%BB%BA%E7%A1%AC%E7%9B%98%E5%88%86%E5%8C%BA%E4%B8%8E%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F"><span class="toc-text">1. 创建硬盘分区与文件系统</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%90%8C%E6%AD%A5%E5%8E%9F%E6%9C%89-home-%E6%95%B0%E6%8D%AE"><span class="toc-text">2. 同步原有 &#x2F;home 数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%B8%85%E7%90%86%E5%8E%9F%E7%9B%AE%E5%BD%95%E5%B9%B6%E9%87%8D%E6%96%B0%E6%8C%82%E8%BD%BD"><span class="toc-text">3. 清理原目录并重新挂载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E9%85%8D%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%8A%A8%E6%8C%82%E8%BD%BD%E5%B9%B6%E6%A3%80%E9%AA%8C"><span class="toc-text">4. 配置开机自动挂载并检验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9A%E7%9B%B4%E6%8E%A5%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%95%B4%E5%9D%97%E7%A1%AC%E7%9B%98%E5%B9%B6%E6%8C%82%E8%BD%BD"><span class="toc-text">方法二：直接格式化整块硬盘并挂载</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%95%B4%E7%9B%98%E5%B9%B6%E5%90%8C%E6%AD%A5%E6%95%B0%E6%8D%AE"><span class="toc-text">1. 格式化整盘并同步数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%88%87%E6%8D%A2%E6%8C%82%E8%BD%BD%E7%82%B9%E5%B9%B6%E5%86%99%E5%85%A5-etc-fstab"><span class="toc-text">2. 切换挂载点并写入 &#x2F;etc&#x2F;fstab</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9Aparted-%E5%88%9B%E5%BB%BA-GPT-%E5%88%86%E5%8C%BA%E4%B8%8E%E6%8C%82%E8%BD%BD%E6%95%B0%E6%8D%AE%E7%9B%98%EF%BC%882023-07-24-%E6%9B%B4%E6%96%B0%EF%BC%89"><span class="toc-text">补充：parted 创建 GPT 分区与挂载数据盘（2023-07-24 更新）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%9F%A5%E7%9C%8B%E5%BD%93%E5%89%8D%E7%A3%81%E7%9B%98%E4%B8%8E%E5%88%86%E5%8C%BA%E4%BF%A1%E6%81%AF"><span class="toc-text">1. 查看当前磁盘与分区信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BD%BF%E7%94%A8-parted-%E4%BA%A4%E4%BA%92%E5%BC%8F%E5%88%92%E5%88%86-GPT-%E5%88%86%E5%8C%BA"><span class="toc-text">2. 使用 parted 交互式划分 GPT 分区</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%80%9A%E7%9F%A5%E5%86%85%E6%A0%B8%E5%B9%B6%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%8C%82%E8%BD%BD"><span class="toc-text">3. 通知内核并格式化挂载</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>创建硬盘分区：按提示操作即可（容量大于2T的硬盘用parted命令）</li>
-</ul>
+      <p>在 Ubuntu 服务器或工作站存储空间不足时，通常需要新增一块大容量硬盘，并将 <code>/home</code> 目录（或独立的数据目录）整体迁移到新硬盘上。本文整理了两种常见的挂载方式（先创建 GPT 分区再挂载、直接格式化整盘挂载），以及 <code>parted</code> 交互式分区与 <code>/etc/fstab</code> 开机自动挂载的完整操作步骤。</p>
+<h2 id="方法一：创建-GPT-分区并迁移-home-目录"><a class="header-anchor" href="#方法一：创建-GPT-分区并迁移-home-目录">¶</a>方法一：创建 GPT 分区并迁移 <code>/home</code> 目录</h2>
+<p>当新硬盘容量大于 2 TB 时，传统的 MBR 分区表无法管理全部空间，建议使用 <code>parted</code> 工具将其初始化为 GPT 分区表，再通过 <code>rsync</code> 将原有 <code>/home</code> 数据同步到新分区后切换挂载点。</p>
+<h3 id="1-创建硬盘分区与文件系统"><a class="header-anchor" href="#1-创建硬盘分区与文件系统">¶</a>1. 创建硬盘分区与文件系统</h3>
+<p>首先使用 <code>parted</code> 对目标磁盘（以 <code>/dev/sdb</code> 为例）进行分区，按提示将分区表格式修改为 GPT：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">parted</span> /dev/sdb
-<span class="token comment"># 需要改成gtp格式的分区</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<ul>
-<li>创建文件系统</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mkfs.ext4 /dev/sdb1<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>查看UUID</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">blkid<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>同步保存原来/home目录下的所有文件</li>
-</ul>
+<span class="token comment"># 需要改成 GPT 格式的分区</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>分区完成后，为新分区 <code>/dev/sdb1</code> 创建 <code>ext4</code> 文件系统，并查询该分区的 UUID（后续用于写入 <code>/etc/fstab</code>，避免设备名变化导致挂载失效）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">mkfs.ext4 /dev/sdb1
+blkid<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="2-同步原有-home-数据"><a class="header-anchor" href="#2-同步原有-home-数据">¶</a>2. 同步原有 <code>/home</code> 数据</h3>
+<p>在切换挂载点之前，先将新分区临时挂载到 <code>/mnt/old.home.220111</code>，使用 <code>rsync</code> 保留权限、软链接与时间戳完整同步原有 <code>/home</code> 目录下的所有文件：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">mount</span> /dev/sdb1 /mnt/old.home.220111
-<span class="token function">sudo</span> <span class="token function">rsync</span> <span class="token parameter variable">-avx</span> /home  /mnt/old.home.220111/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<ul>
-<li>确认同步成功后删除原来的/home目录（一定要确认成功以后才能删除！！！！！！！！！！！！！）</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">rm</span> <span class="token parameter variable">-rf</span> /home/*<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>卸载挂载</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">umount</span> <span class="token parameter variable">-l</span> /home<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>重新挂载</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">mount</span> /dev/sdb1 /home<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>编辑/etc/fstab：按照格式加入这样一行</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">UUID</span><span class="token operator">=</span>175ab25f-5190-4df7-8795-8a00a0f78fd6 /home           ext4    auto      <span class="token number">0</span>       <span class="token number">1</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>运行df -h进行检验</li>
-</ul>
+<span class="token function">sudo</span> <span class="token function">rsync</span> <span class="token parameter variable">-avx</span> /home /mnt/old.home.220111/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="3-清理原目录并重新挂载"><a class="header-anchor" href="#3-清理原目录并重新挂载">¶</a>3. 清理原目录并重新挂载</h3>
+<p>请<strong>务必确认上述 <code>rsync</code> 同步完整无误后</strong>，再清空原 <code>/home</code> 目录中的旧文件，卸载临时挂载并正式将 <code>/dev/sdb1</code> 挂载到 <code>/home</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 务必确认数据已完全同步成功后再执行删除</span>
+<span class="token function">sudo</span> <span class="token function">rm</span> <span class="token parameter variable">-rf</span> /home/*
+<span class="token function">umount</span> <span class="token parameter variable">-l</span> /home
+<span class="token function">sudo</span> <span class="token function">mount</span> /dev/sdb1 /home<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="4-配置开机自动挂载并检验"><a class="header-anchor" href="#4-配置开机自动挂载并检验">¶</a>4. 配置开机自动挂载并检验</h3>
+<p>编辑 <code>/etc/fstab</code>，按照实际查询到的 UUID 追加如下挂载配置：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">UUID=175ab25f-5190-4df7-8795-8a00a0f78fd6 /home           ext4    auto      0       1<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>保存后运行 <code>df -h</code> 检查 <code>/home</code> 的挂载状态与可用容量：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">df</span> <span class="token parameter variable">-h</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202201111337604.png" alt="image-20220111133751535" loading="lazy" decoding="async"></p>
-<hr>
-<p>下面是新方法：</p>
-<ul>
-<li>格式化硬盘：</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">mkfs</span> <span class="token parameter variable">-t</span> ext4 /dev/sdb<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>写入文件系统</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> mkfs.ext4 /dev/sdb<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>保存旧的home目录</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo mount /dev/sdb /mnt/old.home.220111
-sudo rsync -avx /home  /mnt/old.home.220111/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<ul>
-<li>删除旧的挂载</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">umount -l /home<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>重新挂载</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">sudo mount /dev/sdb /home<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>编辑<code>/etc/fstab</code>写入这行</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">/dev/sdb    /mnt/pan    ext4    defaults    0    0<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<hr>
-<p>20230724更新：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 使用lsblk,fdisk,df等命令查看当前分区信息</span>
-lsblk
+<h2 id="方法二：直接格式化整块硬盘并挂载"><a class="header-anchor" href="#方法二：直接格式化整块硬盘并挂载">¶</a>方法二：直接格式化整块硬盘并挂载</h2>
+<p>如果不需要划分多个分区，也可以直接对整块裸盘 <code>/dev/sdb</code> 创建 <code>ext4</code> 文件系统后同步数据并挂载。</p>
+<h3 id="1-格式化整盘并同步数据"><a class="header-anchor" href="#1-格式化整盘并同步数据">¶</a>1. 格式化整盘并同步数据</h3>
+<p>分别执行格式化与文件系统写入，随后临时挂载 <code>/dev/sdb</code> 并用 <code>rsync</code> 备份原有 <code>/home</code> 目录：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">mkfs</span> <span class="token parameter variable">-t</span> ext4 /dev/sdb
+<span class="token function">sudo</span> mkfs.ext4 /dev/sdb<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">mount</span> /dev/sdb /mnt/old.home.220111
+<span class="token function">sudo</span> <span class="token function">rsync</span> <span class="token parameter variable">-avx</span> /home /mnt/old.home.220111/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="2-切换挂载点并写入-etc-fstab"><a class="header-anchor" href="#2-切换挂载点并写入-etc-fstab">¶</a>2. 切换挂载点并写入 <code>/etc/fstab</code></h3>
+<p>卸载旧挂载点并将 <code>/dev/sdb</code> 挂载到 <code>/home</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">umount</span> <span class="token parameter variable">-l</span> /home
+<span class="token function">sudo</span> <span class="token function">mount</span> /dev/sdb /home<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>若需设置开机自动挂载，可在 <code>/etc/fstab</code> 中添加设备挂载记录（以下以挂载至 <code>/mnt/pan</code> 为例，若挂载到 <code>/home</code> 则对应修改挂载目录即可）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">/dev/sdb    /mnt/pan    ext4    defaults    0    0<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="补充：parted-创建-GPT-分区与挂载数据盘（2023-07-24-更新）"><a class="header-anchor" href="#补充：parted-创建-GPT-分区与挂载数据盘（2023-07-24-更新）">¶</a>补充：<code>parted</code> 创建 GPT 分区与挂载数据盘（2023-07-24 更新）</h2>
+<p>实际运维中，除了替换 <code>/home</code>，也常需要将新硬盘作为独立数据盘挂载到 <code>/data</code>。以下步骤记录了使用 <code>parted</code> 交互式划分 GPT 主分区、通知内核重读分区表并完成挂载的完整命令。</p>
+<h3 id="1-查看当前磁盘与分区信息"><a class="header-anchor" href="#1-查看当前磁盘与分区信息">¶</a>1. 查看当前磁盘与分区信息</h3>
+<p>使用 <code>lsblk</code>、<code>fdisk</code> 或 <code>df</code> 确认待操作磁盘的设备名与挂载状态；若 <code>fdisk</code> 无法处理大容量磁盘，可改用 <code>parted -l</code> 查看：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">lsblk
 <span class="token function">fdisk</span> <span class="token parameter variable">-l</span>
 <span class="token function">df</span> <span class="token parameter variable">-TH</span>
+<span class="token function">parted</span> <span class="token parameter variable">-l</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="2-使用-parted-交互式划分-GPT-分区"><a class="header-anchor" href="#2-使用-parted-交互式划分-GPT-分区">¶</a>2. 使用 <code>parted</code> 交互式划分 GPT 分区</h3>
+<p>启动 <code>parted</code> 进入交互模式（下例以 <code>/dev/sdb1</code> 为示例设备名，对整盘初始化时请传入整盘设备如 <code>/dev/sdb</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">parted</span> /dev/sdb1<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>进入交互环境后，可通过 <code>help</code> 查看可用子命令：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">parted (GNU parted) 3.1
+Welcome to GNU Parted! Type 'help' to view a list of commands.
 
-<span class="token comment"># 使用 /dev/sdb1 为例</span>
-<span class="token function">parted</span> /dev/sdb1
-<span class="token function">parted</span> <span class="token punctuation">(</span>GNU <span class="token function">parted</span><span class="token punctuation">)</span> <span class="token number">3.1</span>
-Welcome to GNU Parted<span class="token operator">!</span> Type <span class="token string">'help'</span> to view a list of commands.
-
-<span class="token comment"># 使用help查看帮助</span>
-<span class="token punctuation">(</span>parted<span class="token punctuation">)</span> <span class="token builtin class-name">help</span>
-  check NUMBER                             <span class="token keyword">do</span> a simple check on the <span class="token function">file</span> system
-  <span class="token function">cp</span> <span class="token punctuation">[</span>FROM-DEVICE<span class="token punctuation">]</span> FROM-NUMBER TO-NUMBER   copy <span class="token function">file</span> system to another partition
-  <span class="token builtin class-name">help</span> <span class="token punctuation">[</span>COMMAND<span class="token punctuation">]</span>                           prints general help, or <span class="token builtin class-name">help</span> on COMMAND
-  mklabel,mktable LABEL-TYPE               create a new disklabel <span class="token punctuation">(</span>partition table<span class="token punctuation">)</span>
-  <span class="token function">mkfs</span> NUMBER FS-TYPE                      <span class="token function">make</span> a FS-TYPE <span class="token function">file</span> system on partititon NUMBER
-  mkpart PART-TYPE <span class="token punctuation">[</span>FS-TYPE<span class="token punctuation">]</span> START END     <span class="token function">make</span> a partition
-  mkpartfs PART-TYPE FS-TYPE START END     <span class="token function">make</span> a partition with a <span class="token function">file</span> system
+(parted) help
+  check NUMBER                             do a simple check on the file system
+  cp [FROM-DEVICE] FROM-NUMBER TO-NUMBER   copy file system to another partition
+  help [COMMAND]                           prints general help, or help on COMMAND
+  mklabel,mktable LABEL-TYPE               create a new disklabel (partition table)
+  mkfs NUMBER FS-TYPE                      make a FS-TYPE file system on partititon NUMBER
+  mkpart PART-TYPE [FS-TYPE] START END     make a partition
+  mkpartfs PART-TYPE FS-TYPE START END     make a partition with a file system
   move NUMBER START END                    move partition NUMBER
   name NUMBER NAME                         name partition NUMBER as NAME
-  print <span class="token punctuation">[</span>free<span class="token operator">|</span>NUMBER<span class="token operator">|</span>all<span class="token punctuation">]</span>                  display the partition table, a partition, or all devices
-  quit                                     <span class="token builtin class-name">exit</span> program
+  print [free|NUMBER|all]                  display the partition table, a partition, or all devices
+  quit                                     exit program
   rescue START END                         rescue a lost partition near START and END
-  resize NUMBER START END                  resize partition NUMBER and its <span class="token function">file</span> system
-  <span class="token function">rm</span> NUMBER                                delete partition NUMBER
-  <span class="token keyword">select</span> DEVICE                            choose the device to edit
-  <span class="token builtin class-name">set</span> NUMBER FLAG STATE                    change the FLAG on partition NUMBER
-  toggle <span class="token punctuation">[</span>NUMBER <span class="token punctuation">[</span>FLAG<span class="token punctuation">]</span><span class="token punctuation">]</span>                   toggle the state of FLAG on partition NUMBER
-  unit UNIT                                <span class="token builtin class-name">set</span> the default unit to UNIT
-  version                                  displays the current version of GNU Parted and copyright information
-
-<span class="token comment"># 建立磁盘标签</span>
-<span class="token punctuation">(</span>parted<span class="token punctuation">)</span> mklabel GPT
-<span class="token comment"># 如果没有任何分区，它查看磁盘可用空间，当分区后，它会打印出分区情况</span>
-<span class="token punctuation">(</span>parted<span class="token punctuation">)</span> print
-<span class="token comment"># 创建主分区，n 为要分的分区占整个磁盘的百分比</span>
-<span class="token punctuation">(</span>parted<span class="token punctuation">)</span> mkpart primary <span class="token number">0</span>% <span class="token number">100</span>%
-<span class="token comment">#  分区完后，直接 quit 即可，不像 fdisk 分区的时候，还需要保存一下，这个不用</span>
-<span class="token punctuation">(</span>parted<span class="token punctuation">)</span> quit
-
-<span class="token comment"># 让内核知道添加新分区</span>
+  resize NUMBER START END                  resize partition NUMBER and its file system
+  rm NUMBER                                delete partition NUMBER
+  select DEVICE                            choose the device to edit
+  set NUMBER FLAG STATE                    change the FLAG on partition NUMBER
+  toggle [NUMBER [FLAG]]                   toggle the state of FLAG on partition NUMBER
+  unit UNIT                                set the default unit to UNIT
+  version                                  displays the current version of GNU Parted and copyright information<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>依次创建 GPT 磁盘标签、查看空间、划分占满全盘的主分区并退出（<code>parted</code> 修改实时生效，直接 <code>quit</code> 即可，无需像 <code>fdisk</code> 那样手动保存）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># 建立 GPT 磁盘标签
+(parted) mklabel GPT
+# 查看磁盘可用空间及分区情况
+(parted) print
+# 创建占用 0% 至 100% 空间的主分区
+(parted) mkpart primary 0% 100%
+# 直接退出即可生效
+(parted) quit<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p><code>parted</code> 支持两种运行方式：交互模式 <code>parted [option] device</code>，以及便于脚本自动化的命令行模式 <code>parted [option] device [command]</code>。</p>
+</blockquote>
+<h3 id="3-通知内核并格式化挂载"><a class="header-anchor" href="#3-通知内核并格式化挂载">¶</a>3. 通知内核并格式化挂载</h3>
+<p>分区完成后，执行 <code>partprobe</code> 让内核识别新分区，随后格式化并挂载到 <code>/data</code>：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 让内核识别新添加的分区</span>
 partprobe
 
-<span class="token comment"># 格式化</span>
+<span class="token comment"># 格式化分区</span>
 mkfs.ext4 /dev/sdb1
 
-<span class="token comment"># 挂载分区</span>
+<span class="token comment"># 创建挂载目录并挂载分区</span>
 <span class="token function">mkdir</span> /data
-<span class="token function">mount</span> /dev/sdb1 /data
-
-<span class="token comment"># 设置开机自动挂载磁盘</span>
-<span class="token function">vim</span> /etc/fstab
-/dev/sdb1    /data    ext4    defaults    <span class="token number">0</span>    <span class="token number">0</span>
-
-<span class="token comment"># fdisk命令无法使用可以用parted</span>
-<span class="token function">fdisk</span> <span class="token parameter variable">-l</span>
-<span class="token function">parted</span> <span class="token parameter variable">-l</span>
-
-<span class="token comment"># parted有2种模式，使用命令行模式方便自动化</span>
-命令行模式: <span class="token function">parted</span> <span class="token punctuation">[</span>option<span class="token punctuation">]</span> device <span class="token punctuation">[</span>command<span class="token punctuation">]</span>
-交互模式: <span class="token function">parted</span> <span class="token punctuation">[</span>option<span class="token punctuation">]</span> device<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<span class="token function">mount</span> /dev/sdb1 /data<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>最后使用 <code>vim /etc/fstab</code> 编辑配置文件，加入以下行实现开机自动挂载：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">/dev/sdb1    /data    ext4    defaults    0    0<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
 
     </div>
 
@@ -362,20 +347,25 @@ mkfs.ext4 /dev/sdb1
       
       <a class="hig-nav-card" href="/article/onebug4rnaseq/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">记录转录组遇到的一个坑</span>
+        <span class="hig-nav-card-title">转录组计数全为 0 的排查记录：参考基因组与 GTF 染色体命名不一致</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/pfastq-dump/">
+      <a class="hig-nav-card is-next" href="/article/mlhdys/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">pfastq-dump使用</span>
+        <span class="hig-nav-card-title">命令行的艺术</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9A%E5%88%9B%E5%BB%BA-GPT-%E5%88%86%E5%8C%BA%E5%B9%B6%E8%BF%81%E7%A7%BB-home-%E7%9B%AE%E5%BD%95"><span class="toc-text">方法一：创建 GPT 分区并迁移 &#x2F;home 目录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%88%9B%E5%BB%BA%E7%A1%AC%E7%9B%98%E5%88%86%E5%8C%BA%E4%B8%8E%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F"><span class="toc-text">1. 创建硬盘分区与文件系统</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%90%8C%E6%AD%A5%E5%8E%9F%E6%9C%89-home-%E6%95%B0%E6%8D%AE"><span class="toc-text">2. 同步原有 &#x2F;home 数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%B8%85%E7%90%86%E5%8E%9F%E7%9B%AE%E5%BD%95%E5%B9%B6%E9%87%8D%E6%96%B0%E6%8C%82%E8%BD%BD"><span class="toc-text">3. 清理原目录并重新挂载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E9%85%8D%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%8A%A8%E6%8C%82%E8%BD%BD%E5%B9%B6%E6%A3%80%E9%AA%8C"><span class="toc-text">4. 配置开机自动挂载并检验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9A%E7%9B%B4%E6%8E%A5%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%95%B4%E5%9D%97%E7%A1%AC%E7%9B%98%E5%B9%B6%E6%8C%82%E8%BD%BD"><span class="toc-text">方法二：直接格式化整块硬盘并挂载</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%95%B4%E7%9B%98%E5%B9%B6%E5%90%8C%E6%AD%A5%E6%95%B0%E6%8D%AE"><span class="toc-text">1. 格式化整盘并同步数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%88%87%E6%8D%A2%E6%8C%82%E8%BD%BD%E7%82%B9%E5%B9%B6%E5%86%99%E5%85%A5-etc-fstab"><span class="toc-text">2. 切换挂载点并写入 &#x2F;etc&#x2F;fstab</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9Aparted-%E5%88%9B%E5%BB%BA-GPT-%E5%88%86%E5%8C%BA%E4%B8%8E%E6%8C%82%E8%BD%BD%E6%95%B0%E6%8D%AE%E7%9B%98%EF%BC%882023-07-24-%E6%9B%B4%E6%96%B0%EF%BC%89"><span class="toc-text">补充：parted 创建 GPT 分区与挂载数据盘（2023-07-24 更新）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%9F%A5%E7%9C%8B%E5%BD%93%E5%89%8D%E7%A3%81%E7%9B%98%E4%B8%8E%E5%88%86%E5%8C%BA%E4%BF%A1%E6%81%AF"><span class="toc-text">1. 查看当前磁盘与分区信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BD%BF%E7%94%A8-parted-%E4%BA%A4%E4%BA%92%E5%BC%8F%E5%88%92%E5%88%86-GPT-%E5%88%86%E5%8C%BA"><span class="toc-text">2. 使用 parted 交互式划分 GPT 分区</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%80%9A%E7%9F%A5%E5%86%85%E6%A0%B8%E5%B9%B6%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%8C%82%E8%BD%BD"><span class="toc-text">3. 通知内核并格式化挂载</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -432,7 +422,7 @@ mkfs.ext4 /dev/sdb1
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

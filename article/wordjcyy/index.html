@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Word交叉引用设置颜色为蓝色 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="参考 知乎文章 。 编辑一个新的宏： 然后运行就行。">
+  <title>Word 交叉引用批量设置为蓝色 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对学术论文排版中逐一修改交叉引用与文献引文颜色耗时的问题，介绍基于 Word VBA 宏的批量处理方案。通过识别域代码前缀，一键将内置交叉引用、EndNote 及 Zotero 引文统一设为蓝色。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Word交叉引用设置颜色为蓝色</h1>
+    <h1 class="hig-article-title">Word 交叉引用批量设置为蓝色</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        19 字
+        418 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,25 +198,56 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E9%98%85%E8%AF%BB/">#文献阅读</a>
+      <a class="hig-tag-mini" href="/tags/Word/">#Word</a>
+      
+      <a class="hig-tag-mini" href="/tags/VBA/">#VBA</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E4%BA%A4%E5%8F%89%E5%BC%95%E7%94%A8/">#交叉引用</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%AD%A6%E6%9C%AF%E6%8E%92%E7%89%88/">#学术排版</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E4%BB%A3%E7%A0%81"><span class="toc-text">核心代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%9F%E4%BB%A3%E7%A0%81%E8%AF%86%E5%88%AB%E8%AF%B4%E6%98%8E"><span class="toc-text">域代码识别说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="toc-text">运行方式</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>参考<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/533318295">知乎文章</a>。</p>
-<p>编辑一个新的宏：</p>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">Sub CitingColor<span class="token punctuation">(</span><span class="token punctuation">)</span>
-    For i <span class="token operator">=</span> <span class="token number">1</span> To ActiveDocument.Fields.Count <span class="token string">'遍历文档所有域
-        If Left(ActiveDocument.Fields(i).Code, 4) = " REF" Or Left(ActiveDocument.Fields(i).Code, 14) = " ADDIN EN.CITE" Or Left(ActiveDocument.Fields(i).Code, 31) = " ADDIN ZOTERO_ITEM CSL_CITATION" Then '</span>Word自带的交叉引用的域代码起始4位是<span class="token string">" REF"</span>（注意空格），EndNote插入的引用域代码的起始14位是<span class="token string">" ADDIN EN.CITE"</span>，Zotero插入的引用域代码的起始31位是<span class="token string">" ADDIN ZOTERO_ITEM CSL_CITATION"</span>。根据需求可添加其他类型。
-        ActiveDocument.Fields<span class="token punctuation">(</span>i<span class="token punctuation">)</span>.Select <span class="token string">'选中上述几类域
-        Selection.Font.Color = wdColorBlue '</span>设置字体颜色为蓝色,也可以使用以下代码设置为任意颜色Selection.Font.Color <span class="token operator">=</span> <span class="token number">12673797</span>
-        End If
-    Next
-End Sub<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>然后运行就行。</p>
+      <p>在撰写长篇学术论文或技术文档时，图表交叉引用与参考文献引文通常以“域”（Field）的形式嵌入 Word 文档。当期刊或审稿人要求将文内引用统一标蓝时，手动逐个调整既耗时又容易遗漏。下面整理了一段实用的 Word VBA 宏代码（参考<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/533318295">知乎文章</a>），可自动识别并批量更改交叉引用及常见文献管理软件引文的字体颜色。</p>
+<h2 id="核心代码"><a class="header-anchor" href="#核心代码">¶</a>核心代码</h2>
+<p>在 Word 中新建一个 VBA 宏并填入以下代码：</p>
+<div class="hig-codeblock" data-lang="VISUAL-BASIC"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">VISUAL-BASIC</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-visual-basic" data-language="visual-basic"><code class="language-visual-basic"><span class="token keyword">Sub</span> CitingColor<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">For</span> i <span class="token operator">=</span> <span class="token number">1</span> <span class="token keyword">To</span> ActiveDocument<span class="token punctuation">.</span>Fields<span class="token punctuation">.</span>Count <span class="token comment">'遍历文档所有域</span>
+        <span class="token keyword">If</span> Left<span class="token punctuation">(</span>ActiveDocument<span class="token punctuation">.</span>Fields<span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">.</span>Code<span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">" REF"</span> <span class="token keyword">Or</span> Left<span class="token punctuation">(</span>ActiveDocument<span class="token punctuation">.</span>Fields<span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">.</span>Code<span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">" ADDIN EN.CITE"</span> <span class="token keyword">Or</span> Left<span class="token punctuation">(</span>ActiveDocument<span class="token punctuation">.</span>Fields<span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">.</span>Code<span class="token punctuation">,</span> <span class="token number">31</span><span class="token punctuation">)</span> <span class="token operator">=</span> <span class="token string">" ADDIN ZOTERO_ITEM CSL_CITATION"</span> <span class="token keyword">Then</span> <span class="token comment">'Word自带的交叉引用的域代码起始4位是" REF"（注意空格），EndNote插入的引用域代码的起始14位是" ADDIN EN.CITE"，Zotero插入的引用域代码的起始31位是" ADDIN ZOTERO_ITEM CSL_CITATION"。根据需求可添加其他类型。</span>
+            ActiveDocument<span class="token punctuation">.</span>Fields<span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token keyword">Select</span> <span class="token comment">'选中上述几类域</span>
+            Selection<span class="token punctuation">.</span>Font<span class="token punctuation">.</span>Color <span class="token operator">=</span> wdColorBlue <span class="token comment">'设置字体颜色为蓝色,也可以使用以下代码设置为任意颜色Selection.Font.Color = 12673797</span>
+        <span class="token keyword">End</span> <span class="token keyword">If</span>
+    <span class="token keyword">Next</span>
+<span class="token keyword">End</span> <span class="token keyword">Sub</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="域代码识别说明"><a class="header-anchor" href="#域代码识别说明">¶</a>域代码识别说明</h2>
+<p>脚本通过遍历当前文档中的所有域（<code>ActiveDocument.Fields</code>），依据域代码前缀区分引用类型，从而避免误改目录、页码等其他域的格式：</p>
+<ul>
+<li><strong>Word 内置交叉引用</strong>：域代码前 4 个字符为 <code>" REF"</code>（注意开头包含一个空格）。</li>
+<li><strong>EndNote 引文</strong>：域代码前 14 个字符为 <code>" ADDIN EN.CITE"</code>。</li>
+<li><strong>Zotero 引文</strong>：域代码前 31 个字符为 <code>" ADDIN ZOTERO_ITEM CSL_CITATION"</code>。</li>
+</ul>
+<p>如需适配其他引文插件或特定颜色，可按相同格式补充 <code>Left(..., N)</code> 判断条件，或将 <code>wdColorBlue</code> 替换为目标颜色常量及十进制 RGB 数值（例如示例中的 <code>12673797</code>）。</p>
+<h2 id="运行方式"><a class="header-anchor" href="#运行方式">¶</a>运行方式</h2>
+<ol>
+<li>建议先备份当前 Word 文档，随后在 Word 中打开需要处理的稿件。</li>
+<li>按 <code>Alt + F11</code>（macOS 为 <code>Option + F11</code>）或通过「开发工具 → 宏 / Visual Basic」打开 VBA 编辑器。</li>
+<li>在当前文档或 <code>Normal</code> 模板下插入一个新模块（Module），粘贴上述代码。</li>
+<li>关闭编辑器返回文档，打开「宏」列表并运行 <code>CitingColor</code>，即可完成全文字体颜色批量更新。</li>
+</ol>
 
     </div>
 
@@ -256,6 +287,11 @@ End Sub<span aria-hidden="true" class="line-numbers-rows"><span></span><span></s
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E4%BB%A3%E7%A0%81"><span class="toc-text">核心代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%9F%E4%BB%A3%E7%A0%81%E8%AF%86%E5%88%AB%E8%AF%B4%E6%98%8E"><span class="toc-text">域代码识别说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="toc-text">运行方式</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -312,7 +348,7 @@ End Sub<span aria-hidden="true" class="line-numbers-rows"><span></span><span></s
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>系统发育树构建中的模型选择-ChatGPT版本 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="系统发育树构建中的不同模型指的是在建立系统发育树（phylogenetic tree）时所使用的不同计算模型，这些模型用于描述不同的进化历程。它们通常基于分子序列数据或形态特征数据，并用来估计进化距离、基因替换率、分支长度和概率等参数。 一些常见的系统发育树构建模型包括： JC6…">
+  <title>系统发育树构建中的模型选择（ChatGPT 版） · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理分子系统发育分析中常用的核苷酸替代模型（JC69 至 GTR）与氨基酸替代模型（Dayhoff、PAM、JTT、WAG、LG、CAT），对比各模型的核心假设与适用场景，为建树模型选择提供参考。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">系统发育树构建中的模型选择-ChatGPT版本</h1>
+    <h1 class="hig-article-title">系统发育树构建中的模型选择（ChatGPT 版）</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1.1k 字
+        1.5k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 3 分钟
+        约 5 分钟
       </span>
     </div>
 
@@ -200,36 +200,103 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
+      <a class="hig-tag-mini" href="/tags/%E7%B3%BB%E7%BB%9F%E5%8F%91%E8%82%B2/">#系统发育</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%88%86%E5%AD%90%E8%BF%9B%E5%8C%96/">#分子进化</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B/">#替代模型</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%A0%B8%E8%8B%B7%E9%85%B8%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B"><span class="toc-text">常见核苷酸替代模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%B0%A8%E5%9F%BA%E9%85%B8%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B"><span class="toc-text">常用氨基酸替代模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A9%E6%9C%9F%E7%BB%8F%E9%AA%8C%E7%9F%A9%E9%98%B5%EF%BC%9ADayhoff-%E4%B8%8E-PAM"><span class="toc-text">早期经验矩阵：Dayhoff 与 PAM</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E7%94%A8%E7%BB%8F%E9%AA%8C%E7%9F%A9%E9%98%B5%EF%BC%9AJTT%E3%80%81WAG-%E4%B8%8E-LG"><span class="toc-text">通用经验矩阵：JTT、WAG 与 LG</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%8D%E7%82%B9%E5%BC%82%E8%B4%A8%E6%80%A7%E6%B7%B7%E5%90%88%E6%A8%A1%E5%9E%8B%EF%BC%9ACAT"><span class="toc-text">位点异质性混合模型：CAT</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E7%9A%84%E5%AE%9E%E7%94%A8%E5%BB%BA%E8%AE%AE"><span class="toc-text">模型选择的实用建议</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>系统发育树构建中的不同模型指的是在建立系统发育树（phylogenetic tree）时所使用的不同计算模型，这些模型用于描述不同的进化历程。它们通常基于分子序列数据或形态特征数据，并用来估计进化距离、基因替换率、分支长度和概率等参数。</p>
-<p>一些常见的系统发育树构建模型包括：</p>
+      <p>在构建系统发育树（phylogenetic tree）时，进化替代模型用于描述分子序列随时间推移发生碱基或氨基酸替换的随机过程。基于多序列比对结果，这些模型能够帮助估计进化距离、替换速率、分支长度及树拓扑似然值，是最大似然法（ML）与贝叶斯推断（BI）建树流程中的基础数学假设。</p>
+<h2 id="常见核苷酸替代模型"><a class="header-anchor" href="#常见核苷酸替代模型">¶</a>常见核苷酸替代模型</h2>
+<p>核苷酸替代模型通常围绕两个核心维度逐步放宽限制：<strong>碱基平衡频率是否相等</strong>，以及<strong>不同碱基对之间的替代速率是否相同</strong>。</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">模型</th>
+<th style="text-align:left">碱基频率假设</th>
+<th style="text-align:left">替代速率假设</th>
+<th style="text-align:left">核心特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>JC69</strong></td>
+<td style="text-align:left">四种碱基频率相等</td>
+<td style="text-align:left">所有替代速率相同</td>
+<td style="text-align:left">参数最少的 Jukes–Cantor 模型</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>K80</strong></td>
+<td style="text-align:left">四种碱基频率相等</td>
+<td style="text-align:left">区分转换与颠换速率</td>
+<td style="text-align:left">Kimura 双参数模型（K2P）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>F81</strong></td>
+<td style="text-align:left">允许碱基频率不等</td>
+<td style="text-align:left">所有替代速率相同</td>
+<td style="text-align:left">Felsenstein 1981 模型</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>HKY85</strong></td>
+<td style="text-align:left">允许碱基频率不等</td>
+<td style="text-align:left">区分转换与颠换速率</td>
+<td style="text-align:left">结合了 K80 与 F81 的核心假设</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GTR</strong></td>
+<td style="text-align:left">允许碱基频率不等</td>
+<td style="text-align:left">六组对称碱基对各有独立速率</td>
+<td style="text-align:left">广义时间可逆模型（General Time Reversible）</td>
+</tr>
+</tbody>
+</table></div>
 <ul>
-<li>JC69 模型：最简单的核苷酸取代模型，假设所有碱基变异的概率相等。</li>
-<li>K80 模型：假设两种碱基之间的取代率可能不同。</li>
-<li>F81 模型：假设在整个进化过程中，各种碱基的频率保持不变。</li>
-<li>HKY85 模型：结合了 K80 和 F81 两个模型。</li>
-<li>GTR 模型：广义时间反转模型，假设在不同的 DNA 序列位置上具有不同的碱基频率和取代率。</li>
-<li>JTT 模型：氨基酸序列变异模型，假定氨基酸之间的取代率是不同的。</li>
-<li>WAG 模型：结合了 Jones-Taylor-Thornton 模型和 Whelan-And Goldman 模型。</li>
-<li>LG 模型：Le and Gascuel 模型，基于大量的蛋白质序列信息，用于研究复杂的分子进化过程。</li>
+<li><strong>JC69（Jukes–Cantor 1969）</strong>：结构最简化的核苷酸替代模型，假设 A、T、C、G 的平衡频率均为 0.25，且任意两种碱基之间的瞬时替代速率完全一致。</li>
+<li><strong>K80（Kimura 1980）</strong>：在等碱基频率的基础上，将碱基替换区分为转换（transition，嘌呤与嘌呤之间、嘧啶与嘧啶之间）和颠换（transversion，嘌呤与嘧啶之间），更符合真实 DNA 序列的突变偏好。</li>
+<li><strong>F81（Felsenstein 1981）</strong>：放宽了碱基组成均一的限制，允许四类碱基具有各自独立的平衡频率，但仍假定不同碱基对间的替代速率相同。</li>
+<li><strong>HKY85（Hasegawa–Kishino–Yano 1985）</strong>：同时纳入不等的碱基平衡频率与转换/颠换速率差异，是参数复杂度与拟合能力较为均衡的常用模型。</li>
+<li><strong>GTR（广义时间可逆模型）</strong>：允许四个碱基各自拥有独立的平衡频率，并为六对对称碱基替换（A↔C、A↔G、A↔T、C↔G、C↔T、G↔T）分别设定独立速率参数，在 DNA 建树中具有较高的通用性。</li>
 </ul>
-<p>这些模型在系统发育树的构建中发挥着关键作用，可以帮助研究人员更好地理解物种之间的进化关系和演化历史。</p>
-<hr>
-<p>当涉及到用于构建系统发育树的氨基酸替代模型时，以下是一些常用的模型：</p>
+<h2 id="常用氨基酸替代模型"><a class="header-anchor" href="#常用氨基酸替代模型">¶</a>常用氨基酸替代模型</h2>
+<p>由于蛋白质序列包含 20 种氨基酸，自由估计全部替换速率矩阵会带来极高的参数量（对称情况下也接近两百个速率参数），因此除位点混合模型外，多数常用氨基酸模型依赖大规模蛋白比对数据预先估计得到经验替代矩阵（empirical substitution matrix）。</p>
+<h3 id="早期经验矩阵：Dayhoff-与-PAM"><a class="header-anchor" href="#早期经验矩阵：Dayhoff-与-PAM">¶</a>早期经验矩阵：Dayhoff 与 PAM</h3>
+<ul>
+<li><strong>PAM 模型</strong>：由 Margaret Dayhoff 等人于 1965 年提出，是最早广泛使用的氨基酸替代模型之一。该模型基于近缘蛋白序列中观测到的点可接受突变（PAM，Point Accepted Mutation）比例构建转移矩阵，并通过矩阵乘方外推较长进化尺度的替换概率。</li>
+<li><strong>Dayhoff 模型</strong>：Margaret Dayhoff 等人在 1978 年进一步整理并完善了蛋白序列替代矩阵体系，依据氨基酸理化性质与替换频率刻画不同残基间的替换倾向。随着更大规模蛋白数据库的积累，早期 PAM 与 Dayhoff 模型在多数现代系统发育分析中已逐渐被后续经验矩阵替代。</li>
+</ul>
+<h3 id="通用经验矩阵：JTT、WAG-与-LG"><a class="header-anchor" href="#通用经验矩阵：JTT、WAG-与-LG">¶</a>通用经验矩阵：JTT、WAG 与 LG</h3>
+<ul>
+<li><strong>JTT 模型</strong>：即 Jones–Taylor–Thornton 模型，基于更大规模的已知蛋白序列集合统计氨基酸替换规律，改善了早期数据集样本偏小的问题。</li>
+<li><strong>WAG 模型</strong>：由 Whelan 和 Goldman 于 2001 年提出，基于多家族蛋白序列比对采用最大似然方法估计得到经验替代矩阵，适用于中等分化尺度的蛋白质系统发育重建。</li>
+<li><strong>LG 模型</strong>：由 Le 和 Gascuel 于 2008 年提出，在更大规模的蛋白家族比对数据上结合位点间速率异质性联合估计替代矩阵，相比早期 JTT 和 WAG 矩阵通常能提供更高的模型拟合度。</li>
+</ul>
+<h3 id="位点异质性混合模型：CAT"><a class="header-anchor" href="#位点异质性混合模型：CAT">¶</a>位点异质性混合模型：CAT</h3>
+<ul>
+<li><strong>CAT 模型</strong>：由 Lartillot 与 Philippe 于 2004 年提出，属于位点异质性轮廓混合模型（profile mixture model）。与假设所有位点共享同一套全序列氨基酸频率的传统单矩阵模型不同，CAT 允许不同氨基酸位点从多个特征频率分布中进行归属，从而更贴近真实蛋白结构功能约束下的局部残基偏好。该模型常用于序列分化程度较高、存在组成偏倚或长枝吸引（LBA）风险的复杂系统发育问题。</li>
+</ul>
+<h2 id="模型选择的实用建议"><a class="header-anchor" href="#模型选择的实用建议">¶</a>模型选择的实用建议</h2>
+<p>在实际系统发育分析中，通常不必仅凭经验硬性指定单一模型，而应根据数据类型与序列特征，在建树软件中结合统计信息准则进行客观筛选：</p>
 <ol>
-<li>Dayhoff 模型：由 Margaret Dayhoff 等人于 1978 年首次介绍，在蛋白质序列相似性研究中广泛使用。Dayhoff 模型将氨基酸分成五个分类，从最多不同到最相似的等级，使用一个氨基酸替代矩阵，用于描述每个分类之间的氨基酸替代概率。Dayhoff 模型被视为是 PAM 和 JTT 模型的前身，且与这些模型相比较已经过时。</li>
-<li>PAM 模型：由 Margaret Dayhoff 和 Robert V. Eck 等人于 1965 年提出，是最早广泛使用的氨基酸替代模型之一。PAM 模型使用一组大小为 1 的基础对数几率，然后使用在百万年（PAM:point accepted mutation）内氨基酸替代情况的比率，计算不同的氨基酸之间的一个置换矩阵。由此，PAM 模型基于相当长时间内的进化历史，用于描述氨基酸之间的替代率，因此在某些场景下已过时。</li>
-<li>JTT 模型：由 Jones 和 Taylor 在 1990 年提出，是基于最小二乘法的统计方法，也称之为 Jones–Taylor–Thornton 模型。它基于已知氨基酸序列采集数据，对不同氨基酸对之间的替代率进行建模。</li>
-<li>WAG 模型：由 Whelan 和 Goldman 于 2001 年提出，是一个更复杂的模型，在相似的氨基酸对之间，它使用一个独立的校正因子作为修正系数。该模型较适用于从一个群体里不同种的近亲中选出的窄群体的簇间区间树的建立。</li>
-<li>LG 模型：由 Le 和 Gascuel 在 2008 年提出，计算干扰之间氨基酸之间距离的信息进行系统发育树构建。它是 JTT 模型的扩展版本，使用更大的数据来精确地定义氨基酸之间的相似性。</li>
-<li>CAT 模型：复合自适应型细分替换模型（CAT），是由 Lartillot 和 Philippe 在 2004 年提出。它是一种广义和强大的氨基酸替代模型，能够通过独立地处理每个氨基酸站点，区分平滑和分段的现象。CAT 模型使用了一种混合模型，调整了氨基酸替换概率。它是一种先进的进化分析方法，较适用于复杂的氨基酸过程，尤其是在比较不相关的序列时。</li>
+<li><strong>明确输入数据类型与位点异质性</strong>：针对 DNA 编码区或非编码区选择核苷酸模型；针对蛋白序列选择氨基酸模型，同时往往需要配合位点间速率异质性参数（如离散 Gamma 分布 <code>+G</code>、不变位点 <code>+I</code> 或自由速率模型 <code>+R</code>）以及经验频率修正（<code>+F</code>）。</li>
+<li><strong>基于信息准则自动选型</strong>：输入经过比对并修剪的多序列比对文件（如 FASTA 或 PHYLIP 格式）后，可借助模型选择工具（如 <code>ModelFinder</code>、<code>jModelTest</code> 或 <code>ProtTest</code>）基于赤池信息准则（AIC）或贝叶斯信息准则（BIC）自动比较候选模型，在拟合优度与参数复杂度之间取得平衡，避免欠拟合或过度参数化。</li>
 </ol>
-<p>这些模型是用于系统发育树构建中最常用的氨基酸替代模型之一。需要注意的是，不同模型的适用场景因数据类型、数据大小等因素的不同而有所不同。因此，在使用模型时，需要选择适合目标数据的模型，并比较模型的效果和准确性。</p>
 
     </div>
 
@@ -260,15 +327,20 @@
       
 
       
-      <a class="hig-nav-card is-next" href="/article/undefined/">
+      <a class="hig-nav-card is-next" href="/article/ncbicdd/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">生物信息学软件笔记</span>
+        <span class="hig-nav-card-title">NCBI-CDD 本地数据库搭建与批量结构域检索</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%A0%B8%E8%8B%B7%E9%85%B8%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B"><span class="toc-text">常见核苷酸替代模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E6%B0%A8%E5%9F%BA%E9%85%B8%E6%9B%BF%E4%BB%A3%E6%A8%A1%E5%9E%8B"><span class="toc-text">常用氨基酸替代模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A9%E6%9C%9F%E7%BB%8F%E9%AA%8C%E7%9F%A9%E9%98%B5%EF%BC%9ADayhoff-%E4%B8%8E-PAM"><span class="toc-text">早期经验矩阵：Dayhoff 与 PAM</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%9A%E7%94%A8%E7%BB%8F%E9%AA%8C%E7%9F%A9%E9%98%B5%EF%BC%9AJTT%E3%80%81WAG-%E4%B8%8E-LG"><span class="toc-text">通用经验矩阵：JTT、WAG 与 LG</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%8D%E7%82%B9%E5%BC%82%E8%B4%A8%E6%80%A7%E6%B7%B7%E5%90%88%E6%A8%A1%E5%9E%8B%EF%BC%9ACAT"><span class="toc-text">位点异质性混合模型：CAT</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E7%9A%84%E5%AE%9E%E7%94%A8%E5%BB%BA%E8%AE%AE"><span class="toc-text">模型选择的实用建议</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -325,7 +397,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

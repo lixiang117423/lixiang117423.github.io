@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>qPCR:从样品采集到表达量计算 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="参考文献 Taylor S C, Nadeau K, Abbasi M, et al. The ultimate qPCR experiment: producing publication quality, reproducible data the first time[J]…">
+  <title>qPCR 全流程实战指南：MIQE 实验规范到 2^-ΔΔCt 表达量计算 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="依据 MIQE 规范与 Taylor 等人实验指南，梳理 qPCR 从采样规划、分装加样、阴性对照设置、引物熔解曲线与扩增效率验证到 2^-ΔΔCt 表达量计算及异常排查的完整实操要点。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%A7%91%E7%A0%94%E5%B7%A5%E5%85%B7/">科研工具</a>
       
     </nav>
 
-    <h1 class="hig-article-title">qPCR:从样品采集到表达量计算</h1>
+    <h1 class="hig-article-title">qPCR 全流程实战指南：MIQE 实验规范到 2^-ΔΔCt 表达量计算</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        731 字
+        1.5k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 2 分钟
+        约 5 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%88%86%E5%AD%90%E7%94%9F%E7%89%A9%E5%AD%A6/">#分子生物学</a>
+      
+      <a class="hig-tag-mini" href="/tags/qPCR/">#qPCR</a>
+      
+      <a class="hig-tag-mini" href="/tags/MIQE/">#MIQE</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1/">#实验设计</a>
       
     </div>
     
@@ -210,75 +218,78 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E8%AE%A1%E5%88%92"><span class="toc-text">采样计划</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E9%87%87%E6%A0%B7"><span class="toc-text">如何采样</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E6%97%B6%E9%97%B4%E9%80%89%E6%8B%A9"><span class="toc-text">采样时间选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E9%83%A8%E4%BD%8D%E9%80%89%E6%8B%A9"><span class="toc-text">采样部位选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E7%82%B9%E6%A0%B7"><span class="toc-text">如何点样</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%80%E6%9C%AF%E9%87%8D%E5%A4%8D"><span class="toc-text">技术重复</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%BC%95%E7%89%A9"><span class="toc-text">关于引物</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%95%E7%89%A9%E8%A6%81%E6%B1%82%E4%B8%80%EF%BC%9A%E6%BA%B6%E8%A7%A3%E6%9B%B2%E7%BA%BF%E6%98%AF%E5%8D%95%E5%B3%B0"><span class="toc-text">引物要求一：溶解曲线是单峰</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%95%E7%89%A9%E8%A6%81%E6%B1%82%E4%BA%8C%EF%BC%9A%E6%89%A9%E5%A2%9E%E6%95%88%E7%8E%87%E8%8C%83%E5%9B%B4"><span class="toc-text">引物要求二：扩增效率范围</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A8%E8%BE%BE%E9%87%8F%E8%AE%A1%E7%AE%97"><span class="toc-text">表达量计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E8%83%BD%E7%9A%84%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">可能的问题及解决方法</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#MIQE-%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83%E6%80%BB%E8%A7%88"><span class="toc-text">MIQE 实验规范总览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E8%A7%84%E5%88%92%E4%B8%8E%E6%A0%B7%E5%93%81%E9%87%87%E9%9B%86"><span class="toc-text">采样规划与样品采集</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E5%89%8D%E6%B8%85%E5%8D%95%E4%B8%8E%E8%80%97%E6%9D%90%E5%87%86%E5%A4%87"><span class="toc-text">采样前清单与耗材准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E6%97%B6%E9%97%B4%E9%80%89%E6%8B%A9"><span class="toc-text">采样时间选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E9%83%A8%E4%BD%8D%E4%B8%8E%E5%88%86%E8%A3%85%E6%B7%B7%E6%A0%B7%E7%AD%96%E7%95%A5"><span class="toc-text">采样部位与分装混样策略</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A0%E6%A0%B7%E8%A7%84%E8%8C%83%E3%80%81%E9%98%B4%E6%80%A7%E5%AF%B9%E7%85%A7%E4%B8%8E%E6%8A%80%E6%9C%AF%E9%87%8D%E5%A4%8D"><span class="toc-text">加样规范、阴性对照与技术重复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E5%BA%94%E4%BD%93%E7%B3%BB%E6%8B%86%E5%88%86%E4%B8%8E%E9%98%B4%E6%80%A7%E5%AF%B9%E7%85%A7%E8%AE%BE%E7%BD%AE"><span class="toc-text">反应体系拆分与阴性对照设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%80%E6%9C%AF%E9%87%8D%E5%A4%8D%E4%B8%8E%E4%BD%8E%E6%B5%93%E5%BA%A6%E6%A8%A1%E6%9D%BF%E6%B3%A2%E5%8A%A8"><span class="toc-text">技术重复与低浓度模板波动</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E7%89%A9%E9%AA%8C%E8%AF%81%E4%B8%8E%E5%86%85%E5%8F%82%E5%9F%BA%E5%9B%A0%E9%80%89%E6%8B%A9"><span class="toc-text">引物验证与内参基因选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E6%B1%82%E4%B8%80%EF%BC%9A%E7%86%94%E8%A7%A3%E6%9B%B2%E7%BA%BF%E5%91%88%E5%8D%95%E5%B3%B0"><span class="toc-text">要求一：熔解曲线呈单峰</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E6%B1%82%E4%BA%8C%EF%BC%9A%E6%89%A9%E5%A2%9E%E6%95%88%E7%8E%87%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%86%85%E5%8F%82%E7%A8%B3%E5%AE%9A%E6%80%A7"><span class="toc-text">要求二：扩增效率范围与内参稳定性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Delta-Delta-C-t-%E7%9B%B8%E5%AF%B9%E8%A1%A8%E8%BE%BE%E9%87%8F%E8%AE%A1%E7%AE%97"><span class="toc-text">$2^{-\Delta\Delta C_t}$ 相对表达量计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E5%8F%8A%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95"><span class="toc-text">常见问题及排查方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/pii/S0167779918303421">Taylor S C, Nadeau K, Abbasi M, et al. The ultimate qPCR experiment: producing publication quality, reproducible data the first time[J]. Trends in Biotechnology, 2019, 37(7): 761-774.</a></p>
-</blockquote>
-<h2 id="采样计划"><a class="header-anchor" href="#采样计划">¶</a>采样计划</h2>
+      <p>实时荧光定量 PCR（qPCR）数据的可重复性不仅取决于上机扩增和公式换算，更受采样窗口、组织部位、试剂防污染及引物质量等上游环节制约。本文结合 MIQE 实验最小信息规范与 Taylor 等人提出的标准流程，梳理从采样规划到 $2^{-\Delta\Delta C_t}$ 相对表达量计算及异常排查的关键控制点。</p>
+<h2 id="MIQE-实验规范总览"><a class="header-anchor" href="#MIQE-实验规范总览">¶</a>MIQE 实验规范总览</h2>
+<p>遵循 Bustin 等人提出的 MIQE（Minimum Information for Publication of Quantitative Real-Time PCR Experiments）规范，有助于在实验设计初期规避引物非特异扩增、内参不稳定及对照缺失等常见质量问题，保证结果达到发表级可重复性。</p>
+<p><img src="/img/posts/qpcrfromsample2expression/p1_1.jpg" alt="MIQE 规范下的 qPCR 关键注意事项" loading="lazy" decoding="async"></p>
+<h2 id="采样规划与样品采集"><a class="header-anchor" href="#采样规划与样品采集">¶</a>采样规划与样品采集</h2>
+<h3 id="采样前清单与耗材准备"><a class="header-anchor" href="#采样前清单与耗材准备">¶</a>采样前清单与耗材准备</h3>
+<p>正式采样前应先明确以下 4 项试验规模参数，并据此提前准备对应数量的离心管及耗材：</p>
 <ul>
-<li>有多少个处理？</li>
-<li>每个处理有几个生物学重复？</li>
-<li>每个生物学重复做几次技术重复？</li>
-<li>要检测多少个目标基因(包括内参基因)?</li>
+<li>处理组数量（有多少个处理）；</li>
+<li>每个处理设置的生物学重复数；</li>
+<li>每个生物学重复计划上机检测的技术重复次数；</li>
+<li>待检测的目标基因总数（含内参基因）。</li>
 </ul>
-<p>采样之前规划好，准备好相应的离心管等耗材。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241117485.png" alt="image-20221024111707325" loading="lazy" decoding="async"></p>
-<h2 id="如何采样"><a class="header-anchor" href="#如何采样">¶</a>如何采样</h2>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241117485.png" alt="qPCR 采样计划与规模规划示意图" loading="lazy" decoding="async"></p>
 <h3 id="采样时间选择"><a class="header-anchor" href="#采样时间选择">¶</a>采样时间选择</h3>
-<p>采样时间会影响基因的表达,很可能在采样时间点目标基因没有发生转录表达，也就是刚好碰上转录表达的窗口期。最好是有预实验确定采样时间点。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241122051.png" alt="image-20221024112232977" style="zoom: 67%;" loading="lazy" decoding="async">
-<h3 id="采样部位选择"><a class="header-anchor" href="#采样部位选择">¶</a>采样部位选择</h3>
-<p>那么多组织部位，如何选择呢？混采的结果很可能是没有差异，最好是具有组织部位特异性（下图）。比如水稻叶片，通常采旗叶🚩的中间部位。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241127482.png" alt="image-20221024112714357" style="zoom: 50%;" loading="lazy" decoding="async">
-<p>我的采样Tips：</p>
+<p>采样时间点会直接决定目标基因的转录状态。若采样时机过早或过晚，目标基因可能尚未诱导或已错过转录表达窗口期，因此建议先通过预实验摸索并确定最佳采样时间点。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241122051.png" alt="采样时间点对基因转录表达窗口的影响" loading="lazy" decoding="async"></p>
+<h3 id="采样部位与分装混样策略"><a class="header-anchor" href="#采样部位与分装混样策略">¶</a>采样部位与分装混样策略</h3>
+<p>不同组织器官的基因表达往往存在明显空间特异性，若直接混采整株或多个无关部位，真实表达差异很容易被平均化甚至完全掩盖。应针对目标生物学问题选取具有组织特异性的部位（例如检测水稻叶片基因表达时，通常固定采集旗叶中间部位）。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241127482.png" alt="组织部位特异性采样示意图" loading="lazy" decoding="async"></p>
+<p>实操中推荐配合以下两项分装与混样策略：</p>
 <ul>
-<li>
-<p>每个样品至少分装成2管子；</p>
+<li><strong>双管分装备份</strong>：每个样品至少分装成 2 管，一管用于当前 qPCR 检测，另一管可用于其他组学测定，或在首次 RNA 提取失败时留作备用。</li>
+<li><strong>多株混样降低个体方差</strong>：通过多株混合构建单个生物学重复，以减小单株间的生物学波动。例如设置 4 个生物学重复时，可从多株材料中按重复分别选取对应单株的旗叶混合为第 1 个生物学重复样品，并分装为 2 管。</li>
+</ul>
+<h2 id="加样规范、阴性对照与技术重复"><a class="header-anchor" href="#加样规范、阴性对照与技术重复">¶</a>加样规范、阴性对照与技术重复</h2>
+<h3 id="反应体系拆分与阴性对照设置"><a class="header-anchor" href="#反应体系拆分与阴性对照设置">¶</a>反应体系拆分与阴性对照设置</h3>
+<p>上机点样体系分为以下两部分：</p>
 <ul>
-<li>一管用于qPCR，另外一管用于其他组学；</li>
-<li>第一次提取RNA失败的时候还有机会再提一次。</li>
+<li><strong>Mix</strong>：除 cDNA 模板外的全部反应组分，包括上下游引物、qPCR Mix 与无核酸酶水（$\text{H}_2\text{O}$）。</li>
+<li><strong>cDNA</strong>：由总 RNA 反转录得到的模板。</li>
 </ul>
-</li>
-<li>
-<p>不同的生物学重复混为一个样品，减少生物学重复中间的差异。比如我有4个生物学重复，那我就从4个生物学重复中各选一株的旗叶，混为第一个生物学重复的样品，分装为2管。</p>
-</li>
-</ul>
-<h2 id="如何点样"><a class="header-anchor" href="#如何点样">¶</a>如何点样</h2>
-<p>点样分为两个部分：</p>
+<p>每次实验必须设置两类阴性对照以排除假阳性信号：</p>
 <ul>
-<li>Mix：除开cDNA以外的所有成分，包括引物、qPCR Mix和H$_2$O.</li>
-<li>cDNA：从RNA反转录来的cDNA.</li>
+<li><strong>$\text{H}_2\text{O}$ 阴性对照（无模板对照，NTC）</strong>：检验所用 $\text{H}_2\text{O}$ 及 Mix 试剂是否受到外源扩增子或核酸污染。建议将大瓶 RNase-free Water 预先分装至小离心管中，每次实验取用一管、用完即弃，避免反复吸取污染整瓶水体。</li>
+<li><strong>RNA 样品对照（无反转录对照）</strong>：直接以未反转录的 RNA 作为模板上机，用于检测 RNA 样品中是否残留基因组 DNA（gDNA）污染。</li>
 </ul>
-<p>需要如下的阴性对照：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241136212.png" alt="qPCR 点样体系与阴性对照设置示意图" loading="lazy" decoding="async"></p>
+<h3 id="技术重复与低浓度模板波动"><a class="header-anchor" href="#技术重复与低浓度模板波动">¶</a>技术重复与低浓度模板波动</h3>
+<p>当 cDNA 模板浓度较低时，在 PCR 第 1 个循环中，体系内的引物无法均等地结合到所有稀缺靶标片段上，随后的指数扩增会放大这种随机抽样误差，导致技术重复之间 $C_q$ 值差异增大。遇此情况需计算各技术重复的平均值，再用于后续组间统计与表达量计算。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241147429.png" alt="低浓度 cDNA 模板下技术重复波动示意图" loading="lazy" decoding="async"></p>
+<h2 id="引物验证与内参基因选择"><a class="header-anchor" href="#引物验证与内参基因选择">¶</a>引物验证与内参基因选择</h2>
+<h3 id="要求一：熔解曲线呈单峰"><a class="header-anchor" href="#要求一：熔解曲线呈单峰">¶</a>要求一：熔解曲线呈单峰</h3>
+<p>合格的 qPCR 引物在扩增结束后应呈现单一、尖锐的熔解曲线（溶解曲线）峰型，表明产物唯一、无引物二聚体及非特异性扩增。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241156077.png" alt="引物熔解曲线单峰验证示例" loading="lazy" decoding="async"></p>
+<h3 id="要求二：扩增效率范围与内参稳定性"><a class="header-anchor" href="#要求二：扩增效率范围与内参稳定性">¶</a>要求二：扩增效率范围与内参稳定性</h3>
+<p>使用前应通过模板梯度稀释法测定每对引物的扩增效率，确保其处于理想定量区间；同时需评估内参基因在各处理与组织条件下的表达稳定性，因为内参基因自身表达波动会直接扭曲归一化后的目标基因相对表达量。</p>
 <ul>
-<li>H$_2$O：检测使用的H$_2$O是否有污染（最好是将大瓶的RNA-free Water分装到小的离心管中，一次一管，用完就丢，避免影响后续的试验）；</li>
-<li>RNA样品：检测是否有基因组DNA污染。</li>
+<li>稀释倍数计算引物扩增效率的详细步骤见：<a target="_blank" rel="noopener" href="https://www.web4xiang.top/blog/article/primereff/">引物扩增效率计算方法</a></li>
+<li>扩增效率与表达量批量分析 R 包工具见：<a target="_blank" rel="noopener" href="https://www.web4xiang.top/post/r-package-qpcrtools-examples/">qPCRtools 使用示例</a></li>
 </ul>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241136212.png" alt="image-20221024113635134" style="zoom:50%;" loading="lazy" decoding="async">
-<h2 id="技术重复"><a class="header-anchor" href="#技术重复">¶</a>技术重复</h2>
-<p>当cDNA的浓度很低时，在第一个循环时，加入的引物不能结合到所有的靶标片段，会导致最后扩增的结果差异较大，出现这种情况的书哈就需要将不同的生物学重复的结果取平均值用于后续计算。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241147429.png" alt="image-20221024114704311" style="zoom:50%;" loading="lazy" decoding="async">
-<h2 id="关于引物"><a class="header-anchor" href="#关于引物">¶</a>关于引物</h2>
-<h3 id="引物要求一：溶解曲线是单峰"><a class="header-anchor" href="#引物要求一：溶解曲线是单峰">¶</a>引物要求一：溶解曲线是单峰</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241156077.png" alt="image-20221024115619975" loading="lazy" decoding="async"></p>
-<h3 id="引物要求二：扩增效率范围"><a class="header-anchor" href="#引物要求二：扩增效率范围">¶</a>引物要求二：扩增效率范围</h3>
-<p>采样梯度稀释的方法计算引物的扩增效率。如何从稀释倍数计算引物的扩增效率（<a target="_blank" rel="noopener" href="https://www.web4xiang.top/blog/article/primereff/">参考帖子</a>）？相关工具参考<a target="_blank" rel="noopener" href="https://www.web4xiang.top/post/r-package-qpcrtools-examples/">qPCRtools</a>.</p>
-<p>另外一个重要的点是内参基因，内参基因不稳定会导致结果差异很大。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241201700.png" alt="image-20221024120141593" loading="lazy" decoding="async"></p>
-<h2 id="表达量计算"><a class="header-anchor" href="#表达量计算">¶</a>表达量计算</h2>
-<p>最常见的方法是2$^{-{\delta}{\delta}C_t}$法：<br>
-$$<br>
-2^{-[(处理_{目的基因C_q}-对照_{目的基因C_q})-(处理_{内参基因的平均C_q}-对照_{内参基因的平均C_q})]}<br>
-$$<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241205177.png" alt="image-20221024120550089" loading="lazy" decoding="async"></p>
-<h2 id="可能的问题及解决方法"><a class="header-anchor" href="#可能的问题及解决方法">¶</a>可能的问题及解决方法</h2>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241212843.png" alt="Honeyview_Snipaste_2022-10-24_12-11-46" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241201700.png" alt="引物扩增效率梯度稀释与内参基因稳定性示意图" loading="lazy" decoding="async"></p>
+<h2 id="2-Delta-Delta-C-t-相对表达量计算"><a class="header-anchor" href="#2-Delta-Delta-C-t-相对表达量计算">¶</a>$2^{-\Delta\Delta C_t}$ 相对表达量计算</h2>
+<p>在引物扩增效率接近 100%（且目的基因与内参基因效率相近）的前提下，最常用的相对定量计算方法为 $2^{-\Delta\Delta C_t}$ 法：</p>
+<p>$$<br>
+2^{-\left[\left(\text{处理}<em>{\text{目的基因 } C_q} - \text{对照}</em>{\text{目的基因 } C_q}\right) - \left(\text{处理}<em>{\text{内参基因平均 } C_q} - \text{对照}</em>{\text{内参基因平均 } C_q}\right)\right]}<br>
+$$</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241205177.png" alt="2^-ΔΔCt 相对表达量计算示例" loading="lazy" decoding="async"></p>
+<h2 id="常见问题及排查方法"><a class="header-anchor" href="#常见问题及排查方法">¶</a>常见问题及排查方法</h2>
+<p>针对扩增曲线异常、阴性对照起峰、技术重复离散度过大及熔解曲线多峰等典型问题，可对照下表定位原因并逐项排查。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202210241212843.png" alt="qPCR 实验常见问题及解决方法汇总" loading="lazy" decoding="async"></p>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
+<ol>
+<li><a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/pii/S0167779918303421">Taylor S C, Nadeau K, Abbasi M, et al. The ultimate qPCR experiment: producing publication quality, reproducible data the first time[J]. Trends in Biotechnology, 2019, 37(7): 761-774.</a></li>
+<li>Bustin S A, Beaulieu J F, Huggett J, et al. MIQE precis: Practical implementation of minimum standard guidelines for fluorescence-based quantitative real-time PCR experiments[J]. 2010.</li>
+</ol>
 
     </div>
 
@@ -304,14 +315,14 @@ $$<br>
       
       <a class="hig-nav-card" href="/article/bedtoolserror/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">bedtools报错序列长度不一样的解决方法</span>
+        <span class="hig-nav-card-title">bedtools 报错序列行长度不一致的解决方法</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/which.stat/">
+      <a class="hig-nav-card is-next" href="/article/naturestat/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">该选什么统计方法呢?</span>
+        <span class="hig-nav-card-title">Nature 杂志统计知识合集</span>
       </a>
       
     </nav>
@@ -321,7 +332,7 @@ $$<br>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E8%AE%A1%E5%88%92"><span class="toc-text">采样计划</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E9%87%87%E6%A0%B7"><span class="toc-text">如何采样</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E6%97%B6%E9%97%B4%E9%80%89%E6%8B%A9"><span class="toc-text">采样时间选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E9%83%A8%E4%BD%8D%E9%80%89%E6%8B%A9"><span class="toc-text">采样部位选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E4%BD%95%E7%82%B9%E6%A0%B7"><span class="toc-text">如何点样</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%80%E6%9C%AF%E9%87%8D%E5%A4%8D"><span class="toc-text">技术重复</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E4%BA%8E%E5%BC%95%E7%89%A9"><span class="toc-text">关于引物</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%95%E7%89%A9%E8%A6%81%E6%B1%82%E4%B8%80%EF%BC%9A%E6%BA%B6%E8%A7%A3%E6%9B%B2%E7%BA%BF%E6%98%AF%E5%8D%95%E5%B3%B0"><span class="toc-text">引物要求一：溶解曲线是单峰</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%95%E7%89%A9%E8%A6%81%E6%B1%82%E4%BA%8C%EF%BC%9A%E6%89%A9%E5%A2%9E%E6%95%88%E7%8E%87%E8%8C%83%E5%9B%B4"><span class="toc-text">引物要求二：扩增效率范围</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A8%E8%BE%BE%E9%87%8F%E8%AE%A1%E7%AE%97"><span class="toc-text">表达量计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E8%83%BD%E7%9A%84%E9%97%AE%E9%A2%98%E5%8F%8A%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">可能的问题及解决方法</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#MIQE-%E5%AE%9E%E9%AA%8C%E8%A7%84%E8%8C%83%E6%80%BB%E8%A7%88"><span class="toc-text">MIQE 实验规范总览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E8%A7%84%E5%88%92%E4%B8%8E%E6%A0%B7%E5%93%81%E9%87%87%E9%9B%86"><span class="toc-text">采样规划与样品采集</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E5%89%8D%E6%B8%85%E5%8D%95%E4%B8%8E%E8%80%97%E6%9D%90%E5%87%86%E5%A4%87"><span class="toc-text">采样前清单与耗材准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E6%97%B6%E9%97%B4%E9%80%89%E6%8B%A9"><span class="toc-text">采样时间选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%87%87%E6%A0%B7%E9%83%A8%E4%BD%8D%E4%B8%8E%E5%88%86%E8%A3%85%E6%B7%B7%E6%A0%B7%E7%AD%96%E7%95%A5"><span class="toc-text">采样部位与分装混样策略</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A0%E6%A0%B7%E8%A7%84%E8%8C%83%E3%80%81%E9%98%B4%E6%80%A7%E5%AF%B9%E7%85%A7%E4%B8%8E%E6%8A%80%E6%9C%AF%E9%87%8D%E5%A4%8D"><span class="toc-text">加样规范、阴性对照与技术重复</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E5%BA%94%E4%BD%93%E7%B3%BB%E6%8B%86%E5%88%86%E4%B8%8E%E9%98%B4%E6%80%A7%E5%AF%B9%E7%85%A7%E8%AE%BE%E7%BD%AE"><span class="toc-text">反应体系拆分与阴性对照设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%80%E6%9C%AF%E9%87%8D%E5%A4%8D%E4%B8%8E%E4%BD%8E%E6%B5%93%E5%BA%A6%E6%A8%A1%E6%9D%BF%E6%B3%A2%E5%8A%A8"><span class="toc-text">技术重复与低浓度模板波动</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E7%89%A9%E9%AA%8C%E8%AF%81%E4%B8%8E%E5%86%85%E5%8F%82%E5%9F%BA%E5%9B%A0%E9%80%89%E6%8B%A9"><span class="toc-text">引物验证与内参基因选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E6%B1%82%E4%B8%80%EF%BC%9A%E7%86%94%E8%A7%A3%E6%9B%B2%E7%BA%BF%E5%91%88%E5%8D%95%E5%B3%B0"><span class="toc-text">要求一：熔解曲线呈单峰</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A6%81%E6%B1%82%E4%BA%8C%EF%BC%9A%E6%89%A9%E5%A2%9E%E6%95%88%E7%8E%87%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%86%85%E5%8F%82%E7%A8%B3%E5%AE%9A%E6%80%A7"><span class="toc-text">要求二：扩增效率范围与内参稳定性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Delta-Delta-C-t-%E7%9B%B8%E5%AF%B9%E8%A1%A8%E8%BE%BE%E9%87%8F%E8%AE%A1%E7%AE%97"><span class="toc-text">$2^{-\Delta\Delta C_t}$ 相对表达量计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E5%8F%8A%E6%8E%92%E6%9F%A5%E6%96%B9%E6%B3%95"><span class="toc-text">常见问题及排查方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -379,7 +390,7 @@ $$<br>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

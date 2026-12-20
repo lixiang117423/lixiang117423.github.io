@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>mlr3随机森林 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>基于 mlr3 的随机森林分类建模与超参数调优 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文基于 R 语言 mlr3verse 框架演示随机森林分类建模流程，涵盖 OTU 表预处理、训练与测试集划分、10 折交叉验证超参数随机搜索、模型评估及特征重要性可视化。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/R%E8%AF%AD%E8%A8%80/">R语言</a>
       
     </nav>
 
-    <h1 class="hig-article-title">mlr3随机森林</h1>
+    <h1 class="hig-article-title">基于 mlr3 的随机森林分类建模与超参数调优</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        6 字
+        688 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,127 +200,156 @@
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
       
-      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      <a class="hig-tag-mini" href="/tags/mlr3/">#mlr3</a>
       
       <a class="hig-tag-mini" href="/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/">#机器学习</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97/">#随机森林</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">输入数据与使用说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">完整实现代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%AD%A5%E9%AA%A4%E8%AF%B4%E6%98%8E"><span class="toc-text">关键步骤说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1%E6%9E%84%E5%BB%BA%E4%B8%8E%E5%AD%A6%E4%B9%A0%E5%99%A8%E8%AE%BE%E7%BD%AE"><span class="toc-text">任务构建与学习器设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%88%92%E5%88%86%E4%B8%8E%E8%B6%85%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98"><span class="toc-text">数据划分与超参数调优</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E7%89%B9%E5%BE%81%E9%87%8D%E8%A6%81%E6%80%A7%E8%BF%98%E5%8E%9F"><span class="toc-text">模型评估与特征重要性还原</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">rm(list = ls())
+      <p>本文记录在 R 语言中使用 <code>mlr3verse</code> 生态构建随机森林（<code>classif.ranger</code>）分类模型的完整工作流，适用于以微生物组 OTU 丰度表为特征矩阵、样本分组为预测目标的监督学习任务。流程覆盖数据整理与特征名安全映射、训练/测试集划分、基于 10 折交叉验证的随机搜索调参、分类准确率与 ROC/PRC 曲线评估，以及 Top 10 置换特征重要性的还原与可视化。</p>
+<h2 id="输入数据与使用说明"><a class="header-anchor" href="#输入数据与使用说明">¶</a>输入数据与使用说明</h2>
+<p>运行脚本前需准备样本分组表（示例文件为 <code>matedata.txt</code>，包含样本名称 <code>Name</code> 与分组标签 <code>Type</code>）和 OTU 丰度表（示例文件为 <code>otu_taxon_F.txt</code>，第一列为 <code>#OTU ID</code>）。脚本默认先载入预存工作空间 <code>all.data.RData</code>，再读取两份文本表并剔除 <code>Type == "Ck"</code> 的对照组样本；由于原始 OTU 编号可能包含特殊字符，代码中将其临时重命名为 <code>M1</code> 至 <code>Mn</code> 参与建模，并在最终绘制特征重要性时通过映射表 <code>df_colnames</code> 还原为原始特征名称。</p>
+<h2 id="完整实现代码"><a class="header-anchor" href="#完整实现代码">¶</a>完整实现代码</h2>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(mlr3verse)
-library(tidyverse)
-library(paradox)
+library<span class="token punctuation">(</span>mlr3verse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>paradox<span class="token punctuation">)</span>
 
-load("/home/lixiang/temp_file/all.data.RData")
+load<span class="token punctuation">(</span><span class="token string">"/home/lixiang/temp_file/all.data.RData"</span><span class="token punctuation">)</span>
 
-# 导入数做预处理
-df_sample &lt;- data.table::fread("matedata.txt", header = TRUE) %&gt;%
-  dplyr::mutate(sample = paste0("s", 1:119))
+<span class="token comment"># 导入数做预处理</span>
+df_sample <span class="token operator">&lt;-</span> data.table<span class="token operator">::</span>fread<span class="token punctuation">(</span><span class="token string">"matedata.txt"</span><span class="token punctuation">,</span> header <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>sample <span class="token operator">=</span> paste0<span class="token punctuation">(</span><span class="token string">"s"</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span><span class="token number">119</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-df_otu &lt;- data.table::fread("otu_taxon_F.txt", header = TRUE) %&gt;%
-  tibble::column_to_rownames(var = "#OTU ID") %&gt;%
-  t() %&gt;%
-  as.data.frame() %&gt;%
-  dplyr::mutate(Name = rownames(.)) %&gt;%
-  dplyr::left_join(df_sample[, c("Name", "Type", "sample")], by = "Name") %&gt;%
-  dplyr::select(-Name) %&gt;%
-  tibble::column_to_rownames(var = "sample") %&gt;%
-  dplyr::filter(Type != "Ck") %&gt;% # 剔除CK的样品
-  dplyr::mutate(Type = factor(Type, levels = unique(Type)))
+df_otu <span class="token operator">&lt;-</span> data.table<span class="token operator">::</span>fread<span class="token punctuation">(</span><span class="token string">"otu_taxon_F.txt"</span><span class="token punctuation">,</span> header <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"#OTU ID"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  t<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>Name <span class="token operator">=</span> rownames<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>df_sample<span class="token punctuation">[</span><span class="token punctuation">,</span> c<span class="token punctuation">(</span><span class="token string">"Name"</span><span class="token punctuation">,</span> <span class="token string">"Type"</span><span class="token punctuation">,</span> <span class="token string">"sample"</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">"Name"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token operator">-</span>Name<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"sample"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>filter<span class="token punctuation">(</span>Type <span class="token operator">!=</span> <span class="token string">"Ck"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> <span class="token comment"># 剔除CK的样品</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>Type <span class="token operator">=</span> factor<span class="token punctuation">(</span>Type<span class="token punctuation">,</span> levels <span class="token operator">=</span> unique<span class="token punctuation">(</span>Type<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-df_colnames &lt;- data.frame(Feature = colnames(df_otu)) %&gt;%
-  dplyr::mutate(temp = case_when(
-    Feature == "Type" ~ "Type",
-    Feature != "Type" ~ paste0("M", rownames(.))
-  ))
-colnames(df_otu) &lt;- c(paste0("M", 1:(ncol(df_otu) - 1)), "Type")
+df_colnames <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>Feature <span class="token operator">=</span> colnames<span class="token punctuation">(</span>df_otu<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>temp <span class="token operator">=</span> case_when<span class="token punctuation">(</span>
+    Feature <span class="token operator">==</span> <span class="token string">"Type"</span> <span class="token operator">~</span> <span class="token string">"Type"</span><span class="token punctuation">,</span>
+    Feature <span class="token operator">!=</span> <span class="token string">"Type"</span> <span class="token operator">~</span> paste0<span class="token punctuation">(</span><span class="token string">"M"</span><span class="token punctuation">,</span> rownames<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span><span class="token punctuation">)</span>
+colnames<span class="token punctuation">(</span>df_otu<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>paste0<span class="token punctuation">(</span><span class="token string">"M"</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>df_otu<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token string">"Type"</span><span class="token punctuation">)</span>
 
-# 创建任务
-task &lt;- as_task_classif(df_otu, target = "Type")
+<span class="token comment"># 创建任务</span>
+task <span class="token operator">&lt;-</span> as_task_classif<span class="token punctuation">(</span>df_otu<span class="token punctuation">,</span> target <span class="token operator">=</span> <span class="token string">"Type"</span><span class="token punctuation">)</span>
 task
 
-autoplot(task)
+autoplot<span class="token punctuation">(</span>task<span class="token punctuation">)</span>
 
-# 选择学习器
-ranger &lt;- lrn("classif.ranger", importance = "permutation")
+<span class="token comment"># 选择学习器</span>
+ranger <span class="token operator">&lt;-</span> lrn<span class="token punctuation">(</span><span class="token string">"classif.ranger"</span><span class="token punctuation">,</span> importance <span class="token operator">=</span> <span class="token string">"permutation"</span><span class="token punctuation">)</span>
 ranger
 
-# 划分数据
-set.seed(707)
-split &lt;- partition(task, ratio = 0.7)
+<span class="token comment"># 划分数据</span>
+set.seed<span class="token punctuation">(</span><span class="token number">707</span><span class="token punctuation">)</span>
+split <span class="token operator">&lt;-</span> partition<span class="token punctuation">(</span>task<span class="token punctuation">,</span> ratio <span class="token operator">=</span> <span class="token number">0.7</span><span class="token punctuation">)</span>
 
-# 超参数调参
-ranger$param_set
+<span class="token comment"># 超参数调参</span>
+ranger<span class="token operator">$</span>param_set
 
-search_space &lt;- ps(
-  num.trees = p_int(lower = 1, upper = 50, trafo = function(x) 20 * x),
-  min.node.size = p_int(lower = 3, upper = 30)
-)
+search_space <span class="token operator">&lt;-</span> ps<span class="token punctuation">(</span>
+  num.trees <span class="token operator">=</span> p_int<span class="token punctuation">(</span>lower <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> upper <span class="token operator">=</span> <span class="token number">50</span><span class="token punctuation">,</span> trafo <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> <span class="token number">20</span> <span class="token operator">*</span> x<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  min.node.size <span class="token operator">=</span> p_int<span class="token punctuation">(</span>lower <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">,</span> upper <span class="token operator">=</span> <span class="token number">30</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span>
 
-at &lt;- auto_tuner(
-  learner = ranger,
-  resampling = rsmp("cv", folds = 10),
-  measure = msr("classif.acc"),
-  search_space = search_space,
-  method = "random_search",
-  term_evals = 10
-)
+at <span class="token operator">&lt;-</span> auto_tuner<span class="token punctuation">(</span>
+  learner <span class="token operator">=</span> ranger<span class="token punctuation">,</span>
+  resampling <span class="token operator">=</span> rsmp<span class="token punctuation">(</span><span class="token string">"cv"</span><span class="token punctuation">,</span> folds <span class="token operator">=</span> <span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  measure <span class="token operator">=</span> msr<span class="token punctuation">(</span><span class="token string">"classif.acc"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  search_space <span class="token operator">=</span> search_space<span class="token punctuation">,</span>
+  method <span class="token operator">=</span> <span class="token string">"random_search"</span><span class="token punctuation">,</span>
+  term_evals <span class="token operator">=</span> <span class="token number">10</span>
+<span class="token punctuation">)</span>
 
-# 在训练集上启动调参过程
-set.seed(1102)
+<span class="token comment"># 在训练集上启动调参过程</span>
+set.seed<span class="token punctuation">(</span><span class="token number">1102</span><span class="token punctuation">)</span>
 
-at$train(task, row_ids = split$train)
+at<span class="token operator">$</span>train<span class="token punctuation">(</span>task<span class="token punctuation">,</span> row_ids <span class="token operator">=</span> split<span class="token operator">$</span>train<span class="token punctuation">)</span>
 
-# 查看最优参数
-at$tuning_result
+<span class="token comment"># 查看最优参数</span>
+at<span class="token operator">$</span>tuning_result
 
-# 用最优参数训练模型
-ranger$param_set$values &lt;- at$tuning_result$learner_param_vals[[1]]
-ranger$train(task, row_ids = split$train)
+<span class="token comment"># 用最优参数训练模型</span>
+ranger<span class="token operator">$</span>param_set<span class="token operator">$</span>values <span class="token operator">&lt;-</span> at<span class="token operator">$</span>tuning_result<span class="token operator">$</span>learner_param_vals<span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+ranger<span class="token operator">$</span>train<span class="token punctuation">(</span>task<span class="token punctuation">,</span> row_ids <span class="token operator">=</span> split<span class="token operator">$</span>train<span class="token punctuation">)</span>
 
-# 用训练好的模型预测测试集合
-predictions &lt;- ranger$predict(task, row_ids = split$test)
+<span class="token comment"># 用训练好的模型预测测试集合</span>
+predictions <span class="token operator">&lt;-</span> ranger<span class="token operator">$</span>predict<span class="token punctuation">(</span>task<span class="token punctuation">,</span> row_ids <span class="token operator">=</span> split<span class="token operator">$</span>test<span class="token punctuation">)</span>
 predictions
-predictions$confusion
+predictions<span class="token operator">$</span>confusion
 
-# 提取结果
-predictions %&gt;% as.data.table()
+<span class="token comment"># 提取结果</span>
+predictions <span class="token percent-operator operator">%&gt;%</span> as.data.table<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-# 查看预测准确率
-predictions$score(msr("classif.acc"))
+<span class="token comment"># 查看预测准确率</span>
+predictions<span class="token operator">$</span>score<span class="token punctuation">(</span>msr<span class="token punctuation">(</span><span class="token string">"classif.acc"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-# 改成百分比样式
-ranger$predict_type &lt;- "prob"
-ranger$train(task, row_ids = split$train)
-predictions &lt;- ranger$predict(task, row_ids = split$test)
+<span class="token comment"># 改成百分比样式</span>
+ranger<span class="token operator">$</span>predict_type <span class="token operator">&lt;-</span> <span class="token string">"prob"</span>
+ranger<span class="token operator">$</span>train<span class="token punctuation">(</span>task<span class="token punctuation">,</span> row_ids <span class="token operator">=</span> split<span class="token operator">$</span>train<span class="token punctuation">)</span>
+predictions <span class="token operator">&lt;-</span> ranger<span class="token operator">$</span>predict<span class="token punctuation">(</span>task<span class="token punctuation">,</span> row_ids <span class="token operator">=</span> split<span class="token operator">$</span>test<span class="token punctuation">)</span>
 predictions
 
-predictions$score(msr("classif.acc"))
-autoplot(predictions, type = "roc")
-autoplot(predictions, type = "prc")
+predictions<span class="token operator">$</span>score<span class="token punctuation">(</span>msr<span class="token punctuation">(</span><span class="token string">"classif.acc"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+autoplot<span class="token punctuation">(</span>predictions<span class="token punctuation">,</span> type <span class="token operator">=</span> <span class="token string">"roc"</span><span class="token punctuation">)</span>
+autoplot<span class="token punctuation">(</span>predictions<span class="token punctuation">,</span> type <span class="token operator">=</span> <span class="token string">"prc"</span><span class="token punctuation">)</span>
 
-# 提取变量的重要性
-ranger$importance() %&gt;%
-  as.data.table(keep.rownames = TRUE) %&gt;%
-  stats::setNames(c("temp", "Importance")) %&gt;%
-  dplyr::left_join(df_colnames, by = "temp") %&gt;%
-  dplyr::select(-temp) %&gt;%
-  dplyr::arrange(-Importance) %&gt;%
-  dplyr::slice(1:10) %&gt;%
-  ggplot(aes(x = reorder(Feature, Importance), y = Importance)) +
-  geom_col() +
-  scale_y_continuous(expand = c(0, 0)) +
-  coord_flip() +
-  xlab("") +
-  theme_bw()<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<span class="token comment"># 提取变量的重要性</span>
+ranger<span class="token operator">$</span>importance<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.table<span class="token punctuation">(</span>keep.rownames <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  stats<span class="token operator">::</span>setNames<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token string">"temp"</span><span class="token punctuation">,</span> <span class="token string">"Importance"</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>df_colnames<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">"temp"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span><span class="token operator">-</span>temp<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>arrange<span class="token punctuation">(</span><span class="token operator">-</span>Importance<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>slice<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">10</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>x <span class="token operator">=</span> reorder<span class="token punctuation">(</span>Feature<span class="token punctuation">,</span> Importance<span class="token punctuation">)</span><span class="token punctuation">,</span> y <span class="token operator">=</span> Importance<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_col<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>expand <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  coord_flip<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  xlab<span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme_bw<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="关键步骤说明"><a class="header-anchor" href="#关键步骤说明">¶</a>关键步骤说明</h2>
+<h3 id="任务构建与学习器设置"><a class="header-anchor" href="#任务构建与学习器设置">¶</a>任务构建与学习器设置</h3>
+<ul>
+<li><strong>特征列名脱敏映射</strong>：将原始 OTU 名称与 <code>M1</code>–<code>Mn</code> 对照保存至 <code>df_colnames</code>，可防止连字符、空格或数字开头等命名格式在后续建模公式中报错。</li>
+<li><strong>分类任务与学习器</strong>：通过 <code>as_task_classif(df_otu, target = "Type")</code> 声明分类任务，并选用 <code>lrn("classif.ranger", importance = "permutation")</code> 开启基于置换的变量重要性计算，以便后续筛选关键特征。</li>
+</ul>
+<h3 id="数据划分与超参数调优"><a class="header-anchor" href="#数据划分与超参数调优">¶</a>数据划分与超参数调优</h3>
+<ul>
+<li><strong>训练/测试划分</strong>：使用 <code>partition(task, ratio = 0.7)</code> 按 7:3 切分样本，调优全程仅在 <code>split$train</code> 上执行，测试集 <code>split$test</code> 严格留作最终评估，避免数据泄露。</li>
+<li><strong>搜索空间与交叉验证</strong>：利用 <code>paradox::ps()</code> 定义决策树数量 <code>num.trees</code>（通过 <code>trafo = function(x) 20 * x</code> 映射到 20–1000 范围）和叶节点最小样本数 <code>min.node.size</code>（3–30），结合 <code>auto_tuner()</code> 以 10 折交叉验证（<code>rsmp("cv", folds = 10)</code>）和分类准确率（<code>msr("classif.acc")</code>）执行 10 次随机搜索。</li>
+</ul>
+<h3 id="模型评估与特征重要性还原"><a class="header-anchor" href="#模型评估与特征重要性还原">¶</a>模型评估与特征重要性还原</h3>
+<ul>
+<li><strong>类别预测与概率预测</strong>：在得到最优超参数 <code>at$tuning_result$learner_param_vals[[1]]</code> 后，先以默认响应类型输出混淆矩阵和准确率；随后将 <code>ranger$predict_type</code> 设为 <code>"prob"</code> 重新训练并预测，即可借助 <code>autoplot(predictions, type = "roc")</code> 与 <code>type = "prc"</code> 绘制 ROC 和精确率-召回率曲线。</li>
+<li><strong>重要特征提取</strong>：调用 <code>ranger$importance()</code> 后关联 <code>df_colnames</code> 还原原始 OTU 名称，按重要性降序取前 10 个特征并通过 <code>ggplot2</code> 横向柱状图展示。</li>
+</ul>
 
     </div>
 
@@ -346,20 +375,25 @@ ranger$importance() %&gt;%
       
       <a class="hig-nav-card" href="/article/pythonargs/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">python传参示例</span>
+        <span class="hig-nav-card-title">Python 科研脚本实用基础：pip 清华源加速与命令行传参实战</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/ubuntuinstallmlr3verse/">
+      <a class="hig-nav-card is-next" href="/article/mybioinfroad/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Ubuntu服务器安装R包mlr3verse</span>
+        <span class="hig-nav-card-title">我的生信之路</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">输入数据与使用说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-text">完整实现代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%AD%A5%E9%AA%A4%E8%AF%B4%E6%98%8E"><span class="toc-text">关键步骤说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1%E6%9E%84%E5%BB%BA%E4%B8%8E%E5%AD%A6%E4%B9%A0%E5%99%A8%E8%AE%BE%E7%BD%AE"><span class="toc-text">任务构建与学习器设置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%88%92%E5%88%86%E4%B8%8E%E8%B6%85%E5%8F%82%E6%95%B0%E8%B0%83%E4%BC%98"><span class="toc-text">数据划分与超参数调优</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E8%AF%84%E4%BC%B0%E4%B8%8E%E7%89%B9%E5%BE%81%E9%87%8D%E8%A6%81%E6%80%A7%E8%BF%98%E5%8E%9F"><span class="toc-text">模型评估与特征重要性还原</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -416,7 +450,7 @@ ranger$importance() %&gt;%
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

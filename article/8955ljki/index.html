@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>NCBI-blast-本地比对 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="安装 Blast + 将下载的 安装包 解压缩后安装对应的 .exe 文件即可，安装完成后将安装目录下的 bin 文件夹的路径添加到环境变量中的 Path 中。 ftp://ftp.ncbi.nlm.nih.gov/blast/db/ 构建比对数据库 可以利用自带的函数下载数据库…">
+  <title>NCBI BLAST+ 本地比对指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统介绍 NCBI BLAST+ 的本地安装配置、数据库下载与建库（makeblastdb）、blastn 本地比对命令、outfmt 6 制表符结果十二列解读，以及旧版 BLAST 与 BLAST+ 常用参数对照。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -167,11 +167,13 @@
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
-      <a href="/">← 返回首页</a>
+      <a href="/">首页</a>
+      <span aria-hidden="true">›</span>
+      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">NCBI-blast-本地比对</h1>
+    <h1 class="hig-article-title">NCBI BLAST+ 本地比对指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -181,18 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1.1k 字
+        1.6k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 3 分钟
+        约 5 分钟
       </span>
     </div>
 
+    
+    <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/BLAST/">#BLAST+</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BA%8F%E5%88%97%E6%AF%94%E5%AF%B9/">#序列比对</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E5%BA%93/">#本地数据库</a>
+      
+    </div>
     
 
     
@@ -202,108 +216,171 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Blast-+"><span class="toc-text">安装 Blast +</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%AF%94%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">构建比对数据库</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9"><span class="toc-text">比对</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB"><span class="toc-text">结果解读</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Blast%E4%B8%8EBlast+%E7%9A%84%E5%B7%AE%E5%BC%82"><span class="toc-text">Blast与Blast+的差异</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-BLAST"><span class="toc-text">安装 BLAST+</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%AF%94%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">构建比对数据库</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD-NCBI-%E9%A2%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">下载 NCBI 预格式化数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-makeblastdb-%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BA%8F%E5%88%97"><span class="toc-text">使用 makeblastdb 格式化自定义序列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%9C%AC%E5%9C%B0%E6%AF%94%E5%AF%B9"><span class="toc-text">执行本地比对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB"><span class="toc-text">比对结果解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#outfmt-6-%E5%8D%81%E4%BA%8C%E5%88%97%E5%AD%97%E6%AE%B5%E5%90%AB%E4%B9%89"><span class="toc-text">outfmt 6 十二列字段含义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%AF%84%E4%BB%B7%E6%8C%87%E6%A0%87%E4%B8%8E%E9%93%BE%E6%96%B9%E5%90%91%E5%88%A4%E6%96%AD"><span class="toc-text">核心评价指标与链方向判断</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A7%E7%89%88-BLAST-%E4%B8%8E-BLAST-%E7%9A%84%E5%B8%B8%E7%94%A8%E5%8F%82%E6%95%B0%E5%B7%AE%E5%BC%82"><span class="toc-text">旧版 BLAST 与 BLAST+ 的常用参数差异</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="安装-Blast-+">安装 Blast +</h1>
-<p>将下载的<a target="_blank" rel="noopener" href="https://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/">安装包</a>解压缩后安装对应的<code>.exe</code>文件即可，安装完成后将安装目录下的<code>bin</code>文件夹的路径添加到环境变量中的<code>Path</code>中。</p>
-<p><a href="ftp://ftp.ncbi.nlm.nih.gov/blast/db/">ftp://ftp.ncbi.nlm.nih.gov/blast/db/</a></p>
-<h1 id="构建比对数据库">构建比对数据库</h1>
-<p>可以利用自带的函数下载数据库：</p>
+      <p>NCBI BLAST+ 是用于核酸与蛋白序列局部相似性搜索的命令行工具套件，适合在本地对大规模序列或自定义参考库进行批量比对。本文整理 BLAST+ 的基础安装步骤、本地数据库下载与格式化、常用 <code>blastn</code> 比对参数、<code>outfmt 6</code> 结果解读及新旧版本参数差异。</p>
+<h2 id="安装-BLAST"><a class="header-anchor" href="#安装-BLAST">¶</a>安装 BLAST+</h2>
+<p>从 NCBI 官方下载目录获取对应系统的 <a target="_blank" rel="noopener" href="https://ftp.ncbi.nlm.nih.gov/blast/executables/LATEST/">BLAST+ 安装包</a>。在 Windows 环境下，解压并运行 <code>.exe</code> 安装包完成安装后，需要将安装目录下的 <code>bin</code> 文件夹路径添加到系统环境变量 <code>Path</code> 中，以便在任意工作目录直接调用 <code>blastn</code>、<code>makeblastdb</code> 等命令。</p>
+<p>NCBI 也提供了预先格式化好的标准库文件，可直接从 <a href="ftp://ftp.ncbi.nlm.nih.gov/blast/db/">NCBI BLAST 数据库 FTP 目录</a> 获取。</p>
+<h2 id="构建比对数据库"><a class="header-anchor" href="#构建比对数据库">¶</a>构建比对数据库</h2>
+<p>本地比对前，既可以使用官方脚本拉取已建好的公共数据库，也可以对自定义 FASTA 序列文件建立索引。</p>
+<h3 id="下载-NCBI-预格式化数据库"><a class="header-anchor" href="#下载-NCBI-预格式化数据库">¶</a>下载 NCBI 预格式化数据库</h3>
+<p>BLAST+ 自带的 Perl 脚本 <code>update_blastdb.pl</code> 可用于自动下载并解压官方维护的数据库（以核酸库 <code>nt</code> 为例），数据量较大时建议放入后台执行并将日志写入文件：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">nohup</span> perl update_blastdb.pl <span class="token parameter variable">--decompress</span> nt <span class="token operator">&amp;&gt;</span> update.log <span class="token operator">&amp;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="使用-makeblastdb-格式化自定义序列"><a class="header-anchor" href="#使用-makeblastdb-格式化自定义序列">¶</a>使用 <code>makeblastdb</code> 格式化自定义序列</h3>
+<p>对于自定义的核酸或蛋白 FASTA 文件（如 <code>swissprot</code>），需先通过 <code>makeblastdb</code> 构建索引后才能用于检索：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">makeblastdb <span class="token parameter variable">-in</span> swissprot <span class="token parameter variable">-dbtype</span> prot <span class="token parameter variable">-out</span> swissprot.blast<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<blockquote>
+<p>常用参数说明：</p>
 <ul>
-<li>-in: 待格式化的序列文件</li>
-<li>-dbtype: 数据库类型，nucl 为核酸，prot 为蛋白</li>
-<li>-out: 输出数据库名，可用于后续 -db 参数设置</li>
+<li><code>-in</code>：待格式化的输入序列文件路径（通常为 FASTA 格式）。</li>
+<li><code>-dbtype</code>：数据库序列类型，<code>nucl</code> 表示核酸，<code>prot</code> 表示蛋白。</li>
+<li><code>-out</code>：输出数据库前缀名，供后续比对命令的 <code>-db</code> 参数调用。</li>
 </ul>
-</blockquote>
-<h1 id="比对">比对</h1>
+<h2 id="执行本地比对"><a class="header-anchor" href="#执行本地比对">¶</a>执行本地比对</h2>
+<p>完成建库后，即可使用对应程序进行序列搜索（核酸比对核酸使用 <code>blastn</code>）。以下示例将查询序列 <code>AE014075.fasta</code> 比对至本地数据库，并将高置信度结果以制表符分隔格式输出：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">blastn <span class="token parameter variable">-query</span> AE014075.fasta <span class="token parameter variable">-db</span> /e/Blast+/database/test/res_genome.blast <span class="token parameter variable">-out</span> 20210421test.txt <span class="token parameter variable">-evalue</span> 1e-5 <span class="token parameter variable">-outfmt</span> <span class="token number">6</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<blockquote>
+<p>核心参数说明：</p>
 <ul>
-<li>-query: 输入文件路径及文件名</li>
-<li>-out: 输出文件路径及文件名</li>
-<li>-db: 格式化了的数据库路径及数据库名</li>
-<li>-outfmt: 输出文件格式，共 12 种，6 是 tabular 格式对应 BLAST 的 m8 格式</li>
-<li>-evalue: 设置输出结果的 e-value 值，e 值越小最后结果可信度越</li>
+<li><code>-query</code>：待查询的输入序列文件路径及文件名。</li>
+<li><code>-db</code>：已完成格式化的本地数据库路径及前缀名。</li>
+<li><code>-out</code>：比对结果输出文件路径及文件名。</li>
+<li><code>-evalue</code>：期望值（E-value）阈值，用于过滤随机匹配；阈值越小，保留结果的可靠性越高。</li>
+<li><code>-outfmt</code>：输出格式编号（共提供多种格式选项），其中 <code>6</code> 为无表头的制表符分隔格式（Tabular），对应旧版 BLAST 的 <code>m8</code> 格式，便于后续脚本解析与筛选。</li>
 </ul>
-</blockquote>
-<h1 id="结果解读">结果解读</h1>
-<p>[1] Query id：已知的序列 ID</p>
-<p>[2] Subject id: 比对到数据库中的序列 ID</p>
-<p>[3] % identity : 相似度(在氨基酸水平上，相似度可以设置为 30，严格一些可以设置为 70；在核苷酸水上，可以设置 70 或 90。没有统一的标准，还是以特定研究的参考文献为准。)</p>
-<p>[4] alignment length：比对长度</p>
-<p>[5] mismatches ：错配数目</p>
-<p>[6] gap openings：gap 的数目</p>
-<p>[7] q. Start：已知的序列比对起始位置</p>
-<p>[8] q. End：已知的序列比对终止位置</p>
-<p>[9] s. Start：数据库中序列比对起始位置</p>
-<p>[10] s. End；数据库中序列比对终止位置</p>
-<p>[11] E value；比对的 E 值</p>
-<p>[12] score；比对的得分</p>
-<p>注意比对到的序列长度。评价一个 blast 结果的标准主要有三项，E 值（Expect)，一致性 (Identities)，缺失或插入（Gaps）。加上比对长度的话，就有四个标准了。</p>
-<p><strong>E 值（Expect)</strong>：表示随机匹配的可能性，例如，E=1，表示在目前大小的数据库中，完全由机会搜到对象数的平均值为 1.E 值越大，随机匹配的可能性也越大。E 值接近零或为零时，具本上就是完全匹配了。通常来讲，我们认为 E 值小于 10-5 就是比较可性的 S 值结果。我们可以想象，相同的数据库，E=0.001 时如果有 1000 条都有机会 S 值比现在这个要高的话，那么不 E 设置为 10-6 时可能就会只得到一条结果，就是 S 值最可靠的那个。但是 E 值也不是万能的。它在以下几个情况下有局限性：</p>
-<p>1）当目标序列过小时，E 值会偏大，因为无法得到较高的 S 值。</p>
-<p>2）当两序列同源性虽然高，但有较大的 gap（空隙）时，S 值会下降。这个时候 gap scores 就非常有用。</p>
-<p>3）有些序列的非功能区有较低的随机性时，可能会造成两序列较高的同源性。</p>
-<p>E 值总结：</p>
-<p>E 值适合于有一定长度，而且复杂度不能太低的序列。当 E 值小于 10-5</p>
-<p>时，表明两序列有较高的同源性，而不是因为计算错误。当 E 值小于 10-6 时，表时两序列的同源性非常高，几乎没有必要再做确认。</p>
-<p><strong>一致性 (Identities)</strong>：或相似性。匹配上的碱基数占总序列长的百分数。</p>
-<p><strong>Score</strong> 得分值越高说明同源性越好；Expect 期望值越小比对结果越好，说明因某些原因而引起的误差越小；Identities 是同源性（相似性），例中所示比对的 1299 个碱基中只有 35 个不配，其他 97％相同；</p>
-<p><strong>Gaps</strong> 是指多出或少的碱基或缺失的碱基数；缺失或插入（Gaps）：插入或缺失。用 "—" 来表示。</p>
-<p>此外比对的 <strong>Strand</strong> 则通 s. Start：和 s. End 判断，如上述结果的第三行. Star 值大于 s. End，则表示负链。</p>
-<h1 id="Blast与Blast+的差异">Blast与Blast+的差异</h1>
+<h2 id="比对结果解读"><a class="header-anchor" href="#比对结果解读">¶</a>比对结果解读</h2>
+<h3 id="outfmt-6-十二列字段含义"><a class="header-anchor" href="#outfmt-6-十二列字段含义">¶</a><code>outfmt 6</code> 十二列字段含义</h3>
+<p>使用 <code>-outfmt 6</code> 输出的文本文件默认包含 12 列，按顺序对应以下信息：</p>
 <div class="hig-table-wrap"><table>
 <thead>
 <tr>
-<th><strong>参数</strong></th>
-<th><strong>Blast</strong></th>
-<th><strong>Blast+</strong></th>
+<th style="text-align:left">列号</th>
+<th style="text-align:left">字段名</th>
+<th style="text-align:left">含义说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>数据库格式化函数</td>
-<td>formatdb</td>
-<td>makeblastdb</td>
+<td style="text-align:left"><code>[1]</code></td>
+<td style="text-align:left"><code>Query id</code></td>
+<td style="text-align:left">查询序列 ID</td>
 </tr>
 <tr>
-<td>输入 / 输出</td>
-<td>-i / -o</td>
-<td>-query / -out</td>
+<td style="text-align:left"><code>[2]</code></td>
+<td style="text-align:left"><code>Subject id</code></td>
+<td style="text-align:left">比对到的数据库目标序列 ID</td>
 </tr>
 <tr>
-<td>格式化了的数据库路径及数据库名</td>
-<td>-d</td>
-<td>-db</td>
+<td style="text-align:left"><code>[3]</code></td>
+<td style="text-align:left"><code>% identity</code></td>
+<td style="text-align:left">序列一致性百分比（氨基酸水平常设 <code>30%</code> 或更严格的 <code>70%</code> 作为筛选参考；核苷酸水平常见 <code>70%</code> 或 <code>90%</code>，具体阈值应结合研究对象与文献标准确定）</td>
 </tr>
 <tr>
-<td>输出结果的 e-value 值</td>
-<td>-e</td>
-<td>-evalue</td>
+<td style="text-align:left"><code>[4]</code></td>
+<td style="text-align:left"><code>alignment length</code></td>
+<td style="text-align:left">局部比对的区段长度</td>
 </tr>
 <tr>
-<td>输出文件格式</td>
-<td>-m</td>
-<td>-outfmt</td>
+<td style="text-align:left"><code>[5]</code></td>
+<td style="text-align:left"><code>mismatches</code></td>
+<td style="text-align:left">错配碱基或残基数目</td>
 </tr>
 <tr>
-<td>最大目标的数目</td>
-<td>-v / -b</td>
-<td>-max_target_seqs</td>
+<td style="text-align:left"><code>[6]</code></td>
+<td style="text-align:left"><code>gap openings</code></td>
+<td style="text-align:left">空位（gap）开启的次数</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>[7]</code></td>
+<td style="text-align:left"><code>q. Start</code></td>
+<td style="text-align:left">查询序列比对区段的起始位置</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>[8]</code></td>
+<td style="text-align:left"><code>q. End</code></td>
+<td style="text-align:left">查询序列比对区段的终止位置</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>[9]</code></td>
+<td style="text-align:left"><code>s. Start</code></td>
+<td style="text-align:left">数据库目标序列比对区段的起始位置</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>[10]</code></td>
+<td style="text-align:left"><code>s. End</code></td>
+<td style="text-align:left">数据库目标序列比对区段的终止位置</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>[11]</code></td>
+<td style="text-align:left"><code>E value</code></td>
+<td style="text-align:left">比对的期望值（Expect value）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>[12]</code></td>
+<td style="text-align:left"><code>score</code></td>
+<td style="text-align:left">比对原始/比特得分（Bit score）</td>
 </tr>
 </tbody>
 </table></div>
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+<h3 id="核心评价指标与链方向判断"><a class="header-anchor" href="#核心评价指标与链方向判断">¶</a>核心评价指标与链方向判断</h3>
+<p>评估一条 BLAST 比对结果通常需综合考察四个核心维度：<strong>E 值（Expect）</strong>、<strong>一致性（Identities）</strong>、<strong>空位（Gaps）</strong> 与 <strong>比对长度（Alignment length）</strong>。</p>
+<p><strong>E 值（Expect）</strong> 表示在当前数据库规模下，纯粹因随机巧合获得同等或更高得分匹配的期望次数。例如，<code>E = 1</code> 意味着随机情况下平均可搜出 1 条同等得分的序列；E 值越大，随机假阳性概率越高；E 值趋近于 0 时，通常对应高度可靠甚至完全的序列匹配。</p>
+<p>在常规分析中，E 值小于 <code>1e-5</code> 通常被视为具有较高可信度的同源线索，而小于 <code>1e-6</code> 时序列同源性已非常显著。当在较宽松阈值（如 <code>0.001</code>）下命中过多候选序列时，收紧至 <code>1e-6</code> 可有效过滤次级随机匹配，仅保留高分同源结果。不过，单独依赖 E 值存在以下局限：</p>
+<ol>
+<li><strong>短序列效应</strong>：当查询序列或目标序列过短时，即使完全匹配也难以累积足够高的比对得分（Score），导致 E 值偏大。</li>
+<li><strong>长空位惩罚</strong>：两序列虽然整体同源性高，但若存在较大的插入或缺失（gap），总得分会明显下降，此时需结合 gap 分布与比对覆盖度综合判断。</li>
+<li><strong>低复杂度假阳性</strong>：非功能区或低复杂度重复序列容易在局部形成较高的虚假相似性，需注意过滤低复杂度区或结合比对长度评估。</li>
+</ol>
+<p><strong>一致性（Identities）</strong> 指比对区段内完全匹配的碱基或氨基酸占该比对长度的百分比。例如，若一条比对记录覆盖 1299 个碱基且仅有 35 个位点发生错配，其一致性约为 97%。</p>
+<p><strong>得分（Score）</strong> 反映局部比对的累积匹配强度，得分越高说明序列间局部相似性越好。</p>
+<p><strong>空位（Gaps）</strong> 代表比对过程中为对齐序列而引入的插入或缺失（在标准文本输出中常以 <code>-</code> 符号标示）。</p>
+<p><strong>链方向（Strand）</strong> 在 <code>outfmt 6</code> 中可通过目标序列起止坐标判断：对于核酸比对，当 <code>s. Start</code> 数值大于 <code>s. End</code> 时，表示查询序列比对到了目标序列的负链（反向互补链）；反之则为正链。</p>
+<h2 id="旧版-BLAST-与-BLAST-的常用参数差异"><a class="header-anchor" href="#旧版-BLAST-与-BLAST-的常用参数差异">¶</a>旧版 BLAST 与 BLAST+ 的常用参数差异</h2>
+<p>从传统 C 版 BLAST 迁移至 C++ 重写的 BLAST+ 时，建库程序及核心命令行参数发生了如下变化：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">功能说明</th>
+<th style="text-align:left">旧版 BLAST</th>
+<th style="text-align:left">BLAST+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">数据库格式化命令</td>
+<td style="text-align:left"><code>formatdb</code></td>
+<td style="text-align:left"><code>makeblastdb</code></td>
+</tr>
+<tr>
+<td style="text-align:left">输入 / 输出文件</td>
+<td style="text-align:left"><code>-i</code> / <code>-o</code></td>
+<td style="text-align:left"><code>-query</code> / <code>-out</code></td>
+</tr>
+<tr>
+<td style="text-align:left">已格式化数据库路径及名称</td>
+<td style="text-align:left"><code>-d</code></td>
+<td style="text-align:left"><code>-db</code></td>
+</tr>
+<tr>
+<td style="text-align:left">输出结果的 E-value 阈值</td>
+<td style="text-align:left"><code>-e</code></td>
+<td style="text-align:left"><code>-evalue</code></td>
+</tr>
+<tr>
+<td style="text-align:left">输出文件格式</td>
+<td style="text-align:left"><code>-m</code></td>
+<td style="text-align:left"><code>-outfmt</code></td>
+</tr>
+<tr>
+<td style="text-align:left">保留的最大目标序列数</td>
+<td style="text-align:left"><code>-v</code> / <code>-b</code></td>
+<td style="text-align:left"><code>-max_target_seqs</code></td>
+</tr>
+</tbody>
+</table></div>
 
     </div>
 
@@ -327,16 +404,16 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/594585ty/">
+      <a class="hig-nav-card" href="/article/45g8weg6/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Ubuntu部署Hexo</span>
+        <span class="hig-nav-card-title">钙离子介导的水稻免疫机制</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/5269tghy/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">重测序分析脚本</span>
+        <span class="hig-nav-card-title">全基因组重测序与群体遗传学分析脚本整理</span>
       </a>
       
     </nav>
@@ -346,7 +423,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Blast-+"><span class="toc-text">安装 Blast +</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%AF%94%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">构建比对数据库</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9"><span class="toc-text">比对</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB"><span class="toc-text">结果解读</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Blast%E4%B8%8EBlast+%E7%9A%84%E5%B7%AE%E5%BC%82"><span class="toc-text">Blast与Blast+的差异</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-BLAST"><span class="toc-text">安装 BLAST+</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%AF%94%E5%AF%B9%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">构建比对数据库</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD-NCBI-%E9%A2%84%E6%A0%BC%E5%BC%8F%E5%8C%96%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">下载 NCBI 预格式化数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-makeblastdb-%E6%A0%BC%E5%BC%8F%E5%8C%96%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BA%8F%E5%88%97"><span class="toc-text">使用 makeblastdb 格式化自定义序列</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%9C%AC%E5%9C%B0%E6%AF%94%E5%AF%B9"><span class="toc-text">执行本地比对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%94%E5%AF%B9%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB"><span class="toc-text">比对结果解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#outfmt-6-%E5%8D%81%E4%BA%8C%E5%88%97%E5%AD%97%E6%AE%B5%E5%90%AB%E4%B9%89"><span class="toc-text">outfmt 6 十二列字段含义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%AF%84%E4%BB%B7%E6%8C%87%E6%A0%87%E4%B8%8E%E9%93%BE%E6%96%B9%E5%90%91%E5%88%A4%E6%96%AD"><span class="toc-text">核心评价指标与链方向判断</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A7%E7%89%88-BLAST-%E4%B8%8E-BLAST-%E7%9A%84%E5%B8%B8%E7%94%A8%E5%8F%82%E6%95%B0%E5%B7%AE%E5%BC%82"><span class="toc-text">旧版 BLAST 与 BLAST+ 的常用参数差异</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -404,7 +481,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>端口转发+SSL证书部署 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>Nginx 反向代理、端口转发与 SSL 证书部署实战 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍通过 Nginx 配置 80 端口反向代理及多子域名 HTTPS 服务的实战方案，涵盖 301 重定向、SSL 证书部署、静态站点与 Bookdown 托管，以及 Shiny Server 端口转发。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">端口转发+SSL证书部署</h1>
+    <h1 class="hig-article-title">Nginx 反向代理、端口转发与 SSL 证书部署实战</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,107 +183,170 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        6 字
+        1.1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Nginx/">#Nginx</a>
       
-      <a class="hig-tag-mini" href="/tags/Shiny/">#Shiny</a>
+      <a class="hig-tag-mini" href="/tags/Shiny-Server/">#Shiny Server</a>
       
-      <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
+      <a class="hig-tag-mini" href="/tags/%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/">#反向代理</a>
+      
+      <a class="hig-tag-mini" href="/tags/SSL%E8%AF%81%E4%B9%A6/">#SSL证书</a>
       
       <a class="hig-tag-mini" href="/tags/Bookdown/">#Bookdown</a>
-      
-      <a class="hig-tag-mini" href="/tags/SSL/">#SSL</a>
-      
-      <a class="hig-tag-mini" href="/tags/Nginx%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91/">#Nginx端口转发</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E4%BD%8D%E7%BD%AE%E4%B8%8E%E5%89%8D%E7%BD%AE%E5%87%86%E5%A4%87"><span class="toc-text">配置文件位置与前置准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF%E4%B8%80%EF%BC%9A80-%E7%AB%AF%E5%8F%A3%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86%E8%AE%BF%E9%97%AE-Shiny-Server%EF%BC%88HTTP-%E5%9F%BA%E7%A1%80%E9%85%8D%E7%BD%AE%EF%BC%89"><span class="toc-text">场景一：80 端口反向代理访问 Shiny Server（HTTP 基础配置）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF%E4%BA%8C%EF%BC%9A%E5%A4%9A%E5%AD%90%E5%9F%9F%E5%90%8D-SSL-%E8%AF%81%E4%B9%A6%E9%83%A8%E7%BD%B2%E4%B8%8E-80-%E5%BC%BA%E5%88%B6%E8%B7%B3%E8%BD%AC-443"><span class="toc-text">场景二：多子域名 SSL 证书部署与 80 强制跳转 443</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-Nginx-%E9%85%8D%E7%BD%AE%E7%A4%BA%E4%BE%8B"><span class="toc-text">完整 Nginx 配置示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E9%85%8D%E7%BD%AE%E8%A7%A3%E6%9E%90"><span class="toc-text">核心配置解析</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">server {
-    listen       80;
-    server_name  blog.blog4xiang.world shiny.blog4xiang.world book.blog4xiang.world; #请求域名
-    return      301 https://$host$request_uri; #重定向至https访问。
-}
+      <p>在单台 Ubuntu 服务器上同时部署静态博客、Bookdown 文档站点与 Shiny Server 交互式应用时，可以通过 Nginx（高性能 HTTP 与反向代理服务器）统一管理端口转发与加密流量。本文汇总了从基础 80 端口反向代理到多子域名 443 端口 SSL（安全套接层）证书部署的完整配置。</p>
+<h2 id="配置文件位置与前置准备"><a class="header-anchor" href="#配置文件位置与前置准备">¶</a>配置文件位置与前置准备</h2>
+<p>在 Ubuntu/Debian 环境中，Nginx 的站点配置通常存放在 <code>/etc/nginx/sites-available/</code> 与 <code>/etc/nginx/sites-enabled/</code>（如 <code>default</code> 配置文件）目录下。</p>
+<p>如果仅需通过 HTTP 80 端口将域名请求转发至本机内部端口，只需直接编辑站点配置文件即可；若需启用 HTTPS 访问，则应提前将域名对应的 SSL 证书链文件（如腾讯云签发的 <code>_bundle.crt</code>）与私钥文件（<code>.key</code>）放置到 <code>/etc/nginx/sites-available/</code> 目录中，并在配置中替换为实际文件名。</p>
+<h2 id="场景一：80-端口反向代理访问-Shiny-Server（HTTP-基础配置）"><a class="header-anchor" href="#场景一：80-端口反向代理访问-Shiny-Server（HTTP-基础配置）">¶</a>场景一：80 端口反向代理访问 Shiny Server（HTTP 基础配置）</h2>
+<p>在尚未部署 SSL 证书时，若希望通过域名的默认 80 端口访问本机后端服务（例如监听在 <code>127.0.0.1:8080</code> 的服务），可以在 <code>/etc/nginx/sites-enabled/</code> 下的 <code>default</code> 文件中添加如下 <code>server</code> 配置块：</p>
+<div class="hig-codeblock" data-lang="Nginx"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Nginx</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-nginx" data-language="nginx"><code class="language-nginx"><span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">server_name</span> www.test.com <span class="token comment"># 你的shiny的域名</span>
+    listen <span class="token number">80</span></span><span class="token punctuation">;</span>
 
-# blog
-server {
-	listen 443 ssl ;
-              ssl_certificate /etc/nginx/sites-available/1_blog.blog4xiang.world_bundle.crt;  # 腾讯云给出的证书(名字要改成自己的）
-              ssl_certificate_key /etc/nginx/sites-available/2_blog.blog4xiang.world.key;   # 腾讯云给出的私钥(名字要改成自己的）
-              ssl_session_timeout 5m;
-              ssl_protocols TLSv1 TLSv1.1 TLSv1.2; 
-              ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE; 
-              ssl_prefer_server_ciphers on;
-	root /home/hexo/blog;
-	index index.html index.htm index.nginx-debian.html;
-	server_name _;
-	location / {
-		# First attempt to serve request as file, then
-		# as directory, then fall back to displaying a 404.
-		try_files $uri $uri/ =404;
-	}
-}
+    <span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
+        <span class="token directive"><span class="token keyword">proxy_pass</span> http://127.0.0.1:8080</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Host <span class="token variable">$host</span>:80</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Real-IP <span class="token variable">$remote_addr</span></span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> X-Forwarded-For <span class="token variable">$proxy_add_x_forwarded_for</span></span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>配置说明：</p>
+<ul>
+<li><code>proxy_pass</code>：将来自 80 端口的请求转发至本机后端监听地址 <code>http://127.0.0.1:8080</code>。</li>
+<li><code>proxy_set_header</code>：通过 <code>Host</code>、<code>X-Real-IP</code> 与 <code>X-Forwarded-For</code> 请求头向后端透传访问域名与客户端真实 IP 地址。</li>
+<li>注意事项：上方示例沿用原始记录，<code>server_name</code> 行尾在域名后应补全分号 <code>;</code> 再投入生产环境使用。</li>
+</ul>
+<p>完成修改后重启 <code>Nginx</code>，在浏览器地址栏输入 <code>你的shiny的域名/shiny名称</code> 即可访问对应应用。</p>
+<h2 id="场景二：多子域名-SSL-证书部署与-80-强制跳转-443"><a class="header-anchor" href="#场景二：多子域名-SSL-证书部署与-80-强制跳转-443">¶</a>场景二：多子域名 SSL 证书部署与 80 强制跳转 443</h2>
+<p>当同一台主机需要为多个子域名提供 HTTPS 服务（如示例中的 Hexo 博客 <code>blog.blog4xiang.world</code>、Shiny 应用 <code>shiny.blog4xiang.world</code> 与 Bookdown 站点 <code>book.blog4xiang.world</code>）时，可通过一个统一的 80 端口 <code>server</code> 块将所有明文 HTTP 请求以 <code>301</code> 永久重定向至 HTTPS，再分别为每个子域名配置 443 端口的加密服务。</p>
+<h3 id="完整-Nginx-配置示例"><a class="header-anchor" href="#完整-Nginx-配置示例">¶</a>完整 Nginx 配置示例</h3>
+<div class="hig-codeblock" data-lang="Nginx"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Nginx</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-nginx" data-language="nginx"><code class="language-nginx"><span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">listen</span>       <span class="token number">80</span></span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">server_name</span>  blog.blog4xiang.world shiny.blog4xiang.world book.blog4xiang.world</span><span class="token punctuation">;</span> <span class="token comment">#请求域名</span>
+    <span class="token directive"><span class="token keyword">return</span>      <span class="token number">301</span> https://<span class="token variable">$host</span><span class="token variable">$request_uri</span></span><span class="token punctuation">;</span> <span class="token comment">#重定向至https访问。</span>
+<span class="token punctuation">}</span>
 
-# shiny-server
-server {
-    server_name shiny.blog4xiang.world;
-    listen 443 ssl;
+<span class="token comment"># blog</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+	<span class="token directive"><span class="token keyword">listen</span> <span class="token number">443</span> ssl</span> <span class="token punctuation">;</span>
+              <span class="token directive"><span class="token keyword">ssl_certificate</span> /etc/nginx/sites-available/1_blog.blog4xiang.world_bundle.crt</span><span class="token punctuation">;</span>  <span class="token comment"># 腾讯云给出的证书(名字要改成自己的）</span>
+              <span class="token directive"><span class="token keyword">ssl_certificate_key</span> /etc/nginx/sites-available/2_blog.blog4xiang.world.key</span><span class="token punctuation">;</span>   <span class="token comment"># 腾讯云给出的私钥(名字要改成自己的）</span>
+              <span class="token directive"><span class="token keyword">ssl_session_timeout</span> <span class="token number">5m</span></span><span class="token punctuation">;</span>
+              <span class="token directive"><span class="token keyword">ssl_protocols</span> TLSv1 TLSv1.1 TLSv1.2</span><span class="token punctuation">;</span> 
+              <span class="token directive"><span class="token keyword">ssl_ciphers</span> ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE</span><span class="token punctuation">;</span> 
+              <span class="token directive"><span class="token keyword">ssl_prefer_server_ciphers</span> <span class="token boolean">on</span></span><span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">root</span> /home/hexo/blog</span><span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">index</span> index.html index.htm index.nginx-debian.html</span><span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">server_name</span> _</span><span class="token punctuation">;</span>
+	<span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
+		<span class="token comment"># First attempt to serve request as file, then</span>
+		<span class="token comment"># as directory, then fall back to displaying a 404.</span>
+		<span class="token directive"><span class="token keyword">try_files</span> <span class="token variable">$uri</span> <span class="token variable">$uri</span>/ =404</span><span class="token punctuation">;</span>
+	<span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 
-    ssl_certificate /etc/nginx/sites-available/1_shiny.blog4xiang.world_bundle.crt;  # 腾讯云给出的证书(名字要改成自己的）
-    ssl_certificate_key /etc/nginx/sites-available/2_shiny.blog4xiang.world.key;   # 腾讯云给出的私钥(名字要改成自己的）
-    ssl_session_timeout 5m;
-    ssl_protocols TLSv1 TLSv1.1 TLSv1.2; 
-    ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE; 
-    ssl_prefer_server_ciphers on;
+<span class="token comment"># shiny-server</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">server_name</span> shiny.blog4xiang.world</span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">listen</span> <span class="token number">443</span> ssl</span><span class="token punctuation">;</span>
 
-    location / {
-        proxy_pass http://localhost:3838;
-        proxy_redirect http://localhost:3838/ $scheme://$host/;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-    }
-}
+    <span class="token directive"><span class="token keyword">ssl_certificate</span> /etc/nginx/sites-available/1_shiny.blog4xiang.world_bundle.crt</span><span class="token punctuation">;</span>  <span class="token comment"># 腾讯云给出的证书(名字要改成自己的）</span>
+    <span class="token directive"><span class="token keyword">ssl_certificate_key</span> /etc/nginx/sites-available/2_shiny.blog4xiang.world.key</span><span class="token punctuation">;</span>   <span class="token comment"># 腾讯云给出的私钥(名字要改成自己的）</span>
+    <span class="token directive"><span class="token keyword">ssl_session_timeout</span> <span class="token number">5m</span></span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">ssl_protocols</span> TLSv1 TLSv1.1 TLSv1.2</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">ssl_ciphers</span> ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">ssl_prefer_server_ciphers</span> <span class="token boolean">on</span></span><span class="token punctuation">;</span>
 
-# book-down
-server {
-    server_name book.blog4xiang.world; 
+    <span class="token directive"><span class="token keyword">location</span> /</span> <span class="token punctuation">{</span>
+        <span class="token directive"><span class="token keyword">proxy_pass</span> http://localhost:3838</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_redirect</span> http://localhost:3838/ <span class="token variable">$scheme</span>://<span class="token variable">$host</span>/</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_http_version</span> 1.1</span><span class="token punctuation">;</span>
+        <span class="token directive"><span class="token keyword">proxy_set_header</span> Upgrade <span class="token variable">$http_upgrade</span></span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 
-    listen 443 ssl ;
-    ssl_certificate /etc/nginx/sites-available/1_book.blog4xiang.world_bundle.crt;  # 腾讯云给出的证书(名字要改成自己的）
-    ssl_certificate_key /etc/nginx/sites-available/2_book.blog4xiang.world.key;   # 腾讯云给出的私钥(名字要改成自己的）
-    ssl_session_timeout 5m;
-    ssl_protocols TLSv1 TLSv1.1 TLSv1.2; 
-    ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE; 
-    ssl_prefer_server_ciphers on;
+<span class="token comment"># book-down</span>
+<span class="token directive"><span class="token keyword">server</span></span> <span class="token punctuation">{</span>
+    <span class="token directive"><span class="token keyword">server_name</span> book.blog4xiang.world</span><span class="token punctuation">;</span> 
+
+    <span class="token directive"><span class="token keyword">listen</span> <span class="token number">443</span> ssl</span> <span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">ssl_certificate</span> /etc/nginx/sites-available/1_book.blog4xiang.world_bundle.crt</span><span class="token punctuation">;</span>  <span class="token comment"># 腾讯云给出的证书(名字要改成自己的）</span>
+    <span class="token directive"><span class="token keyword">ssl_certificate_key</span> /etc/nginx/sites-available/2_book.blog4xiang.world.key</span><span class="token punctuation">;</span>   <span class="token comment"># 腾讯云给出的私钥(名字要改成自己的）</span>
+    <span class="token directive"><span class="token keyword">ssl_session_timeout</span> <span class="token number">5m</span></span><span class="token punctuation">;</span>
+    <span class="token directive"><span class="token keyword">ssl_protocols</span> TLSv1 TLSv1.1 TLSv1.2</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">ssl_ciphers</span> ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">ssl_prefer_server_ciphers</span> <span class="token boolean">on</span></span><span class="token punctuation">;</span>
     
-    root /srv/bookdown/book4xiang; 
+    <span class="token directive"><span class="token keyword">root</span> /srv/bookdown/book4xiang</span><span class="token punctuation">;</span> 
 
-    index index.html; 
-    location ~* ^.+\.(jpg|jpeg|gif|png|ico|css|js|pdf|txt){
-      root /srv/bookdown/book4xiang;
-    } 
-}
-<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+    <span class="token directive"><span class="token keyword">index</span> index.html</span><span class="token punctuation">;</span> 
+    <span class="token directive"><span class="token keyword">location</span> ~* ^.+\.(jpg|jpeg|gif|png|ico|css|js|pdf|txt)</span><span class="token punctuation">{</span>
+      <span class="token directive"><span class="token keyword">root</span> /srv/bookdown/book4xiang</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span> 
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="核心配置解析"><a class="header-anchor" href="#核心配置解析">¶</a>核心配置解析</h3>
+<ol>
+<li>
+<p><strong>80 端口统一重定向</strong><br>
+在首个 <code>server</code> 块中同时监听 <code>80</code> 端口并列举全部目标子域名，使用 <code>return 301 https://$host$request_uri;</code> 将所有 HTTP 访问保留原主机名与请求路径自动跳转至 HTTPS。</p>
+</li>
+<li>
+<p><strong>SSL 证书与加密参数</strong></p>
+<ul>
+<li><code>ssl_certificate</code> 与 <code>ssl_certificate_key</code> 分别指定证书链文件与私钥文件路径，部署时需改为各域名对应的真实文件名称。</li>
+<li><code>ssl_session_timeout 5m;</code> 设置 SSL 会话缓存超时时间为 5 分钟，<code>ssl_prefer_server_ciphers on;</code> 优先使用服务端指定的加密套件。</li>
+<li>上述配置包含 <code>TLSv1</code>、<code>TLSv1.1</code> 与 <code>TLSv1.2</code>；在现代生产环境中，可根据实际终端兼容性需求仅保留 <code>TLSv1.2</code> 及更高版本协议。</li>
+</ul>
+</li>
+<li>
+<p><strong>静态博客托管（<code>blog</code>）</strong><br>
+通过 <code>root /home/hexo/blog;</code> 指定 Hexo 生成的静态页面目录，并借助 <code>try_files $uri $uri/ =404;</code> 依次尝试匹配文件、目录或返回 404 状态。在多站点共存环境下，建议将 <code>server_name _;</code> 明确写为对应的博客域名（如 <code>blog.blog4xiang.world</code>），以确保基于 SNI（服务器名称指示）的虚拟主机路由准确命中。</p>
+</li>
+<li>
+<p><strong>Shiny Server 反向代理（<code>shiny-server</code>）</strong></p>
+<ul>
+<li><code>proxy_pass http://localhost:3838;</code> 将 HTTPS 请求转发至 Shiny Server 默认监听的 <code>3838</code> 端口。</li>
+<li><code>proxy_redirect http://localhost:3838/ $scheme://$host/;</code> 用于改写后端返回的重定向响应头，防止客户端被直接跳转回不可达的 <code>localhost:3838</code>。</li>
+<li><code>proxy_http_version 1.1;</code> 与 <code>proxy_set_header Upgrade $http_upgrade;</code> 为 Shiny 交互式界面所需的长连接升级（WebSocket，浏览器与服务端之间的全双工长连接协议）提供支持。</li>
+</ul>
+</li>
+<li>
+<p><strong>Bookdown 站点托管（<code>book-down</code>）</strong><br>
+将站点根目录设置为 <code>/srv/bookdown/book4xiang</code>，默认入口为 <code>index.html</code>，并通过正则规则 <code>location ~* ^.+\.(jpg|jpeg|gif|png|ico|css|js|pdf|txt)</code> 显式映射图片、样式、脚本及 PDF/文本等静态资源目录。</p>
+</li>
+</ol>
+<p>配置保存后重启 <code>Nginx</code>，即可通过各子域名的 HTTPS 地址安全访问对应服务。</p>
 
     </div>
 
@@ -307,22 +370,27 @@ server {
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/ttest123/">
+      <a class="hig-nav-card" href="/article/qPCRall1/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">关于t检验-正态性和方差齐性</span>
+        <span class="hig-nav-card-title">shiny4qPCR：qPCR 数据处理一站式解决方案</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/corandreggre/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">相关性分析和回归分析</span>
+        <span class="hig-nav-card-title">科研统计基础速查：方法选择、假设检验与相关回归核心概念</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E4%BD%8D%E7%BD%AE%E4%B8%8E%E5%89%8D%E7%BD%AE%E5%87%86%E5%A4%87"><span class="toc-text">配置文件位置与前置准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF%E4%B8%80%EF%BC%9A80-%E7%AB%AF%E5%8F%A3%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86%E8%AE%BF%E9%97%AE-Shiny-Server%EF%BC%88HTTP-%E5%9F%BA%E7%A1%80%E9%85%8D%E7%BD%AE%EF%BC%89"><span class="toc-text">场景一：80 端口反向代理访问 Shiny Server（HTTP 基础配置）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF%E4%BA%8C%EF%BC%9A%E5%A4%9A%E5%AD%90%E5%9F%9F%E5%90%8D-SSL-%E8%AF%81%E4%B9%A6%E9%83%A8%E7%BD%B2%E4%B8%8E-80-%E5%BC%BA%E5%88%B6%E8%B7%B3%E8%BD%AC-443"><span class="toc-text">场景二：多子域名 SSL 证书部署与 80 强制跳转 443</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-Nginx-%E9%85%8D%E7%BD%AE%E7%A4%BA%E4%BE%8B"><span class="toc-text">完整 Nginx 配置示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E9%85%8D%E7%BD%AE%E8%A7%A3%E6%9E%90"><span class="toc-text">核心配置解析</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -379,7 +447,7 @@ server {
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

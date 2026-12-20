@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>用gffread从基因组提取序列 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="软件地址： https://github.com/gpertea/gffread 提取转录本序列 提取CDS序列 提取蛋白序列 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>GFF3 注释文件处理、基因长度统计与 gffread 序列提取指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对 GFF3 注释整理与序列提取场景，介绍用 awk 补全缺失 gene 特征、以 GenomicFeatures 计算基因长度，以及用 gffread 提取转录本、CDS 和蛋白序列的方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">用gffread从基因组提取序列</h1>
+    <h1 class="hig-article-title">GFF3 注释文件处理、基因长度统计与 gffread 序列提取指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,51 +183,117 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        33 字
+        911 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
-      
-      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84/">#基因组</a>
-      
       <a class="hig-tag-mini" href="/tags/GFF3/">#GFF3</a>
       
       <a class="hig-tag-mini" href="/tags/gffread/">#gffread</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E7%BB%84/">#基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/GenomicFeatures/">#GenomicFeatures</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A5%E5%85%A8-GFF3-%E4%B8%AD%E7%BC%BA%E5%A4%B1%E7%9A%84-gene-%E7%89%B9%E5%BE%81"><span class="toc-text">补全 GFF3 中缺失的 gene 特征</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E5%88%B0%E6%96%87%E4%BB%B6%E5%A4%84%E7%90%86"><span class="toc-text">文件到文件处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%A1%E9%81%93%E4%B8%8E%E9%80%9A%E7%94%A8%E6%A8%A1%E6%9D%BF%E7%94%A8%E6%B3%95"><span class="toc-text">管道与通用模板用法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E9%80%BB%E8%BE%91%E4%B8%8E%E9%80%82%E7%94%A8%E6%9D%A1%E4%BB%B6"><span class="toc-text">脚本逻辑与适用条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-GFF3-%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E9%95%BF%E5%BA%A6"><span class="toc-text">从 GFF3 提取基因长度</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%AD%A5%E9%AA%A4%E8%AF%B4%E6%98%8E"><span class="toc-text">关键步骤说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-gffread-%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%BA%8F%E5%88%97"><span class="toc-text">使用 gffread 提取基因组序列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%BA%8F%E5%88%97"><span class="toc-text">提取转录本序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96-CDS-%E5%BA%8F%E5%88%97"><span class="toc-text">提取 CDS 序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">提取蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%8F%82%E6%95%B0%E5%AF%B9%E7%85%A7"><span class="toc-text">常用参数对照</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>软件地址：<a target="_blank" rel="noopener" href="https://github.com/gpertea/gffread">https://github.com/gpertea/gffread</a></p>
+      <p>基因组注释文件（GFF3）常用于上游基因结构梳理与下游表达定量、功能注释等分析。本文整理了三项高频操作：使用 <code>awk</code> 为缺少 <code>gene</code> 层级的 GFF3 补全父级特征行、基于 R 包 <code>GenomicFeatures</code> 计算基因的非冗余外显子长度，以及使用 <code>gffread</code> 从参考基因组 FASTA 中提取转录本、CDS 与蛋白质序列。</p>
+<h2 id="补全-GFF3-中缺失的-gene-特征"><a class="header-anchor" href="#补全-GFF3-中缺失的-gene-特征">¶</a>补全 GFF3 中缺失的 <code>gene</code> 特征</h2>
+<p>部分注释文件仅保留 <code>mRNA</code> 及其下属特征行而缺失对应的 <code>gene</code> 行，这会导致按基因层级解析注释的工具无法建立完整的父子索引。通过 <code>awk</code> 扫描第 3 列为 <code>mRNA</code> 的记录，可在其前方插入一条同坐标区间的 <code>gene</code> 记录，并为原 <code>mRNA</code> 行补充 <code>Parent</code> 属性。</p>
+<h3 id="文件到文件处理"><a class="header-anchor" href="#文件到文件处理">¶</a>文件到文件处理</h3>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">awk</span> -F<span class="token string">"[<span class="token entity" title="\t">\t</span>=]"</span>  <span class="token string">'BEGIN{OFS="\t"}{if($3=="mRNA"){print $1,$2,"gene",$4,$5,$6,$7,$8,$9"="$10 ; print $1,$2,$3,$4,$5,$6,$7,$8,$9"="$10"Parent="$10;}else{print $0}}'</span> all.gff3 <span class="token operator">&gt;</span> all.gff3.new<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="管道与通用模板用法"><a class="header-anchor" href="#管道与通用模板用法">¶</a>管道与通用模板用法</h3>
+<p>如需直接接入管道或在末尾自行指定输入输出路径，可省略文件名：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">awk</span> -F<span class="token string">"[<span class="token entity" title="\t">\t</span>=]"</span>  <span class="token string">'BEGIN{OFS="\t"}{if($3=="mRNA"){print $1,$2,"gene",$4,$5,$6,$7,$8,$9"="$10 ; print $1,$2,$3,$4,$5,$6,$7,$8,$9"="$10"Parent="$10;}else{print $0}}'</span> <span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="脚本逻辑与适用条件"><a class="header-anchor" href="#脚本逻辑与适用条件">¶</a>脚本逻辑与适用条件</h3>
 <ul>
-<li>提取转录本序列</li>
+<li><code>-F"[\t=]"</code> 将制表符 <code>\t</code> 与等号 <code>=</code> 同时作为字段分隔符，<code>BEGIN{OFS="\t"}</code> 保证输出列仍以制表符连接。</li>
+<li>当第 3 列（特征类型）为 <code>mRNA</code> 时，脚本先输出特征类型为 <code>gene</code> 的行，随后输出原 <code>mRNA</code> 行并在第 9 列拼接 <code>Parent=</code> 属性；其余行保持原样输出。</li>
+<li>该单行命令默认 <code>mRNA</code> 行第 9 列仅包含单一 <code>ID=&lt;id&gt;</code> 键值对（不含额外的 <code>=</code>），且拼接结果为 <code>$9"="$10"Parent="$10</code>。若原始 GFF3 第 9 列包含 <code>;Name=</code> 等其他属性，或下游严格要求属性间以分号 <code>;</code> 分隔，运行后应先抽检 <code>all.gff3.new</code> 的第 9 列格式再用于后续流程。</li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">gffread YLG.gff3 -g YLG.sort.fasta -w ylg.trans.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>提取CDS序列</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">gffread YLG.gff3 -g YLG.sort.fasta -x ylg.cds.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>提取蛋白序列</li>
-</ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none">gffread YLG.gff3 -g YLG.sort.fasta -y ylg.protein.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<h2 id="从-GFF3-提取基因长度"><a class="header-anchor" href="#从-GFF3-提取基因长度">¶</a>从 GFF3 提取基因长度</h2>
+<p>在转录组定量（如 FPKM/TPM 计算）中，通常需要将同一基因多个转录本的外显子合并去重，以非冗余外显子总长作为基因长度。在 R 中可通过 Bioconductor 包 <code>GenomicFeatures</code> 完成该统计：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>GenomicFeatures<span class="token punctuation">)</span>
+txdb <span class="token operator">&lt;-</span> makeTxDbFromGFF<span class="token punctuation">(</span><span class="token string">"../genome/me.gff3"</span><span class="token punctuation">,</span>format<span class="token operator">=</span><span class="token string">"auto"</span><span class="token punctuation">)</span>
+exons_gene <span class="token operator">&lt;-</span> exonsBy<span class="token punctuation">(</span>txdb<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">"gene"</span><span class="token punctuation">)</span>
+exons_gene_lens <span class="token operator">&lt;-</span> lapply<span class="token punctuation">(</span>exons_gene<span class="token punctuation">,</span><span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">{</span>sum<span class="token punctuation">(</span>width<span class="token punctuation">(</span>reduce<span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+length<span class="token operator">=</span>t<span class="token punctuation">(</span>as.data.frame<span class="token punctuation">(</span>exons_gene_lens<span class="token punctuation">)</span><span class="token punctuation">)</span>
+write.table<span class="token punctuation">(</span>length<span class="token punctuation">,</span><span class="token string">'../genome/gene_length.txt'</span><span class="token punctuation">,</span>col.names<span class="token operator">=</span>F<span class="token punctuation">,</span>row.names<span class="token operator">=</span>T<span class="token punctuation">,</span>quote<span class="token operator">=</span>F<span class="token punctuation">,</span>sep<span class="token operator">=</span><span class="token string">'\t'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="关键步骤说明"><a class="header-anchor" href="#关键步骤说明">¶</a>关键步骤说明</h3>
+<ol>
+<li><code>makeTxDbFromGFF("../genome/me.gff3", format="auto")</code> 读取 GFF3 注释并构建 <code>TxDb</code> 转录本数据库对象（自动识别格式）。此步骤依赖规范的 <code>gene</code> 与转录本层级关系。</li>
+<li><code>exonsBy(txdb, by = "gene")</code> 按基因 ID 提取并分组对应的外显子区间。</li>
+<li><code>reduce(x)</code> 将同一基因内来自不同转录本的重叠外显子合并为非冗余区间，<code>width()</code> 计算各合并区间长度后由 <code>sum()</code> 求和。</li>
+<li><code>t(as.data.frame(exons_gene_lens))</code> 将结果转置为“每行一个基因”的表结构，<code>write.table(...)</code> 以制表符分隔写出到 <code>../genome/gene_length.txt</code>（保留行名基因 ID，不输出列名和引号）。</li>
+</ol>
+<h2 id="使用-gffread-提取基因组序列"><a class="header-anchor" href="#使用-gffread-提取基因组序列">¶</a>使用 <code>gffread</code> 提取基因组序列</h2>
+<p><code>gffread</code> 是常用的 GFF/GTF 注释校验与序列提取工具，项目源码托管于 <a target="_blank" rel="noopener" href="https://github.com/gpertea/gffread">gpertea/gffread</a>。结合参考基因组 FASTA 文件（需确保 GFF3 与 FASTA 中的序列名称完全一致），可直接提取三类常用序列。</p>
+<h3 id="提取转录本序列"><a class="header-anchor" href="#提取转录本序列">¶</a>提取转录本序列</h3>
+<p>使用 <code>-w</code> 参数按外显子剪接拼接输出转录本核苷酸序列：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">gffread YLG.gff3 <span class="token parameter variable">-g</span> YLG.sort.fasta <span class="token parameter variable">-w</span> ylg.trans.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="提取-CDS-序列"><a class="header-anchor" href="#提取-CDS-序列">¶</a>提取 CDS 序列</h3>
+<p>使用 <code>-x</code> 参数输出拼接后的编码区（CDS）核苷酸序列：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">gffread YLG.gff3 <span class="token parameter variable">-g</span> YLG.sort.fasta <span class="token parameter variable">-x</span> ylg.cds.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="提取蛋白序列"><a class="header-anchor" href="#提取蛋白序列">¶</a>提取蛋白序列</h3>
+<p>使用 <code>-y</code> 参数输出由 CDS 翻译得到的蛋白质氨基酸序列：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">gffread YLG.gff3 <span class="token parameter variable">-g</span> YLG.sort.fasta <span class="token parameter variable">-y</span> ylg.protein.fa<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="常用参数对照"><a class="header-anchor" href="#常用参数对照">¶</a>常用参数对照</h3>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:left">作用</th>
+<th style="text-align:left">示例输出文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>-g</code></td>
+<td style="text-align:left">指定参考基因组 FASTA 文件</td>
+<td style="text-align:left"><code>YLG.sort.fasta</code>（输入）</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>-w</code></td>
+<td style="text-align:left">导出剪接后的转录本序列（FASTA）</td>
+<td style="text-align:left"><code>ylg.trans.fa</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>-x</code></td>
+<td style="text-align:left">导出剪接后的 CDS 核苷酸序列（FASTA）</td>
+<td style="text-align:left"><code>ylg.cds.fa</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>-y</code></td>
+<td style="text-align:left">导出翻译后的蛋白质序列（FASTA）</td>
+<td style="text-align:left"><code>ylg.protein.fa</code></td>
+</tr>
+</tbody>
+</table></div>
 
     </div>
 
@@ -251,22 +317,27 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/gff3genelength/">
+      <a class="hig-nav-card" href="/article/allantoin/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">从gff3文件提取基因长度</span>
+        <span class="hig-nav-card-title">尿囊素在植物响应非生物胁迫中的作用</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/bioinf4e/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">生物信息学学习笔记-Willy出版社第四版</span>
+        <span class="hig-nav-card-title">生物信息学学习笔记：Wiley 出版社第四版</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A5%E5%85%A8-GFF3-%E4%B8%AD%E7%BC%BA%E5%A4%B1%E7%9A%84-gene-%E7%89%B9%E5%BE%81"><span class="toc-text">补全 GFF3 中缺失的 gene 特征</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E5%88%B0%E6%96%87%E4%BB%B6%E5%A4%84%E7%90%86"><span class="toc-text">文件到文件处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%A1%E9%81%93%E4%B8%8E%E9%80%9A%E7%94%A8%E6%A8%A1%E6%9D%BF%E7%94%A8%E6%B3%95"><span class="toc-text">管道与通用模板用法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%84%9A%E6%9C%AC%E9%80%BB%E8%BE%91%E4%B8%8E%E9%80%82%E7%94%A8%E6%9D%A1%E4%BB%B6"><span class="toc-text">脚本逻辑与适用条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-GFF3-%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E9%95%BF%E5%BA%A6"><span class="toc-text">从 GFF3 提取基因长度</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%AD%A5%E9%AA%A4%E8%AF%B4%E6%98%8E"><span class="toc-text">关键步骤说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-gffread-%E6%8F%90%E5%8F%96%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%BA%8F%E5%88%97"><span class="toc-text">使用 gffread 提取基因组序列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E8%BD%AC%E5%BD%95%E6%9C%AC%E5%BA%8F%E5%88%97"><span class="toc-text">提取转录本序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96-CDS-%E5%BA%8F%E5%88%97"><span class="toc-text">提取 CDS 序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E5%8F%96%E8%9B%8B%E7%99%BD%E5%BA%8F%E5%88%97"><span class="toc-text">提取蛋白序列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%8F%82%E6%95%B0%E5%AF%B9%E7%85%A7"><span class="toc-text">常用参数对照</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -323,7 +394,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

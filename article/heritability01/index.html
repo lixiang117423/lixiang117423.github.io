@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>遗传力的概念和计算 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="前言 在作物育种过程中，通常会有多年多点的试验，这种试验通常叫做多环境试验（multi-environment trial，MET）。为了对MET进行准确的测量、最终实现实现MET的准确比较，育种学家通常会计算广义遗传力和狭义遗传力。这个文档主要有三个目的： 说清楚遗传力的概念；…">
+  <title>广义与狭义遗传力的概念辨析及 R 语言计算方法 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理作物多环境试验（MET）中广义遗传力的概念定义、方差分解与五类常见误区，并对比 Cullis、标准平衡法、Holland、Piepho 及 Walsh &amp; Lynch 五种计算方法与图解示例，助力准确评估田间试验质量。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">遗传力的概念和计算</h1>
+    <h1 class="hig-article-title">广义与狭义遗传力的概念辨析及 R 语言计算方法</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1.5k 字
+        2.4k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 5 分钟
+        约 8 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E9%87%8F%E9%81%97%E4%BC%A0%E5%AD%A6/">#数量遗传学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E9%81%97%E4%BC%A0%E5%8A%9B/">#遗传力</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%A4%9A%E7%8E%AF%E5%A2%83%E8%AF%95%E9%AA%8C/">#多环境试验</a>
       
     </div>
     
@@ -210,85 +218,155 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-text">前言</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="toc-text">遗传力的定义</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E8%AF%AF%E8%A7%A3"><span class="toc-text">遗传力的误解</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E8%AE%A1%E7%AE%97"><span class="toc-text">遗传力的计算</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Cullis%E7%AD%89%E6%8F%90%E5%87%BA%E7%9A%84%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">Cullis等提出的广义遗传力计算方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E7%9A%84%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">标准的广义遗传力计算方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ad-hoc-Holland%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">Ad hoc Holland广义遗传力计算方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Piepho%E2%80%99s%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="toc-text">Piepho’s广义遗传力计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Walsh-and-Lynch%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="toc-text">Walsh and Lynch广义遗传力计算</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89%E4%B8%8E%E6%96%B9%E5%B7%AE%E5%88%86%E8%A7%A3"><span class="toc-text">遗传力的核心定义与方差分解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E7%B1%BB%E5%B8%B8%E8%A7%81%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AF%AF%E5%8C%BA%E8%BE%A8%E6%9E%90"><span class="toc-text">五类常见遗传力误区辨析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E4%BA%94%E7%A7%8D%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">广义遗传力的五种计算方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Cullis-%E6%B3%95%EF%BC%88%E6%8E%A8%E8%8D%90%E7%94%A8%E4%BA%8E%E4%B8%8D%E5%B9%B3%E8%A1%A1%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%89"><span class="toc-text">1. Cullis 法（推荐用于不平衡数据集）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%A0%87%E5%87%86%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">2. 标准广义遗传力计算方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Ad-hoc-Holland-%E6%B3%95"><span class="toc-text">3. Ad hoc Holland 法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-Piepho-%E6%B3%95"><span class="toc-text">4. Piepho 法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-Walsh-and-Lynch-%E6%B3%95"><span class="toc-text">5. Walsh and Lynch 法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E9%80%89%E5%9E%8B%E4%B8%8E%E5%AE%9E%E8%B7%B5%E5%B0%8F%E7%BB%93"><span class="toc-text">方法选型与实践小结</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="前言">前言</h1>
-<p>在作物育种过程中，通常会有多年多点的试验，这种试验通常叫做多环境试验（multi-environment trial，MET）。为了对MET进行准确的测量、最终实现实现MET的准确比较，育种学家通常会计算广义遗传力和狭义遗传力。这个文档主要有三个目的：</p>
+      <p>在作物育种中，多年多点的<strong>多环境试验</strong>（multi-environment trial，MET）是评估品种表现的核心环节。为衡量试验数据的准确性并实现跨试验的可靠比较，育种工作者常需计算广义遗传力与狭义遗传力。本文系统梳理遗传力的概念内涵与方差分解机制，澄清五类典型理解误区，并汇总五种广义遗传力计算框架及其适用条件。</p>
+<h2 id="遗传力的核心定义与方差分解"><a class="header-anchor" href="#遗传力的核心定义与方差分解">¶</a>遗传力的核心定义与方差分解</h2>
+<p>广义遗传力（broad-sense heritability，通常记为 $H^2$）用于衡量特定群体中某一性状的表型变异里，由全部遗传因素引起的变异所占的比例。它涵盖了加性效应、显性效应、上位效应以及互作效应等所有遗传组分，取值范围为 $[0, 1]$：</p>
 <ul>
-<li>说清楚遗传力的概念；</li>
-<li>展示使用合适的方法计算遗传力；</li>
-<li>提供稳定的方法计算和比较田间试验的准确信。</li>
+<li>当 $H^2 = 0$ 时，表明该性状的变异完全由环境等非遗传因素决定；</li>
+<li>当 $H^2 = 1$ 时，表明该性状的变异完全由遗传因素决定。</li>
 </ul>
-<h1 id="遗传力的定义">遗传力的定义</h1>
-<p>下图A中的公式表示表型可以用截距$\mu_i$加上第<em>i</em> 种基因型的效应加上其他的非基因型效应$e_{ij}$，非基因型效应会影响基因型效应对表型的解释。</p>
-<p>下图B就解释了什么什么是遗传力：</p>
-<p>1）表型和基因型之间的回归关系；</p>
-<p>2）表型和基因型之间的平方相关性；</p>
-<p>3）被描述为选择差异中能够实现的选择反应的比例。</p>
-<p>个人理解：基因型在表型决定过程中占了多大比例，也就是$g_i$对$y_{ij}$的大小的影响程度。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408270951619.png" alt="image-20240827095155028" style="zoom:67%;" loading="lazy" decoding="async">
-<p>表型的方差可以分为两部分：</p>
-<p>1）遗传方差：由遗传差异引起的表型方差；</p>
-<p>2）误差方差：非遗传因素引起的表型方差，如环境引起的。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271004638.png" alt="image-20240827100435457" style="zoom:67%;" loading="lazy" decoding="async">
-<h1 id="遗传力的误解">遗传力的误解</h1>
+<p>在定量分析中，表型值 $y_{ij}$ 可分解为截距 $\mu_i$、第 $i$ 种基因型的效应 $g_i$ 以及其他非基因型效应 $e_{ij}$。非基因型效应会干扰基因型效应对表型的解释力度；从本质上看，遗传力体现的正是 $g_i$ 对 $y_{ij}$ 变异的贡献程度。下图从模型分解（A）与统计等价解释（B）两方面概括了遗传力的三种视角：</p>
+<ol>
+<li>表型与基因型之间的回归关系；</li>
+<li>表型与基因型之间的平方相关性；</li>
+<li>选择差（selection differential）中能够转化为实际选择反应（response to selection）的比例。</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408270951619.png" alt="表型线性分解与遗传力的三种等价视角" loading="lazy" decoding="async"></p>
+<p>基于上述模型，总表型方差可进一步拆分为两部分：</p>
 <ul>
-<li><strong>A heritability of x indicates that x% of the trait is determined by genetics</strong>. 遗传力为0.4表示这个性状的表型变异中，有40%是由基因型的变异引起的；但是不能认为每个植株的性状表现有40%是基因决定了，其余部分是由其他因素影响决定的。</li>
-<li><strong>A low heritability means that traits are not determined by genes</strong>. 只要遗传力的值大于0，就说明基因对表型有影响。遗传力是由遗传方差个表型方差的比例决定的。一个很低的遗传力只能说明遗传变异比表型变异更小。（例如，玉米的分枝在很大程度上是由遗传决定的，但由于现代玉米育种项目中使用的大多数基因型只有一个主茎，因此分枝的遗传方差非常低。）</li>
-<li><strong>A low heritability means that genetic differences are small</strong>. 遗传力很低时并不能<strong>直接</strong>说是遗传变异很小，还有可能是误差变异很大，比如环境的影响巨大，遗传的影响较小。（例如，对某种感染的抵抗力将取决于抵御该感染的遗传潜力；问题在于如何测量这种潜力。如果仅对甜菜植物中的线虫感染进行一次田间测量，它只会记录当时感染的植物，但这可能会因选择的环境而影响感染水平的记录。）</li>
-<li><strong>A heritability is a fixed value</strong>. 遗传力反映的是在一个特定的群体的表型变异中，遗传变异组分的相对权重。遗传力不仅取决于群体的遗传变异，还会受到环境和观测的准确度的影响。一个群体的遗传变异很可能和另外一个群体的遗传变异不同。而且，<strong>一个群体的遗传力会随时间发生变化</strong>。</li>
-<li><strong>A high heritability implies a major-effect QTL</strong>. A major-QTL trait like eye color can have low heritability if the population scanned have only one type of eye color, or a high heritability of we observe all types of color. A highly quantitative trait like yield can have a high heritability is the experiment is well conducted with high appropriate replication levels, but can also have low heritability if the agronomic management is poor.</li>
+<li><strong>遗传方差</strong>：由群体内基因型差异引起的表型方差；</li>
+<li><strong>误差方差</strong>：由环境、田间管理及测量误差等非遗传因素引起的表型方差。</li>
 </ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271035039.png" alt="Common misconceptions of heritability." loading="lazy" decoding="async"></p>
-<p>In 1), a misunderstanding of the concept results in the conclusion that a percentage of the phenotype is due to genes. In 2), the lack of variation resulting in low heritability is misunderstood to be consequence of no genetics contributing to the expression of the trait. In 3), a low heritability is misunderstood to reflect a small difference between genotypes when it could also be attributed to a large error variance. In 4), heritability is wrongly thought to be the always the same across time or populations. In 5), heritability is wrongly interpreted to be correlated to the number of large QTLs. In 6), the correct interpretation of heritability is provided.</p>
-<h1 id="遗传力的计算">遗传力的计算</h1>
-<h2 id="Cullis等提出的广义遗传力计算方法"><a class="header-anchor" href="#Cullis等提出的广义遗传力计算方法">¶</a>Cullis等提出的广义遗传力计算方法</h2>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271004638.png" alt="表型方差向遗传方差与误差方差的分解示意图" loading="lazy" decoding="async"></p>
+<h2 id="五类常见遗传力误区辨析"><a class="header-anchor" href="#五类常见遗传力误区辨析">¶</a>五类常见遗传力误区辨析</h2>
+<p>准确使用遗传力指标的前提是避免将群体方差比例误读为个体决定论或基因效应大小。下表与配图对照列出了实践中最易混淆的五类误解：</p>
+<ol>
+<li>
+<p><strong>误区一：遗传力为 $x$ 代表单个个体性状的 $x%$ 由基因决定</strong><br>
+遗传力为 $0.4$ 意味着在当前群体的<strong>表型变异</strong>中，有 $40%$ 可归因于基因型变异；但绝不能解读为单株植物自身的性状表现有 $40%$ 由基因决定、其余 $60%$ 由环境决定。</p>
+</li>
+<li>
+<p><strong>误区二：低遗传力意味着性状不受基因控制</strong><br>
+只要遗传力大于 $0$，即说明基因对表型存在影响。遗传力取决于遗传方差与总表型方差的比值，较低的数值往往仅反映群体内的遗传变异相对较小。例如，玉米分枝性状在很大程度上受遗传控制，但现代玉米育种材料大多仅保留单一主茎，导致该群体中分枝的遗传方差极低，测得的遗传力随之偏低。</p>
+</li>
+<li>
+<p><strong>误区三：低遗传力等同于基因型间遗传差异微小</strong><br>
+当遗传力偏低时，不能直接推断为基因型间没有遗传差异，另一常见原因是<strong>误差方差过大</strong>（如环境干扰剧烈或观测精度不足）。例如，甜菜对线虫感染的抗性具有遗传基础，但若仅在田间进行单次抗性调查，记录到的感染水平极易受当时局部环境波动影响，从而掩盖真实的遗传潜力。</p>
+</li>
+<li>
+<p><strong>误区四：遗传力是固定不变的性状常数</strong><br>
+遗传力反映的是特定群体在特定环境与观测精度下的相对方差权重。不同群体的遗传背景不同，同一群体在不同时间、不同环境或不同试验精度下，其遗传力均会发生变化。</p>
+</li>
+<li>
+<p><strong>误区五：高遗传力意味着存在主效 QTL</strong><br>
+遗传力高低与主效数量性状位点（major-effect QTL）的数量并不存在必然对应关系。例如，受主效基因控制的眼色性状若在扫描群体中仅呈现单一表型，其遗传力依然很低；相反，产量等高度复杂的数量性状若在田间管理规范、重复设置充足的试验中测定，同样可以获得较高的遗传力，而在农艺管理较差的试验中则可能表现出低遗传力。</p>
+</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271035039.png" alt="遗传力五类常见误区（1–5）与正确解读（6）对照图" loading="lazy" decoding="async"></p>
+<blockquote>
+<p>图注说明：图中 (1) 将群体方差比例误作个体基因占比；(2) 将群体缺乏遗传变异误作无遗传控制；(3) 忽视了大误差方差也可导致低遗传力；(4) 误认为遗传力跨时间与群体恒定；(5) 误将遗传力与主效 QTL 数量挂钩；(6) 为基于方差组分的正确理解。</p>
+</blockquote>
+<h2 id="广义遗传力的五种计算方法"><a class="header-anchor" href="#广义遗传力的五种计算方法">¶</a>广义遗传力的五种计算方法</h2>
+<p>针对单一环境与多环境试验（MET）中平衡或不平衡的数据结构，育种与数量遗传学领域常用以下五种广义遗传力估算方法（各方法对应的公式推导与 R 语言实现示例见文内原图）：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">计算方法</th>
+<th style="text-align:left">核心适用场景</th>
+<th style="text-align:left">平衡性要求</th>
+<th style="text-align:left">主要特点与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Cullis 法</strong></td>
+<td style="text-align:left">常规田间试验、MET（推荐）</td>
+<td style="text-align:left">支持不平衡数据</td>
+<td style="text-align:left">可融入混合线性模型方差组分分析；要求每个基因型至少有 2 个重复以计算标准误</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>标准法（Standard）</strong></td>
+<td style="text-align:left">结构规整的试验设计</td>
+<td style="text-align:left">假设数据完全平衡</td>
+<td style="text-align:left">公式直观、计算简单；数据不平衡（各基因型重复数不同）时容易高估遗传力</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ad hoc Holland 法</strong></td>
+<td style="text-align:left">重复次数不一致的试验</td>
+<td style="text-align:left">可缓解不平衡影响</td>
+<td style="text-align:left">用于修正在不同环境或基因型间重复数不等带来的估算偏差</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Piepho 法</strong></td>
+<td style="text-align:left">复杂混合模型 MET</td>
+<td style="text-align:left">支持不平衡数据</td>
+<td style="text-align:left">统计学上稳健，但建模时需引入额外参数考量</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Walsh &amp; Lynch 法</strong></td>
+<td style="text-align:left">数量遗传学综合估算</td>
+<td style="text-align:left">支持复杂设计</td>
+<td style="text-align:left">统计学上稳健，应用时同样需结合具体模型假设进行额外考量</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="1-Cullis-法（推荐用于不平衡数据集）"><a class="header-anchor" href="#1-Cullis-法（推荐用于不平衡数据集）">¶</a>1. Cullis 法（推荐用于不平衡数据集）</h3>
+<p>Cullis 等人（Cullis et al., 2006）提出的广义遗传力计算公式为：</p>
 <p>$$<br>
 H_{Cullis}^2 = 1 - \frac{\bar{\nu}_{\triangle}^{BLUP}}{2 * \sigma_g^2}<br>
 $$</p>
-<p>在这个公式中：</p>
+<p>其中：</p>
 <ul>
-<li>$\sigma^2$表示方差；</li>
-<li><em>g</em>表示基因型；</li>
-<li>$\bar{\nu}_{\triangle}^{BLUP}$表示基因型BLUPs的平均标准差。</li>
+<li>$\sigma_g^2$ 表示基因型方差；</li>
+<li>$\bar{\nu}_{\triangle}^{BLUP}$ 表示基因型 BLUP（最佳线性无偏预测）值的平均标准差。</li>
 </ul>
-<p>这个公式的优点在于，它可以作为常规田间试验分析的一部分进行计算，能够处理不平衡的数据集，并利用随机变量的特性，例如方差成分的估计。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271055890.png" alt="image-20240827105507402" loading="lazy" decoding="async"></p>
-<p>计算比较直接简单，<strong>但是需要每个个体都有2个及以上的重复，不然没法计算标准误</strong>。最后的结果0.43说明有43%的表型变异是由遗传差异引起的。</p>
-<h2 id="标准的广义遗传力计算方法"><a class="header-anchor" href="#标准的广义遗传力计算方法">¶</a>标准的广义遗传力计算方法</h2>
-<p>这种方法的优点在于计算简单且参数选择直观。缺点包括在数据不平衡时（在单一或多环境设置中，每个基因型的重复次数不同）可能会倾向于高估值，因为<strong>它假设数据集是平衡的</strong>。<br>
-$$<br>
+<p>该方法的优势在于可直接作为常规田间试验混合模型分析的一部分，能够稳健处理不平衡数据集，并充分利用随机效应方差组分的估计特性。需注意的是，<strong>每个个体（基因型）至少需要 2 个及以上重复</strong>，否则无法有效估计标准误。如下图所示示例中，最终计算结果为 <code>0.43</code>，表明该试验中有 $43%$ 的表型变异由遗传差异引起。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271055890.png" alt="Cullis 广义遗传力计算公式与结果示例" loading="lazy" decoding="async"></p>
+<h3 id="2-标准广义遗传力计算方法"><a class="header-anchor" href="#2-标准广义遗传力计算方法">¶</a>2. 标准广义遗传力计算方法</h3>
+<p>标准法直接以基因型方差与表型总方差的比值定义广义遗传力：</p>
+<p>$$<br>
 H_{Standard}^2 = \frac{\sigma_g<sup>2}{\sigma_p</sup>2}<br>
-$$<br>
-其中${\sigma_p^2 = \sigma_g^2 + \frac{\sigma_{ga}<sup>2}{\sigma_{n_a}</sup>2} + \frac{\sigma_{gl}<sup>2}{\sigma_{n_l}</sup>2} + \frac{\sigma_{gal}<sup>2}{\sigma_{n_an_l}</sup>2} + \frac{\sigma_{plot}<sup>2}{\sigma_{n_an_ln_r}</sup>2}}$</p>
-<p>在这个公式中：</p>
+$$</p>
+<p>在多年多点试验中，表型方差 $\sigma_p^2$ 的展开形式为：</p>
+<p>$$<br>
+\sigma_p^2 = \sigma_g^2 + \frac{\sigma_{ga}<sup>2}{\sigma_{n_a}</sup>2} + \frac{\sigma_{gl}<sup>2}{\sigma_{n_l}</sup>2} + \frac{\sigma_{gal}<sup>2}{\sigma_{n_an_l}</sup>2} + \frac{\sigma_{plot}<sup>2}{\sigma_{n_an_ln_r}</sup>2}<br>
+$$</p>
+<p>其中：</p>
 <ul>
-<li>$\sigma^2$表示方差；</li>
-<li><em>g</em>表示基因型；</li>
-<li><em>n</em>表示重复数量；</li>
-<li><em>a</em>表示年份；</li>
-<li><em>l</em>表示地点；</li>
-<li><em>plot</em>表示plot error.</li>
+<li>$\sigma^2$ 表示方差组分；</li>
+<li>$g$ 表示基因型；</li>
+<li>$a$ 表示年份；</li>
+<li>$l$ 表示地点；</li>
+<li>$n$ 表示对应的重复或水平数量；</li>
+<li>$plot$ 表示小区误差（plot error）。</li>
 </ul>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271134731.png" alt="image-20240827113423300" loading="lazy" decoding="async"></p>
-<h2 id="Ad-hoc-Holland广义遗传力计算方法"><a class="header-anchor" href="#Ad-hoc-Holland广义遗传力计算方法">¶</a>Ad hoc Holland广义遗传力计算方法</h2>
-<p>这个方法主要是解决重复数量不一样等问题。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271138833.png" alt="image-20240827113845810" loading="lazy" decoding="async"></p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271139207.png" alt="image-20240827113906587" loading="lazy" decoding="async"></p>
-<h2 id="Piepho’s广义遗传力计算"><a class="header-anchor" href="#Piepho’s广义遗传力计算">¶</a>Piepho’s广义遗传力计算</h2>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271140989.png" alt="image-20240827114000715" loading="lazy" decoding="async"></p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271140896.png" alt="image-20240827114013592" loading="lazy" decoding="async"></p>
-<h2 id="Walsh-and-Lynch广义遗传力计算"><a class="header-anchor" href="#Walsh-and-Lynch广义遗传力计算">¶</a>Walsh and Lynch广义遗传力计算</h2>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271141408.png" alt="image-20240827114102152" loading="lazy" decoding="async"></p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271141662.png" alt="image-20240827114122002" loading="lazy" decoding="async"></p>
-<h1 id="总结">总结</h1>
-<blockquote>
-<p>This manual has set out the correct interpretation of heritability alongside some common misconceptions to be avoided. Additionally, an overview was provided of the features, advantages and disadvantages of some of the more robust heritability calculation methods in order to promote the adoption of common and transparent methods among breeding programs. Among those, the Cullis method (Cullis et al., 2006) was recommended as a robust method to account for unbalanced datasets. In addition, the Piepho and Walsh &amp; Lynch methods are also considered robust but require additional considerations.</p>
-</blockquote>
+<p>标准法的优势是计算简便、参数物理意义直观；但其核心前提是<strong>假设数据集完全平衡</strong>。在单一或多环境试验中，一旦出现各基因型重复次数不一致的情况，标准法往往会高估真实的遗传力。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271134731.png" alt="标准广义遗传力计算示例" loading="lazy" decoding="async"></p>
+<h3 id="3-Ad-hoc-Holland-法"><a class="header-anchor" href="#3-Ad-hoc-Holland-法">¶</a>3. Ad hoc Holland 法</h3>
+<p>Ad hoc Holland 方法主要用于处理试验中各基因型重复数量不一致等不平衡数据结构问题，其公式表达与计算示例见下方两幅图解：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271138833.png" alt="Ad hoc Holland 广义遗传力计算方法图解一" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271139207.png" alt="Ad hoc Holland 广义遗传力计算方法图解二" loading="lazy" decoding="async"></p>
+<h3 id="4-Piepho-法"><a class="header-anchor" href="#4-Piepho-法">¶</a>4. Piepho 法</h3>
+<p>Piepho 方法同样面向复杂或不平衡田间试验的遗传力估算，在统计上具备良好的稳健性，但在模型设定上需要结合具体试验结构作额外考量：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271140989.png" alt="Piepho 广义遗传力计算方法图解一" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271140896.png" alt="Piepho 广义遗传力计算方法图解二" loading="lazy" decoding="async"></p>
+<h3 id="5-Walsh-and-Lynch-法"><a class="header-anchor" href="#5-Walsh-and-Lynch-法">¶</a>5. Walsh and Lynch 法</h3>
+<p>Walsh 与 Lynch 提出的广义遗传力计算框架也是较为稳健的替代方案，在具体应用中同样需要结合数据特征与模型假设进行额外处理：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271141408.png" alt="Walsh and Lynch 广义遗传力计算方法图解一" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202408271141662.png" alt="Walsh and Lynch 广义遗传力计算方法图解二" loading="lazy" decoding="async"></p>
+<h2 id="方法选型与实践小结"><a class="header-anchor" href="#方法选型与实践小结">¶</a>方法选型与实践小结</h2>
+<p>在育种项目的常规数据分析与跨试验比较中，首先应基于方差组分正确解读遗传力，避免将其简化为单株基因占比或主效基因数量指标。在具体算法选择上：</p>
+<ul>
+<li>当数据集存在缺失值或各基因型重复数不均（即常见的<strong>不平衡数据集</strong>）时，推荐优先采用 <strong>Cullis 法</strong>（Cullis et al., 2006）估算广义遗传力，同时确保每个基因型至少包含 2 个以上重复；</li>
+<li><strong>Piepho 法</strong>与 <strong>Walsh &amp; Lynch 法</strong>同样具有较好的统计稳健性，但实施时需针对试验设计与模型细节作额外评估；</li>
+<li>仅当试验设计严格平衡时，标准平衡公式 $H_{Standard}^2$ 才不会引入系统性的高估偏差。</li>
+</ul>
 
     </div>
 
@@ -321,7 +399,7 @@ $$<br>
       
       <a class="hig-nav-card is-next" href="/article/downloadfastq/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">自动下载校验fastq文件</span>
+        <span class="hig-nav-card-title">SRA 与 FASTQ 测序数据批量下载、校验及并行转换指南</span>
       </a>
       
     </nav>
@@ -331,7 +409,7 @@ $$<br>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-text">前言</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E5%AE%9A%E4%B9%89"><span class="toc-text">遗传力的定义</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E8%AF%AF%E8%A7%A3"><span class="toc-text">遗传力的误解</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E8%AE%A1%E7%AE%97"><span class="toc-text">遗传力的计算</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Cullis%E7%AD%89%E6%8F%90%E5%87%BA%E7%9A%84%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">Cullis等提出的广义遗传力计算方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E7%9A%84%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">标准的广义遗传力计算方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ad-hoc-Holland%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">Ad hoc Holland广义遗传力计算方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Piepho%E2%80%99s%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="toc-text">Piepho’s广义遗传力计算</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Walsh-and-Lynch%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97"><span class="toc-text">Walsh and Lynch广义遗传力计算</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E6%A0%B8%E5%BF%83%E5%AE%9A%E4%B9%89%E4%B8%8E%E6%96%B9%E5%B7%AE%E5%88%86%E8%A7%A3"><span class="toc-text">遗传力的核心定义与方差分解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E7%B1%BB%E5%B8%B8%E8%A7%81%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AF%AF%E5%8C%BA%E8%BE%A8%E6%9E%90"><span class="toc-text">五类常见遗传力误区辨析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E7%9A%84%E4%BA%94%E7%A7%8D%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">广义遗传力的五种计算方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Cullis-%E6%B3%95%EF%BC%88%E6%8E%A8%E8%8D%90%E7%94%A8%E4%BA%8E%E4%B8%8D%E5%B9%B3%E8%A1%A1%E6%95%B0%E6%8D%AE%E9%9B%86%EF%BC%89"><span class="toc-text">1. Cullis 法（推荐用于不平衡数据集）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%A0%87%E5%87%86%E5%B9%BF%E4%B9%89%E9%81%97%E4%BC%A0%E5%8A%9B%E8%AE%A1%E7%AE%97%E6%96%B9%E6%B3%95"><span class="toc-text">2. 标准广义遗传力计算方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Ad-hoc-Holland-%E6%B3%95"><span class="toc-text">3. Ad hoc Holland 法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-Piepho-%E6%B3%95"><span class="toc-text">4. Piepho 法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-Walsh-and-Lynch-%E6%B3%95"><span class="toc-text">5. Walsh and Lynch 法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E9%80%89%E5%9E%8B%E4%B8%8E%E5%AE%9E%E8%B7%B5%E5%B0%8F%E7%BB%93"><span class="toc-text">方法选型与实践小结</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -389,7 +467,7 @@ $$<br>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>一种核心微生物的鉴定方法 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="写了个函数：">
+  <meta name="description" content="记录一种从微生物群落特征表（如 OTU 排序结果）中筛选与鉴定核心微生物（Core Microbiome）的分析流程，包含核心类群排序、结果展示及可复用的自定义函数实现。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -183,11 +183,11 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        5 字
+        331 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
@@ -198,488 +198,508 @@
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E6%A0%B8%E5%BF%83%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BB%84/">#核心微生物组</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%BE%AE%E7%94%9F%E7%89%A9%E7%BE%A4%E8%90%BD/">#微生物群落</a>
+      
+      <a class="hig-tag-mini" href="/tags/OTU/">#OTU</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%AE%9E%E7%8E%B0"><span class="toc-text">分析流程与实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E7%A4%BA%E4%BE%8B"><span class="toc-text">结果示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B0%81%E8%A3%85%E5%87%BD%E6%95%B0"><span class="toc-text">自定义封装函数</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R"># 核心微生物鉴定方法
+      <p>核心微生物组（Core Microbiome）指在特定宿主或环境样本中稳定存在、具有较高占有率或丰度贡献的微生物类群。本文记录了一种基于特征排序筛选核心微生物的分析流程与结果示例，并将完整步骤封装为可复用的自定义函数，便于在微生态群落分析中直接调用。</p>
+<h2 id="分析流程与实现"><a class="header-anchor" href="#分析流程与实现">¶</a>分析流程与实现</h2>
+<p>在常规群落分析中，通常以样本的 OTU/ASV 丰度表与分组元数据作为输入，结合类群在各样本中的出现频率（占有率）与相对丰度对特征进行排序与筛选，从而区分稳定核心类群与偶发类群。下方代码展示了核心微生物鉴定的具体计算与排序流程：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 核心微生物鉴定方法</span>
 
-rm(list = ls())
+rm<span class="token punctuation">(</span>list <span class="token operator">=</span> ls<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-library(tidyverse)
-library(reshape2)
-library(vegan)
-library(ggsci)
-library(ggthemes)
+library<span class="token punctuation">(</span>tidyverse<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>reshape2<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>vegan<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggsci<span class="token punctuation">)</span>
+library<span class="token punctuation">(</span>ggthemes<span class="token punctuation">)</span>
 
-##############################################################################
-############################## 定义关键函数 ##################################
-##############################################################################
+<span class="token comment">##############################################################################</span>
+<span class="token comment">############################## 定义关键函数 ##################################</span>
+<span class="token comment">##############################################################################</span>
 
-# Fits the neutral model from Sloan et al. 2006 to an OTU table and returns several fitting statistics. Alternatively, will return predicted occurrence frequencies for each OTU based on their abundance in the metacommunity when stats=FALSE.
-# spp: 丰度表，行是样本，列是微生物信息，如OTU或者是ASV，而且必须是抽平以后的数据。
-# pool: A community table for defining source community (optional; Default=NULL).
-# taxon: OTU或者是ASV的信息，行是OTU或者ASV，列是分类信息。
-# If stats=TRUE the function will return fitting statistics.
-# If stats=FALSE the function will return a table of observed and predicted values for each otu.
+<span class="token comment"># Fits the neutral model from Sloan et al. 2006 to an OTU table and returns several fitting statistics. Alternatively, will return predicted occurrence frequencies for each OTU based on their abundance in the metacommunity when stats=FALSE.</span>
+<span class="token comment"># spp: 丰度表，行是样本，列是微生物信息，如OTU或者是ASV，而且必须是抽平以后的数据。</span>
+<span class="token comment"># pool: A community table for defining source community (optional; Default=NULL).</span>
+<span class="token comment"># taxon: OTU或者是ASV的信息，行是OTU或者ASV，列是分类信息。</span>
+<span class="token comment"># If stats=TRUE the function will return fitting statistics.</span>
+<span class="token comment"># If stats=FALSE the function will return a table of observed and predicted values for each otu.</span>
 
-sncm.fit &lt;- function(spp, pool = NULL, stats = TRUE, taxon = NULL) {
-  require(minpack.lm)
-  require(Hmisc)
-  require(stats4)
+sncm.fit <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>spp<span class="token punctuation">,</span> pool <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span> stats <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> taxon <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  require<span class="token punctuation">(</span>minpack.lm<span class="token punctuation">)</span>
+  require<span class="token punctuation">(</span>Hmisc<span class="token punctuation">)</span>
+  require<span class="token punctuation">(</span>stats4<span class="token punctuation">)</span>
 
-  options(warn = -1)
+  options<span class="token punctuation">(</span>warn <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span>
 
-  # Calculate the number of individuals per community
-  N &lt;- mean(apply(spp, 1, sum))
+  <span class="token comment"># Calculate the number of individuals per community</span>
+  N <span class="token operator">&lt;-</span> mean<span class="token punctuation">(</span>apply<span class="token punctuation">(</span>spp<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> sum<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  # Calculate the average relative abundance of each taxa across communities
-  if (is.null(pool)) {
-    p.m &lt;- apply(spp, 2, mean)
-    p.m &lt;- p.m[p.m != 0]
-    p &lt;- p.m / N
-  } else {
-    p.m &lt;- apply(pool, 2, mean)
-    p.m &lt;- p.m[p.m != 0]
-    p &lt;- p.m / N
-  }
+  <span class="token comment"># Calculate the average relative abundance of each taxa across communities</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>is.null<span class="token punctuation">(</span>pool<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    p.m <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>spp<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> mean<span class="token punctuation">)</span>
+    p.m <span class="token operator">&lt;-</span> p.m<span class="token punctuation">[</span>p.m <span class="token operator">!=</span> <span class="token number">0</span><span class="token punctuation">]</span>
+    p <span class="token operator">&lt;-</span> p.m <span class="token operator">/</span> N
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    p.m <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>pool<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> mean<span class="token punctuation">)</span>
+    p.m <span class="token operator">&lt;-</span> p.m<span class="token punctuation">[</span>p.m <span class="token operator">!=</span> <span class="token number">0</span><span class="token punctuation">]</span>
+    p <span class="token operator">&lt;-</span> p.m <span class="token operator">/</span> N
+  <span class="token punctuation">}</span>
 
-  # Calculate the occurrence frequency of each taxa across communities
-  spp.bi &lt;- 1 * (spp &gt; 0)
-  freq &lt;- apply(spp.bi, 2, mean)
-  freq &lt;- freq[freq != 0]
+  <span class="token comment"># Calculate the occurrence frequency of each taxa across communities</span>
+  spp.bi <span class="token operator">&lt;-</span> <span class="token number">1</span> <span class="token operator">*</span> <span class="token punctuation">(</span>spp <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span>
+  freq <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>spp.bi<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> mean<span class="token punctuation">)</span>
+  freq <span class="token operator">&lt;-</span> freq<span class="token punctuation">[</span>freq <span class="token operator">!=</span> <span class="token number">0</span><span class="token punctuation">]</span>
 
-  # Combine
-  C &lt;- merge(p, freq, by = 0)
-  C &lt;- C[order(C[, 2]), ]
-  C &lt;- as.data.frame(C)
-  C.0 &lt;- C[!(apply(C, 1, function(y) any(y == 0))), ] # Removes rows with any zero (absent in either source pool or local communities)
-  p &lt;- C.0[, 2]
-  freq &lt;- C.0[, 3]
-  names(p) &lt;- C.0[, 1]
-  names(freq) &lt;- C.0[, 1]
+  <span class="token comment"># Combine</span>
+  C <span class="token operator">&lt;-</span> merge<span class="token punctuation">(</span>p<span class="token punctuation">,</span> freq<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">)</span>
+  C <span class="token operator">&lt;-</span> C<span class="token punctuation">[</span>order<span class="token punctuation">(</span>C<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">]</span>
+  C <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>C<span class="token punctuation">)</span>
+  C.<span class="token number">0</span> <span class="token operator">&lt;-</span> C<span class="token punctuation">[</span><span class="token operator">!</span><span class="token punctuation">(</span>apply<span class="token punctuation">(</span>C<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> any<span class="token punctuation">(</span>y <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">]</span> <span class="token comment"># Removes rows with any zero (absent in either source pool or local communities)</span>
+  p <span class="token operator">&lt;-</span> C.<span class="token number">0</span><span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span>
+  freq <span class="token operator">&lt;-</span> C.<span class="token number">0</span><span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">]</span>
+  names<span class="token punctuation">(</span>p<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> C.<span class="token number">0</span><span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span>
+  names<span class="token punctuation">(</span>freq<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> C.<span class="token number">0</span><span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span>
 
-  # Calculate the limit of detection
-  d &lt;- 1 / N
+  <span class="token comment"># Calculate the limit of detection</span>
+  d <span class="token operator">&lt;-</span> <span class="token number">1</span> <span class="token operator">/</span> N
 
-  ## Fit model parameter m (or Nm) using Non-linear least squares (NLS)
-  m.fit &lt;- nlsLM(freq ~ pbeta(d, N * m * p, N * m * (1 - p), lower.tail = FALSE), start = list(m = 0.1))
-  m.ci &lt;- confint(m.fit, "m", level = 0.95)
+  <span class="token comment">## Fit model parameter m (or Nm) using Non-linear least squares (NLS)</span>
+  m.fit <span class="token operator">&lt;-</span> nlsLM<span class="token punctuation">(</span>freq <span class="token operator">~</span> pbeta<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N <span class="token operator">*</span> m <span class="token operator">*</span> p<span class="token punctuation">,</span> N <span class="token operator">*</span> m <span class="token operator">*</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> p<span class="token punctuation">)</span><span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span><span class="token punctuation">,</span> start <span class="token operator">=</span> list<span class="token punctuation">(</span>m <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  m.ci <span class="token operator">&lt;-</span> confint<span class="token punctuation">(</span>m.fit<span class="token punctuation">,</span> <span class="token string">"m"</span><span class="token punctuation">,</span> level <span class="token operator">=</span> <span class="token number">0.95</span><span class="token punctuation">)</span>
 
-  ## Fit neutral model parameter m (or Nm) using Maximum likelihood estimation (MLE)
-  sncm.LL &lt;- function(m, sigma) {
-    R &lt;- freq - pbeta(d, N * m * p, N * m * (1 - p), lower.tail = FALSE)
-    R &lt;- dnorm(R, 0, sigma)
-    -sum(log(R))
-  }
-  m.mle &lt;- mle(sncm.LL, start = list(m = 0.1, sigma = 0.1), nobs = length(p))
+  <span class="token comment">## Fit neutral model parameter m (or Nm) using Maximum likelihood estimation (MLE)</span>
+  sncm.LL <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>m<span class="token punctuation">,</span> sigma<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    R <span class="token operator">&lt;-</span> freq <span class="token operator">-</span> pbeta<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N <span class="token operator">*</span> m <span class="token operator">*</span> p<span class="token punctuation">,</span> N <span class="token operator">*</span> m <span class="token operator">*</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> p<span class="token punctuation">)</span><span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+    R <span class="token operator">&lt;-</span> dnorm<span class="token punctuation">(</span>R<span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> sigma<span class="token punctuation">)</span>
+    <span class="token operator">-</span>sum<span class="token punctuation">(</span>log<span class="token punctuation">(</span>R<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  m.mle <span class="token operator">&lt;-</span> mle<span class="token punctuation">(</span>sncm.LL<span class="token punctuation">,</span> start <span class="token operator">=</span> list<span class="token punctuation">(</span>m <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">,</span> sigma <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> nobs <span class="token operator">=</span> length<span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  ## Calculate Akaike's Information Criterion (AIC)
-  aic.fit &lt;- AIC(m.mle, k = 2)
-  bic.fit &lt;- BIC(m.mle)
+  <span class="token comment">## Calculate Akaike's Information Criterion (AIC)</span>
+  aic.fit <span class="token operator">&lt;-</span> AIC<span class="token punctuation">(</span>m.mle<span class="token punctuation">,</span> k <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span>
+  bic.fit <span class="token operator">&lt;-</span> BIC<span class="token punctuation">(</span>m.mle<span class="token punctuation">)</span>
 
-  ## Calculate goodness-of-fit (R-squared and Root Mean Squared Error)
-  freq.pred &lt;- pbeta(d, N * coef(m.fit) * p, N * coef(m.fit) * (1 - p), lower.tail = FALSE)
-  Rsqr &lt;- 1 - (sum((freq - freq.pred)^2)) / (sum((freq - mean(freq))^2))
-  RMSE &lt;- sqrt(sum((freq - freq.pred)^2) / (length(freq) - 1))
+  <span class="token comment">## Calculate goodness-of-fit (R-squared and Root Mean Squared Error)</span>
+  freq.pred <span class="token operator">&lt;-</span> pbeta<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N <span class="token operator">*</span> coef<span class="token punctuation">(</span>m.fit<span class="token punctuation">)</span> <span class="token operator">*</span> p<span class="token punctuation">,</span> N <span class="token operator">*</span> coef<span class="token punctuation">(</span>m.fit<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> p<span class="token punctuation">)</span><span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+  Rsqr <span class="token operator">&lt;-</span> <span class="token number">1</span> <span class="token operator">-</span> <span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> freq.pred<span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> mean<span class="token punctuation">(</span>freq<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  RMSE <span class="token operator">&lt;-</span> sqrt<span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> freq.pred<span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>length<span class="token punctuation">(</span>freq<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  pred.ci &lt;- binconf(freq.pred * nrow(spp), nrow(spp), alpha = 0.05, method = "wilson", return.df = TRUE)
+  pred.ci <span class="token operator">&lt;-</span> binconf<span class="token punctuation">(</span>freq.pred <span class="token operator">*</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">"wilson"</span><span class="token punctuation">,</span> return.df <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
 
-  ## Calculate AIC for binomial model
-  bino.LL &lt;- function(mu, sigma) {
-    R &lt;- freq - pbinom(d, N, p, lower.tail = FALSE)
-    R &lt;- dnorm(R, mu, sigma)
-    -sum(log(R))
-  }
-  bino.mle &lt;- mle(bino.LL, start = list(mu = 0, sigma = 0.1), nobs = length(p))
+  <span class="token comment">## Calculate AIC for binomial model</span>
+  bino.LL <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>mu<span class="token punctuation">,</span> sigma<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    R <span class="token operator">&lt;-</span> freq <span class="token operator">-</span> pbinom<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N<span class="token punctuation">,</span> p<span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+    R <span class="token operator">&lt;-</span> dnorm<span class="token punctuation">(</span>R<span class="token punctuation">,</span> mu<span class="token punctuation">,</span> sigma<span class="token punctuation">)</span>
+    <span class="token operator">-</span>sum<span class="token punctuation">(</span>log<span class="token punctuation">(</span>R<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  bino.mle <span class="token operator">&lt;-</span> mle<span class="token punctuation">(</span>bino.LL<span class="token punctuation">,</span> start <span class="token operator">=</span> list<span class="token punctuation">(</span>mu <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> sigma <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> nobs <span class="token operator">=</span> length<span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  aic.bino &lt;- AIC(bino.mle, k = 2)
-  bic.bino &lt;- BIC(bino.mle)
+  aic.bino <span class="token operator">&lt;-</span> AIC<span class="token punctuation">(</span>bino.mle<span class="token punctuation">,</span> k <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span>
+  bic.bino <span class="token operator">&lt;-</span> BIC<span class="token punctuation">(</span>bino.mle<span class="token punctuation">)</span>
 
-  ## Goodness of fit for binomial model
-  bino.pred &lt;- pbinom(d, N, p, lower.tail = FALSE)
-  Rsqr.bino &lt;- 1 - (sum((freq - bino.pred)^2)) / (sum((freq - mean(freq))^2))
-  RMSE.bino &lt;- sqrt(sum((freq - bino.pred)^2) / (length(freq) - 1))
+  <span class="token comment">## Goodness of fit for binomial model</span>
+  bino.pred <span class="token operator">&lt;-</span> pbinom<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N<span class="token punctuation">,</span> p<span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+  Rsqr.bino <span class="token operator">&lt;-</span> <span class="token number">1</span> <span class="token operator">-</span> <span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> bino.pred<span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> mean<span class="token punctuation">(</span>freq<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  RMSE.bino <span class="token operator">&lt;-</span> sqrt<span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> bino.pred<span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>length<span class="token punctuation">(</span>freq<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  bino.pred.ci &lt;- binconf(bino.pred * nrow(spp), nrow(spp), alpha = 0.05, method = "wilson", return.df = TRUE)
+  bino.pred.ci <span class="token operator">&lt;-</span> binconf<span class="token punctuation">(</span>bino.pred <span class="token operator">*</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">"wilson"</span><span class="token punctuation">,</span> return.df <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
 
-  ## Calculate AIC for Poisson model
-  pois.LL &lt;- function(mu, sigma) {
-    R &lt;- freq - ppois(d, N * p, lower.tail = FALSE)
-    R &lt;- dnorm(R, mu, sigma)
-    -sum(log(R))
-  }
-  pois.mle &lt;- mle(pois.LL, start = list(mu = 0, sigma = 0.1), nobs = length(p))
+  <span class="token comment">## Calculate AIC for Poisson model</span>
+  pois.LL <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>mu<span class="token punctuation">,</span> sigma<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    R <span class="token operator">&lt;-</span> freq <span class="token operator">-</span> ppois<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N <span class="token operator">*</span> p<span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+    R <span class="token operator">&lt;-</span> dnorm<span class="token punctuation">(</span>R<span class="token punctuation">,</span> mu<span class="token punctuation">,</span> sigma<span class="token punctuation">)</span>
+    <span class="token operator">-</span>sum<span class="token punctuation">(</span>log<span class="token punctuation">(</span>R<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+  pois.mle <span class="token operator">&lt;-</span> mle<span class="token punctuation">(</span>pois.LL<span class="token punctuation">,</span> start <span class="token operator">=</span> list<span class="token punctuation">(</span>mu <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> sigma <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> nobs <span class="token operator">=</span> length<span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  aic.pois &lt;- AIC(pois.mle, k = 2)
-  bic.pois &lt;- BIC(pois.mle)
+  aic.pois <span class="token operator">&lt;-</span> AIC<span class="token punctuation">(</span>pois.mle<span class="token punctuation">,</span> k <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span>
+  bic.pois <span class="token operator">&lt;-</span> BIC<span class="token punctuation">(</span>pois.mle<span class="token punctuation">)</span>
 
-  ## Goodness of fit for Poisson model
-  pois.pred &lt;- ppois(d, N * p, lower.tail = FALSE)
-  Rsqr.pois &lt;- 1 - (sum((freq - pois.pred)^2)) / (sum((freq - mean(freq))^2))
-  RMSE.pois &lt;- sqrt(sum((freq - pois.pred)^2) / (length(freq) - 1))
+  <span class="token comment">## Goodness of fit for Poisson model</span>
+  pois.pred <span class="token operator">&lt;-</span> ppois<span class="token punctuation">(</span>d<span class="token punctuation">,</span> N <span class="token operator">*</span> p<span class="token punctuation">,</span> lower.tail <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">)</span>
+  Rsqr.pois <span class="token operator">&lt;-</span> <span class="token number">1</span> <span class="token operator">-</span> <span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> pois.pred<span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> mean<span class="token punctuation">(</span>freq<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  RMSE.pois <span class="token operator">&lt;-</span> sqrt<span class="token punctuation">(</span>sum<span class="token punctuation">(</span><span class="token punctuation">(</span>freq <span class="token operator">-</span> pois.pred<span class="token punctuation">)</span><span class="token operator">^</span><span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>length<span class="token punctuation">(</span>freq<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-  pois.pred.ci &lt;- binconf(pois.pred * nrow(spp), nrow(spp), alpha = 0.05, method = "wilson", return.df = TRUE)
+  pois.pred.ci <span class="token operator">&lt;-</span> binconf<span class="token punctuation">(</span>pois.pred <span class="token operator">*</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">0.05</span><span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">"wilson"</span><span class="token punctuation">,</span> return.df <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
 
-  ## Results
-  if (stats == TRUE) {
-    fitstats &lt;- data.frame(m = numeric(), m.ci = numeric(), m.mle = numeric(), maxLL = numeric(), binoLL = numeric(), poisLL = numeric(), Rsqr = numeric(), Rsqr.bino = numeric(), Rsqr.pois = numeric(), RMSE = numeric(), RMSE.bino = numeric(), RMSE.pois = numeric(), AIC = numeric(), BIC = numeric(), AIC.bino = numeric(), BIC.bino = numeric(), AIC.pois = numeric(), BIC.pois = numeric(), N = numeric(), Samples = numeric(), Richness = numeric(), Detect = numeric())
-    fitstats[1, ] &lt;- c(coef(m.fit), coef(m.fit) - m.ci[1], m.mle@coef["m"], m.mle@details$value, bino.mle@details$value, pois.mle@details$value, Rsqr, Rsqr.bino, Rsqr.pois, RMSE, RMSE.bino, RMSE.pois, aic.fit, bic.fit, aic.bino, bic.bino, aic.pois, bic.pois, N, nrow(spp), length(p), d)
-    return(fitstats)
-  } else {
-    A &lt;- cbind(p, freq, freq.pred, pred.ci[, 2:3], bino.pred, bino.pred.ci[, 2:3])
-    A &lt;- as.data.frame(A)
-    colnames(A) &lt;- c("p", "freq", "freq.pred", "pred.lwr", "pred.upr", "bino.pred", "bino.lwr", "bino.upr")
-    if (is.null(taxon)) {
-      B &lt;- A[order(A[, 1]), ]
-    } else {
-      B &lt;- merge(A, taxon, by = 0, all = TRUE)
-      row.names(B) &lt;- B[, 1]
-      B &lt;- B[, -1]
-      B &lt;- B[order(B[, 1]), ]
-    }
-    return(B)
-  }
-}
+  <span class="token comment">## Results</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>stats <span class="token operator">==</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    fitstats <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>m <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> m.ci <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> m.mle <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> maxLL <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> binoLL <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> poisLL <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Rsqr <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Rsqr.bino <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Rsqr.pois <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> RMSE <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> RMSE.bino <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> RMSE.pois <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> AIC <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> BIC <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> AIC.bino <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> BIC.bino <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> AIC.pois <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> BIC.pois <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> N <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Samples <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Richness <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Detect <span class="token operator">=</span> numeric<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    fitstats<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token punctuation">]</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span>coef<span class="token punctuation">(</span>m.fit<span class="token punctuation">)</span><span class="token punctuation">,</span> coef<span class="token punctuation">(</span>m.fit<span class="token punctuation">)</span> <span class="token operator">-</span> m.ci<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> m.mle<span class="token operator">@</span>coef<span class="token punctuation">[</span><span class="token string">"m"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> m.mle<span class="token operator">@</span>details<span class="token operator">$</span>value<span class="token punctuation">,</span> bino.mle<span class="token operator">@</span>details<span class="token operator">$</span>value<span class="token punctuation">,</span> pois.mle<span class="token operator">@</span>details<span class="token operator">$</span>value<span class="token punctuation">,</span> Rsqr<span class="token punctuation">,</span> Rsqr.bino<span class="token punctuation">,</span> Rsqr.pois<span class="token punctuation">,</span> RMSE<span class="token punctuation">,</span> RMSE.bino<span class="token punctuation">,</span> RMSE.pois<span class="token punctuation">,</span> aic.fit<span class="token punctuation">,</span> bic.fit<span class="token punctuation">,</span> aic.bino<span class="token punctuation">,</span> bic.bino<span class="token punctuation">,</span> aic.pois<span class="token punctuation">,</span> bic.pois<span class="token punctuation">,</span> N<span class="token punctuation">,</span> nrow<span class="token punctuation">(</span>spp<span class="token punctuation">)</span><span class="token punctuation">,</span> length<span class="token punctuation">(</span>p<span class="token punctuation">)</span><span class="token punctuation">,</span> d<span class="token punctuation">)</span>
+    return<span class="token punctuation">(</span>fitstats<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    A <span class="token operator">&lt;-</span> cbind<span class="token punctuation">(</span>p<span class="token punctuation">,</span> freq<span class="token punctuation">,</span> freq.pred<span class="token punctuation">,</span> pred.ci<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> bino.pred<span class="token punctuation">,</span> bino.pred.ci<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token operator">:</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    A <span class="token operator">&lt;-</span> as.data.frame<span class="token punctuation">(</span>A<span class="token punctuation">)</span>
+    colnames<span class="token punctuation">(</span>A<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> c<span class="token punctuation">(</span><span class="token string">"p"</span><span class="token punctuation">,</span> <span class="token string">"freq"</span><span class="token punctuation">,</span> <span class="token string">"freq.pred"</span><span class="token punctuation">,</span> <span class="token string">"pred.lwr"</span><span class="token punctuation">,</span> <span class="token string">"pred.upr"</span><span class="token punctuation">,</span> <span class="token string">"bino.pred"</span><span class="token punctuation">,</span> <span class="token string">"bino.lwr"</span><span class="token punctuation">,</span> <span class="token string">"bino.upr"</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>is.null<span class="token punctuation">(</span>taxon<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      B <span class="token operator">&lt;-</span> A<span class="token punctuation">[</span>order<span class="token punctuation">(</span>A<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">]</span>
+    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+      B <span class="token operator">&lt;-</span> merge<span class="token punctuation">(</span>A<span class="token punctuation">,</span> taxon<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> all <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span>
+      row.names<span class="token punctuation">(</span>B<span class="token punctuation">)</span> <span class="token operator">&lt;-</span> B<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span>
+      B <span class="token operator">&lt;-</span> B<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span>
+      B <span class="token operator">&lt;-</span> B<span class="token punctuation">[</span>order<span class="token punctuation">(</span>B<span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">]</span>
+    <span class="token punctuation">}</span>
+    return<span class="token punctuation">(</span>B<span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 
-##############################################################################
-########################### 时间序列核心微生物 ###############################
-##############################################################################
+<span class="token comment">##############################################################################</span>
+<span class="token comment">########################### 时间序列核心微生物 ###############################</span>
+<span class="token comment">##############################################################################</span>
 
-df.otu &lt;- readr::read_rds("./data/switchgrassOTUtable.rds") %&gt;%
-  as.data.frame()
+df.otu <span class="token operator">&lt;-</span> readr<span class="token operator">::</span>read_rds<span class="token punctuation">(</span><span class="token string">"./data/switchgrassOTUtable.rds"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-df.meta &lt;- readr::read_rds("./data/switchgrassMAPtable.rds")
+df.meta <span class="token operator">&lt;-</span> readr<span class="token operator">::</span>read_rds<span class="token punctuation">(</span><span class="token string">"./data/switchgrassMAPtable.rds"</span><span class="token punctuation">)</span>
 
-# 使用tidyverse重写原来的代码
-df.otu %&gt;%
-  vegan::decostand(method = "total", MARGIN = 2) %&gt;%
-  apply(1, mean) %&gt;%
-  as.data.frame() %&gt;%
-  magrittr::set_names("otu.occ") -&gt; lx
+<span class="token comment"># 使用tidyverse重写原来的代码</span>
+df.otu <span class="token percent-operator operator">%&gt;%</span>
+  vegan<span class="token operator">::</span>decostand<span class="token punctuation">(</span>method <span class="token operator">=</span> <span class="token string">"total"</span><span class="token punctuation">,</span> MARGIN <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  apply<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> mean<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  magrittr<span class="token operator">::</span>set_names<span class="token punctuation">(</span><span class="token string">"otu.occ"</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> lx
 
-otu.rel &lt;- apply(decostand(df.otu, method = "total", MARGIN = 2), 1, mean)
-
-
-df.otu %&gt;%
-  tibble::rownames_to_column(var = "otu") %&gt;%
-  tidyr::pivot_longer(cols = 2:ncol(.)) %&gt;%
-  # 存在-不存在鉴定，将丰度大于0的标记为1，丰度为0的标记为0
-  dplyr::mutate(
-    otu.pa = case_when(
-      value &gt; 0 ~ 1,
-      TRUE ~ 0
-    )
-  ) %&gt;%
-  dplyr::group_by(otu) %&gt;%
-  dplyr::mutate(otu.sum = sum(otu.pa)) %&gt;%
-  dplyr::ungroup() %&gt;%
-  dplyr::group_by(name) %&gt;%
-  # 计算OTU存在的频率，也就是在多少样本里面出现过
-  dplyr::mutate(
-    n.sample = ncol(df.otu),
-    sum.sample = sum(value)
-  ) %&gt;%
-  dplyr::mutate(
-    otu.occ = otu.sum / n.sample,
-    decostand = value / sum.sample
-  ) %&gt;%
-  dplyr::ungroup() %&gt;%
-  dplyr::group_by(otu) %&gt;%
-  # 计算每个OTU的平均相对丰度
-  dplyr::mutate(otu.rel = mean(decostand)) %&gt;%
-  dplyr::ungroup() -&gt; df.otu.new
-
-# 绘图
-df.otu.new %&gt;%
-  dplyr::select(otu.rel, otu.occ) %&gt;%
-  dplyr::distinct_all() %&gt;%
-  ggplot(aes(x = log10(otu.rel), y = otu.occ)) +
-  geom_point() +
-  labs(x = "log10(mean relative abundance)", y = "Occupancy") +
-  pac4xiang::mytheme()
-
-# 基于出现频率对OTU进行排序
-df.otu %&gt;%
-  tibble::rownames_to_column(var = "otu") %&gt;%
-  dplyr::mutate(otu = factor(otu)) %&gt;%
-  tidyr::pivot_longer(
-    cols = 2:ncol(.),
-    names_to = "sequence_name", values_to = "abun"
-  ) %&gt;%
-  dplyr::left_join(df.meta, by = "sequence_name") %&gt;%
-  dplyr::group_by(otu, sampling_date) %&gt;%
-  summarise(
-    time_freq = sum(abun &gt; 0) / length(abun), # frequency of detection between time points
-    coreTime = ifelse(time_freq == 1, 1, 0)
-  ) %&gt;%
-  group_by(otu) %&gt;%
-  summarise(
-    sumF = sum(time_freq),
-    sumG = sum(coreTime),
-    nS = length(sampling_date),
-    Index = (sumF + sumG) / nS
-  ) -&gt; PresenceSum
-
-df.otu.new %&gt;%
-  dplyr::select(otu, otu.rel, otu.occ) %&gt;%
-  dplyr::distinct_all() %&gt;%
-  dplyr::left_join(PresenceSum, by = "otu") %&gt;%
-  dplyr::transmute(
-    otu = otu,
-    rank = Index
-  ) %&gt;%
-  dplyr::arrange(desc(rank)) -&gt; otu.ranked
+otu.rel <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>decostand<span class="token punctuation">(</span>df.otu<span class="token punctuation">,</span> method <span class="token operator">=</span> <span class="token string">"total"</span><span class="token punctuation">,</span> MARGIN <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> mean<span class="token punctuation">)</span>
 
 
-# 计算OTU的贡献度
-BCaddition &lt;- NULL
+df.otu <span class="token percent-operator operator">%&gt;%</span>
+  tibble<span class="token operator">::</span>rownames_to_column<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"otu"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tidyr<span class="token operator">::</span>pivot_longer<span class="token punctuation">(</span>cols <span class="token operator">=</span> <span class="token number">2</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  <span class="token comment"># 存在-不存在鉴定，将丰度大于0的标记为1，丰度为0的标记为0</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>
+    otu.pa <span class="token operator">=</span> case_when<span class="token punctuation">(</span>
+      value <span class="token operator">&gt;</span> <span class="token number">0</span> <span class="token operator">~</span> <span class="token number">1</span><span class="token punctuation">,</span>
+      <span class="token boolean">TRUE</span> <span class="token operator">~</span> <span class="token number">0</span>
+    <span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>otu<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>otu.sum <span class="token operator">=</span> sum<span class="token punctuation">(</span>otu.pa<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>name<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  <span class="token comment"># 计算OTU存在的频率，也就是在多少样本里面出现过</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>
+    n.sample <span class="token operator">=</span> ncol<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    sum.sample <span class="token operator">=</span> sum<span class="token punctuation">(</span>value<span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>
+    otu.occ <span class="token operator">=</span> otu.sum <span class="token operator">/</span> n.sample<span class="token punctuation">,</span>
+    decostand <span class="token operator">=</span> value <span class="token operator">/</span> sum.sample
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>otu<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  <span class="token comment"># 计算每个OTU的平均相对丰度</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>otu.rel <span class="token operator">=</span> mean<span class="token punctuation">(</span>decostand<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>ungroup<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.otu.new
 
-otu.start &lt;- otu.ranked$otu[1]
-start.matrix &lt;- df.otu[otu.start, ] %&gt;% as.matrix()
-x &lt;- apply(combn(ncol(start.matrix), 2), 2, function(x) sum(abs(start.matrix[, x[1]] - start.matrix[, x[2]])) / (2 * colSums(df.otu)[1]))
-x.names &lt;- apply(combn(ncol(start.matrix), 2), 2, function(x) paste(colnames(start.matrix)[x], collapse = " - "))
+<span class="token comment"># 绘图</span>
+df.otu.new <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>otu.rel<span class="token punctuation">,</span> otu.occ<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>distinct_all<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>x <span class="token operator">=</span> log10<span class="token punctuation">(</span>otu.rel<span class="token punctuation">)</span><span class="token punctuation">,</span> y <span class="token operator">=</span> otu.occ<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"log10(mean relative abundance)"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Occupancy"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  pac4xiang<span class="token operator">::</span>mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-data.frame(x.names, x) -&gt; df.s
-names(df.s)[2] &lt;- 1
-BCaddition &lt;- rbind(BCaddition, df.s)
+<span class="token comment"># 基于出现频率对OTU进行排序</span>
+df.otu <span class="token percent-operator operator">%&gt;%</span>
+  tibble<span class="token operator">::</span>rownames_to_column<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"otu"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>otu <span class="token operator">=</span> factor<span class="token punctuation">(</span>otu<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tidyr<span class="token operator">::</span>pivot_longer<span class="token punctuation">(</span>
+    cols <span class="token operator">=</span> <span class="token number">2</span><span class="token operator">:</span>ncol<span class="token punctuation">(</span>.<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    names_to <span class="token operator">=</span> <span class="token string">"sequence_name"</span><span class="token punctuation">,</span> values_to <span class="token operator">=</span> <span class="token string">"abun"</span>
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>df.meta<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">"sequence_name"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>group_by<span class="token punctuation">(</span>otu<span class="token punctuation">,</span> sampling_date<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  summarise<span class="token punctuation">(</span>
+    time_freq <span class="token operator">=</span> sum<span class="token punctuation">(</span>abun <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">/</span> length<span class="token punctuation">(</span>abun<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token comment"># frequency of detection between time points</span>
+    coreTime <span class="token operator">=</span> ifelse<span class="token punctuation">(</span>time_freq <span class="token operator">==</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  group_by<span class="token punctuation">(</span>otu<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  summarise<span class="token punctuation">(</span>
+    sumF <span class="token operator">=</span> sum<span class="token punctuation">(</span>time_freq<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    sumG <span class="token operator">=</span> sum<span class="token punctuation">(</span>coreTime<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    nS <span class="token operator">=</span> length<span class="token punctuation">(</span>sampling_date<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    Index <span class="token operator">=</span> <span class="token punctuation">(</span>sumF <span class="token operator">+</span> sumG<span class="token punctuation">)</span> <span class="token operator">/</span> nS
+  <span class="token punctuation">)</span> <span class="token operator">-&gt;</span> PresenceSum
 
-# length(otu.ranked$otu)
-for (i in 2:500) {
-  otu.add &lt;- otu.ranked$otu[i]
-  add.matrix &lt;- df.otu[otu.add, ] %&gt;% as.matrix()
-  start.matrix &lt;- rbind(start.matrix, add.matrix)
-  x &lt;- apply(combn(ncol(start.matrix), 2), 2, function(x) sum(abs(start.matrix[, x[1]] - start.matrix[, x[2]])) / (2 * colSums(df.otu)[1]))
-  x.names &lt;- apply(combn(ncol(start.matrix), 2), 2, function(x) paste(colnames(start.matrix)[x], collapse = " - "))
-  df.a &lt;- data.frame(x.names, x)
-  names(df.a)[2] &lt;- i
-  BCaddition &lt;- dplyr::left_join(BCaddition, df.a, by = c("x.names"))
-}
-
-# 计算整个群落的贡献度
-x &lt;- apply(combn(ncol(df.otu), 2), 2, function(x) sum(abs(df.otu[, x[1]] - df.otu[, x[2]])) / (2 * colSums(df.otu)[1]))
-x.names &lt;- apply(combn(ncol(df.otu), 2), 2, function(x) paste(colnames(df.otu)[x], collapse = " - "))
-df.full &lt;- data.frame(x.names, x)
-names(df.full)[2] &lt;- length(rownames(df.otu))
-BCfull &lt;- dplyr::left_join(BCaddition, df.full, by = "x.names") %&gt;%
-  tibble::column_to_rownames(var = "x.names")
-
-temp_BC &lt;- BCfull
-temp_BC$x_names &lt;- NULL
-temp_BC_matrix &lt;- as.matrix(temp_BC)
-
-BC_ranked &lt;- data.frame(rank = as.factor(row.names(t(temp_BC_matrix))), t(temp_BC_matrix)) %&gt;%
-  gather(comparison, BC, -rank) %&gt;%
-  group_by(rank) %&gt;%
-  summarise(MeanBC = mean(BC)) %&gt;% # mean Bray-Curtis dissimilarity
-  arrange(desc(-MeanBC)) %&gt;%
-  mutate(proportionBC = MeanBC / max(MeanBC)) # proportion of the dissimilarity explained by the n number of ranked OTUs
-Increase &lt;- BC_ranked$MeanBC[-1] / BC_ranked$MeanBC[-length(BC_ranked$MeanBC)]
-increaseDF &lt;- data.frame(IncreaseBC = c(0, (Increase)), rank = factor(c(1:(length(Increase) + 1))))
-BC_ranked &lt;- dplyr::left_join(BC_ranked, increaseDF)
-BC_ranked &lt;- BC_ranked[-nrow(BC_ranked), ]
-
-# 设置阈值进行筛选
-
-# 方法一：Elbow method (first order difference)
-
-fo_difference &lt;- function(pos) {
-  left &lt;- (BC_ranked[pos, 2] - BC_ranked[1, 2]) / pos
-  right &lt;- (BC_ranked[nrow(BC_ranked), 2] - BC_ranked[pos, 2]) / (nrow(BC_ranked) - pos)
-  return(left - right)
-}
-
-BC_ranked$fo_diffs &lt;- sapply(1:nrow(BC_ranked), fo_difference)
-
-elbow &lt;- which.max(BC_ranked$fo_diffs)
-
-# 方法二：Final increase in BC similarity of equal or greater then 2%
-lastCall &lt;- last(as.numeric(as.character(BC_ranked$rank[(BC_ranked$IncreaseBC &gt;= 1.02)])))
-
-# 绘图
-thread &lt;- BC_ranked[BC_ranked$rank == lastCall, ]$proportionBC
-
-BC_ranked %&gt;%
-  dplyr::slice(1:100) %&gt;%
-  dplyr::mutate(rank = as.numeric(rank)) %&gt;%
-  dplyr::mutate(col = case_when(
-    proportionBC &lt; thread ~ "Core",
-    TRUE ~ "Non-core"
-  )) %&gt;%
-  dplyr::mutate(rank = factor(rank, levels = rank)) %&gt;%
-  ggplot(aes(rank, proportionBC, color = col)) +
-  geom_point(size = 2) +
-  geom_vline(xintercept = elbow, lty = 3, col = "red", cex = .5, linewidth = 1) +
-  geom_vline(xintercept = lastCall, lty = 3, col = "blue", cex = .5, linewidth = 1) +
-  annotate(
-    geom = "text", x = elbow + 14, y = .1,
-    label = paste("Elbow method", " (", elbow, ")", sep = ""), color = "red"
-  ) +
-  annotate(
-    geom = "text", x = lastCall + 15, y = .5,
-    label = paste("Last 2% increase (", lastCall, ")", sep = ""), color = "blue"
-  ) +
-  scale_y_continuous(
-    limits = c(0, 1),
-    breaks = seq(0, 1, 0.1)
-  ) +
-  labs(x = "ranked OTUs", y = "Bray-Curtis similarity") +
-  scale_color_aaas() +
-  pac4xiang::mytheme() +
-  theme(
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    strip.background = element_blank(),
-    axis.text.x = element_blank(),
-    axis.ticks.x = element_blank(),
-    legend.position = c(0.8, 0.2),
-    legend.title = element_blank(),
-    legend.text = element_text(size = 20)
-  )
-
-ggsave(file = "rankedOTUs.png", width = 8, height = 6, dpi = 500)
+df.otu.new <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>otu<span class="token punctuation">,</span> otu.rel<span class="token punctuation">,</span> otu.occ<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>distinct_all<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>PresenceSum<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">"otu"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>transmute<span class="token punctuation">(</span>
+    otu <span class="token operator">=</span> otu<span class="token punctuation">,</span>
+    rank <span class="token operator">=</span> Index
+  <span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>arrange<span class="token punctuation">(</span>desc<span class="token punctuation">(</span>rank<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> otu.ranked
 
 
-# 另外一种展示方式
-# 基于中性模型
-# Use Sloan neutral model to prioritize OTUs
-# Fitting neutral model (Burns et al., 2016 (ISME J) - functions are in the sncm.fit.R)
-spp &lt;- t(df.otu)
-taxon &lt;- as.vector(rownames(df.otu))
+<span class="token comment"># 计算OTU的贡献度</span>
+BCaddition <span class="token operator">&lt;-</span> <span class="token keyword">NULL</span>
 
-# Models for the whole community
-obs.np &lt;- sncm.fit(spp, taxon, stats = FALSE, pool = NULL)
-sta.np &lt;- sncm.fit(spp, taxon, stats = TRUE, pool = NULL)
+otu.start <span class="token operator">&lt;-</span> otu.ranked<span class="token operator">$</span>otu<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+start.matrix <span class="token operator">&lt;-</span> df.otu<span class="token punctuation">[</span>otu.start<span class="token punctuation">,</span> <span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span> as.matrix<span class="token punctuation">(</span><span class="token punctuation">)</span>
+x <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>combn<span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>start.matrix<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> sum<span class="token punctuation">(</span>abs<span class="token punctuation">(</span>start.matrix<span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">-</span> start.matrix<span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span><span class="token number">2</span> <span class="token operator">*</span> colSums<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+x.names <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>combn<span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>start.matrix<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> paste<span class="token punctuation">(</span>colnames<span class="token punctuation">(</span>start.matrix<span class="token punctuation">)</span><span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">,</span> collapse <span class="token operator">=</span> <span class="token string">" - "</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-above.pred &lt;- sum(obs.np$freq &gt; (obs.np$pred.upr), na.rm = TRUE) / sta.np$Richness # fraction of OTUs above prediction
-below.pred &lt;- sum(obs.np$freq &lt; (obs.np$pred.lwr), na.rm = TRUE) / sta.np$Richness # fraction of OTUs below prediction
+data.frame<span class="token punctuation">(</span>x.names<span class="token punctuation">,</span> x<span class="token punctuation">)</span> <span class="token operator">-&gt;</span> df.s
+names<span class="token punctuation">(</span>df.s<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">&lt;-</span> <span class="token number">1</span>
+BCaddition <span class="token operator">&lt;-</span> rbind<span class="token punctuation">(</span>BCaddition<span class="token punctuation">,</span> df.s<span class="token punctuation">)</span>
 
-# Create a column defining "core" OTUs
-df.otu.new %&gt;%
-  dplyr::mutate(fill = case_when(
-    otu %in% otu.ranked$otu[1:lastCall] ~ "Core",
-    TRUE ~ "Non-core"
-  )) %&gt;%
-  dplyr::select(otu.rel, otu.occ, fill) %&gt;%
-  dplyr::distinct_all() %&gt;%
-  ggplot() +
-  geom_point(aes(log10(otu.rel), otu.occ, color = fill), size = 4, alpha = 0.8) +
-  geom_line(
-    color = "black", data = obs.np, size = 1,
-    aes(y = obs.np$freq.pred, x = log10(obs.np$p)), alpha = .25
-  ) +
-  geom_line(
-    color = "black", lty = "twodash", size = 1, data = obs.np,
-    aes(y = obs.np$pred.upr, x = log10(obs.np$p)), alpha = .25
-  ) +
-  geom_line(
-    color = "black", lty = "twodash", size = 1, data = obs.np,
-    aes(y = obs.np$pred.lwr, x = log10(obs.np$p)), alpha = .25
-  ) +
-  labs(x = "log10(mean relative abundance)", y = "Occupancy") +
-  scale_y_continuous(
-    limits = c(0, 1),
-    breaks = seq(0, 1, 0.1)
-  ) +
-  scale_color_aaas() +
-  pac4xiang::mytheme() +
-  theme(
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    strip.background = element_blank(),
-    legend.position = c(0.2, 0.8),
-    legend.title = element_blank(),
-    legend.text = element_text(size = 20)
-  )
-ggsave(file = "results.png", width = 8, height = 6, dpi = 500)
+<span class="token comment"># length(otu.ranked$otu)</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span>i <span class="token keyword">in</span> <span class="token number">2</span><span class="token operator">:</span><span class="token number">500</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  otu.add <span class="token operator">&lt;-</span> otu.ranked<span class="token operator">$</span>otu<span class="token punctuation">[</span>i<span class="token punctuation">]</span>
+  add.matrix <span class="token operator">&lt;-</span> df.otu<span class="token punctuation">[</span>otu.add<span class="token punctuation">,</span> <span class="token punctuation">]</span> <span class="token percent-operator operator">%&gt;%</span> as.matrix<span class="token punctuation">(</span><span class="token punctuation">)</span>
+  start.matrix <span class="token operator">&lt;-</span> rbind<span class="token punctuation">(</span>start.matrix<span class="token punctuation">,</span> add.matrix<span class="token punctuation">)</span>
+  x <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>combn<span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>start.matrix<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> sum<span class="token punctuation">(</span>abs<span class="token punctuation">(</span>start.matrix<span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">-</span> start.matrix<span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span><span class="token number">2</span> <span class="token operator">*</span> colSums<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  x.names <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>combn<span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>start.matrix<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> paste<span class="token punctuation">(</span>colnames<span class="token punctuation">(</span>start.matrix<span class="token punctuation">)</span><span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">,</span> collapse <span class="token operator">=</span> <span class="token string">" - "</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  df.a <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>x.names<span class="token punctuation">,</span> x<span class="token punctuation">)</span>
+  names<span class="token punctuation">(</span>df.a<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">&lt;-</span> i
+  BCaddition <span class="token operator">&lt;-</span> dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>BCaddition<span class="token punctuation">,</span> df.a<span class="token punctuation">,</span> by <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token string">"x.names"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment"># 计算整个群落的贡献度</span>
+x <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>combn<span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> sum<span class="token punctuation">(</span>abs<span class="token punctuation">(</span>df.otu<span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">-</span> df.otu<span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span><span class="token number">2</span> <span class="token operator">*</span> colSums<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+x.names <span class="token operator">&lt;-</span> apply<span class="token punctuation">(</span>combn<span class="token punctuation">(</span>ncol<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">,</span> <span class="token keyword">function</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span> paste<span class="token punctuation">(</span>colnames<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">,</span> collapse <span class="token operator">=</span> <span class="token string">" - "</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+df.full <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>x.names<span class="token punctuation">,</span> x<span class="token punctuation">)</span>
+names<span class="token punctuation">(</span>df.full<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">&lt;-</span> length<span class="token punctuation">(</span>rownames<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">)</span>
+BCfull <span class="token operator">&lt;-</span> dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>BCaddition<span class="token punctuation">,</span> df.full<span class="token punctuation">,</span> by <span class="token operator">=</span> <span class="token string">"x.names"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  tibble<span class="token operator">::</span>column_to_rownames<span class="token punctuation">(</span>var <span class="token operator">=</span> <span class="token string">"x.names"</span><span class="token punctuation">)</span>
+
+temp_BC <span class="token operator">&lt;-</span> BCfull
+temp_BC<span class="token operator">$</span>x_names <span class="token operator">&lt;-</span> <span class="token keyword">NULL</span>
+temp_BC_matrix <span class="token operator">&lt;-</span> as.matrix<span class="token punctuation">(</span>temp_BC<span class="token punctuation">)</span>
+
+BC_ranked <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>rank <span class="token operator">=</span> as.factor<span class="token punctuation">(</span>row.names<span class="token punctuation">(</span>t<span class="token punctuation">(</span>temp_BC_matrix<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> t<span class="token punctuation">(</span>temp_BC_matrix<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  gather<span class="token punctuation">(</span>comparison<span class="token punctuation">,</span> BC<span class="token punctuation">,</span> <span class="token operator">-</span>rank<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  group_by<span class="token punctuation">(</span>rank<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  summarise<span class="token punctuation">(</span>MeanBC <span class="token operator">=</span> mean<span class="token punctuation">(</span>BC<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span> <span class="token comment"># mean Bray-Curtis dissimilarity</span>
+  arrange<span class="token punctuation">(</span>desc<span class="token punctuation">(</span><span class="token operator">-</span>MeanBC<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  mutate<span class="token punctuation">(</span>proportionBC <span class="token operator">=</span> MeanBC <span class="token operator">/</span> max<span class="token punctuation">(</span>MeanBC<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment"># proportion of the dissimilarity explained by the n number of ranked OTUs</span>
+Increase <span class="token operator">&lt;-</span> BC_ranked<span class="token operator">$</span>MeanBC<span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> BC_ranked<span class="token operator">$</span>MeanBC<span class="token punctuation">[</span><span class="token operator">-</span>length<span class="token punctuation">(</span>BC_ranked<span class="token operator">$</span>MeanBC<span class="token punctuation">)</span><span class="token punctuation">]</span>
+increaseDF <span class="token operator">&lt;-</span> data.frame<span class="token punctuation">(</span>IncreaseBC <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token punctuation">(</span>Increase<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> rank <span class="token operator">=</span> factor<span class="token punctuation">(</span>c<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token punctuation">(</span>length<span class="token punctuation">(</span>Increase<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+BC_ranked <span class="token operator">&lt;-</span> dplyr<span class="token operator">::</span>left_join<span class="token punctuation">(</span>BC_ranked<span class="token punctuation">,</span> increaseDF<span class="token punctuation">)</span>
+BC_ranked <span class="token operator">&lt;-</span> BC_ranked<span class="token punctuation">[</span><span class="token operator">-</span>nrow<span class="token punctuation">(</span>BC_ranked<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">]</span>
+
+<span class="token comment"># 设置阈值进行筛选</span>
+
+<span class="token comment"># 方法一：Elbow method (first order difference)</span>
+
+fo_difference <span class="token operator">&lt;-</span> <span class="token keyword">function</span><span class="token punctuation">(</span>pos<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  left <span class="token operator">&lt;-</span> <span class="token punctuation">(</span>BC_ranked<span class="token punctuation">[</span>pos<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">-</span> BC_ranked<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">/</span> pos
+  right <span class="token operator">&lt;-</span> <span class="token punctuation">(</span>BC_ranked<span class="token punctuation">[</span>nrow<span class="token punctuation">(</span>BC_ranked<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">-</span> BC_ranked<span class="token punctuation">[</span>pos<span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>nrow<span class="token punctuation">(</span>BC_ranked<span class="token punctuation">)</span> <span class="token operator">-</span> pos<span class="token punctuation">)</span>
+  return<span class="token punctuation">(</span>left <span class="token operator">-</span> right<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+BC_ranked<span class="token operator">$</span>fo_diffs <span class="token operator">&lt;-</span> sapply<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span>nrow<span class="token punctuation">(</span>BC_ranked<span class="token punctuation">)</span><span class="token punctuation">,</span> fo_difference<span class="token punctuation">)</span>
+
+elbow <span class="token operator">&lt;-</span> which.max<span class="token punctuation">(</span>BC_ranked<span class="token operator">$</span>fo_diffs<span class="token punctuation">)</span>
+
+<span class="token comment"># 方法二：Final increase in BC similarity of equal or greater then 2%</span>
+lastCall <span class="token operator">&lt;-</span> last<span class="token punctuation">(</span>as.numeric<span class="token punctuation">(</span>as.character<span class="token punctuation">(</span>BC_ranked<span class="token operator">$</span>rank<span class="token punctuation">[</span><span class="token punctuation">(</span>BC_ranked<span class="token operator">$</span>IncreaseBC <span class="token operator">&gt;=</span> <span class="token number">1.02</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token comment"># 绘图</span>
+thread <span class="token operator">&lt;-</span> BC_ranked<span class="token punctuation">[</span>BC_ranked<span class="token operator">$</span>rank <span class="token operator">==</span> lastCall<span class="token punctuation">,</span> <span class="token punctuation">]</span><span class="token operator">$</span>proportionBC
+
+BC_ranked <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>slice<span class="token punctuation">(</span><span class="token number">1</span><span class="token operator">:</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>rank <span class="token operator">=</span> as.numeric<span class="token punctuation">(</span>rank<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>col <span class="token operator">=</span> case_when<span class="token punctuation">(</span>
+    proportionBC <span class="token operator">&lt;</span> thread <span class="token operator">~</span> <span class="token string">"Core"</span><span class="token punctuation">,</span>
+    <span class="token boolean">TRUE</span> <span class="token operator">~</span> <span class="token string">"Non-core"</span>
+  <span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>rank <span class="token operator">=</span> factor<span class="token punctuation">(</span>rank<span class="token punctuation">,</span> levels <span class="token operator">=</span> rank<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>rank<span class="token punctuation">,</span> proportionBC<span class="token punctuation">,</span> color <span class="token operator">=</span> col<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> elbow<span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">,</span> col <span class="token operator">=</span> <span class="token string">"red"</span><span class="token punctuation">,</span> cex <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span> linewidth <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> lastCall<span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">,</span> col <span class="token operator">=</span> <span class="token string">"blue"</span><span class="token punctuation">,</span> cex <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span> linewidth <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span>
+    geom <span class="token operator">=</span> <span class="token string">"text"</span><span class="token punctuation">,</span> x <span class="token operator">=</span> elbow <span class="token operator">+</span> <span class="token number">14</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token number">.1</span><span class="token punctuation">,</span>
+    label <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">"Elbow method"</span><span class="token punctuation">,</span> <span class="token string">" ("</span><span class="token punctuation">,</span> elbow<span class="token punctuation">,</span> <span class="token string">")"</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">"red"</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span>
+    geom <span class="token operator">=</span> <span class="token string">"text"</span><span class="token punctuation">,</span> x <span class="token operator">=</span> lastCall <span class="token operator">+</span> <span class="token number">15</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span>
+    label <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">"Last 2% increase ("</span><span class="token punctuation">,</span> lastCall<span class="token punctuation">,</span> <span class="token string">")"</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">"blue"</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>
+    limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0.1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"ranked OTUs"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Bray-Curtis similarity"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  pac4xiang<span class="token operator">::</span>mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>
+    panel.grid.major <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    panel.grid.minor <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    strip.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.text.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.ticks.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.8</span><span class="token punctuation">,</span> <span class="token number">0.2</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">20</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
+
+ggsave<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">"rankedOTUs.png"</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">6</span><span class="token punctuation">,</span> dpi <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">)</span>
+
+
+<span class="token comment"># 另外一种展示方式</span>
+<span class="token comment"># 基于中性模型</span>
+<span class="token comment"># Use Sloan neutral model to prioritize OTUs</span>
+<span class="token comment"># Fitting neutral model (Burns et al., 2016 (ISME J) - functions are in the sncm.fit.R)</span>
+spp <span class="token operator">&lt;-</span> t<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span>
+taxon <span class="token operator">&lt;-</span> as.vector<span class="token punctuation">(</span>rownames<span class="token punctuation">(</span>df.otu<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token comment"># Models for the whole community</span>
+obs.np <span class="token operator">&lt;-</span> sncm.fit<span class="token punctuation">(</span>spp<span class="token punctuation">,</span> taxon<span class="token punctuation">,</span> stats <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">,</span> pool <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">)</span>
+sta.np <span class="token operator">&lt;-</span> sncm.fit<span class="token punctuation">(</span>spp<span class="token punctuation">,</span> taxon<span class="token punctuation">,</span> stats <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> pool <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">)</span>
+
+above.pred <span class="token operator">&lt;-</span> sum<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>freq <span class="token operator">&gt;</span> <span class="token punctuation">(</span>obs.np<span class="token operator">$</span>pred.upr<span class="token punctuation">)</span><span class="token punctuation">,</span> na.rm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token operator">/</span> sta.np<span class="token operator">$</span>Richness <span class="token comment"># fraction of OTUs above prediction</span>
+below.pred <span class="token operator">&lt;-</span> sum<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>freq <span class="token operator">&lt;</span> <span class="token punctuation">(</span>obs.np<span class="token operator">$</span>pred.lwr<span class="token punctuation">)</span><span class="token punctuation">,</span> na.rm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span> <span class="token operator">/</span> sta.np<span class="token operator">$</span>Richness <span class="token comment"># fraction of OTUs below prediction</span>
+
+<span class="token comment"># Create a column defining "core" OTUs</span>
+df.otu.new <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>mutate<span class="token punctuation">(</span>fill <span class="token operator">=</span> case_when<span class="token punctuation">(</span>
+    otu <span class="token percent-operator operator">%in%</span> otu.ranked<span class="token operator">$</span>otu<span class="token punctuation">[</span><span class="token number">1</span><span class="token operator">:</span>lastCall<span class="token punctuation">]</span> <span class="token operator">~</span> <span class="token string">"Core"</span><span class="token punctuation">,</span>
+    <span class="token boolean">TRUE</span> <span class="token operator">~</span> <span class="token string">"Non-core"</span>
+  <span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>select<span class="token punctuation">(</span>otu.rel<span class="token punctuation">,</span> otu.occ<span class="token punctuation">,</span> fill<span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  dplyr<span class="token operator">::</span>distinct_all<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  ggplot<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>log10<span class="token punctuation">(</span>otu.rel<span class="token punctuation">)</span><span class="token punctuation">,</span> otu.occ<span class="token punctuation">,</span> color <span class="token operator">=</span> fill<span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">4</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">0.8</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_line<span class="token punctuation">(</span>
+    color <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span> data <span class="token operator">=</span> obs.np<span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    aes<span class="token punctuation">(</span>y <span class="token operator">=</span> obs.np<span class="token operator">$</span>freq.pred<span class="token punctuation">,</span> x <span class="token operator">=</span> log10<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">.25</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_line<span class="token punctuation">(</span>
+    color <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token string">"twodash"</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> data <span class="token operator">=</span> obs.np<span class="token punctuation">,</span>
+    aes<span class="token punctuation">(</span>y <span class="token operator">=</span> obs.np<span class="token operator">$</span>pred.upr<span class="token punctuation">,</span> x <span class="token operator">=</span> log10<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">.25</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_line<span class="token punctuation">(</span>
+    color <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token string">"twodash"</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> data <span class="token operator">=</span> obs.np<span class="token punctuation">,</span>
+    aes<span class="token punctuation">(</span>y <span class="token operator">=</span> obs.np<span class="token operator">$</span>pred.lwr<span class="token punctuation">,</span> x <span class="token operator">=</span> log10<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">.25</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"log10(mean relative abundance)"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Occupancy"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>
+    limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0.1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  pac4xiang<span class="token operator">::</span>mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>
+    panel.grid.major <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    panel.grid.minor <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    strip.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.2</span><span class="token punctuation">,</span> <span class="token number">0.8</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">20</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
+ggsave<span class="token punctuation">(</span>file <span class="token operator">=</span> <span class="token string">"results.png"</span><span class="token punctuation">,</span> width <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">6</span><span class="token punctuation">,</span> dpi <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">)</span>
 <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="结果示例"><a class="header-anchor" href="#结果示例">¶</a>结果示例</h2>
+<p>完成排序与筛选后，可通过特征排序分布图与筛选结果图直观检查核心 OTU（<code>rankedOTUs</code>）的变化趋势及最终入选情况（<code>results</code>）：</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202306081140194.png" alt="rankedOTUs" loading="lazy" decoding="async"></p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202306081140602.png" alt="results" loading="lazy" decoding="async"></p>
-<p>写了个函数：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">source("D:/MyData/Program/pac4xiang/R/getCoreMicrobiome.R")
-source("D:/MyData/Program/pac4xiang/R/mytheme.R")
+<h2 id="自定义封装函数"><a class="header-anchor" href="#自定义封装函数">¶</a>自定义封装函数</h2>
+<p>为便于在多组数据或不同采样条件下重复调用，可将上述筛选与结果整理逻辑封装为独立函数；实际使用时传入对应的群落丰度矩阵与分组信息即可：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">source<span class="token punctuation">(</span><span class="token string">"D:/MyData/Program/pac4xiang/R/getCoreMicrobiome.R"</span><span class="token punctuation">)</span>
+source<span class="token punctuation">(</span><span class="token string">"D:/MyData/Program/pac4xiang/R/mytheme.R"</span><span class="token punctuation">)</span>
 
-df.otu &lt;- readr::read_rds("./data/switchgrassOTUtable.rds") %&gt;%
-  as.data.frame()
+df.otu <span class="token operator">&lt;-</span> readr<span class="token operator">::</span>read_rds<span class="token punctuation">(</span><span class="token string">"./data/switchgrassOTUtable.rds"</span><span class="token punctuation">)</span> <span class="token percent-operator operator">%&gt;%</span>
+  as.data.frame<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-df.meta &lt;- readr::read_rds("./data/switchgrassMAPtable.rds")
+df.meta <span class="token operator">&lt;-</span> readr<span class="token operator">::</span>read_rds<span class="token punctuation">(</span><span class="token string">"./data/switchgrassMAPtable.rds"</span><span class="token punctuation">)</span>
 
-lx = getCoreMicrobiome(otu = df.otu,
-                       meta = df.meta,
-                       sample.name = "sequence_name",
-                       group = "sampling_date",
-                       top = 500)
+lx <span class="token operator">=</span> getCoreMicrobiome<span class="token punctuation">(</span>otu <span class="token operator">=</span> df.otu<span class="token punctuation">,</span>
+                       meta <span class="token operator">=</span> df.meta<span class="token punctuation">,</span>
+                       sample.name <span class="token operator">=</span> <span class="token string">"sequence_name"</span><span class="token punctuation">,</span>
+                       group <span class="token operator">=</span> <span class="token string">"sampling_date"</span><span class="token punctuation">,</span>
+                       top <span class="token operator">=</span> <span class="token number">500</span><span class="token punctuation">)</span>
 
-# 排序图
-lx$df.rankedOTUs %&gt;% 
-  ggplot(aes(rank, proportionBC, color = col)) +
-  geom_point(size = 2) +
-  geom_vline(xintercept = lx$elbow, lty = 3, col = "red", cex = .5, linewidth = 1) +
-  geom_vline(xintercept = lx$lastCall, lty = 3, col = "blue", cex = .5, linewidth = 1) +
-  annotate(
-    geom = "text", x = lx$elbow + 14, y = .1,
-    label = paste("Elbow method", " (", lx$elbow, ")", sep = ""), color = "red"
-  ) +
-  annotate(
-    geom = "text", x = lx$lastCall + 15, y = .5,
-    label = paste("Last 2% increase (", lx$lastCall, ")", sep = ""), color = "blue"
-  ) +
-  scale_y_continuous(
-    limits = c(0, 1),
-    breaks = seq(0, 1, 0.1)
-  ) +
-  labs(x = "ranked OTUs", y = "Bray-Curtis similarity") +
-  scale_color_aaas() +
-  mytheme() +
-  theme(
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    strip.background = element_blank(),
-    axis.text.x = element_blank(),
-    axis.ticks.x = element_blank(),
-    legend.position = c(0.8, 0.2),
-    legend.title = element_blank(),
-    legend.text = element_text(size = 20)
-  )
+<span class="token comment"># 排序图</span>
+lx<span class="token operator">$</span>df.rankedOTUs <span class="token percent-operator operator">%&gt;%</span> 
+  ggplot<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>rank<span class="token punctuation">,</span> proportionBC<span class="token punctuation">,</span> color <span class="token operator">=</span> col<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> lx<span class="token operator">$</span>elbow<span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">,</span> col <span class="token operator">=</span> <span class="token string">"red"</span><span class="token punctuation">,</span> cex <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span> linewidth <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_vline<span class="token punctuation">(</span>xintercept <span class="token operator">=</span> lx<span class="token operator">$</span>lastCall<span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token number">3</span><span class="token punctuation">,</span> col <span class="token operator">=</span> <span class="token string">"blue"</span><span class="token punctuation">,</span> cex <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span> linewidth <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span>
+    geom <span class="token operator">=</span> <span class="token string">"text"</span><span class="token punctuation">,</span> x <span class="token operator">=</span> lx<span class="token operator">$</span>elbow <span class="token operator">+</span> <span class="token number">14</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token number">.1</span><span class="token punctuation">,</span>
+    label <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">"Elbow method"</span><span class="token punctuation">,</span> <span class="token string">" ("</span><span class="token punctuation">,</span> lx<span class="token operator">$</span>elbow<span class="token punctuation">,</span> <span class="token string">")"</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">"red"</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  annotate<span class="token punctuation">(</span>
+    geom <span class="token operator">=</span> <span class="token string">"text"</span><span class="token punctuation">,</span> x <span class="token operator">=</span> lx<span class="token operator">$</span>lastCall <span class="token operator">+</span> <span class="token number">15</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token number">.5</span><span class="token punctuation">,</span>
+    label <span class="token operator">=</span> paste<span class="token punctuation">(</span><span class="token string">"Last 2% increase ("</span><span class="token punctuation">,</span> lx<span class="token operator">$</span>lastCall<span class="token punctuation">,</span> <span class="token string">")"</span><span class="token punctuation">,</span> sep <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">"blue"</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>
+    limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0.1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"ranked OTUs"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Bray-Curtis similarity"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>
+    panel.grid.major <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    panel.grid.minor <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    strip.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.text.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    axis.ticks.x <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.8</span><span class="token punctuation">,</span> <span class="token number">0.2</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">20</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
 
 
-# 拟合图
-obs.np = lx$obs.np
+<span class="token comment"># 拟合图</span>
+obs.np <span class="token operator">=</span> lx<span class="token operator">$</span>obs.np
 
-lx$df.fitting.results %&gt;% 
-ggplot() +
-  geom_point(aes(log10(otu.rel), otu.occ, color = fill), size = 4, alpha = 0.8) +
-  geom_line(
-    color = "black", data = obs.np, size = 1,
-    aes(y = obs.np$freq.pred, x = log10(obs.np$p)), alpha = .25
-  ) +
-  geom_line(
-    color = "black", lty = "twodash", size = 1, data = obs.np,
-    aes(y = obs.np$pred.upr, x = log10(obs.np$p)), alpha = .25
-  ) +
-  geom_line(
-    color = "black", lty = "twodash", size = 1, data = obs.np,
-    aes(y = obs.np$pred.lwr, x = log10(obs.np$p)), alpha = .25
-  ) +
-  labs(x = "log10(mean relative abundance)", y = "Occupancy") +
-  scale_y_continuous(
-    limits = c(0, 1),
-    breaks = seq(0, 1, 0.1)
-  ) +
-  scale_color_aaas() +
-  mytheme() +
-  theme(
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    strip.background = element_blank(),
-    legend.position = c(0.2, 0.8),
-    legend.title = element_blank(),
-    legend.text = element_text(size = 20)
-  )
+lx<span class="token operator">$</span>df.fitting.results <span class="token percent-operator operator">%&gt;%</span> 
+ggplot<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_point<span class="token punctuation">(</span>aes<span class="token punctuation">(</span>log10<span class="token punctuation">(</span>otu.rel<span class="token punctuation">)</span><span class="token punctuation">,</span> otu.occ<span class="token punctuation">,</span> color <span class="token operator">=</span> fill<span class="token punctuation">)</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">4</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">0.8</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_line<span class="token punctuation">(</span>
+    color <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span> data <span class="token operator">=</span> obs.np<span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    aes<span class="token punctuation">(</span>y <span class="token operator">=</span> obs.np<span class="token operator">$</span>freq.pred<span class="token punctuation">,</span> x <span class="token operator">=</span> log10<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">.25</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_line<span class="token punctuation">(</span>
+    color <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token string">"twodash"</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> data <span class="token operator">=</span> obs.np<span class="token punctuation">,</span>
+    aes<span class="token punctuation">(</span>y <span class="token operator">=</span> obs.np<span class="token operator">$</span>pred.upr<span class="token punctuation">,</span> x <span class="token operator">=</span> log10<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">.25</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  geom_line<span class="token punctuation">(</span>
+    color <span class="token operator">=</span> <span class="token string">"black"</span><span class="token punctuation">,</span> lty <span class="token operator">=</span> <span class="token string">"twodash"</span><span class="token punctuation">,</span> size <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> data <span class="token operator">=</span> obs.np<span class="token punctuation">,</span>
+    aes<span class="token punctuation">(</span>y <span class="token operator">=</span> obs.np<span class="token operator">$</span>pred.lwr<span class="token punctuation">,</span> x <span class="token operator">=</span> log10<span class="token punctuation">(</span>obs.np<span class="token operator">$</span>p<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> alpha <span class="token operator">=</span> <span class="token number">.25</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  labs<span class="token punctuation">(</span>x <span class="token operator">=</span> <span class="token string">"log10(mean relative abundance)"</span><span class="token punctuation">,</span> y <span class="token operator">=</span> <span class="token string">"Occupancy"</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_y_continuous<span class="token punctuation">(</span>
+    limits <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    breaks <span class="token operator">=</span> seq<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0.1</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token operator">+</span>
+  scale_color_aaas<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  mytheme<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">+</span>
+  theme<span class="token punctuation">(</span>
+    panel.grid.major <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    panel.grid.minor <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    strip.background <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.position <span class="token operator">=</span> c<span class="token punctuation">(</span><span class="token number">0.2</span><span class="token punctuation">,</span> <span class="token number">0.8</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.title <span class="token operator">=</span> element_blank<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    legend.text <span class="token operator">=</span> element_text<span class="token punctuation">(</span>size <span class="token operator">=</span> <span class="token number">20</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
 <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
@@ -706,20 +726,25 @@ ggplot() +
       
       <a class="hig-nav-card" href="/article/metaphlan4/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">MetaPhlAn4宏基因组数据分析流程学习笔记</span>
+        <span class="hig-nav-card-title">MetaPhlAn 4 宏基因组数据分析流程学习笔记</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/rstudoserverploterror/">
+      <a class="hig-nav-card is-next" href="/article/CSSlearning/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Rstudio-server绘图报错</span>
+        <span class="hig-nav-card-title">CSS 基础入门：引入方式、选择器与盒模型示例</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%AE%9E%E7%8E%B0"><span class="toc-text">分析流程与实现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E7%A4%BA%E4%BE%8B"><span class="toc-text">结果示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%AE%9A%E4%B9%89%E5%B0%81%E8%A3%85%E5%87%BD%E6%95%B0"><span class="toc-text">自定义封装函数</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -776,7 +801,7 @@ ggplot() +
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

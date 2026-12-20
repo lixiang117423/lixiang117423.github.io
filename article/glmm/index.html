@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>广义线性混合模型操作指南 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="更新版本 : 推荐的资料 https://bookdown.org/roback/bookdown-BeyondMLR/ch-GLMM.html https://m-clark.github.io/mixed-models-with-R/ 文献信息 Harrison X A, D…">
+  <title>广义线性混合模型（GLMM）原理与 R 语言实战指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="系统梳理广义线性混合模型（GLMM）的核心原理、固定与随机效应建模、参数估计与统计推断方法，结合 R 语言示例与生态学实证案例，适用于处理非正态分布及嵌套、重复测量等非独立生物学数据。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%BB%9F%E8%AE%A1%E5%AD%A6/">统计学</a>
       
     </nav>
 
-    <h1 class="hig-article-title">广义线性混合模型操作指南</h1>
+    <h1 class="hig-article-title">广义线性混合模型（GLMM）原理与 R 语言实战指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,30 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        2.6k 字
+        3.1k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 8 分钟
+        约 10 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E7%BB%9F%E8%AE%A1%E5%AD%A6/">#生物统计学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%B9%BF%E4%B9%89%E7%BA%BF%E6%80%A7%E6%B7%B7%E5%90%88%E6%A8%A1%E5%9E%8B/">#广义线性混合模型</a>
+      
+      <a class="hig-tag-mini" href="/tags/GLMM/">#GLMM</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%B7%B7%E5%90%88%E6%95%88%E5%BA%94%E6%A8%A1%E5%9E%8B/">#混合效应模型</a>
       
     </div>
     
@@ -210,121 +218,113 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E8%8D%90%E7%9A%84%E8%B5%84%E6%96%99"><span class="toc-text">推荐的资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E4%BF%A1%E6%81%AF"><span class="toc-text">文献信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%88%E5%BA%94%E5%92%8C%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94"><span class="toc-text">固定效应和随机效应</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E6%95%B0%E6%8D%AE%E7%82%B9%E4%B9%8B%E9%97%B4%E7%9A%84%E9%9D%9E%E7%8B%AC%E7%AB%8B%E6%80%A7"><span class="toc-text">控制数据点之间的非独立性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E9%AB%98%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%87%86%E7%A1%AE%E6%80%A7"><span class="toc-text">提高参数估计的准确性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%B7%AE%E5%88%86%E9%87%8F%E4%BC%B0%E8%AE%A1"><span class="toc-text">方差分量估计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9F%E5%90%88%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E6%97%B6%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">拟合随机效应时的注意事项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GLMM%E6%A8%A1%E5%9E%8B%E7%9A%84%E7%BB%93%E6%9E%84"><span class="toc-text">GLMM模型的结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E8%AF%AF%E5%B7%AE%E7%BB%93%E6%9E%84%E5%92%8C%E9%93%BE%E6%8E%A5%E5%87%BD%E6%95%B0"><span class="toc-text">选择误差结构和链接函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94"><span class="toc-text">选择随机效应</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BA%A4%E5%8F%89%E8%BF%98%E6%98%AF%E5%B5%8C%E5%A5%97%EF%BC%9F"><span class="toc-text">交叉还是嵌套？</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E4%BF%A1%E6%81%AF-v2"><span class="toc-text">文献信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%90%8D%E8%AF%8D"><span class="toc-text">关键名词</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80%E5%86%85%E5%AE%B9"><span class="toc-text">前言内容</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%B0%E8%AE%A1Estimation"><span class="toc-text">估计Estimation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E6%96%ADInference"><span class="toc-text">推断Inference</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C"><span class="toc-text">假设检验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B"><span class="toc-text">案例</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%AE%9A%E4%BD%8D"><span class="toc-text">核心概念与模型定位</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%B1%80%E9%99%90%E4%B8%8E-GLMM-%E7%9A%84%E5%BC%95%E5%85%A5"><span class="toc-text">线性模型的局限与 GLMM 的引入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%9C%AF%E8%AF%AD"><span class="toc-text">关键术语</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%88%E5%BA%94%E4%B8%8E%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E7%9A%84%E5%BB%BA%E6%A8%A1%E6%9C%BA%E5%88%B6"><span class="toc-text">固定效应与随机效应的建模机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%88%E5%BA%94%E4%B8%8E%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E7%9A%84%E5%AF%B9%E6%AF%94"><span class="toc-text">固定效应与随机效应的对比</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E6%95%B0%E6%8D%AE%E7%82%B9%E4%B9%8B%E9%97%B4%E7%9A%84%E9%9D%9E%E7%8B%AC%E7%AB%8B%E6%80%A7"><span class="toc-text">控制数据点之间的非独立性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E9%AB%98%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%87%86%E7%A1%AE%E6%80%A7%EF%BC%88%E6%94%B6%E7%BC%A9%E6%95%88%E5%BA%94%EF%BC%89"><span class="toc-text">提高参数估计的准确性（收缩效应）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%B7%AE%E5%88%86%E9%87%8F%E4%BC%B0%E8%AE%A1"><span class="toc-text">方差分量估计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84%E4%B8%8E%E6%8B%9F%E5%90%88%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">模型结构与拟合注意事项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E8%AF%AF%E5%B7%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%93%BE%E6%8E%A5%E5%87%BD%E6%95%B0"><span class="toc-text">选择误差结构与链接函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E7%BB%93%E6%9E%84%EF%BC%88%E4%BA%A4%E5%8F%89%E8%BF%98%E6%98%AF%E5%B5%8C%E5%A5%97%EF%BC%89"><span class="toc-text">选择随机效应结构（交叉还是嵌套）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%9F%E5%90%88%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E6%97%B6%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">拟合随机效应时的注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E4%B8%8E%E7%BB%9F%E8%AE%A1%E6%8E%A8%E6%96%AD"><span class="toc-text">参数估计与统计推断</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E6%96%B9%E6%B3%95%EF%BC%88Estimation%EF%BC%89"><span class="toc-text">参数估计方法（Estimation）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%8E%A8%E6%96%AD%E6%96%B9%E6%B3%95%EF%BC%88Inference%EF%BC%89"><span class="toc-text">统计推断方法（Inference）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8B%9F%E5%8D%97%E8%8A%A5%E5%AF%B9%E9%A3%9F%E8%8D%89%E5%8A%A8%E7%89%A9%E7%9A%84%E5%93%8D%E5%BA%94"><span class="toc-text">实战案例：拟南芥对食草动物的响应</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E8%8D%90%E9%98%85%E8%AF%BB%E4%B8%8E%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">推荐阅读与参考文献</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E6%95%99%E7%A8%8B%E4%B8%8E%E4%B9%A6%E7%B1%8D"><span class="toc-text">在线教程与书籍</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p><strong>更新版本</strong>:</p>
-<h2 id="推荐的资料"><a class="header-anchor" href="#推荐的资料">¶</a>推荐的资料</h2>
+      <p>广义线性混合模型（Generalized Linear Mixed Models，GLMM）结合了线性混合模型（LMM）纳入随机效应的能力与广义线性模型（GLM）处理非正态分布数据的特性，是生态学、进化生物学及农学试验中分析非独立、层次化数据的核心统计工具。本文整理 GLMM 的基础概念、固定与随机效应的建模逻辑、模型结构与参数估计方法，并结合 R 语言代码与拟南芥实证案例说明适用边界与注意事项。</p>
+<h2 id="核心概念与模型定位"><a class="header-anchor" href="#核心概念与模型定位">¶</a>核心概念与模型定位</h2>
+<h3 id="线性模型的局限与-GLMM-的引入"><a class="header-anchor" href="#线性模型的局限与-GLMM-的引入">¶</a>线性模型的局限与 GLMM 的引入</h3>
+<p>基础统计检验和常规线性回归要求数据满足独立性与正态性假设，通常用于量化各个自变量对目标变量的确切影响。但在判断数据是否满足正态性假设时，不应仅依赖原始变量的直方图，而应当先构建模型，再检验模型残差的分布。</p>
+<p>生物学与生态学数据往往同时面临两个问题：响应变量呈现非正态分布（如计数、二分类数据），以及观测之间因时空分层或重复测量而存在非独立性（如多年多点试验中的田间小区、同一宿主的多个测量点或个体间差异）。常见的变通方式是先对数据做正态转换，或改用非参数检验，但这类做法容易忽略随机因子，或者错误地将随机因子当作固定因子处理。</p>
+<p>GLMM 通过融合 LMM 与 GLM 解决上述问题：一方面沿用 LMM 对随机效应的建模能力以控制组内相关性，另一方面通过链接函数（link function）与指数族分布（exponential family）直接拟合非正态数据。使用时需明确指定随机效应的分布与结构，以及与数据特征相匹配的误差分布和链接函数。</p>
+<h3 id="关键术语"><a class="header-anchor" href="#关键术语">¶</a>关键术语</h3>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://bookdown.org/roback/bookdown-BeyondMLR/ch-GLMM.html">https://bookdown.org/roback/bookdown-BeyondMLR/ch-GLMM.html</a></li>
-<li><a target="_blank" rel="noopener" href="https://m-clark.github.io/mixed-models-with-R/">https://m-clark.github.io/mixed-models-with-R/</a></li>
+<li><strong>固定效应与随机效应</strong>：两者的核心区别在于对参数含义的设定。固定效应的参数刻画自变量每变化一个单位时响应变量的平均变化量；随机效应则假设参数本身是服从正态分布的随机变量，不同组别或水平下自变量对响应变量的影响并不完全相同。</li>
+<li><strong>块随机效应（Block random effect）</strong>：对同一组内所有个体产生一致影响的随机效应，会导致群组内部出现单一水平的相关性。</li>
+<li><strong>指数族（Exponential family）</strong>：涵盖正态分布、二项分布、泊松分布（Poisson）、指数分布与伽马分布等常用概率分布的统计分布族。</li>
+<li><strong>偏差（Bias）</strong>：参数估计值与真实值之间的系统性差异。</li>
+<li><strong>贝叶斯统计</strong>：通过引入先验信息构建先验分布，并结合观测数据进行后验推断的统计学方法。</li>
 </ul>
-<h2 id="文献信息"><a class="header-anchor" href="#文献信息">¶</a>文献信息</h2>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://peerj.com/articles/4794/">Harrison X A, Donaldson L, Correa-Cano M E, et al. A brief introduction to mixed effects modelling and multi-model inference in ecology[J]. PeerJ, 2018, 6: e4794.</a></p>
-</blockquote>
-<h2 id="固定效应和随机效应"><a class="header-anchor" href="#固定效应和随机效应">¶</a>固定效应和随机效应</h2>
-<p>案例：假设有5种动物，每种动物测量了100只（指标是体重），得到500个数据点。</p>
-<p>代码：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">M1 &lt;- lm (mass ∼ group) # 固定效应
-M2 &lt;- lmer(mass ∼ 1 + (1|group) # 随机效应<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="固定效应与随机效应的建模机制"><a class="header-anchor" href="#固定效应与随机效应的建模机制">¶</a>固定效应与随机效应的建模机制</h2>
+<h3 id="固定效应与随机效应的对比"><a class="header-anchor" href="#固定效应与随机效应的对比">¶</a>固定效应与随机效应的对比</h3>
+<p>以一个假设采样场景为例：共调查 5 种动物，每种动物测量 100 只个体的体重（<code>mass</code>），总计获得 500 个观测数据点。在 R 语言中，分别用固定效应线性模型与随机截距线性混合模型拟合分组差异：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">M1 <span class="token operator">&lt;-</span> lm<span class="token punctuation">(</span>mass <span class="token operator">~</span> group<span class="token punctuation">)</span>                 <span class="token comment"># 固定效应</span>
+M2 <span class="token operator">&lt;-</span> lmer<span class="token punctuation">(</span>mass <span class="token operator">~</span> <span class="token number">1</span> <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">|</span> group<span class="token punctuation">)</span><span class="token punctuation">)</span>     <span class="token comment"># 随机效应</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 <h3 id="控制数据点之间的非独立性"><a class="header-anchor" href="#控制数据点之间的非独立性">¶</a>控制数据点之间的非独立性</h3>
-<p>生物学数据通常是嵌套的，或者是具有层次结构的，比如多年多点多处理的重复测量数据。随机效应可以通过控制斜率或者是截距来控制这种非独立性。只拟合随机截距能够保证组件的均值是有差异的，但是得假设对一个拟合的协变量（固定效应）来说所有分组间的斜率是一样的。拟合随机截距和斜率允许预测变量的斜率根据单独的分组变量而变化。比如我们假设动物成功繁殖是其体重的一个函数，研究是说动物能否成功繁殖和其体重相关。如果有多点的采样，那么就会希望将“采样点”拟合为随机截距，然后去估计一个固定的斜率。也就是说成功繁殖“1单位”的变化在各组之间引起的变化是一样的。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">M3 &lt;- glmer(successful.breed ∼ body.mass + (1|sample.site), family=binomial)<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>如果假设不同采样点会影响到繁殖率，也就是说不同采样点之间，体重对繁殖率的影响强度是不一样的（斜率不一样），即体重每改变 1 个单位，繁殖成功率的变化在各组之间并不一致。这时候就需要随机斜率。</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">M4 &lt;- glmer(successful.breed ∼ body.mass + (body.mass|sample.site), family=binomial)<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>下面的图就分别展示了随机截距模型（A）和随机斜率且随机截距模型（B）。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251933076.png" alt="image-20230125193353811" loading="lazy" decoding="async"></p>
-<h3 id="提高参数估计的准确性"><a class="header-anchor" href="#提高参数估计的准确性">¶</a>提高参数估计的准确性</h3>
-<p>随机效应模型使用来自所有分组的数据来估计分组均值整体分布的均值和方差。**假设所有均值都来自于一个共同的分布，会导致均值的估计值向着全局均值漂移。这种现象叫收缩，可以得到更小更精确的均值标准误。</p>
+<p>生物学数据通常具有嵌套或层次结构，例如多年、多点、多处理的重复测量设计。随机效应能够通过随机截距或随机斜率控制数据点之间的非独立性：</p>
+<ul>
+<li><strong>仅拟合随机截距</strong>：允许不同分组拥有各自不同的基线均值，但假设协变量（固定效应）对响应变量的影响斜率在所有分组间一致。例如研究动物体重（<code>body.mass</code>）对繁殖成功率（<code>successful.breed</code>）的影响时，若在多个采样点（<code>sample.site</code>）采集数据，可将采样点设为随机截距，估计统一的体重固定斜率（即体重每变化 1 个单位，各采样点繁殖成功率的对数优势比变化一致）：</li>
+</ul>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">M3 <span class="token operator">&lt;-</span> glmer<span class="token punctuation">(</span>successful.breed <span class="token operator">~</span> body.mass <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">|</span> sample.site<span class="token punctuation">)</span><span class="token punctuation">,</span> family <span class="token operator">=</span> binomial<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ul>
+<li><strong>同时拟合随机截距与随机斜率</strong>：若假设不同采样点不仅基线繁殖率不同，而且体重对繁殖成功率的作用强度（斜率）也因采样点而异，则需将体重同时纳入随机斜率项：</li>
+</ul>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">M4 <span class="token operator">&lt;-</span> glmer<span class="token punctuation">(</span>successful.breed <span class="token operator">~</span> body.mass <span class="token operator">+</span> <span class="token punctuation">(</span>body.mass <span class="token operator">|</span> sample.site<span class="token punctuation">)</span><span class="token punctuation">,</span> family <span class="token operator">=</span> binomial<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>下图展示了仅含随机截距的模型（A）与同时包含随机斜率和随机截距的模型（B）在分组拟合线上的差异：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251933076.png" alt="随机截距模型（A）与随机斜率且随机截距模型（B）对比" loading="lazy" decoding="async"></p>
+<h3 id="提高参数估计的准确性（收缩效应）"><a class="header-anchor" href="#提高参数估计的准确性（收缩效应）">¶</a>提高参数估计的准确性（收缩效应）</h3>
+<p>随机效应模型会汇集所有分组的数据来估计分组均值整体分布的均值和方差。由于模型假设所有组均值均来自同一个共同分布，各分组均值的估计值会向全局均值靠拢，这一现象称为<strong>收缩（shrinkage）</strong>。收缩效应能够借用跨组信息，从而获得更小、更精确的均值标准误。</p>
 <h3 id="方差分量估计"><a class="header-anchor" href="#方差分量估计">¶</a>方差分量估计</h3>
-<p>有时候组间方差是被关注的。</p>
-<h2 id="拟合随机效应时的注意事项"><a class="header-anchor" href="#拟合随机效应时的注意事项">¶</a>拟合随机效应时的注意事项</h2>
+<p>除控制非独立性与估计固定效应外，在部分研究中组间方差本身也是核心关注指标，此时可通过随机效应的方差分量予以量化。</p>
+<h2 id="模型结构与拟合注意事项"><a class="header-anchor" href="#模型结构与拟合注意事项">¶</a>模型结构与拟合注意事项</h2>
+<h3 id="选择误差结构与链接函数"><a class="header-anchor" href="#选择误差结构与链接函数">¶</a>选择误差结构与链接函数</h3>
+<p>面对非正态分布数据时，通常有两种处理路径：</p>
+<ol>
+<li>对原始数据做正态转换后再进行常规分析；</li>
+<li>直接使用 GLM 或 GLMM，依据数据的经验分布特性指定匹配的误差分布和链接函数。</li>
+</ol>
+<p>需要注意，直接对原始数值取对数后再拟合，与在 GLM/GLMM 中通过 <code>log</code> 链接函数拟合模型所得到的结果并不等价，两者在误差假设和参数解释上存在本质差异。</p>
+<h3 id="选择随机效应结构（交叉还是嵌套）"><a class="header-anchor" href="#选择随机效应结构（交叉还是嵌套）">¶</a>选择随机效应结构（交叉还是嵌套）</h3>
+<p>随机效应究竟应设定为交叉（crossed）还是嵌套（nested）结构，应当直接依据实际的试验设计或野外采样设计来确定，避免脱离采样结构机械套用公式。</p>
+<h3 id="拟合随机效应时的注意事项"><a class="header-anchor" href="#拟合随机效应时的注意事项">¶</a>拟合随机效应时的注意事项</h3>
+<p>在构建和检验随机效应模型时，需重点规避以下常见陷阱：</p>
 <ul>
-<li>拟合随机截距时，至少需要5个<code>level</code>，也就是5个分组。</li>
-<li>组间样本量差异较大时，模型很可能不稳定，尤其是随机斜率模型时。</li>
-<li>难以评估组间方差的显著性和重要性。</li>
-<li>随机效应的错误指定：
+<li><strong>分组水平数量不足</strong>：拟合随机截距时，分组变量通常至少需要 5 个水平（level / 分组）。</li>
+<li><strong>样本量不均衡</strong>：当各分组之间的样本量差异较大时，模型往往会变得不稳定，在包含随机斜率的模型中尤为突出。</li>
+<li><strong>方差分量检验困难</strong>：组间方差的统计显著性与生物学重要性较难直接评估。</li>
+<li><strong>随机效应的常见错误指定</strong>：
 <ul>
-<li>未能辨别嵌套数据中由于分层引起的非独立性，如对一只鸟多个窝点的测量；</li>
-<li>没有指定随机斜率；</li>
-<li>在分层模型的错误 "水平 "上测试固定效应的显著性。传统的方法是<code>F</code>检验，但是呢<code>F</code>检验有缺陷，最新的标准方法是<code>likelihood ratio tests</code>，也就是似然比检验。</li>
+<li>未能识别嵌套数据中因分层导致的非独立性（例如对同一只鸟多个巢位或多次繁殖事件的测量）；</li>
+<li>当组间协变量效应存在差异时遗漏了随机斜率；</li>
+<li>在分层模型的错误层级上检验固定效应的显著性。传统的 <code>*F*</code> 检验在复杂混合模型中存在缺陷，目前更推荐采用似然比检验（likelihood ratio tests）来评估固定效应。</li>
 </ul>
 </li>
 </ul>
-<h2 id="GLMM模型的结构"><a class="header-anchor" href="#GLMM模型的结构">¶</a>GLMM模型的结构</h2>
-<h3 id="选择误差结构和链接函数"><a class="header-anchor" href="#选择误差结构和链接函数">¶</a>选择误差结构和链接函数</h3>
-<p>非正态的数据怎么处理：</p>
+<h2 id="参数估计与统计推断"><a class="header-anchor" href="#参数估计与统计推断">¶</a>参数估计与统计推断</h2>
+<h3 id="参数估计方法（Estimation）"><a class="header-anchor" href="#参数估计方法（Estimation）">¶</a>参数估计方法（Estimation）</h3>
+<p>GLMM 需要估计两类核心参数：固定效应参数（协变量效应、处理间及交互作用差异）和随机效应参数（随机效应的标准差）。</p>
+<p>主流软件通常采用最大似然法（Maximum Likelihood，ML）进行参数估计。在试验设计完全均衡、响应变量服从正态分布、各处理样本量一致且所有随机效应均为嵌套结构时，方差分析（ANOVA）给出的参数估计与 ML 一致。但在更复杂的 LMM 或 GLMM 中，求解 ML 估计需要对该随机效应的所有取值进行积分，计算速度较慢，样本量较大时甚至可能无法求解。</p>
+<p>针对这一计算瓶颈，常用估计方法及其适用边界如下：</p>
 <ul>
-<li>转换成正态的再进行处理；</li>
-<li>使用GLM或者是GLMM并指定合适的误差分布和链接函数，选用的链接函数考虑到了我们的数据的（假定的）经验分布。</li>
+<li><strong>ML 与限制性最大似然法（REML）</strong>：标准 ML 假定固定效应估计无误差后再估计随机效应标准差，因此在数据集较小时会低估随机效应的标准差；REML 则会对固定效应中的部分不确定性进行平均化。但在比较具有不同固定效应结构的模型时，仍需使用 ML。</li>
+<li><strong>惩罚准似然（Penalized Quasilikelihood，PQL）</strong>：实现最简单且应用广泛，但当随机效应的标准差过大时容易产生有偏估计，处理二分类（binary）数据时尤甚。在泊松分布数据的平均计数小于 5，或二项分布数据中成功/失败的平均期望频数小于 5 时，PQL 表现较差，尽管部分早期研究仍使用该方法。</li>
+<li><strong>拉普拉斯近似（Laplace approximation）</strong>：精度优于 PQL，估计结果更接近真实的 ML 估计值。</li>
+<li><strong>高斯-埃尔米特求积（Gauss-Hermite quadrature）</strong>：准确度比拉普拉斯近似更高，但计算速度更慢；当模型包含超过 2 个随机因子时通常不再适用。</li>
+<li><strong>马尔可夫链蒙特卡罗（MCMC）</strong>：基于贝叶斯框架的采样估计方法，适合复杂层次结构。</li>
 </ul>
-<p>直接的数据转换和通过链接函数得到的数据是不一样的，就是取对数的后的数和<code>logarithm</code>拟合后得到的新数据是不一样的。</p>
-<h3 id="选择随机效应"><a class="header-anchor" href="#选择随机效应">¶</a>选择随机效应</h3>
-<h4 id="交叉还是嵌套？"><a class="header-anchor" href="#交叉还是嵌套？">¶</a>交叉还是嵌套？</h4>
-<p>实际数据可以根据试验设计或者是采样设计来指定随机效应。</p>
-<hr>
-<p><strong>下面的内容是旧的，部分描述可能不正确。</strong></p>
-<h2 id="文献信息-v2"><a class="header-anchor" href="#文献信息-v2">¶</a>文献信息</h2>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/abs/pii/S0169534709000196">Bolker B M, Brooks M E, Clark C J, et al. Generalized linear mixed models: a practical guide for ecology and evolution[J]. Trends in ecology &amp; evolution, 2009, 24(3): 127-135.</a></p>
-</blockquote>
-<h2 id="关键名词"><a class="header-anchor" href="#关键名词">¶</a>关键名词</h2>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251415887.png" alt="GLMM 参数估计方法与适用条件参考（一）" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251505694.png" alt="GLMM 参数估计方法与适用条件参考（二）" loading="lazy" decoding="async"></p>
+<h3 id="统计推断方法（Inference）"><a class="header-anchor" href="#统计推断方法（Inference）">¶</a>统计推断方法（Inference）</h3>
+<p>完成参数估计后，需要通过评估参数估计值及其置信区间、比较并筛选最佳模型来得出统计学与生物学结论。常见的推断路径包括三类：</p>
 <ul>
-<li>贝叶斯统计：一种统计学派或者说统计方法，特点是利用先验信息，形成先验分布，提高推断准确率。</li>
-<li>偏差：估计值和真实值得之间的差异。</li>
-<li>块随机效应：对组内所有个体影响一致的效应，导致群体内单一水平的相关性；</li>
-<li>指数族：统计分布族，包括正态分布、二项分布、泊松分布、指数分布和伽马分布等。</li>
-<li>固定效应和随机效应：固定效应和随机效应的区别就在于如何看待参数。对于固定效应来说，参数的含义是，自变量每变化一个单位，应变量平均变化多少。而对于随机效应而言，参数是服从正态分布的一个随机变量，也就是说对于两个不同的自变量的值，对应变量的影响不一定是相同的。</li>
+<li><strong>假设检验</strong>：基于频率学派检验统计量与 <code>*P*</code> 值判断是否拒绝零假设，例如传统 ANOVA 中的 <code>*F*</code> 检验。具体统计量的选择需考虑离散度：Wald <code>*Z*</code> 检验和 χ² 检验仅适用于<strong>不存在过度离散</strong>的 GLMM；而当 GLMM 存在过度离散时，应改用 Wald <code>*t*</code> 检验和 <code>*F*</code> 检验。不过，这类检验中不确定性的计算依赖残差自由度，而在混合模型中精确计算残差自由度往往较为困难。</li>
+<li><strong>模型比较</strong>：通过假设检验对比嵌套模型与复杂模型的拟合优度，或采用信息论方法，依据预期预测能力的度量指标对候选模型排序或进行模型平均。</li>
+<li><strong>贝叶斯方法</strong>：基于后验分布直接进行参数区间估计与推断。</li>
 </ul>
-<h2 id="前言内容"><a class="header-anchor" href="#前言内容">¶</a>前言内容</h2>
+<h2 id="实战案例：拟南芥对食草动物的响应"><a class="header-anchor" href="#实战案例：拟南芥对食草动物的响应">¶</a>实战案例：拟南芥对食草动物的响应</h2>
+<p>该案例源自 Banta 等人（2007）关于基因型与环境互作在拟南芥（<em>Arabidopsis thaliana</em>）应对食草动物响应中的研究。具体建模决策如下：</p>
+<ol>
+<li><strong>响应变量与分布选择</strong>：指标为单株果实数量，属于非负离散计数数据（如单株结实 10 个、20 个），因此采用泊松（Poisson）分布，配合 <code>log</code> 链接函数。</li>
+<li><strong>估计方法选择</strong>：由于部分处理组中的平均果实数量少于 5 个，为避免 PQL 产生较大偏差，参数估计选用 <code>Laplace approximation</code>。</li>
+<li><strong>固定效应与随机效应取舍</strong>：模型固定效应设定为 <code>nutrient + clipping + nutrient × clipping</code>（养分、剪叶处理及二者交互作用）。虽然试验材料采自三大地理区域，但考虑到采样个体数不足以稳定估计区域层级的方差分量，模型中忽略了群体结构。</li>
+<li><strong>过度离散处理</strong>：实际拟合后发现残差存在过度离散（overdispersion），最终调整为 <code>quasi-Poisson</code> 模型进行推断。</li>
+</ol>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251311861.png" alt="拟南芥食草动物响应案例建模结果示例" loading="lazy" decoding="async"></p>
+<h2 id="推荐阅读与参考文献"><a class="header-anchor" href="#推荐阅读与参考文献">¶</a>推荐阅读与参考文献</h2>
+<h3 id="在线教程与书籍"><a class="header-anchor" href="#在线教程与书籍">¶</a>在线教程与书籍</h3>
 <ul>
-<li>当随机效应存在时，GLMM（Generalized linear mixed models，广义线性混合模型，广义线混模型）更适用于非正态的数据。</li>
-<li>基础统计的一个基础是数据必须符合正态分布，而且呢基础统计想要量化的是每个变量的确切影响，也就是每个变量对目标变量的影响到底有多大。</li>
-<li>一个很常见的随机效应：多年多点试验中的“区块”，可以理解成田间试验中的小区；个体之间的差异也可以看作随机效应。</li>
-<li>在面对非正态分布的数据时，一种常见的取巧的办法是将非正态的数据转化为正态的，比如利用非参数检验。这些方法可能会忽视掉随机因子，或者是把这些随机因子当成了固定因子。</li>
-<li>相比较于直接把数据丢进基础统计这个大框中，研究人员更应该考虑并选择合适的统计方法来满足他们的数据需求。</li>
-<li>GLMM融合了LMM和GLM两种模型的优势：LMM模型考虑了随机效应；GLM使用链接函数和指数族来处理非正态分布的数据。</li>
-<li>GLMM是处理非正态分布的最佳工具，在使用时只需要指定随机效应的分布、链接函数和结构。</li>
+<li>Beyond Multiple Linear Regression（GLMM 章节）：<a target="_blank" rel="noopener" href="https://bookdown.org/roback/bookdown-BeyondMLR/ch-GLMM.html">https://bookdown.org/roback/bookdown-BeyondMLR/ch-GLMM.html</a></li>
+<li>Mixed Models with R：<a target="_blank" rel="noopener" href="https://m-clark.github.io/mixed-models-with-R/">https://m-clark.github.io/mixed-models-with-R/</a></li>
 </ul>
-<h2 id="估计Estimation"><a class="header-anchor" href="#估计Estimation">¶</a>估计Estimation</h2>
-<p>对大多数的统计分析来说，估计模型的参数是很重要的一步。对GLMM，主要的参数有两个：</p>
-<ul>
-<li>固定效应参数：协变量的影响，处理和互作之间的差异。</li>
-<li>随机效应参数：随机效应的标准差。</li>
-</ul>
-<p>当前的大都数GLMM工具都是利用最大似然法（Maximun Likelihood,ML）来估计这些参数的。如果，试验设计的时候的均衡的，响应变量是正态的，所有的处理都有一样的样品量，所有的随机效应都是嵌套效应，那么这时候用ANOVA计算得到的参数和ML计算得到的参数是一致的。但是对于更复杂的LMM或者是GLMM，就没有那么简单了：要找到ML的估计值，就需要对随机效应所有的ML估计值进行整合，这种方法呢就比较慢，而且当数据量大的时候，可能会计算不了。</p>
-<p>为了解决这些问题，统计学家开发出伪似然等方法来估计GLMM的参数。需要区分标准的最大似然法（假定固定效应的估计值是准确无误的，然后去估计随机效应的标准差）和有限的最大似然法（REML）（对固定效应中的某些不确定进行平均化）。在数据集不是很大的时候，ML会低估随机效应的标准差；但是对于具有不同固定效应的模型，ML更有用。</p>
-<p>penalized quasilikelihood（PQL）是最简单的，也是使用最广泛的。但是当司机效应的标准差过大时，PQL会得到有偏的参数，尤其是在处理二进制数据时。Poisso分布数据的平均Counts小于5或者是二进制数据中成功/失败的平均期望值小于5时，PQL的表现会比较差，但是还是有很多研究使用PQL。</p>
-<p>Laplace approximation是比PQL更好一些的方法，其结果接近于真实的ML估计值。Gauss-Hermite quadrature的准确度更高，但是速度比Laplace approximation慢一些；当随机因子超过2各时，就不太适用了。</p>
-<p>除此之外，还有基于贝叶斯框架的MCMC方法。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251415887.png" alt="image-20230125141517699" loading="lazy" decoding="async"></p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251505694.png" alt="image-20230125150539592" loading="lazy" decoding="async"></p>
-<h2 id="推断Inference"><a class="header-anchor" href="#推断Inference">¶</a>推断Inference</h2>
-<p>完成第一步的参数估计后，下一步就是进行统计推断。也就是：通过评估估计值及其置信区间、比较并选择最佳模型，从而得到统计学和生物学上的结论。常见的推断有三种：</p>
-<ul>
-<li>假设检验：频率学派的假设检验来检验统计量，通过<em>p</em>值得判断是否拒绝零假设，如ANOVA中的F检验。</li>
-<li>模型比较：通过假设检验进行比较，比如比较简单的嵌套模型和更复杂的模型；或者是使用信息论 的方法，即使用预期预测能力的度量来对模型进行排名或对其预测进行平均。</li>
-<li>贝叶斯方法</li>
-</ul>
-<h3 id="假设检验"><a class="header-anchor" href="#假设检验">¶</a>假设检验</h3>
-<p>常见的方法有Wald Z、$X^2$、t检验和F检验 。Wald Z和$X^2$只适用于没有过度离散的GLMM；Wald t 和F检验适用于过度离散的GLMM。不确定性的计算取决于残差自由度的数量，但是呢很难计算。</p>
-<h2 id="案例"><a class="header-anchor" href="#案例">¶</a>案例</h2>
-<p>基因型与环境相互作用在拟南芥对食草动物反应中的作用（genotype-by-environment interaction in the response of Arabidopsis to herbivory）。</p>
-<p>数据来源：</p>
-<blockquote>
-<p><a target="_blank" rel="noopener" href="https://onlinelibrary.wiley.com/doi/full/10.1111/j.1558-5646.2007.00189.x">Banta J A, Dole J, Cruzan M B, et al. Evidence of local adaptation to coarse‐grained environmental variation in Arabidopsis thaliana[J]. Evolution: International Journal of Organic Evolution, 2007, 61(10): 2419-2432.</a></p>
-</blockquote>
-<p>响应变量：单株的果实数量，计数型数据，比如1株10个啊20个这种。</p>
-<p>选择的模型是Poisson，链接函数是<code>log</code>.</p>
-<p>有些处理中果实数量少于5个，因此呢选择<code>Laplace approximation</code>.</p>
-<p>模型使用固定效应：<code>nutrient + clipping + nutrient × clipping</code>.</p>
-<p>虽然植株材料来自于三大区域，但是呢考虑到采样个体不够，就忽略了群体结构。</p>
-<p>由于残差过度离散，因此使用<code>quasi-Poisson model</code>。</p>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/202301251311861.png" alt="image-20230125131134648" style="zoom:50%;" loading="lazy" decoding="async">
+<h3 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h3>
+<ol>
+<li>Harrison X A, Donaldson L, Correa-Cano M E, et al. A brief introduction to mixed effects modelling and multi-model inference in ecology[J]. <em>PeerJ</em>, 2018, 6: e4794. <a target="_blank" rel="noopener" href="https://peerj.com/articles/4794/">https://peerj.com/articles/4794/</a></li>
+<li>Bolker B M, Brooks M E, Clark C J, et al. Generalized linear mixed models: a practical guide for ecology and evolution[J]. <em>Trends in Ecology &amp; Evolution</em>, 2009, 24(3): 127-135. <a target="_blank" rel="noopener" href="https://www.sciencedirect.com/science/article/abs/pii/S0169534709000196">https://www.sciencedirect.com/science/article/abs/pii/S0169534709000196</a></li>
+<li>Banta J A, Dole J, Cruzan M B, et al. Evidence of local adaptation to coarse‐grained environmental variation in <em>Arabidopsis thaliana</em>[J]. <em>Evolution: International Journal of Organic Evolution</em>, 2007, 61(10): 2419-2432. <a target="_blank" rel="noopener" href="https://onlinelibrary.wiley.com/doi/full/10.1111/j.1558-5646.2007.00189.x">https://onlinelibrary.wiley.com/doi/full/10.1111/j.1558-5646.2007.00189.x</a></li>
+</ol>
 
     </div>
 
@@ -350,7 +350,7 @@ M2 &lt;- lmer(mass ∼ 1 + (1|group) # 随机效应<span aria-hidden="true" clas
       
       <a class="hig-nav-card" href="/article/paper/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">我精读过的那些Paper</span>
+        <span class="hig-nav-card-title">我精读过的那些 Paper</span>
       </a>
       
 
@@ -367,7 +367,7 @@ M2 &lt;- lmer(mass ∼ 1 + (1|group) # 随机效应<span aria-hidden="true" clas
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E8%8D%90%E7%9A%84%E8%B5%84%E6%96%99"><span class="toc-text">推荐的资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E4%BF%A1%E6%81%AF"><span class="toc-text">文献信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%88%E5%BA%94%E5%92%8C%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94"><span class="toc-text">固定效应和随机效应</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E6%95%B0%E6%8D%AE%E7%82%B9%E4%B9%8B%E9%97%B4%E7%9A%84%E9%9D%9E%E7%8B%AC%E7%AB%8B%E6%80%A7"><span class="toc-text">控制数据点之间的非独立性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E9%AB%98%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%87%86%E7%A1%AE%E6%80%A7"><span class="toc-text">提高参数估计的准确性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%B7%AE%E5%88%86%E9%87%8F%E4%BC%B0%E8%AE%A1"><span class="toc-text">方差分量估计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9F%E5%90%88%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E6%97%B6%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">拟合随机效应时的注意事项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GLMM%E6%A8%A1%E5%9E%8B%E7%9A%84%E7%BB%93%E6%9E%84"><span class="toc-text">GLMM模型的结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E8%AF%AF%E5%B7%AE%E7%BB%93%E6%9E%84%E5%92%8C%E9%93%BE%E6%8E%A5%E5%87%BD%E6%95%B0"><span class="toc-text">选择误差结构和链接函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94"><span class="toc-text">选择随机效应</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BA%A4%E5%8F%89%E8%BF%98%E6%98%AF%E5%B5%8C%E5%A5%97%EF%BC%9F"><span class="toc-text">交叉还是嵌套？</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E7%8C%AE%E4%BF%A1%E6%81%AF-v2"><span class="toc-text">文献信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E5%90%8D%E8%AF%8D"><span class="toc-text">关键名词</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80%E5%86%85%E5%AE%B9"><span class="toc-text">前言内容</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%B0%E8%AE%A1Estimation"><span class="toc-text">估计Estimation</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E6%96%ADInference"><span class="toc-text">推断Inference</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%81%87%E8%AE%BE%E6%A3%80%E9%AA%8C"><span class="toc-text">假设检验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A1%88%E4%BE%8B"><span class="toc-text">案例</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%AE%9A%E4%BD%8D"><span class="toc-text">核心概念与模型定位</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B%E7%9A%84%E5%B1%80%E9%99%90%E4%B8%8E-GLMM-%E7%9A%84%E5%BC%95%E5%85%A5"><span class="toc-text">线性模型的局限与 GLMM 的引入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%9C%AF%E8%AF%AD"><span class="toc-text">关键术语</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%88%E5%BA%94%E4%B8%8E%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E7%9A%84%E5%BB%BA%E6%A8%A1%E6%9C%BA%E5%88%B6"><span class="toc-text">固定效应与随机效应的建模机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%88%E5%BA%94%E4%B8%8E%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E7%9A%84%E5%AF%B9%E6%AF%94"><span class="toc-text">固定效应与随机效应的对比</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E6%95%B0%E6%8D%AE%E7%82%B9%E4%B9%8B%E9%97%B4%E7%9A%84%E9%9D%9E%E7%8B%AC%E7%AB%8B%E6%80%A7"><span class="toc-text">控制数据点之间的非独立性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E9%AB%98%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E7%9A%84%E5%87%86%E7%A1%AE%E6%80%A7%EF%BC%88%E6%94%B6%E7%BC%A9%E6%95%88%E5%BA%94%EF%BC%89"><span class="toc-text">提高参数估计的准确性（收缩效应）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%B7%AE%E5%88%86%E9%87%8F%E4%BC%B0%E8%AE%A1"><span class="toc-text">方差分量估计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84%E4%B8%8E%E6%8B%9F%E5%90%88%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">模型结构与拟合注意事项</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E8%AF%AF%E5%B7%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E9%93%BE%E6%8E%A5%E5%87%BD%E6%95%B0"><span class="toc-text">选择误差结构与链接函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%89%E6%8B%A9%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E7%BB%93%E6%9E%84%EF%BC%88%E4%BA%A4%E5%8F%89%E8%BF%98%E6%98%AF%E5%B5%8C%E5%A5%97%EF%BC%89"><span class="toc-text">选择随机效应结构（交叉还是嵌套）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%9F%E5%90%88%E9%9A%8F%E6%9C%BA%E6%95%88%E5%BA%94%E6%97%B6%E7%9A%84%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">拟合随机效应时的注意事项</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E4%B8%8E%E7%BB%9F%E8%AE%A1%E6%8E%A8%E6%96%AD"><span class="toc-text">参数估计与统计推断</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%BC%B0%E8%AE%A1%E6%96%B9%E6%B3%95%EF%BC%88Estimation%EF%BC%89"><span class="toc-text">参数估计方法（Estimation）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%8E%A8%E6%96%AD%E6%96%B9%E6%B3%95%EF%BC%88Inference%EF%BC%89"><span class="toc-text">统计推断方法（Inference）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%EF%BC%9A%E6%8B%9F%E5%8D%97%E8%8A%A5%E5%AF%B9%E9%A3%9F%E8%8D%89%E5%8A%A8%E7%89%A9%E7%9A%84%E5%93%8D%E5%BA%94"><span class="toc-text">实战案例：拟南芥对食草动物的响应</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E8%8D%90%E9%98%85%E8%AF%BB%E4%B8%8E%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">推荐阅读与参考文献</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E6%95%99%E7%A8%8B%E4%B8%8E%E4%B9%A6%E7%B1%8D"><span class="toc-text">在线教程与书籍</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -425,7 +425,7 @@ M2 &lt;- lmer(mass ∼ 1 + (1|group) # 随机效应<span aria-hidden="true" clas
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

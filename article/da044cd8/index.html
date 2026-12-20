@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>使用ImageJ计算叶片面积 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="后续要扫描大量的水稻叶片然后计算病斑数量，之前没有使用过ImageJ这个软件，今天下午学了一下，成功get扫描一个图片中多个叶片面积的方法。">
+  <title>ImageJ 测量叶片面积及 Windows 宏批量处理完整教程 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="本文介绍使用 ImageJ 测量单张图像中多个水稻叶片面积的完整流程，涵盖软件安装、图像准备、8-bit 转换、阈值分割、颗粒分析及 Windows 宏录制批量处理方法，适用于植物表型分析场景。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E6%8A%80%E8%83%BD/">技能</a>
+      <a href="/categories/%E7%A7%91%E7%A0%94%E5%B7%A5%E5%85%B7/">科研工具</a>
       
     </nav>
 
-    <h1 class="hig-article-title">使用ImageJ计算叶片面积</h1>
+    <h1 class="hig-article-title">ImageJ 测量叶片面积及 Windows 宏批量处理完整教程</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        294 字
+        780 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E6%8A%80%E8%83%BD/">#技能</a>
+      <a class="hig-tag-mini" href="/tags/%E5%9B%BE%E5%83%8F%E5%88%86%E6%9E%90/">#图像分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%89%B9%E9%87%8F%E5%A4%84%E7%90%86/">#批量处理</a>
+      
+      <a class="hig-tag-mini" href="/tags/ImageJ/">#ImageJ</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%8F%B6%E7%89%87%E9%9D%A2%E7%A7%AF/">#叶片面积</a>
       
     </div>
     
@@ -210,45 +216,56 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%9B%BE%E7%89%87"><span class="toc-text">准备图片</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E5%9B%BE%E7%89%87"><span class="toc-text">导入图片</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%A4%84%E7%90%86%E5%9B%BE%E7%89%87"><span class="toc-text">处理图片</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%94%B9%E5%8F%98%E9%98%88%E5%80%BC"><span class="toc-text">改变阈值</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E9%9D%A2%E7%A7%AF"><span class="toc-text">计算面积</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">软件下载与安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E5%BC%A0%E5%9B%BE%E5%83%8F%E5%A4%9A%E5%8F%B6%E7%89%87%E9%9D%A2%E7%A7%AF%E6%B5%8B%E9%87%8F%E6%B5%81%E7%A8%8B"><span class="toc-text">单张图像多叶片面积测量流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%89%AB%E6%8F%8F%E5%9B%BE%E7%89%87"><span class="toc-text">准备扫描图片</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E5%BE%85%E6%B5%8B%E5%9B%BE%E5%83%8F"><span class="toc-text">导入待测图像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E6%8D%A2%E4%B8%BA-8-bit-%E7%81%B0%E5%BA%A6%E5%9B%BE"><span class="toc-text">转换为 8-bit 灰度图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B0%83%E6%95%B4%E9%98%88%E5%80%BC%E5%88%86%E7%A6%BB%E5%89%8D%E6%99%AF%E4%B8%8E%E8%83%8C%E6%99%AF"><span class="toc-text">调整阈值分离前景与背景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%97%E7%B2%92%E5%88%86%E6%9E%90%E4%B8%8E%E9%9D%A2%E7%A7%AF%E8%BE%93%E5%87%BA"><span class="toc-text">颗粒分析与面积输出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Windows-%E5%B9%B3%E5%8F%B0%E6%89%B9%E9%87%8F%E8%AE%A1%E7%AE%97%E5%8F%B6%E7%89%87%E9%9D%A2%E7%A7%AF"><span class="toc-text">Windows 平台批量计算叶片面积</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%BC%E5%87%BA%E5%AE%8F%E6%96%87%E4%BB%B6%EF%BC%88Macro%EF%BC%89"><span class="toc-text">导出宏文件（Macro）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%89%B9%E9%87%8F%E5%A4%84%E7%90%86"><span class="toc-text">执行批量处理</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>后续要扫描大量的水稻叶片然后计算病斑数量，之前没有使用过ImageJ这个软件，今天下午学了一下，成功get扫描一个图片中多个叶片面积的方法。</p>
-<span id="more"></span>
-<h1 id="软件安装">软件安装</h1>
-<p>可以从官网下载安装（<a target="_blank" rel="noopener" href="https://imagej.nih.gov/ij/download.html">点击下载</a>），但是网速感人，我把软件放在坚果云上面了，高速下载（<a target="_blank" rel="noopener" href="https://www.jianguoyun.com/p/DXXP9zgQkOqUCRjesN8D">点击下载</a>）。下载后解压，然后双击就能打开软件：</p>
-
-<h1 id="准备图片">准备图片</h1>
-<p>准备扫描的图片需要注意的是叶片不能和接触到边界，不然不能计算面积。</p>
-
-<h1 id="导入图片">导入图片</h1>
-<p>File→Open…即可打开图片：</p>
-
-
-<h1 id="处理图片">处理图片</h1>
-<p>导入的图片需要转换成<code>8-bit</code>格式：</p>
-
-<p>转换后面的图片是这样的：</p>
-
-<h1 id="改变阈值">改变阈值</h1>
-<p>改变图片的颜色阈值，让叶片与背景分开：</p>
-
-
-<h1 id="计算面积">计算面积</h1>
-<p>设置完上述这些参数后，依次点击Analyze→Analyze Particles，然后在弹窗中设置参数：</p>
-
-<p>设置完成后点击<code>OK</code>即可：</p>
-
-<p>左边的弹窗是总面积数，右边的弹窗是每个叶片的面积。单位mm$^2$。</p>
-<p>保存结果即可。</p>
-<hr>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+      <p>在植物表型与病害统计中，常需对批量扫描的水稻叶片图像分别测定叶面积，并进一步辅助病斑定量分析。借助 ImageJ 可在同一张图像中一次提取并计算多个独立叶片的面积，同时利用 Windows 端自带的宏录制与批处理功能完成多图自动化统计。</p>
+<h2 id="软件下载与安装"><a class="header-anchor" href="#软件下载与安装">¶</a>软件下载与安装</h2>
+<p>ImageJ 属于免安装绿色软件，获取压缩包后解压即可运行：</p>
+<ul>
+<li><strong>官方下载地址</strong>：<a target="_blank" rel="noopener" href="https://imagej.nih.gov/ij/download.html">ImageJ 官方下载页</a></li>
+<li><strong>备用高速下载（坚果云）</strong>：<a target="_blank" rel="noopener" href="https://www.jianguoyun.com/p/DXXP9zgQkOqUCRjesN8D">ImageJ 坚果云分享链接</a>（适合官方页面下载较慢时使用）</li>
+</ul>
+<p>下载完成后将压缩包解压至本地目录，双击主程序即可启动软件。</p>
+<p><img src="/img/posts/da044cd8/p0_1.png" alt="ImageJ 解压目录与启动图标" loading="lazy" decoding="async"></p>
+<h2 id="单张图像多叶片面积测量流程"><a class="header-anchor" href="#单张图像多叶片面积测量流程">¶</a>单张图像多叶片面积测量流程</h2>
+<h3 id="准备扫描图片"><a class="header-anchor" href="#准备扫描图片">¶</a>准备扫描图片</h3>
+<p>扫描或拍摄叶片样本时，务必确保<strong>所有叶片均不与图像四周边界接触</strong>。若叶片边缘紧贴或裁切在画面边界上，后续轮廓识别将无法闭合，导致该叶片的面积无法被正常计入。</p>
+<p><img src="/img/posts/da044cd8/p0_2.png" alt="准备用于测量的水稻叶片扫描图片" loading="lazy" decoding="async"></p>
+<h3 id="导入待测图像"><a class="header-anchor" href="#导入待测图像">¶</a>导入待测图像</h3>
+<p>在软件主界面依次点击 <code>File</code> → <code>Open...</code>，选择准备好的叶片扫描图片并打开。</p>
+<p><img src="/img/posts/da044cd8/p0_3.png" alt="通过 File - loading="lazy" decoding="async"> Open 打开目标图片"></p>
+<p><img src="/img/posts/da044cd8/p0_4.png" alt="成功载入 ImageJ 的叶片扫描图像" loading="lazy" decoding="async"></p>
+<h3 id="转换为-8-bit-灰度图"><a class="header-anchor" href="#转换为-8-bit-灰度图">¶</a>转换为 8-bit 灰度图</h3>
+<p>为便于后续进行二值化阈值分割，需将导入的彩色图像转换为 <code>8-bit</code> 灰度格式。</p>
+<p><img src="/img/posts/da044cd8/p0_5.png" alt="将图像转换为 8-bit 格式的操作位置" loading="lazy" decoding="async"></p>
+<p>转换完成后的灰度图像效果如下图所示：</p>
+<p><img src="/img/posts/da044cd8/p0_6.png" alt="转换后的 8-bit 灰度叶片图像" loading="lazy" decoding="async"></p>
+<h3 id="调整阈值分离前景与背景"><a class="header-anchor" href="#调整阈值分离前景与背景">¶</a>调整阈值分离前景与背景</h3>
+<p>打开颜色阈值调整窗口，调节阈值区间使叶片区域与背景完整分离，确保每个独立叶片的轮廓清晰且无明显粘连。</p>
+<p><img src="/img/posts/da044cd8/p0_7.png" alt="打开阈值调整界面" loading="lazy" decoding="async"></p>
+<p><img src="/img/posts/da044cd8/p0_8.png" alt="调整阈值后叶片前景与背景分离效果" loading="lazy" decoding="async"></p>
+<h3 id="颗粒分析与面积输出"><a class="header-anchor" href="#颗粒分析与面积输出">¶</a>颗粒分析与面积输出</h3>
+<p>完成阈值设置后，依次点击 <code>Analyze</code> → <code>Analyze Particles</code>，在弹出的参数设置窗口中按需配置检测选项并点击 <code>OK</code> 执行计算。</p>
+<p><img src="/img/posts/da044cd8/p0_9.png" alt="Analyze - loading="lazy" decoding="async"> Analyze Particles 参数设置弹窗"></p>
+<p>计算完成后会弹出两个统计结果窗口：</p>
+<ul>
+<li><strong>左侧窗口</strong>：整张图像的汇总结果（包含总面积等指标）。</li>
+<li><strong>右侧窗口</strong>：图像中每个独立叶片的逐个面积结果，单位为 mm²。</li>
+</ul>
+<p><img src="/img/posts/da044cd8/p0_10.png" alt="左侧总面积汇总与右侧单叶片面积明细结果" loading="lazy" decoding="async"></p>
+<p>核对数据无误后，将结果表格导出保存即可。</p>
+<h2 id="Windows-平台批量计算叶片面积"><a class="header-anchor" href="#Windows-平台批量计算叶片面积">¶</a>Windows 平台批量计算叶片面积</h2>
+<p>当需要处理大量扫描图像时，无需切换到 Linux 命令行环境，ImageJ 在 Windows 下同样支持批量图像统计。</p>
+<h3 id="导出宏文件（Macro）"><a class="header-anchor" href="#导出宏文件（Macro）">¶</a>导出宏文件（Macro）</h3>
+<p>批量处理依赖自动化脚本（宏文件）。在正式批处理前，可先打开 ImageJ 的<strong>宏记录</strong>功能，按前文步骤手动完成一次单张图片的格式转换、阈值调整与面积计算，再将记录的操作序列导出保存为宏文件。</p>
+<h3 id="执行批量处理"><a class="header-anchor" href="#执行批量处理">¶</a>执行批量处理</h3>
+<p>在批量处理设置界面中指定待处理图片所在文件夹、结果输出目录以及上一步导出的宏文件，即可自动完成整个目录内所有叶片图像的测量与结果汇总。</p>
+<p><img src="/img/posts/da044cd8/p1_1.png" alt="ImageJ 批量处理界面配置" loading="lazy" decoding="async"></p>
+<p><img src="/img/posts/da044cd8/p1_2.png" alt="加载宏文件执行批量叶片面积计算" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -272,16 +289,16 @@
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/c7d1b27c/">
+      <a class="hig-nav-card" href="/article/137f0725/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Tools4You教程6：方差分析</span>
+        <span class="hig-nav-card-title">生态和农业中植物亲缘识别的机制</span>
       </a>
       
 
       
-      <a class="hig-nav-card is-next" href="/article/fac8e7d1/">
+      <a class="hig-nav-card is-next" href="/article/5d1ec1f/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Tools4You教程5：PCoA</span>
+        <span class="hig-nav-card-title">土壤化学遗产激发后茬植物品种特异性及背景依赖性的根系响应</span>
       </a>
       
     </nav>
@@ -291,7 +308,7 @@
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E5%9B%BE%E7%89%87"><span class="toc-text">准备图片</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E5%9B%BE%E7%89%87"><span class="toc-text">导入图片</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%A4%84%E7%90%86%E5%9B%BE%E7%89%87"><span class="toc-text">处理图片</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%94%B9%E5%8F%98%E9%98%88%E5%80%BC"><span class="toc-text">改变阈值</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%A1%E7%AE%97%E9%9D%A2%E7%A7%AF"><span class="toc-text">计算面积</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E4%B8%8B%E8%BD%BD%E4%B8%8E%E5%AE%89%E8%A3%85"><span class="toc-text">软件下载与安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E5%BC%A0%E5%9B%BE%E5%83%8F%E5%A4%9A%E5%8F%B6%E7%89%87%E9%9D%A2%E7%A7%AF%E6%B5%8B%E9%87%8F%E6%B5%81%E7%A8%8B"><span class="toc-text">单张图像多叶片面积测量流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%89%AB%E6%8F%8F%E5%9B%BE%E7%89%87"><span class="toc-text">准备扫描图片</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%BC%E5%85%A5%E5%BE%85%E6%B5%8B%E5%9B%BE%E5%83%8F"><span class="toc-text">导入待测图像</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AC%E6%8D%A2%E4%B8%BA-8-bit-%E7%81%B0%E5%BA%A6%E5%9B%BE"><span class="toc-text">转换为 8-bit 灰度图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B0%83%E6%95%B4%E9%98%88%E5%80%BC%E5%88%86%E7%A6%BB%E5%89%8D%E6%99%AF%E4%B8%8E%E8%83%8C%E6%99%AF"><span class="toc-text">调整阈值分离前景与背景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%97%E7%B2%92%E5%88%86%E6%9E%90%E4%B8%8E%E9%9D%A2%E7%A7%AF%E8%BE%93%E5%87%BA"><span class="toc-text">颗粒分析与面积输出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Windows-%E5%B9%B3%E5%8F%B0%E6%89%B9%E9%87%8F%E8%AE%A1%E7%AE%97%E5%8F%B6%E7%89%87%E9%9D%A2%E7%A7%AF"><span class="toc-text">Windows 平台批量计算叶片面积</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AF%BC%E5%87%BA%E5%AE%8F%E6%96%87%E4%BB%B6%EF%BC%88Macro%EF%BC%89"><span class="toc-text">导出宏文件（Macro）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%89%B9%E9%87%8F%E5%A4%84%E7%90%86"><span class="toc-text">执行批量处理</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -349,7 +366,7 @@
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

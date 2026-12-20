@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>LeAFtool计算病斑面积 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="网页版地址： https://shiny.web4xiang.top/LeAFtool/ 分析流程 数据准备 将图片存储在三个文件夹内，压缩成 .zip 后上传就能进行分析： learning：存放用于训练的图片（直接截图即可），包括三个子文件夹： background：背景图片…">
+  <title>使用 LeAFtool 批量计算植物叶片与病斑面积 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍使用基于 R Shiny 的交互式工具 LeAFtool 批量定量分析植物叶片面积与病斑占比的完整流程，涵盖训练集构建、有监督分类训练、手动修正标注及基于图像 DPI 将像素面积换算为平方厘米的方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -169,11 +169,11 @@
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/%E7%A7%91%E7%A0%94%E5%B7%A5%E5%85%B7/">科研工具</a>
       
     </nav>
 
-    <h1 class="hig-article-title">LeAFtool计算病斑面积</h1>
+    <h1 class="hig-article-title">使用 LeAFtool 批量计算植物叶片与病斑面积</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,24 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1.4k 字
+        1.6k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 4 分钟
+        约 5 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/LeAFtool/">#LeAFtool</a>
       
-      <a class="hig-tag-mini" href="/tags/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8/">#软件使用</a>
+      <a class="hig-tag-mini" href="/tags/%E6%A4%8D%E7%89%A9%E8%A1%A8%E5%9E%8B/">#植物表型</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9B%BE%E5%83%8F%E5%88%86%E6%9E%90/">#图像分析</a>
+      
+      <a class="hig-tag-mini" href="/tags/Shiny/">#Shiny</a>
       
     </div>
     
@@ -212,242 +216,211 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">分析流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6"><span class="toc-text">上传文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AE%AD%E7%BB%83"><span class="toc-text">机器学习训练</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A0%B7%E5%93%81%E5%9B%BE%E7%89%87"><span class="toc-text">分析样品图片</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%8B%E5%8A%A8%E6%A0%87%E6%B3%A8%E5%8A%9F%E8%83%BD"><span class="toc-text">手动标注功能</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E7%BB%93%E6%9E%9C"><span class="toc-text">下载结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%AC%E5%BC%8F%E6%8E%A8%E5%AF%BC"><span class="toc-text">公式推导</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E4%B8%8E%E5%8F%82%E6%95%B0%E6%A6%82%E8%A7%88"><span class="toc-text">核心原理与参数概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E9%A1%B5%E7%AB%AF%E6%A0%87%E5%87%86%E6%93%8D%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">网页端标准操作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E7%9B%AE%E5%BD%95%E4%B8%8E%E5%8E%8B%E7%BC%A9%E5%8C%85"><span class="toc-text">1. 准备目录与压缩包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%8A%E4%BC%A0%E6%95%B0%E6%8D%AE%E5%B9%B6%E8%A7%A3%E5%8E%8B"><span class="toc-text">2. 上传数据并解压</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%AE%AD%E7%BB%83%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B"><span class="toc-text">3. 训练分类模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90%E6%A0%B7%E5%93%81%E5%9B%BE%E7%89%87"><span class="toc-text">4. 批量分析样品图片</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%89%8B%E5%8A%A8%E4%BF%AE%E6%AD%A3%E7%97%85%E6%96%91%E6%A0%87%E6%B3%A8"><span class="toc-text">5. 手动修正病斑标注</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E5%AF%BC%E5%87%BA%E7%BB%93%E6%9E%9C%E4%B8%8E%E5%8D%95%E4%BD%8D%E9%80%89%E6%8B%A9"><span class="toc-text">6. 导出结果与单位选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%83%8F%E7%B4%A0%E9%9D%A2%E7%A7%AF%E4%B8%8E%E5%B9%B3%E6%96%B9%E5%8E%98%E7%B1%B3%E6%8D%A2%E7%AE%97%E5%85%AC%E5%BC%8F"><span class="toc-text">像素面积与平方厘米换算公式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E5%AD%97%E5%8C%96%E8%BE%93%E5%87%BA%E5%AD%97%E6%AE%B5%E4%B8%8E%E6%97%A7%E7%89%88%E7%95%8C%E9%9D%A2%E5%8F%82%E8%80%83"><span class="toc-text">数字化输出字段与旧版界面参考</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A7%E7%89%88%E7%95%8C%E9%9D%A2%E6%88%AA%E5%9B%BE%E5%AD%98%E6%A1%A3"><span class="toc-text">旧版界面截图存档</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>网页版地址：</p>
-<p><a target="_blank" rel="noopener" href="https://shiny.web4xiang.top/LeAFtool/">https://shiny.web4xiang.top/LeAFtool/</a></p>
-<h2 id="分析流程"><a class="header-anchor" href="#分析流程">¶</a>分析流程</h2>
-<h3 id="数据准备"><a class="header-anchor" href="#数据准备">¶</a>数据准备</h3>
-<p>将图片存储在三个文件夹内，压缩成<code>.zip</code>后上传就能进行分析：</p>
+      <p>LeAFtool 是一款基于 R Shiny 的植物病理图像分析工具，通过有监督机器学习对扫描或拍摄的叶片图像进行像素分类，从而批量定量叶片总面积、病斑数量、病斑面积及病斑占比。本文整理了在线部署版本的操作流程、参数说明、像素面积向物理面积（$\text{cm}^2$）的换算推导，以及项目算法与结果字段参考。</p>
 <ul>
-<li>learning：存放用于训练的图片（直接截图即可），包括三个子文件夹：
+<li><strong>在线工具</strong>：<a target="_blank" rel="noopener" href="https://shiny.web4xiang.top/LeAFtool/">https://shiny.web4xiang.top/LeAFtool/</a></li>
+<li><strong>开源仓库</strong>：<a target="_blank" rel="noopener" href="https://github.com/sravel/LeAFtool">https://github.com/sravel/LeAFtool</a></li>
+</ul>
+<h2 id="核心原理与参数概览"><a class="header-anchor" href="#核心原理与参数概览">¶</a>核心原理与参数概览</h2>
+<p>LeAFtool 基于颜色空间特征的有监督分类算法实现背景、健康叶片与病斑的分割识别：</p>
 <ul>
-<li>background：背景图片。如叶片是贴在A4纸上的，那么背景就截图A4纸。</li>
-<li>limb：没有被病原菌侵染的健康叶片。</li>
-<li>lesion：病斑截图。</li>
+<li><strong>支持算法</strong>：提供线性判别分析（<code>LDA</code>，默认）、二次判别分析（<code>QDA</code>）与支持向量机（<code>SVM</code>）三种分类器；训练与分析模块的参数应保持一致。</li>
+<li><strong>颜色空间</strong>：支持 <code>RGB</code> 与 <code>HSV</code> 两种颜色模式。</li>
+<li><strong>训练集构建原则</strong>：<code>learning</code> 目录中的参考截图应直接截取自待测同批次样品图像，以保证光照、底色与病斑色泽一致，从而提升分类准确率。</li>
 </ul>
-</li>
-<li>results：用于存放后续的分析结果。</li>
-<li>samples：用于存放等待分析的叶片。</li>
-</ul>
-<h3 id="上传文件"><a class="header-anchor" href="#上传文件">¶</a>上传文件</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305151957738.png" alt="image-20220305151957738" loading="lazy" decoding="async"></p>
-<ul>
-<li>输入用户名是为了创建对应的文件夹存放数据；</li>
-<li>上传上一步准备好的压缩文件；</li>
-<li>点击提交是为了告诉程序文件上传完成，开始创建文件夹并把压缩文件解压缩。</li>
-<li>注意事项：程序默认生成的文件夹格式为<code>输入的用户名-年-月-日</code>，比如我在2022年3月8日进行分析，输入用户名为<code>123</code>，那么创建的文件夹就是<code>123-2021-03-08</code>，所有的文件都会存放在该文件夹下。</li>
-</ul>
-<h3 id="机器学习训练"><a class="header-anchor" href="#机器学习训练">¶</a>机器学习训练</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305152626801.png" alt="image-20220305152626801" loading="lazy" decoding="async"></p>
-<p>训练功能只需要选择方法和选择文件夹，默认的方法是<code>LDA</code>。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305152908618.png" alt="image-20220305152908618" loading="lazy" decoding="async"></p>
-<p>模型选练结果：通常只需要关注错误率即可。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305153109804.png" alt="image-20220305153109804" loading="lazy" decoding="async"></p>
-<h3 id="分析样品图片"><a class="header-anchor" href="#分析样品图片">¶</a>分析样品图片</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305153323703.png" alt="image-20220305153323703" loading="lazy" decoding="async"></p>
-<p>完成训练后就可以开始分析样品图片了。只需要选择样品图片文件夹和结果输出文件夹即可。参数的调试通常默认，细节参考项目首页或应用首页。</p>
-<p><code>注意</code>：使用多线程并行运行程序（下图）报错的话就不要勾选多线程。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305153638497.png" alt="image-20220305153638497" loading="lazy" decoding="async"></p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305154613673.png" alt="image-20220305154613673" loading="lazy" decoding="async"></p>
-<p>分析结果如上图。鼠标单击每个叶片就可以看到被识别出来的病斑（下图）。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305154645005.png" alt="image-20220305154645005" loading="lazy" decoding="async"></p>
-<h3 id="手动标注功能"><a class="header-anchor" href="#手动标注功能">¶</a>手动标注功能</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305154801861.png" alt="image-20220305154801861" loading="lazy" decoding="async"></p>
-<p>在编辑模块，可以手动把标记错误的<code>病斑</code>去掉，也可以手动添加没有标记上的<code>病斑</code>。</p>
-<p>在这个输出结果中叶片面积或者是病斑面积的单位是像素，我们需要的单位通常是cm$<sup>2$。在咨询Rémi后我在最后的下载程序中加入了单位转换功能，最后下载得到的`Excel`文件里面的单位是cm$</sup>2$。</p>
-<h3 id="下载结果"><a class="header-anchor" href="#下载结果">¶</a>下载结果</h3>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305155440909.png" alt="image-20220305155440909" loading="lazy" decoding="async"></p>
-<p>只需要输入样品图片的分辨率（dpi）即可，咨询后他们表示600dpi已经足够了的。在下载到的<code>Excel</code>结果表里面，单位是cm$^2$，如果是下载的原始结果的<code>.zip</code>压缩文件，那默认的单位还是像素，注意记得转换。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305161555182.png" alt="image-20220305161555182" loading="lazy" decoding="async"></p>
-<p><code>注意</code>：分析完成后及时下载数据，R shiny有<code>session</code>限制，时间长了会自动切断浏览器与服务器的连接，无法下载文件，需要重新分析。</p>
-<h3 id="公式推导"><a class="header-anchor" href="#公式推导">¶</a>公式推导</h3>
-<p>dpi表示的是每英寸的像素点，如600dpi就表示每英寸有600个像素点。1英寸=2.54cm，所以 就有$\frac{600}{2.54} = 236.2205$个像素点。转换成平方就是$1cm^2 = 236.2205<sup>2像素$。那么就结果中的面积数值除以$236.2205</sup>2$就可以转换成$cm^2$。通式如下：<br>
-$$<br>
-\frac{结果中面积数值}{(\frac{dpi}{2.54})^2}<br>
-$$</p>
-<hr>
-<p>以下为旧版内容：</p>
 <p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/posterLeaftool-JOBIM2019.png" alt="posterLeaftool-JOBIM2019" loading="lazy" decoding="async"></p>
+<h2 id="网页端标准操作流程"><a class="header-anchor" href="#网页端标准操作流程">¶</a>网页端标准操作流程</h2>
+<h3 id="1-准备目录与压缩包"><a class="header-anchor" href="#1-准备目录与压缩包">¶</a>1. 准备目录与压缩包</h3>
+<p>在本地新建三个文件夹并将对应图像放入其中，最后打包为 <code>.zip</code> 压缩文件用于上传：</p>
 <ul>
-<li>
-<p>项目地址：<a target="_blank" rel="noopener" href="https://github.com/sravel/LeAFtool">https://github.com/sravel/LeAFtool</a></p>
-</li>
-<li>
-<p>核心算法</p>
+<li><code>learning/</code>：存放用于训练分类器的参考截图，内部必须包含三个子文件夹：
 <ul>
-<li>
-<p>以有监督的分类为基础，颜色类型是RGB颜色类型；</p>
-</li>
-<li>
-<p>训练集：参考图片，三个子文件夹：</p>
-<ul>
-<li>background：背景图片。也就是叶子贴在什么上面</li>
-<li>limb：没有被病原菌侵染的叶片。</li>
-<li>lesion：病斑截图。</li>
-</ul>
-<p><code>上述三个文件夹中的图片最好都用样品截图，这样训练的模型会更准确，计算得到的结果也就更加准确！</code></p>
-</li>
-<li>
-<p>不管用哪种机器学习方法，在<code>分析</code>和<code>训练</code>模块中参数可以一致。</p>
-</li>
-<li>
-<p>支持三种方法：</p>
-<ul>
-<li>LDA</li>
-<li>QDA</li>
-<li>SVM</li>
+<li><code>background/</code>：背景区域截图（例如叶片平铺在 A4 纸上拍摄时，截取空白 A4 纸区域）。</li>
+<li><code>limb/</code>：未受病原菌侵染的健康叶片区域截图。</li>
+<li><code>lesion/</code>：典型病斑区域截图。</li>
 </ul>
 </li>
-<li>
-<p>颜色模式可以选择<code>RGB </code>或者是<code>HSV</code>。</p>
-</li>
+<li><code>samples/</code>：存放待测的完整样品叶片图片。</li>
+<li><code>results/</code>：用于存放后续分析输出的空文件夹。</li>
 </ul>
-</li>
-<li>
-<p>结果</p>
+<h3 id="2-上传数据并解压"><a class="header-anchor" href="#2-上传数据并解压">¶</a>2. 上传数据并解压</h3>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305151957738.png" alt="image-20220305151957738" loading="lazy" decoding="async"></p>
+<p>在上传页面依次完成以下操作：</p>
+<ol>
+<li>输入用户名，用于在服务器端创建独立的工作目录。</li>
+<li>选择上一步准备好的 <code>.zip</code> 压缩文件。</li>
+<li>点击提交（Submit），等待程序自动创建目录并完成解压。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]<br>
+程序默认按 <code>用户名-YYYY-MM-DD</code> 格式生成工作目录（例如输入用户名 <code>123</code> 时，对应目录为 <code>123-2022-03-08</code> 形式），后续所有输入与输出文件均存储在该目录下。</p>
+</blockquote>
+<h3 id="3-训练分类模型"><a class="header-anchor" href="#3-训练分类模型">¶</a>3. 训练分类模型</h3>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305152626801.png" alt="image-20220305152626801" loading="lazy" decoding="async"></p>
+<p>进入训练模块后，选择对应的工作文件夹与分类算法（默认为 <code>LDA</code>）即可启动训练。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305152908618.png" alt="image-20220305152908618" loading="lazy" decoding="async"></p>
+<p>模型训练完成后，重点关注分类错误率指标与预览图；错误率越低，说明当前训练集对背景、健康组织和病斑的区分效果越好。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305153109804.png" alt="image-20220305153109804" loading="lazy" decoding="async"></p>
+<h3 id="4-批量分析样品图片"><a class="header-anchor" href="#4-批量分析样品图片">¶</a>4. 批量分析样品图片</h3>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305153323703.png" alt="image-20220305153323703" loading="lazy" decoding="async"></p>
+<p>模型就绪后，在分析模块中指定样品文件夹（<code>samples</code>）与结果输出文件夹（<code>results</code>）。其余参数通常保持默认即可，具体参数含义可参考应用首页说明。</p>
+<blockquote>
+<p>[!WARNING]<br>
+若勾选多线程并行（如下图）时出现运行报错，请取消勾选多线程并以单线程模式重新运行。</p>
+</blockquote>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305153638497.png" alt="image-20220305153638497" loading="lazy" decoding="async"></p>
+<p>分析完成后会展示样品结果概览。在页面中单击任意叶片，即可放大查看模型识别出的病斑轮廓。</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305154613673.png" alt="image-20220305154613673" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305154645005.png" alt="image-20220305154645005" loading="lazy" decoding="async"></p>
+<h3 id="5-手动修正病斑标注"><a class="header-anchor" href="#5-手动修正病斑标注">¶</a>5. 手动修正病斑标注</h3>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305154801861.png" alt="image-20220305154801861" loading="lazy" decoding="async"></p>
+<p>对于模型误判或漏检的区域，可在编辑（<code>Edit</code>）模块进行人工校准：既可以剔除误标记的非病斑区域，也可以手动补充遗漏的病斑。</p>
+<p>原始程序输出的叶片面积与病斑面积默认以像素（pixel）为单位，而常规科研统计需要以平方厘米（$\text{cm}^2$）计量。在与作者 Rémi 沟通后，当前网页版的下载模块已补充物理单位换算功能。</p>
+<h3 id="6-导出结果与单位选择"><a class="header-anchor" href="#6-导出结果与单位选择">¶</a>6. 导出结果与单位选择</h3>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305155440909.png" alt="image-20220305155440909" loading="lazy" decoding="async"></p>
+<p>在下载界面输入扫描或拍摄样品图像时的分辨率（DPI，经作者确认常规扫描 <code>600 dpi</code> 已满足精度要求），即可导出结果文件：</p>
 <ul>
-<li>训练结果展示
-<ul>
-<li>首先是正确率表格：错误率越低，训练的结果越准确。<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226210706944.png" alt="image-20220226210706944" loading="lazy" decoding="async"></li>
-<li>然后是训练的结果图：<br>
-<img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226210922978.png" alt="image-20220226210922978" loading="lazy" decoding="async"></li>
+<li><strong>Excel 表格导出</strong>：已按输入的 DPI 自动换算为 $\text{cm}^2$。</li>
+<li><strong>原始 <code>.zip</code> 压缩包导出</strong>：内部表格的面积数值仍为原始像素值，后续统计前需自行按 DPI 换算。</li>
 </ul>
-</li>
-</ul>
-</li>
-</ul>
-<p>训练完成后就可以对样品进行计算了。</p>
-<p>样品分析结果概览图：</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226211146041.png" alt="image-20220226211146041" loading="lazy" decoding="async"></p>
-<p>可以利用<code>Edit</code>功能删除识别错误的病斑。</p>
-<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226211254414.png" alt="image-20220226211254414" loading="lazy" decoding="async"></p>
-<hr>
-<p>最终数字化的结果如下：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220305161555182.png" alt="image-20220305161555182" loading="lazy" decoding="async"></p>
+<blockquote>
+<p>[!IMPORTANT]<br>
+分析完成后请及时下载结果。R Shiny 服务端存在 <code>session</code> 超时限制，长时间无交互会自动断开浏览器连接，导致无法导出当前结果而需重新运行分析。</p>
+</blockquote>
+<h2 id="像素面积与平方厘米换算公式"><a class="header-anchor" href="#像素面积与平方厘米换算公式">¶</a>像素面积与平方厘米换算公式</h2>
+<p>图像分辨率单位 DPI（Dots Per Inch）表示每英寸长度包含的像素点数。以常见的 <code>600 dpi</code> 为例，已知 $1\ \text{inch} = 2.54\ \text{cm}$，则每厘米长度对应的像素数为：</p>
+<p>$$<br>
+\frac{600}{2.54} \approx 236.2205\ \text{px/cm}<br>
+$$</p>
+<p>换算为面积单位，即 $1\ \text{cm}^2 = 236.2205^2\ \text{px}$。将结果表中的像素面积 $\text{Area}<em>{\text{px}}$ 除以每平方厘米对应的像素数，即可得到以 $\text{cm}^2$ 为单位的物理面积 $\text{Area}</em>{\text{cm}^2}$，通用公式如下：</p>
+<p>$$<br>
+\text{Area}<em>{\text{cm}^2} = \frac{\text{Area}</em>{\text{px}}}{\left(\frac{\text{DPI}}{2.54}\right)^2}<br>
+$$</p>
+<h2 id="数字化输出字段与旧版界面参考"><a class="header-anchor" href="#数字化输出字段与旧版界面参考">¶</a>数字化输出字段与旧版界面参考</h2>
+<p>程序最终生成的量化结果表包含图片名称、叶片编号、叶片总像素面积、病斑数量、病斑像素面积与病斑占比（<code>pourcent.lesions</code>），示例如下：</p>
 <div class="hig-table-wrap"><table>
 <thead>
 <tr>
-<th>image</th>
-<th>leaf.number</th>
-<th>leaf.surface</th>
-<th>lesion.nb</th>
-<th>lesion.surface</th>
-<th>pourcent.lesions</th>
+<th style="text-align:left">image</th>
+<th style="text-align:left">leaf.number</th>
+<th style="text-align:left">leaf.surface</th>
+<th style="text-align:left">lesion.nb</th>
+<th style="text-align:left">lesion.surface</th>
+<th style="text-align:left">pourcent.lesions</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Snipaste_2022-02-26_20-54-59</td>
-<td>1</td>
-<td>15012</td>
-<td>9</td>
-<td>3353</td>
-<td>22.33546</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-54-59</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">15012</td>
+<td style="text-align:left">9</td>
+<td style="text-align:left">3353</td>
+<td style="text-align:left">22.33546</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-54-59</td>
-<td>2</td>
-<td>13124</td>
-<td>4</td>
-<td>2688</td>
-<td>20.48156</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-54-59</td>
+<td style="text-align:left">2</td>
+<td style="text-align:left">13124</td>
+<td style="text-align:left">4</td>
+<td style="text-align:left">2688</td>
+<td style="text-align:left">20.48156</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-54-59</td>
-<td>3</td>
-<td>11005</td>
-<td>7</td>
-<td>1207</td>
-<td>10.96774</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-54-59</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">11005</td>
+<td style="text-align:left">7</td>
+<td style="text-align:left">1207</td>
+<td style="text-align:left">10.96774</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-54-59</td>
-<td>4</td>
-<td>11453</td>
-<td>3</td>
-<td>1180</td>
-<td>10.30298</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-54-59</td>
+<td style="text-align:left">4</td>
+<td style="text-align:left">11453</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">1180</td>
+<td style="text-align:left">10.30298</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-12</td>
-<td>1</td>
-<td>13714</td>
-<td>3</td>
-<td>2824</td>
-<td>20.5921</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-12</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">13714</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">2824</td>
+<td style="text-align:left">20.5921</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-12</td>
-<td>2</td>
-<td>13255</td>
-<td>3</td>
-<td>1406</td>
-<td>10.60732</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-12</td>
+<td style="text-align:left">2</td>
+<td style="text-align:left">13255</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">1406</td>
+<td style="text-align:left">10.60732</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-12</td>
-<td>3</td>
-<td>13995</td>
-<td>3</td>
-<td>357</td>
-<td>2.550911</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-12</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">13995</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">357</td>
+<td style="text-align:left">2.550911</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-12</td>
-<td>4</td>
-<td>12140</td>
-<td>1</td>
-<td>421</td>
-<td>3.467875</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-12</td>
+<td style="text-align:left">4</td>
+<td style="text-align:left">12140</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">421</td>
+<td style="text-align:left">3.467875</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-17</td>
-<td>1</td>
-<td>15334</td>
-<td>4</td>
-<td>1816</td>
-<td>11.84296</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-17</td>
+<td style="text-align:left">1</td>
+<td style="text-align:left">15334</td>
+<td style="text-align:left">4</td>
+<td style="text-align:left">1816</td>
+<td style="text-align:left">11.84296</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-17</td>
-<td>2</td>
-<td>14583</td>
-<td>6</td>
-<td>2942</td>
-<td>20.17418</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-17</td>
+<td style="text-align:left">2</td>
+<td style="text-align:left">14583</td>
+<td style="text-align:left">6</td>
+<td style="text-align:left">2942</td>
+<td style="text-align:left">20.17418</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-17</td>
-<td>3</td>
-<td>15337</td>
-<td>5</td>
-<td>474</td>
-<td>3.090565</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-17</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">15337</td>
+<td style="text-align:left">5</td>
+<td style="text-align:left">474</td>
+<td style="text-align:left">3.090565</td>
 </tr>
 <tr>
-<td>Snipaste_2022-02-26_20-55-17</td>
-<td>4</td>
-<td>13912</td>
-<td>3</td>
-<td>291</td>
-<td>2.091719</td>
+<td style="text-align:left">Snipaste_2022-02-26_20-55-17</td>
+<td style="text-align:left">4</td>
+<td style="text-align:left">13912</td>
+<td style="text-align:left">3</td>
+<td style="text-align:left">291</td>
+<td style="text-align:left">2.091719</td>
 </tr>
 </tbody>
 </table></div>
-<p>结果的单位是像素。</p>
-<p>根据图片的dpi，可以把最后的结果转换成cm$^2$.</p>
-<p>dpi表示的是每英寸的像素点，如600dpi就表示每英寸有600个像素点。1英寸=2.54cm，所以1cm就有$\frac{600}{2.54} = 236.2205$个像素点。转换成平方就是$1cm^2 = 236.2205<sup>2像素$。那么就结果中的面积数值除以$236.2205</sup>2$就可以转换成$cm^2$。通式如下：<br>
-$$<br>
-\frac{结果中面积数值}{(\frac{dpi}{2.54})^2}<br>
-$$</p>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<h3 id="旧版界面截图存档"><a class="header-anchor" href="#旧版界面截图存档">¶</a>旧版界面截图存档</h3>
+<p>以下为早先版本中模型准确率表格、训练分类效果、样品分析概览及 <code>Edit</code> 手动删减病斑的界面记录，供对照参考：</p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226210706944.png" alt="image-20220226210706944" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226210922978.png" alt="image-20220226210922978" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226211146041.png" alt="image-20220226211146041" loading="lazy" decoding="async"></p>
+<p><img src="https://xiang-1257290193.cos.ap-guangzhou.myqcloud.com/Typora/image-20220226211254414.png" alt="image-20220226211254414" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -471,9 +444,9 @@ $$</p>
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/rshinyuploadfile/">
+      <a class="hig-nav-card" href="/article/tjkyxu/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">shiny上传文件报错</span>
+        <span class="hig-nav-card-title">图解开源协议</span>
       </a>
       
 
@@ -490,7 +463,7 @@ $$</p>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">分析流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">数据准备</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8A%E4%BC%A0%E6%96%87%E4%BB%B6"><span class="toc-text">上传文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E8%AE%AD%E7%BB%83"><span class="toc-text">机器学习训练</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%A0%B7%E5%93%81%E5%9B%BE%E7%89%87"><span class="toc-text">分析样品图片</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%8B%E5%8A%A8%E6%A0%87%E6%B3%A8%E5%8A%9F%E8%83%BD"><span class="toc-text">手动标注功能</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E7%BB%93%E6%9E%9C"><span class="toc-text">下载结果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%AC%E5%BC%8F%E6%8E%A8%E5%AF%BC"><span class="toc-text">公式推导</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E4%B8%8E%E5%8F%82%E6%95%B0%E6%A6%82%E8%A7%88"><span class="toc-text">核心原理与参数概览</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E9%A1%B5%E7%AB%AF%E6%A0%87%E5%87%86%E6%93%8D%E4%BD%9C%E6%B5%81%E7%A8%8B"><span class="toc-text">网页端标准操作流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E7%9B%AE%E5%BD%95%E4%B8%8E%E5%8E%8B%E7%BC%A9%E5%8C%85"><span class="toc-text">1. 准备目录与压缩包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%8A%E4%BC%A0%E6%95%B0%E6%8D%AE%E5%B9%B6%E8%A7%A3%E5%8E%8B"><span class="toc-text">2. 上传数据并解压</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%AE%AD%E7%BB%83%E5%88%86%E7%B1%BB%E6%A8%A1%E5%9E%8B"><span class="toc-text">3. 训练分类模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E6%89%B9%E9%87%8F%E5%88%86%E6%9E%90%E6%A0%B7%E5%93%81%E5%9B%BE%E7%89%87"><span class="toc-text">4. 批量分析样品图片</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%89%8B%E5%8A%A8%E4%BF%AE%E6%AD%A3%E7%97%85%E6%96%91%E6%A0%87%E6%B3%A8"><span class="toc-text">5. 手动修正病斑标注</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E5%AF%BC%E5%87%BA%E7%BB%93%E6%9E%9C%E4%B8%8E%E5%8D%95%E4%BD%8D%E9%80%89%E6%8B%A9"><span class="toc-text">6. 导出结果与单位选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%83%8F%E7%B4%A0%E9%9D%A2%E7%A7%AF%E4%B8%8E%E5%B9%B3%E6%96%B9%E5%8E%98%E7%B1%B3%E6%8D%A2%E7%AE%97%E5%85%AC%E5%BC%8F"><span class="toc-text">像素面积与平方厘米换算公式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E5%AD%97%E5%8C%96%E8%BE%93%E5%87%BA%E5%AD%97%E6%AE%B5%E4%B8%8E%E6%97%A7%E7%89%88%E7%95%8C%E9%9D%A2%E5%8F%82%E8%80%83"><span class="toc-text">数字化输出字段与旧版界面参考</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%97%A7%E7%89%88%E7%95%8C%E9%9D%A2%E6%88%AA%E5%9B%BE%E5%AD%98%E6%A1%A3"><span class="toc-text">旧版界面截图存档</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -548,7 +521,7 @@ $$</p>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

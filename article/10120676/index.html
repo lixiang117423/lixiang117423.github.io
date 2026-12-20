@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>GENIE3构建基因调控网络 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="最近一直寻思着构建基因共表达网络，之前了解到的方法是根据相关性构建互作网络。想着看看有没有新的方法，找到了这样一篇文献：">
+  <title>GENIE3 构建基因调控网络 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍使用 R 包 GENIE3 构建基因调控网络的实操流程，涵盖原始表达矩阵输入规范、核心函数参数配置、调控关系提取以及 Gephi 与 Cytoscape 网络可视化方法。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">GENIE3构建基因调控网络</h1>
+    <h1 class="hig-article-title">GENIE3 构建基因调控网络</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,20 +183,26 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        377 字
+        580 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      
+      <a class="hig-tag-mini" href="/tags/GENIE3/">#GENIE3</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%9F%BA%E5%9B%A0%E8%B0%83%E6%8E%A7%E7%BD%91%E7%BB%9C/">#基因调控网络</a>
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
@@ -210,73 +216,68 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE"><span class="toc-text">输入数据</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%BD%E6%95%B0%E5%8F%82%E6%95%B0"><span class="toc-text">函数参数</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C"><span class="toc-text">输出结果</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E6%8F%90%E5%8F%96"><span class="toc-text">结果提取</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结果可视化</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF%E4%B8%8E%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">背景与参考资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入数据格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%87%BD%E6%95%B0%E4%B8%8E%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">核心函数与参数说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E6%8F%90%E5%8F%96%E4%B8%8E%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F"><span class="toc-text">结果提取与输出格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结果可视化</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>最近一直寻思着构建基因共表达网络，之前了解到的方法是根据相关性构建互作网络。想着看看有没有新的方法，找到了这样一篇文献：</p>
-<span id="more"></span>
-
-<p>谷歌学术显示该文章已经被引用940余次，引用的期刊不乏<em><strong>Nature</strong></em>等。</p>
-<p>具体的算法实现过程看不懂，那就应用吧。</p>
-<p>检索发现官方教程：<a target="_blank" rel="noopener" href="https://bioconductor.org/packages/release/bioc/vignettes/GENIE3/inst/doc/GENIE3.html">https://bioconductor.org/packages/release/bioc/vignettes/GENIE3/inst/doc/GENIE3.html</a></p>
-<h1 id="输入数据">输入数据</h1>
-<p>需要输入的数据是个表达矩阵，矩阵的行是基因，列是样本：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">##       Sample1 Sample2 Sample3 Sample4 Sample5
-## Gene1       9       9       6       4       6
-## Gene2       7       1       1       9       2
-## Gene3      10       6       6       7       9
-## Gene4       6       2      10       5       7
-## Gene5       6       3      10       2      10
-## Gene6       7       1       4      10       8<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>需要注意的是，作者在教程中提到输入的基因表达矩阵不能进行任何的处理，包括标准化、筛选及log转换等。</p>
-<h1 id="函数参数">函数参数</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">GENIE3(
-  exprMatrix, # 表达矩阵
-  regulators = NULL, # 指定潜在的调控因子，比如转录因子等
-  targets = NULL, # 潜在的被调控的靶标基因
-  treeMethod = "RF", # 选择方法，默认的是“RF"（随机森林），还可以选择“ET”（Extra-Trees）
-  K = "sqrt", 
-  nTrees = 1000, # 树的量，默认是1000
-  nCores = 1, # 用于并行计算的核数，表达矩阵较大时选择并行，运算速度更快。
-  returnMatrix = TRUE, # 结果返回形式是矩阵还是list，选择"TRUE"就返回矩阵，否则就返回list
-  verbose = FALSE # 是否展示计算进度，默认是FALSE，即不展示计算进度
-)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="输出结果">输出结果</h1>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">&gt; head(linkList)
-  regulatoryGene targetGene    weight
-1          Gene8      Gene4 0.2056790
-2         Gene13      Gene3 0.1918921
-3         Gene12      Gene3 0.1822270
-4          Gene7      Gene1 0.1801217
-5         Gene17      Gene9 0.1781883
-6          Gene5      Gene6 0.1750425<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<p>输出的结果有三列，分别是调控基因和被调控基因及权重weight。</p>
-<h1 id="结果提取">结果提取</h1>
-<p>如果选择参数<code>returnMatrix = TRUE</code>的话，返回的就是矩阵，否则返回的是list，需要进行提取。</p>
-<p>提取方式有两种：</p>
+      <p>在构建基因调控网络（GRN）时，除传统的基于表达相关性的方法外，基于树模型集成学习的 <strong>GENIE3</strong> 算法提供了另一种常用的调控关系推断思路。本文基于 Bioconductor 官方教程整理了 <code>GENIE3</code> 包的实操流程，涵盖表达矩阵输入规范、核心参数配置、调控对提取及下游网络可视化方法。</p>
+<h2 id="背景与参考资料"><a class="header-anchor" href="#背景与参考资料">¶</a>背景与参考资料</h2>
+<p>GENIE3 原文献在生物信息学领域具有较高认可度（在 Google Scholar 中的引用量已超过 940 次，涵盖 <em>Nature</em> 等期刊）：</p>
+<p><img src="/img/posts/10120676/1.png" alt="1" loading="lazy" decoding="async"></p>
+<p>具体的算法实现细节可查阅原文献，日常应用则可直接参考 Bioconductor 提供的官方使用指南：</p>
 <ul>
-<li>提取前多少个</li>
-<li>按照阈值进行提取</li>
+<li>官方教程：<a target="_blank" rel="noopener" href="https://bioconductor.org/packages/release/bioc/vignettes/GENIE3/inst/doc/GENIE3.html">https://bioconductor.org/packages/release/bioc/vignettes/GENIE3/inst/doc/GENIE3.html</a></li>
 </ul>
-<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-none"><code class="language-none"># 提取前几位top调控连接
-linkList &lt;- getLinkList(weightMat, reportMax=5)
+<h2 id="输入数据格式"><a class="header-anchor" href="#输入数据格式">¶</a>输入数据格式</h2>
+<p><code>GENIE3()</code> 接收一个基因表达矩阵作为输入，矩阵的行代表基因，列代表样本：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">##       Sample1 Sample2 Sample3 Sample4 Sample5</span>
+<span class="token comment">## Gene1       9       9       6       4       6</span>
+<span class="token comment">## Gene2       7       1       1       9       2</span>
+<span class="token comment">## Gene3      10       6       6       7       9</span>
+<span class="token comment">## Gene4       6       2      10       5       7</span>
+<span class="token comment">## Gene5       6       3      10       2      10</span>
+<span class="token comment">## Gene6       7       1       4      10       8</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>需特别注意，作者在官方教程中明确指出：<strong>输入的基因表达矩阵不应进行任何预处理，包括标准化、低表达筛选及对数（log）转换等</strong>。</p>
+<h2 id="核心函数与参数说明"><a class="header-anchor" href="#核心函数与参数说明">¶</a>核心函数与参数说明</h2>
+<p>调用 <code>GENIE3()</code> 构建调控网络时，主要参数及其含义如下：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">GENIE3<span class="token punctuation">(</span>
+  exprMatrix<span class="token punctuation">,</span> <span class="token comment"># 表达矩阵</span>
+  regulators <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span> <span class="token comment"># 指定潜在的调控因子，比如转录因子等</span>
+  targets <span class="token operator">=</span> <span class="token keyword">NULL</span><span class="token punctuation">,</span> <span class="token comment"># 潜在的被调控的靶标基因</span>
+  treeMethod <span class="token operator">=</span> <span class="token string">"RF"</span><span class="token punctuation">,</span> <span class="token comment"># 选择方法，默认的是“RF”（随机森林），还可以选择“ET”（Extra-Trees）</span>
+  K <span class="token operator">=</span> <span class="token string">"sqrt"</span><span class="token punctuation">,</span>
+  nTrees <span class="token operator">=</span> <span class="token number">1000</span><span class="token punctuation">,</span> <span class="token comment"># 树的量，默认是1000</span>
+  nCores <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token comment"># 用于并行计算的核数，表达矩阵较大时选择并行，运算速度更快。</span>
+  returnMatrix <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">,</span> <span class="token comment"># 结果返回形式是矩阵还是list，选择"TRUE"就返回矩阵，否则就返回list</span>
+  verbose <span class="token operator">=</span> <span class="token boolean">FALSE</span> <span class="token comment"># 是否展示计算进度，默认是FALSE，即不展示计算进度</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="结果提取与输出格式"><a class="header-anchor" href="#结果提取与输出格式">¶</a>结果提取与输出格式</h2>
+<p>当 <code>returnMatrix = TRUE</code>（默认）时，<code>GENIE3()</code> 返回权重矩阵 <code>weightMat</code>；若设为 <code>FALSE</code>，则返回列表对象。后续需使用 <code>getLinkList()</code> 从权重矩阵中提取边列表，常用筛选方式包括按排名前 <em>N</em> 位提取或按权重阈值过滤：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># 提取前几位 top 调控连接</span>
+linkList <span class="token operator">&lt;-</span> getLinkList<span class="token punctuation">(</span>weightMat<span class="token punctuation">,</span> reportMax <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">)</span>
 
-# 按阈值提取
-linkList &lt;- getLinkList(weightMat, threshold=0.1)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h1 id="注意事项">注意事项</h1>
-<p>输出结果中的<code>weight</code>是没有统计学意义的，阈值的选择需要按照自己的经验进行选择。</p>
-<h1 id="结果可视化">结果可视化</h1>
-<p>最后的结果可以用Gephi或者是Cytoscape等软件进行可视化。</p>
-<p>Gephi安装参考教程：<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/Eotixm5tCMHgw_cXj8b6GQ">https://mp.weixin.qq.com/s/Eotixm5tCMHgw_cXj8b6GQ</a></p>
-<p>Gephi使用简明教程：<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/8DTbSEJfrImXVhQWCAbfvw">https://mp.weixin.qq.com/s/8DTbSEJfrImXVhQWCAbfvw</a></p>
-
-<blockquote>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
-</blockquote>
+<span class="token comment"># 按阈值提取</span>
+linkList <span class="token operator">&lt;-</span> getLinkList<span class="token punctuation">(</span>weightMat<span class="token punctuation">,</span> threshold <span class="token operator">=</span> <span class="token number">0.1</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>提取得到的 <code>linkList</code> 包含三列，依次为调控基因（<code>regulatoryGene</code>）、靶基因（<code>targetGene</code>）及对应的调控权重（<code>weight</code>）：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token operator">&gt;</span> head<span class="token punctuation">(</span>linkList<span class="token punctuation">)</span>
+  regulatoryGene targetGene    weight
+<span class="token number">1</span>          Gene8      Gene4 <span class="token number">0.2056790</span>
+<span class="token number">2</span>         Gene13      Gene3 <span class="token number">0.1918921</span>
+<span class="token number">3</span>         Gene12      Gene3 <span class="token number">0.1822270</span>
+<span class="token number">4</span>          Gene7      Gene1 <span class="token number">0.1801217</span>
+<span class="token number">5</span>         Gene17      Gene9 <span class="token number">0.1781883</span>
+<span class="token number">6</span>          Gene5      Gene6 <span class="token number">0.1750425</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="注意事项"><a class="header-anchor" href="#注意事项">¶</a>注意事项</h2>
+<p>输出结果中的 <code>weight</code> 仅表示调控关系强度的相对排序权重，<strong>不具备统计学意义</strong>（如 <em>P</em> 值）。因此，在筛选高置信度调控边时，阈值的设定需要结合具体生物学背景与经验进行判断。</p>
+<h2 id="结果可视化"><a class="header-anchor" href="#结果可视化">¶</a>结果可视化</h2>
+<p>提取得到的 <code>linkList</code> 可直接导入 Gephi 或 Cytoscape 等网络分析软件中进行拓扑分析与可视化展示。Gephi 的安装与基础操作可参考以下教程：</p>
+<ul>
+<li>Gephi 安装参考教程：<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/Eotixm5tCMHgw_cXj8b6GQ">https://mp.weixin.qq.com/s/Eotixm5tCMHgw_cXj8b6GQ</a></li>
+<li>Gephi 使用简明教程：<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/8DTbSEJfrImXVhQWCAbfvw">https://mp.weixin.qq.com/s/8DTbSEJfrImXVhQWCAbfvw</a></li>
+</ul>
+<p><img src="/img/posts/10120676/2.png" alt="2" loading="lazy" decoding="async"></p>
 
     </div>
 
@@ -302,14 +303,14 @@ linkList &lt;- getLinkList(weightMat, threshold=0.1)<span aria-hidden="true" cla
       
       <a class="hig-nav-card" href="/article/5269tghy/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">重测序分析脚本</span>
+        <span class="hig-nav-card-title">全基因组重测序与群体遗传学分析脚本整理</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/10d84760/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">水稻Pan-genome</span>
+        <span class="hig-nav-card-title">水稻泛基因组（Pan-genome）文献解读：33 份水稻材料揭示隐藏结构变异</span>
       </a>
       
     </nav>
@@ -319,7 +320,7 @@ linkList &lt;- getLinkList(weightMat, threshold=0.1)<span aria-hidden="true" cla
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE"><span class="toc-text">输入数据</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%BD%E6%95%B0%E5%8F%82%E6%95%B0"><span class="toc-text">函数参数</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C"><span class="toc-text">输出结果</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E6%8F%90%E5%8F%96"><span class="toc-text">结果提取</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结果可视化</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF%E4%B8%8E%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">背景与参考资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%95%B0%E6%8D%AE%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入数据格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%87%BD%E6%95%B0%E4%B8%8E%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">核心函数与参数说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E6%8F%90%E5%8F%96%E4%B8%8E%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F"><span class="toc-text">结果提取与输出格式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E5%8F%AF%E8%A7%86%E5%8C%96"><span class="toc-text">结果可视化</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -377,7 +378,7 @@ linkList &lt;- getLinkList(weightMat, threshold=0.1)<span aria-hidden="true" cla
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

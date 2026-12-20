@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Gemma自动化脚本 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="GEMMA 自动化 GWAS 分析流程 目录 简介 核心功能 环境要求 安装与准备 软件安装 输入文件准备 使用方法 快速开始 参数详解 工作流程详解 输出文件说明 重要注意事项 简介 本项目是一个自动化的GWAS（全基因组关联分析）流程脚本，它将从原始的VCF文件和表型数据开始…">
+  <title>GEMMA 自动化 GWAS 分析脚本 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍基于 PLINK 与 GEMMA 的自动化全基因组关联分析（GWAS）流程脚本，涵盖 VCF 基因型质控、二分类与数量表型对齐、PCA 群体结构校正、LMM/BSLMM 建模及多重检验校正的多性状批量分析。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Gemma自动化脚本</h1>
+    <h1 class="hig-article-title">GEMMA 自动化 GWAS 分析脚本</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        2.2k 字
+        2k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 7 分钟
+        约 6 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/GWAS/">#GWAS</a>
+      
+      <a class="hig-tag-mini" href="/tags/GEMMA/">#GEMMA</a>
+      
+      <a class="hig-tag-mini" href="/tags/PLINK/">#PLINK</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%81%E7%A8%8B/">#自动化流程</a>
       
     </div>
     
@@ -210,107 +216,61 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#GEMMA-%E8%87%AA%E5%8A%A8%E5%8C%96-GWAS-%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">GEMMA 自动化 GWAS 分析流程</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B"><span class="toc-text">简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%9F%E8%83%BD"><span class="toc-text">核心功能</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82"><span class="toc-text">环境要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E5%87%86%E5%A4%87"><span class="toc-text">安装与准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6%E5%87%86%E5%A4%87"><span class="toc-text">输入文件准备</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">使用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%A6%E8%A7%A3"><span class="toc-text">参数详解</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3"><span class="toc-text">工作流程详解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E8%AF%B4%E6%98%8E"><span class="toc-text">输出文件说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E8%A6%81%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">重要注意事项</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%9F%E8%83%BD"><span class="toc-text">核心功能</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E4%BE%9D%E8%B5%96%E4%B8%8E%E5%87%86%E5%A4%87"><span class="toc-text">环境依赖与准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E4%B8%8E%E5%BA%93%E8%A6%81%E6%B1%82"><span class="toc-text">软件与库要求</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入文件格式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">使用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">参数说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84"><span class="toc-text">输出文件结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <h1 id="GEMMA-自动化-GWAS-分析流程">GEMMA 自动化 GWAS 分析流程</h1>
-<h2 id="目录"><a class="header-anchor" href="#目录">¶</a>目录</h2>
-<ul>
-<li><a href="#%E7%AE%80%E4%BB%8B">简介</a></li>
-<li><a href="#%E6%A0%B8%E5%BF%83%E5%8A%9F%E8%83%BD">核心功能</a></li>
-<li><a href="#%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82">环境要求</a></li>
-<li><a href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E5%87%86%E5%A4%87">安装与准备</a>
-<ul>
-<li><a href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85">软件安装</a></li>
-<li><a href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6%E5%87%86%E5%A4%87">输入文件准备</a></li>
-</ul>
-</li>
-<li><a href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95">使用方法</a>
-<ul>
-<li><a href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B">快速开始</a></li>
-<li><a href="#%E5%8F%82%E6%95%B0%E8%AF%A6%E8%A7%A3">参数详解</a></li>
-</ul>
-</li>
-<li><a href="#%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3">工作流程详解</a></li>
-<li><a href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E8%AF%B4%E6%98%8E">输出文件说明</a></li>
-<li><a href="#%E9%87%8D%E8%A6%81%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9">重要注意事项</a></li>
-</ul>
-<h2 id="简介"><a class="header-anchor" href="#简介">¶</a>简介</h2>
-<p>本项目是一个自动化的GWAS（全基因组关联分析）流程脚本，它将从原始的VCF文件和表型数据开始，一直到生成最终的显著性位点列表，极大地简化了使用<code>PLINK</code>和<code>GEMMA</code>进行分析的复杂步骤。</p>
-<p>该脚本特别设计用于处理<strong>多个性状</strong>，并支持<strong>二分类性状</strong>（如抗病/感病）和<strong>数量性状</strong>（如株高、产量）。它内置了数据质控、群体结构校正（PCA）、多种GWAS模型选择和P值校正等关键功能。</p>
+      <p><code>gwas_pipeline.py</code> 是一个端到端的全基因组关联分析（GWAS）自动化脚本，串联了 <code>PLINK</code> 与 <code>GEMMA</code> 的常规分析步骤，实现从原始 VCF 基因型文件和表型数据到显著关联位点筛选的批量执行。该流程支持同时处理多个数量性状（如株高、产量）或二分类性状（如抗病/感病），并集成了数据质控、群体结构校正、多模型切换及多重检验校正功能。</p>
 <h2 id="核心功能"><a class="header-anchor" href="#核心功能">¶</a>核心功能</h2>
 <ul>
-<li><strong>端到端自动化</strong>: 从VCF文件一键运行到GWAS结果，无需手动分步操作。</li>
-<li><strong>多表型支持</strong>: 自动为表型文件中的每一个性状（每一列）独立运行完整的GWAS分析。</li>
-<li><strong>智能质控 (QC)</strong>: 使用<code>PLINK</code>对基因型数据进行标准化质控，包括MAF、HWE和缺失率过滤。</li>
-<li><strong>灵活的模型选择</strong>:
+<li><strong>端到端批量运行</strong>：从 VCF 格式转换、质控到最终显著位点输出一次完成，减少手动分步操作。</li>
+<li><strong>多表型自动循环</strong>：自动读取表型文件中的每一个性状列，并为各性状独立执行完整的 GWAS 分析。</li>
+<li><strong>标准化基因型质控</strong>：调用 <code>PLINK</code> 按最小等位基因频率（MAF）、哈迪-温伯格平衡（HWE）及缺失率对 SNP 和样本进行过滤。</li>
+<li><strong>双模型支持</strong>：
 <ul>
-<li><strong>LMM (线性混合模型)</strong>: 适用于校正群体结构和个体间亲缘关系，是GWAS的标准模型。</li>
-<li><strong>BSLMM (贝叶斯稀疏线性混合模型)</strong>: 一种更高级的模型，可以同时估计SNP的固定效应和随机效应，适用于复杂性状。</li>
+<li><strong>LMM（线性混合模型）</strong>：通过亲缘关系矩阵（Kinship Matrix）校正群体结构与个体间亲缘关系，适用于常规 GWAS。</li>
+<li><strong>BSLMM（贝叶斯稀疏线性混合模型）</strong>：同时估计 SNP 的固定效应与随机效应，适用于遗传结构更复杂的性状。</li>
 </ul>
 </li>
-<li><strong>群体结构校正</strong>: 可选地使用PCA（主成分分析）的结果作为协变量，以校正在LMM中由群体分层引起的假阳性。</li>
-<li><strong>多种P值校正</strong>: 支持严格的<code>Bonferroni</code>校正、控制假阳性的<code>FDR (Benjamini-Hochberg)</code>校正，或不进行校正（使用名义P值）。</li>
-<li><strong>智能表型处理</strong>: 自动将二分类表型（0/1编码）转换为<code>PLINK</code>和<code>GEMMA</code>所需的<code>1/2</code>编码（对照/病例），避免常见错误。</li>
-<li><strong>详细日志与报告</strong>: 生成详细的运行日志 (<code>gwas_analysis.log</code>) 和一份最终的分析总结报告 (<code>analysis_summary.txt</code>)，便于溯源和检查。</li>
+<li><strong>群体结构校正</strong>：可在 LMM 模型下启用主成分分析（PCA），将指定数量的主成分作为协变量，降低群体分层导致的假阳性。</li>
+<li><strong>多重检验校正</strong>：支持 <code>Bonferroni</code> 严格校正、<code>FDR (Benjamini-Hochberg)</code> 校正，或保留名义 <em>P</em> 值不做校正。</li>
+<li><strong>二分类表型编码转换</strong>：自动将二分类性状的 <code>0/1</code> 编码转换为 <code>PLINK</code> 和 <code>GEMMA</code> 要求的 <code>1/2</code>（对照/病例）编码。</li>
+<li><strong>日志与报告归档</strong>：自动输出运行日志（<code>gwas_analysis.log</code>）和参数与路径汇总报告（<code>analysis_summary.txt</code>），方便结果复核与溯源。</li>
 </ul>
-<h2 id="环境要求"><a class="header-anchor" href="#环境要求">¶</a>环境要求</h2>
-<p>在运行此脚本前，请确保您的系统环境中已安装并配置好以下软件和库：</p>
+<h2 id="环境依赖与准备"><a class="header-anchor" href="#环境依赖与准备">¶</a>环境依赖与准备</h2>
+<h3 id="软件与库要求"><a class="header-anchor" href="#软件与库要求">¶</a>软件与库要求</h3>
+<p>运行脚本前，需确保当前系统环境已配置以下依赖：</p>
 <ol>
-<li>
-<p><strong>Python 3</strong>: 脚本运行环境。</p>
-</li>
-<li>
-<p><strong>Python库</strong>:</p>
-<ul>
-<li><code>pandas</code>: 用于数据处理。</li>
-<li><code>statsmodels</code>: 用于FDR校正。如果未安装，脚本会提示并退出。</li>
-</ul>
+<li><strong>Python 3</strong> 及数据处理库 <code>pandas</code>、<code>statsmodels</code>（若缺少 <code>statsmodels</code>，脚本会在运行 FDR 校正相关步骤前提示并退出）：</li>
+</ol>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">pip <span class="token function">install</span> pandas statsmodels<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-</li>
-<li>
-<p><strong>PLINK (v1.9或更高版本)</strong>: 用于VCF格式转换和数据质控。<strong>必须将其可执行文件路径添加到系统的<code>PATH</code>环境变量中</strong>。</p>
-</li>
-<li>
-<p><strong>GEMMA</strong>: 核心GWAS分析软件。<strong>必须将其可执行文件路径添加到系统的<code>PATH</code>环境变量中</strong>。</p>
-</li>
+<ol start="2">
+<li><strong>PLINK（v1.9 及以上版本）</strong>：用于 VCF 格式转换、基因型质控与 PCA 计算，需将其可执行文件加入系统 <code>PATH</code>。</li>
+<li><strong>GEMMA</strong>：用于亲缘关系矩阵计算与 GWAS 核心建模，同样需确保终端可直接调用 <code>gemma</code> 命令。</li>
 </ol>
-<h2 id="安装与准备"><a class="header-anchor" href="#安装与准备">¶</a>安装与准备</h2>
-<h3 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h3>
-<p>请根据上述要求，确保<code>plink</code>和<code>gemma</code>命令可以在您的终端中直接运行。</p>
-<h3 id="输入文件准备"><a class="header-anchor" href="#输入文件准备">¶</a>输入文件准备</h3>
-<p>您需要准备两个核心输入文件：</p>
+<h3 id="输入文件格式"><a class="header-anchor" href="#输入文件格式">¶</a>输入文件格式</h3>
+<p>分析需要两个核心输入文件：</p>
 <ol>
-<li>
-<p><strong>VCF文件 (<code>--vcf</code>)</strong>:</p>
+<li><strong>VCF 基因型文件（<code>--vcf</code>）</strong>：标准 VCF 格式，包含研究群体的基因型信息。</li>
+<li><strong>表型文件（<code>--pheno</code>）</strong>：
 <ul>
-<li>标准的VCF格式文件，包含了您群体的基因型数据。</li>
-</ul>
-</li>
-<li>
-<p><strong>表型文件 (<code>--pheno</code>)</strong>:</p>
-<ul>
-<li>必须是**制表符分隔（tab-separated）**的文本文件。</li>
-<li><strong>必须包含表头 (header)</strong>。</li>
-<li><strong>第一列必须是样本ID</strong>，且该列的表头名称不限（脚本会自动识别）。样本ID必须与VCF文件中的样本ID一致。</li>
-<li>从第二列开始，每一列代表一个性状。</li>
-<li><strong>对于二分类性状</strong>: 请使用 <strong>0代表对照组(control/healthy)，1代表病例组(case/affected)</strong>。脚本会自动将其转换为<code>PLINK</code>所需的 <code>1</code> (对照) 和 <code>2</code> (病例)。</li>
-<li>缺失值可以留空或使用<code>NA</code>。</li>
+<li>必须为制表符分隔（tab-separated）文本，且<strong>包含表头</strong>。</li>
+<li><strong>第一列必须为样本 ID</strong>（列名不限，脚本会自动识别），且需与 VCF 文件中的样本 ID 保持一致。</li>
+<li>从第二列起，每一列对应一个待分析性状；缺失值可留空或填写 <code>NA</code>。</li>
+<li><strong>二分类性状编码规范</strong>：使用 <code>0</code> 表示对照组（control/healthy），<code>1</code> 表示病例组（case/affected），脚本会自动转换为 <code>PLINK</code> 所需的 <code>1</code>（对照）和 <code>2</code>（病例）。</li>
 </ul>
 </li>
 </ol>
-<p><strong>表型文件示例 (<code>phenotypes.txt</code>):</strong></p>
-<div class="hig-codeblock" data-lang="TSV"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">TSV</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-tsv" data-language="tsv"><code class="language-tsv">sample	resistance_A	height_cm	yield_kg
+<p>表型文件示例（<code>phenotypes.txt</code>）：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">sample	resistance_A	height_cm	yield_kg
 sample01	1	120.5	2.5
 sample02	0	98.2	1.8
-sample03	1	115.0	NA
-...<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+sample03	1	115.0	NA<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
 <h2 id="使用方法"><a class="header-anchor" href="#使用方法">¶</a>使用方法</h2>
 <h3 id="快速开始"><a class="header-anchor" href="#快速开始">¶</a>快速开始</h3>
-<p>以下是一个典型的运行示例，分析一个二分类性状，并使用PCA校正群体结构和FDR进行P值校正。</p>
+<p>以下示例针对二分类性状运行 LMM 模型，启用前 5 个主成分校正群体结构，并使用 FDR 进行多重检验校正（显著性阈值设为 <code>0.05</code>）：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">python gwas_pipeline.py <span class="token punctuation">\</span>
   <span class="token parameter variable">--vcf</span> genotypes.vcf <span class="token punctuation">\</span>
   <span class="token parameter variable">--pheno</span> phenotypes.txt <span class="token punctuation">\</span>
@@ -321,7 +281,7 @@ sample03	1	115.0	NA
   --pca-components <span class="token number">5</span> <span class="token punctuation">\</span>
   <span class="token parameter variable">--correction</span> fdr <span class="token punctuation">\</span>
   --sig-threshold <span class="token number">0.05</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<h3 id="参数详解"><a class="header-anchor" href="#参数详解">¶</a>参数详解</h3>
+<h3 id="参数说明"><a class="header-anchor" href="#参数说明">¶</a>参数说明</h3>
 <div class="hig-table-wrap"><table>
 <thead>
 <tr>
@@ -335,142 +295,126 @@ sample03	1	115.0	NA
 <tr>
 <td style="text-align:left"><code>--vcf</code></td>
 <td style="text-align:left"><strong>是</strong></td>
-<td style="text-align:left">输入的VCF格式基因型文件。</td>
+<td style="text-align:left">输入的 VCF 格式基因型文件。</td>
 <td style="text-align:left">-</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--pheno</code></td>
 <td style="text-align:left"><strong>是</strong></td>
-<td style="text-align:left">制表符分隔的表型文件。第一列为样本ID，后续列为性状数据。</td>
+<td style="text-align:left">制表符分隔的表型文件，第一列为样本 ID，后续列为性状数据。</td>
 <td style="text-align:left">-</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--output</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">所有输出文件的存放目录。</td>
+<td style="text-align:left">输出结果的保存目录。</td>
 <td style="text-align:left"><code>gwas_output</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--maf</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">最小等位基因频率（Minor Allele Frequency）过滤阈值。</td>
+<td style="text-align:left">最小等位基因频率（MAF）过滤阈值。</td>
 <td style="text-align:left"><code>0.05</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--hwe</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">哈迪-温伯格平衡检验（Hardy-Weinberg Equilibrium）的p值过滤阈值。</td>
+<td style="text-align:left">哈迪-温伯格平衡检验（HWE）的 <em>P</em> 值过滤阈值。</td>
 <td style="text-align:left"><code>0.001</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--missing</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">SNP和样本允许的最大缺失率。<code>0.1</code>表示保留缺失率低于10%的SNP和样本。</td>
+<td style="text-align:left">SNP 和样本允许的最大缺失率。例如 <code>0.1</code> 表示保留缺失率低于 10% 的 SNP 和样本。</td>
 <td style="text-align:left"><code>0.9</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--sig-threshold</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">显著性水平阈值。用于FDR的目标q值，或Bonferroni校正的名义alpha水平。</td>
+<td style="text-align:left">显著性水平阈值（用于 FDR 的目标 <em>q</em> 值，或 Bonferroni/未校正的名义 <em>alpha</em> 水平）。</td>
 <td style="text-align:left"><code>0.05</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--use-pca</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">设置此标志以运行PCA并将主成分作为协变量（仅对LMM模型有效）。</td>
+<td style="text-align:left">启用后将计算 PCA 并提取主成分作为协变量（仅对 <code>lmm</code> 模型生效）。</td>
 <td style="text-align:left"><code>False</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--pca-components</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">当<code>--use-pca</code>启用时，指定使用的主成分数量。</td>
+<td style="text-align:left">启用 <code>--use-pca</code> 时使用的主成分数量。</td>
 <td style="text-align:left"><code>3</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--model</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">选择GWAS分析模型。</td>
+<td style="text-align:left">GWAS 分析模型，可选 <code>lmm</code> 或 <code>bslmm</code>。</td>
 <td style="text-align:left"><code>lmm</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--correction</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">P值校正方法。<code>bonferroni</code>: 严格控制；<code>fdr</code>: 控制假阳性率；<code>none</code>: 不校正。</td>
+<td style="text-align:left"><em>P</em> 值校正方法：<code>bonferroni</code>（严格控制家族错误率）、<code>fdr</code>（控制假发现率）或 <code>none</code>（不校正）。</td>
 <td style="text-align:left"><code>none</code></td>
 </tr>
 <tr>
 <td style="text-align:left"><code>--pheno-type</code></td>
 <td style="text-align:left">否</td>
-<td style="text-align:left">表型的数据类型。<code>binary</code>用于病例/对照研究，<code>quantitative</code>用于连续值性状。</td>
+<td style="text-align:left">表型数据类型：<code>binary</code>（病例/对照）或 <code>quantitative</code>（连续数量性状）。</td>
 <td style="text-align:left"><code>quantitative</code></td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="工作流程详解"><a class="header-anchor" href="#工作流程详解">¶</a>工作流程详解</h2>
-<p>脚本将自动按以下顺序执行分析：</p>
+<h2 id="分析流程"><a class="header-anchor" href="#分析流程">¶</a>分析流程</h2>
+<p>脚本按以下顺序自动完成全部计算：</p>
 <ol>
-<li><strong>VCF转PLINK</strong>: 使用<code>PLINK</code>将输入的VCF文件转换为二进制的bed/bim/fam格式。</li>
-<li><strong>质量控制 (QC)</strong>: 依次使用<code>PLINK</code>进行三步过滤：
+<li><strong>VCF 转 PLINK 二进制格式</strong>：调用 <code>PLINK</code> 将输入 VCF 转换为 <code>.bed</code>/<code>.bim</code>/<code>.fam</code> 文件。</li>
+<li><strong>基因型质控（QC）</strong>：依次使用 <code>PLINK</code> 基于 <code>--maf</code>、HWE <em>P</em> 值（<code>--hwe</code>）以及 SNP 和样本缺失率（<code>--missing</code>）进行三步过滤。</li>
+<li><strong>表型对齐与编码转换</strong>：读取质控后的 <code>.fam</code> 样本列表，将表型文件与样本顺序和成员严格对齐；若为二分类性状，自动将 <code>0/1</code> 转换为 <code>1/2</code>。</li>
+<li><strong>分性状循环执行 GWAS</strong>：针对表型表中的每一列性状依次运行：
 <ul>
-<li>基于MAF (<code>--maf</code>)</li>
-<li>基于HWE p值 (<code>--hwe</code>)</li>
-<li>基于SNP和样本的缺失率 (<code>--missing</code>)</li>
+<li>构建当前性状专用的 <code>PLINK</code> 数据集。</li>
+<li>调用 <code>GEMMA</code> 计算标准化相关亲缘关系矩阵（Kinship Matrix）。</li>
+<li>若指定 <code>--use-pca</code> 且模型为 <code>lmm</code>，调用 <code>PLINK</code> 计算 PCA 并提取主成分协变量文件。</li>
+<li>调用 <code>GEMMA</code> 执行核心关联分析（根据 <code>--model</code> 和 <code>--pheno-type</code> 选择对应参数，如 LMM-Wald、LMM-LRT 或 BSLMM）。</li>
+<li>筛选显著 SNP：在 <code>lmm</code> 模式下依据 <code>--correction</code> 与 <code>--sig-threshold</code> 筛选；在 <code>bslmm</code> 模式下筛选后验包含概率 <code>gamma &gt; 0.01</code> 的位点，并单独导出结果表。</li>
 </ul>
 </li>
-<li><strong>表型文件准备</strong>:
-<ul>
-<li>读取PLINK质控后的样本列表（<code>.fam</code>文件）。</li>
-<li>将用户提供的表型文件与样本列表对齐，确保顺序和成员一致。</li>
-<li>如果是二分类性状，自动将 <code>0/1</code> 转换为 <code>1/2</code>。</li>
-<li>生成可用于后续分析的多表型文件。</li>
-</ul>
-</li>
-<li><strong>循环执行GWAS</strong>: 对表型文件中的<strong>每一个性状</strong>，执行以下子流程：<br>
-a. <strong>准备数据</strong>: 为当前性状创建一个专用的PLINK文件集。<br>
-b. <strong>计算亲缘关系矩阵</strong>: 使用<code>GEMMA</code>计算标准化相关亲缘关系矩阵（Kinship Matrix）。<br>
-c. <strong>(可选) PCA分析</strong>: 如果设置了<code>--use-pca</code>且模型为<code>lmm</code>，使用<code>PLINK</code>计算PCA，并提取指定数量的主成分作为协变量文件。<br>
-d. <strong>运行GWAS</strong>: 调用<code>GEMMA</code>执行核心分析。根据<code>--model</code>和<code>--pheno-type</code>选择合适的参数（如 LMM-Wald, LMM-LRT, 或 BSLMM）。<br>
-e. <strong>筛选显著SNP</strong>:<br>
-- <strong>LMM模型</strong>: 根据指定的<code>--correction</code>方法（<code>bonferroni</code>, <code>fdr</code>, <code>none</code>）和<code>--sig-threshold</code>筛选显著关联的SNP。<br>
-- <strong>BSLMM模型</strong>: 筛选<code>gamma</code>值（后验包含概率）大于<code>0.01</code>的SNP。<br>
-f. <strong>保存结果</strong>: 将筛选出的显著SNP信息保存到单独的结果文件中。</li>
-<li><strong>生成总结报告</strong>: 所有性状分析完成后，生成一份包含所有参数和输入/输出文件路径的总结报告。</li>
+<li><strong>输出汇总报告</strong>：所有性状运行结束后，生成包含运行参数与输入输出路径的总结报告。</li>
 </ol>
-<h2 id="输出文件说明"><a class="header-anchor" href="#输出文件说明">¶</a>输出文件说明</h2>
-<p>所有输出文件都将保存在您通过<code>--output</code>指定的目录中。主要包括：</p>
+<h2 id="输出文件结构"><a class="header-anchor" href="#输出文件结构">¶</a>输出文件结构</h2>
+<p>所有分析产物均保存在 <code>--output</code> 指定的目录中：</p>
 <ul>
-<li>
-<p><strong>日志和报告</strong>:</p>
+<li><strong>日志与总结报告</strong>
 <ul>
-<li><code>gwas_analysis.log</code>: 详细的运行日志，记录了每一步的命令和状态。</li>
-<li><code>analysis_summary.txt</code>: 最终的分析总结报告。</li>
+<li><code>gwas_analysis.log</code>：记录各步骤执行命令与运行状态的详细日志。</li>
+<li><code>analysis_summary.txt</code>：汇总本次运行参数与各文件路径的最终报告。</li>
 </ul>
 </li>
-<li>
-<p><strong>对每个性状 <code>[trait_name]</code> 的主要结果</strong>:</p>
+<li><strong>单性状核心结果</strong>（以 <code>[trait_name]</code> 表示性状名）
 <ul>
-<li><code>[trait_name]_significant_snps_[correction_method].txt</code>: <strong>最重要的结果文件</strong>。包含了通过显著性阈值筛选后的SNP列表及其相关统计信息。</li>
-<li><code>output/[trait_name]_gwas.assoc.txt</code>: (LMM模型) GEMMA生成的完整GWAS结果。</li>
-<li><code>output/[trait_name]_gwas.param.txt</code>: (BSLMM模型) GEMMA生成的参数估计结果，包含<code>gamma</code>值。</li>
-<li><code>output/[trait_name]_gwas.log.txt</code>: GEMMA为该性状分析生成的日志。</li>
+<li><code>[trait_name]_significant_snps_[correction_method].txt</code>：经过阈值筛选后的显著 SNP 列表及统计信息。</li>
+<li><code>output/[trait_name]_gwas.assoc.txt</code>：<code>LMM</code> 模型下 <code>GEMMA</code> 输出的完整 GWAS 关联结果。</li>
+<li><code>output/[trait_name]_gwas.param.txt</code>：<code>BSLMM</code> 模型下 <code>GEMMA</code> 输出的参数估计文件，包含 <code>gamma</code> 值。</li>
+<li><code>output/[trait_name]_gwas.log.txt</code>：<code>GEMMA</code> 运行该性状时生成的日志文件。</li>
 </ul>
 </li>
-<li>
-<p><strong>关键中间文件</strong>:</p>
+<li><strong>关键中间文件</strong>
 <ul>
-<li><code>gwas_data_qc.bed/bim/fam</code>: 经过完整质控后的PLINK格式基因型文件。</li>
-<li><code>output/kinship_[trait_name].cXX.txt</code>: 为每个性状计算的亲缘关系矩阵。</li>
-<li><code>pca_covariates_[trait_name].txt</code>: (如果使用PCA) 为每个性状生成的主成分协变量文件。</li>
+<li><code>gwas_data_qc.bed</code> / <code>.bim</code> / <code>.fam</code>：完成全部质控步骤后的 <code>PLINK</code> 基因型文件。</li>
+<li><code>output/kinship_[trait_name].cXX.txt</code>：对应性状的亲缘关系矩阵。</li>
+<li><code>pca_covariates_[trait_name].txt</code>：启用 <code>--use-pca</code> 时生成的协变量文件。</li>
 </ul>
 </li>
 </ul>
-<h2 id="重要注意事项"><a class="header-anchor" href="#重要注意事项">¶</a>重要注意事项</h2>
+<h2 id="注意事项"><a class="header-anchor" href="#注意事项">¶</a>注意事项</h2>
 <ul>
-<li><strong><code>PATH</code>环境变量</strong>: 请务必确保<code>plink</code>和<code>gemma</code>命令能在任何路径下被系统找到。这是脚本成功运行的<strong>前提</strong>。</li>
-<li><strong>表型文件格式</strong>: 严格遵守输入文件格式要求，特别是<strong>制表符分隔</strong>和<strong>表头</strong>。对于<strong>二分类性状</strong>，务必使用<code>0</code>代表对照组，<code>1</code>代表病例组。</li>
-<li><strong><code>--missing</code>参数</strong>: 此参数直接传递给<code>PLINK</code>的<code>--geno</code>和<code>--mind</code>选项，代表<strong>允许的最大缺失率</strong>。默认值<code>0.9</code>是一个非常宽松的设置（允许高达90%的缺失），适用于质量较差的数据。对于高质量数据，您可能希望使用更严格的阈值，如<code>--missing 0.1</code>。</li>
-<li><strong>BSLMM与PCA</strong>: BSLMM模型本身可以很好地处理群体结构，因此脚本设计上在<code>bslmm</code>模型下会<strong>忽略<code>--use-pca</code>设置</strong>，即不使用PCA作为协变量。</li>
-<li><strong>计算资源</strong>: GWAS分析，特别是亲缘关系矩阵的计算，可能需要较多的内存和计算时间，具体取决于您的样本量和SNP数量。</li>
+<li><strong><code>PATH</code> 环境变量</strong>：<code>plink</code> 与 <code>gemma</code> 必须在系统 <code>PATH</code> 中可直接调用，否则流程无法启动。</li>
+<li><strong>表型格式与编码</strong>：需严格保证表型文件为制表符分隔且含表头；二分类性状必须按 <code>0</code>（对照）和 <code>1</code>（病例）编码，避免转换出错。</li>
+<li><strong><code>--missing</code> 阈值含义</strong>：该参数直接传递给 <code>PLINK</code> 的 <code>--geno</code> 和 <code>--mind</code>，表示<strong>允许的最大缺失率</strong>。默认值 <code>0.9</code> 极为宽松（允许高达 90% 缺失），适用于低覆盖度或质量较差的数据集；对于高质量重测序或芯片数据，建议显式收紧阈值（如 <code>--missing 0.1</code>）。</li>
+<li><strong>BSLMM 模型下的 PCA 行为</strong>：BSLMM 模型本身能够对群体结构进行建模，因此选择 <code>--model bslmm</code> 时，脚本会忽略 <code>--use-pca</code> 参数，不再引入主成分协变量。</li>
+<li><strong>计算资源需求</strong>：亲缘关系矩阵计算与混合模型求解对内存和耗时较为敏感，具体开销随样本量与 SNP 数量增长而显著增加。</li>
 </ul>
 
     </div>
@@ -497,14 +441,14 @@ f. <strong>保存结果</strong>: 将筛选出的显著SNP信息保存到单独�
       
       <a class="hig-nav-card" href="/article/rnaseq/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">RNA-Seq自动化脚本</span>
+        <span class="hig-nav-card-title">RNA-Seq 自动化分析脚本使用指南</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/annovar/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">Annovar自动化脚本</span>
+        <span class="hig-nav-card-title">ANNOVAR 自动化注释流程脚本</span>
       </a>
       
     </nav>
@@ -514,7 +458,7 @@ f. <strong>保存结果</strong>: 将筛选出的显著SNP信息保存到单独�
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#GEMMA-%E8%87%AA%E5%8A%A8%E5%8C%96-GWAS-%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">GEMMA 自动化 GWAS 分析流程</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E4%BB%8B"><span class="toc-text">简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%9F%E8%83%BD"><span class="toc-text">核心功能</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82"><span class="toc-text">环境要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E4%B8%8E%E5%87%86%E5%A4%87"><span class="toc-text">安装与准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6%E5%87%86%E5%A4%87"><span class="toc-text">输入文件准备</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">使用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%A6%E8%A7%A3"><span class="toc-text">参数详解</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3"><span class="toc-text">工作流程详解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E8%AF%B4%E6%98%8E"><span class="toc-text">输出文件说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E8%A6%81%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">重要注意事项</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8A%9F%E8%83%BD"><span class="toc-text">核心功能</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E4%BE%9D%E8%B5%96%E4%B8%8E%E5%87%86%E5%A4%87"><span class="toc-text">环境依赖与准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E4%B8%8E%E5%BA%93%E8%A6%81%E6%B1%82"><span class="toc-text">软件与库要求</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F"><span class="toc-text">输入文件格式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">使用方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B"><span class="toc-text">快速开始</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">参数说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BE%93%E5%87%BA%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84"><span class="toc-text">输出文件结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">注意事项</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -572,7 +516,7 @@ f. <strong>保存结果</strong>: 将筛选出的显著SNP信息保存到单独�
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

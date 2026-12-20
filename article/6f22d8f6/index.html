@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>开发一个R包 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="R最强大的莫过于统计分析和可视化，关键是完全的开源免费啊。有时候使用多了以后，会积累一些函数或者是数据库，而这些函数和数据库通常能够帮助到别人，这时候就可以把这些函数或者是数据库打包成R包，上传到CRAN、Bioconductor或者是GitHub，让 其他的使用者使用自己的包。">
+  <title>开发并提交 R 包至 CRAN 的完整实践指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="以 riceidconverter 包开发为例，介绍 R 包开发与提交至 CRAN 的完整流程，涵盖工具安装、项目初始化、DESCRIPTION 规范、roxygen2 注释、内置数据打包及构建检查与提交步骤。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">开发一个R包</h1>
+    <h1 class="hig-article-title">开发并提交 R 包至 CRAN 的完整实践指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        1k 字
+        1.6k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 3 分钟
+        约 5 分钟
       </span>
     </div>
 
@@ -199,6 +199,14 @@
     <div class="hig-article-tags" aria-label="文章标签">
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
+      
+      <a class="hig-tag-mini" href="/tags/R%E5%8C%85%E5%BC%80%E5%8F%91/">#R包开发</a>
+      
+      <a class="hig-tag-mini" href="/tags/CRAN/">#CRAN</a>
+      
+      <a class="hig-tag-mini" href="/tags/roxygen2/">#roxygen2</a>
+      
+      <a class="hig-tag-mini" href="/tags/devtools/">#devtools</a>
       
     </div>
     
@@ -210,77 +218,86 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E6%B5%81%E7%A8%8B"><span class="toc-text">主要流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#MikTex"><span class="toc-text">MikTex</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#roxygen2"><span class="toc-text">roxygen2</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#devtools"><span class="toc-text">devtools</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%84%E6%80%9DR%E5%8C%85"><span class="toc-text">构思R包</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE"><span class="toc-text">准备数据</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BC%96%E5%86%99R%E5%8C%85"><span class="toc-text">编写R包</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE"><span class="toc-text">创建项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E5%86%99DESCRIPTION"><span class="toc-text">编写DESCRIPTION</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E5%87%BD%E6%95%B0"><span class="toc-text">编写函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E8%AF%95%E4%BB%A3%E7%A0%81"><span class="toc-text">调试代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E6%95%B0%E6%8D%AE"><span class="toc-text">添加数据</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#R%E5%8C%85%E6%8F%90%E4%BA%A4"><span class="toc-text">R包提交</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#build"><span class="toc-text">build</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#check"><span class="toc-text">check</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#font-color-red-%E6%8F%90%E4%BA%A4-font"><span class="toc-text">提交</span></a></li></ol></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B"><span class="toc-text">主要开发流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MiKTeX"><span class="toc-text">MiKTeX</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#roxygen2"><span class="toc-text">roxygen2</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#devtools"><span class="toc-text">devtools</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E6%80%9D%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">构思与数据准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E6%80%9D-R-%E5%8C%85"><span class="toc-text">构思 R 包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE"><span class="toc-text">准备数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E5%86%99-R-%E5%8C%85"><span class="toc-text">编写 R 包</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE"><span class="toc-text">创建项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99-DESCRIPTION"><span class="toc-text">编写 DESCRIPTION</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E5%87%BD%E6%95%B0"><span class="toc-text">编写函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B0%83%E8%AF%95%E4%BB%A3%E7%A0%81"><span class="toc-text">调试代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E6%95%B0%E6%8D%AE"><span class="toc-text">添加数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E5%8C%85%E6%8F%90%E4%BA%A4"><span class="toc-text">R 包提交</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3"><span class="toc-text">生成帮助文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#build"><span class="toc-text">build</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#check"><span class="toc-text">check</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4"><span class="toc-text">提交</span></a></li></ol></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>R最强大的莫过于统计分析和可视化，关键是完全的开源免费啊。有时候使用多了以后，会积累一些函数或者是数据库，而这些函数和数据库通常能够帮助到别人，这时候就可以把这些函数或者是数据库打包成R包，上传到CRAN、Bioconductor或者是GitHub，让 其他的使用者使用自己的包。</p>
-<span id="more"></span>
-<p>我开发的第一个包是<a target="_blank" rel="noopener" href="https://cran.r-project.org/web/packages/riceidconverter/index.html">riceidconverter</a>，主要的用途是水稻的ID转换。整个包的开发断断续续经历了两个月，包括数据的爬取(Python脚本见<a href="%5Bhttps://github.com/GitHub-LiXiang/R/tree/master/R%E5%8C%85%E5%BC%80%E5%8F%91/riceidconverter/NCBI%E7%88%AC%E8%99%ABPython%E8%84%9A%E6%9C%AC%5D(https://github.com/GitHub-LiXiang/R/tree/master/R%E5%8C%85%E5%BC%80%E5%8F%91/riceidconverter/NCBI%E7%88%AC%E8%99%ABPython%E8%84%9A%E6%9C%AC)">GitHub</a>)、整理、函数的构思，以及最艰难的调试。</p>
-
-<h1 id="主要流程">主要流程</h1>
-<p>我的开发流程是软件安装、构思R包、准备数据、编写R包、调试代码、R包提交。下面就从这几方面一一道来我这个小白的经验。</p>
-<h1 id="软件安装">软件安装</h1>
-<h2 id="MikTex"><a class="header-anchor" href="#MikTex">¶</a>MikTex</h2>
-<p><code>MikTex</code>主要是用于编译后面的pdf文档，如果包只是自己用，就不用安装这个软件。软件的下载地址是<a target="_blank" rel="noopener" href="https://miktex.org/download">MikTex</a>。安装的话一路默认就OK。</p>
-<h2 id="roxygen2"><a class="header-anchor" href="#roxygen2">¶</a>roxygen2</h2>
-<p><code>roxygen2</code>是个R包，通过注释的方式，生成文档。直接<code>install。package('roxygen2')</code>即可。</p>
-<h2 id="devtools"><a class="header-anchor" href="#devtools">¶</a>devtools</h2>
-<p>这个包主要是用来<code>build</code>和<code>check</code>R包的。直接<code>install。package('devtools')</code>即可。</p>
-<h1 id="构思R包">构思R包</h1>
-<p>这个比较难说清楚，每个R包都有一定的功能的，构思的过程就是R包功能完善的过程。</p>
-<h1 id="准备数据">准备数据</h1>
-<p>这个环节，也是很难说清除。如果数据要内嵌到R包，而且包里面的函数会用到数据，那表头名称和函数中的变量名称要保持一致。</p>
-<h1 id="编写R包">编写R包</h1>
-<h2 id="创建项目"><a class="header-anchor" href="#创建项目">¶</a>创建项目</h2>
-<p>直接用RStudio创建<code>R Package即可</code>：<code>File→New Project→New Directory→R Package</code>。<font color="red">需要注意的是选择的路径不可以有中文字符！</font>会生成下面的文件：</p>
-
-<p>比较重要的是<code>man</code>、<code>R</code>和<code>DESCRIPTION</code>这三个文件(夹)。其他的几个可以删除。</p>
-<h2 id="编写DESCRIPTION"><a class="header-anchor" href="#编写DESCRIPTION">¶</a>编写DESCRIPTION</h2>
-<p>这个文件是用来描述一些基本信息的，这些信息也是必填的一些信息。</p>
-
-<p>下面这是我的包的一些描述：</p>
-
-<p><font color="red">需要注意的是在<code>Title</code>部分，大小写要求很严格。</font></p>
-<p>另外需要注意的是在<code>Description</code>部分，每个缩写都需要有详细的解释，如果有链接，还需要将链接放在<code>&lt;&gt;</code>里面，而不是<code>()</code>。</p>
-<h2 id="编写函数"><a class="header-anchor" href="#编写函数">¶</a>编写函数</h2>
-<p>在<code>R</code>这个文件夹下面创建对应的<code>.R</code>文件。比如想实现的功能是<code>t</code>检验，那就创建一个<code>t.test.R</code>。打开以后还是有几行<code>#'</code>开头的描述，这些是必须的：</p>
-
-<p><code>@name</code>是指这个函数的名称，其他的就是和<code>DESCRIPTION</code>类似的；<code>@param</code>表示的是参数；<code>@example</code>表示的是函数使用的例子；<code>@return</code>表示的是返回的结果；接着下一行编写函数就行：</p>
-
-<p><font color="red">需要注意的是在<code>R</code>文件夹下面还应该创建一个和R包名称相同的<code>.R</code>文件。</font>只需要填写这些东西就可以了：</p>
-
-<h2 id="调试代码"><a class="header-anchor" href="#调试代码">¶</a>调试代码</h2>
-<p>这个部分，就需要不断的调试，就是使用不同的数据去测试这个函数是否可靠。</p>
-<h2 id="添加数据"><a class="header-anchor" href="#添加数据">¶</a>添加数据</h2>
-<p>如果需要将数据内嵌在R包怎么办呢？一行代码搞定：<code>use_data(test.data, internal = TRUE)</code>。<code>test.data</code>就是先前准备好的数据，需要先加载到R环境中。会在<code>R</code>文件夹下生成一个<code>sysdata.rda</code>文件。</p>
-<h1 id="R包提交">R包提交</h1>
-<p>在完成编写和调试后，就只剩下<code>build</code>、<code>check</code>和<code>upload</code>了。</p>
-<p>先要生成注释文件：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">library(roxygen2)
-roxygenize('packagename')<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
-<h2 id="build"><a class="header-anchor" href="#build">¶</a>build</h2>
-<p>一行代码：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">system('R CMD build packagename --binary')<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>会生成一个<code>tar.gz</code>文件。这个文件用于后面的提交。</p>
-<h2 id="check"><a class="header-anchor" href="#check">¶</a>check</h2>
-<p>一行代码：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">system('R CMD check packagename --as-cran')<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<p>完后会生成一个<code>riceidconverter.Rcheck</code>文件夹，里面有各种报告。在RStudio输出界面没有<code>ERROR</code>、<code>Warning</code>还有<code>NOTE</code>，那就基本没问题了。</p>
-<h2 id="安装"><a class="header-anchor" href="#安装">¶</a>安装</h2>
-<p>先尝试一下能不能安装上：</p>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">system('R CMD INSTALL packagename')<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<h2 id="font-color-red-提交-font"><a class="header-anchor" href="#font-color-red-提交-font">¶</a><font color="red">提交</font></h2>
-<p>这个就比较简单了，直接在<a target="_blank" rel="noopener" href="https://cran.r-project.org/submit.html">https://cran.r-project.org/submit.html</a>按照要求提交<code>tar.gz</code>文件就行。</p>
-<hr>
-<p>最后，等着邮件吧。</p>
-<hr>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+      <p>在长期使用 R 进行统计分析与数据可视化后，将常用的自定义函数与参考数据集打包为标准的 R 包，并发布到 CRAN、Bioconductor 或 GitHub，能够有效提升代码复用率并方便其他研究者安装使用。本文以水稻基因 ID 转换包 <a target="_blank" rel="noopener" href="https://cran.r-project.org/web/packages/riceidconverter/index.html">riceidconverter</a> 的实际开发经验为例（历时约两个月，涵盖数据爬取、整理、函数设计与调试，Python 爬虫脚本见 <a target="_blank" rel="noopener" href="https://github.com/GitHub-LiXiang/R/tree/master/R%E5%8C%85%E5%BC%80%E5%8F%91/riceidconverter/NCBI%E7%88%AC%E8%99%ABPython%E8%84%9A%E6%9C%AC">GitHub</a>），梳理从零构建 R 包并提交至 CRAN 的完整步骤。</p>
+<p><img src="/img/posts/6f22d8f6/1.png" alt="1" loading="lazy" decoding="async"></p>
+<h2 id="主要开发流程"><a class="header-anchor" href="#主要开发流程">¶</a>主要开发流程</h2>
+<p>整个 R 包开发可分为六个阶段：<strong>软件环境安装 → 构思 R 包功能 → 准备内置数据 → 编写包结构与代码 → 测试与调试 → 构建、检查并提交</strong>。下面按阶段说明具体操作与注意事项。</p>
+<h2 id="软件安装"><a class="header-anchor" href="#软件安装">¶</a>软件安装</h2>
+<h3 id="MiKTeX"><a class="header-anchor" href="#MiKTeX">¶</a>MiKTeX</h3>
+<p><code>MiKTeX</code> 用于在执行 CRAN 检查时编译生成 PDF 格式的参考手册（Manual）。如果开发的 R 包仅用于本地内部使用，无需安装该软件；若计划提交至 CRAN，则需要预先安装。可前往 <a target="_blank" rel="noopener" href="https://miktex.org/download">MiKTeX 官方下载页</a> 获取安装包，按默认选项完成安装即可。</p>
+<h3 id="roxygen2"><a class="header-anchor" href="#roxygen2">¶</a>roxygen2</h3>
+<p><code>roxygen2</code> 用于通过代码中的特定注释自动生成 <code>man/</code> 目录下的 <code>.Rd</code> 帮助文档与 <code>NAMESPACE</code> 文件。在 R 控制台中执行以下命令安装：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">'roxygen2'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="devtools"><a class="header-anchor" href="#devtools">¶</a>devtools</h3>
+<p><code>devtools</code> 提供了一套完整的 R 包开发辅助工具，用于执行构建（<code>build</code>）、合规检查（<code>check</code>）以及本地加载测试。在 R 控制台中安装：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">install.packages<span class="token punctuation">(</span><span class="token string">'devtools'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h2 id="构思与数据准备"><a class="header-anchor" href="#构思与数据准备">¶</a>构思与数据准备</h2>
+<h3 id="构思-R-包"><a class="header-anchor" href="#构思-R-包">¶</a>构思 R 包</h3>
+<p>R 包的构思核心在于明确目标问题、输入数据格式与输出结构。开发前需梳理需要解决的具体分析场景，将逻辑拆分为职责单一、接口清晰的函数，并规划好参数命名与默认值设计，使各函数在功能上形成互补与闭环。</p>
+<h3 id="准备数据"><a class="header-anchor" href="#准备数据">¶</a>准备数据</h3>
+<p>若 R 包需要内嵌参考数据库供内部函数检索或转换使用，应在打包前完成数据清洗、去重与字段类型校验。<strong>需要特别注意：内置数据框的列名（表头名称）必须与函数代码中引用的字段名称严格一致</strong>，避免因列名不匹配导致运行报错。</p>
+<h2 id="编写-R-包"><a class="header-anchor" href="#编写-R-包">¶</a>编写 R 包</h2>
+<h3 id="创建项目"><a class="header-anchor" href="#创建项目">¶</a>创建项目</h3>
+<p>在 RStudio 中通过菜单 <code>File → New Project → New Directory → R Package</code> 创建包项目骨架。</p>
+<p><strong>注意：</strong> 项目保存路径中<strong>不可包含任何中文字符</strong>，否则在后续构建和文档编译阶段容易出现编码或路径识别错误。</p>
+<p>创建完成后，项目目录结构如下图所示：</p>
+<p><img src="/img/posts/6f22d8f6/2.png" alt="2" loading="lazy" decoding="async"></p>
+<p>其中最核心的组成部分为 <code>man/</code>（帮助文档目录）、<code>R/</code>（R 函数源码目录）和 <code>DESCRIPTION</code>（包元数据文件），其余自动生成的示例文件可根据需要清理。</p>
+<h3 id="编写-DESCRIPTION"><a class="header-anchor" href="#编写-DESCRIPTION">¶</a>编写 DESCRIPTION</h3>
+<p><code>DESCRIPTION</code> 文件用于声明 R 包的基础元数据、作者信息、依赖关系与许可协议，是 CRAN 审核的必填配置文件：</p>
+<p><img src="/img/posts/6f22d8f6/3.png" alt="3" loading="lazy" decoding="async"></p>
+<p>以下为 <code>riceidconverter</code> 的 <code>DESCRIPTION</code> 编写示例：</p>
+<p><img src="/img/posts/6f22d8f6/4.png" alt="4" loading="lazy" decoding="async"></p>
+<p>编写时需严格遵守以下 CRAN 格式要求：</p>
+<ul>
+<li><strong><code>Title</code> 字段</strong>：对大小写格式（Title Case，即实词首字母大写）要求严格。</li>
+<li><strong><code>Description</code> 字段</strong>：文本中出现的每一个专业缩写都必须给出完整解释；如果包含网址链接，必须使用尖括号 <code>&lt;...&gt;</code> 包裹，而不能使用圆括号 <code>(...)</code>。</li>
+</ul>
+<h3 id="编写函数"><a class="header-anchor" href="#编写函数">¶</a>编写函数</h3>
+<p>在 <code>R/</code> 目录下为具体功能创建对应的 <code>.R</code> 源码文件（例如实现 t 检验功能可新建 <code>t.test.R</code>）。文件开头需要编写以 <code>#'</code> 开头的 <code>roxygen2</code> 文档注释块，这是生成规范帮助文档的必要条件：</p>
+<p><img src="/img/posts/6f22d8f6/6.png" alt="6" loading="lazy" decoding="async"></p>
+<p>常用 <code>roxygen2</code> 标签含义如下：</p>
+<ul>
+<li><code>@name</code>：指定该函数或文档条目的名称；</li>
+<li><code>@param</code>：说明函数的各个输入参数及其类型与用途；</li>
+<li><code>@example</code>：提供可运行的示例代码；</li>
+<li><code>@return</code>：描述函数返回值的数据结构与含义。</li>
+</ul>
+<p>在注释块紧接的下一行编写函数本体代码：</p>
+<p><img src="/img/posts/6f22d8f6/7.png" alt="7" loading="lazy" decoding="async"></p>
+<p><strong>注意：</strong> 除了功能函数文件外，还应在 <code>R/</code> 目录下创建一个<strong>与 R 包名称相同</strong>的 <code>.R</code> 文件，用于声明包级别的总体文档说明：</p>
+<p><img src="/img/posts/6f22d8f6/8.png" alt="8" loading="lazy" decoding="async"></p>
+<h3 id="调试代码"><a class="header-anchor" href="#调试代码">¶</a>调试代码</h3>
+<p>函数编写完成后，需构造不同规模与边界条件的测试数据（如空值、异常格式、重复 ID 等）进行充分测试，反复核对输出结果与预期是否一致，确保函数逻辑稳定可靠。</p>
+<h3 id="添加数据"><a class="header-anchor" href="#添加数据">¶</a>添加数据</h3>
+<p>若需将整理好的数据集内嵌到 R 包中供函数直接调用，先将目标数据对象（如 <code>test.data</code>）加载到当前 R 环境中，随后运行：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">use_data<span class="token punctuation">(</span>test.data<span class="token punctuation">,</span> internal <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>执行后会在 <code>R/</code> 目录下自动生成 <code>sysdata.rda</code> 文件，包内函数即可直接访问该内部数据集，而无需向用户暴露数据对象。</p>
+<h2 id="R-包提交"><a class="header-anchor" href="#R-包提交">¶</a>R 包提交</h2>
+<p>完成源码编写、文档注释与本地调试后，依次执行文档生成、打包构建、合规检查、本地安装验证及 CRAN 提交。</p>
+<h3 id="生成帮助文档"><a class="header-anchor" href="#生成帮助文档">¶</a>生成帮助文档</h3>
+<p>使用 <code>roxygen2</code> 将源码中的 <code>#'</code> 注释转换为标准 <code>.Rd</code> 文档并更新命名空间：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">library<span class="token punctuation">(</span>roxygen2<span class="token punctuation">)</span>
+roxygenize<span class="token punctuation">(</span><span class="token string">'packagename'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h3 id="build"><a class="header-anchor" href="#build">¶</a>build</h3>
+<p>运行构建命令生成安装包压缩归档文件（<code>.tar.gz</code>）：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">system<span class="token punctuation">(</span><span class="token string">'R CMD build packagename --binary'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>执行后会生成一个 <code>.tar.gz</code> 文件（注：向 CRAN 提交时通常使用 <code>R CMD build</code> 生成的源码 <code>.tar.gz</code> 包），用于后续的合规检查与上传。</p>
+<h3 id="check"><a class="header-anchor" href="#check">¶</a>check</h3>
+<p>使用 <code>--as-cran</code> 参数运行 CRAN 标准一致性检查：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">system<span class="token punctuation">(</span><span class="token string">'R CMD check packagename --as-cran'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<p>检查完成后会生成类似 <code>riceidconverter.Rcheck</code> 的目录，其中包含详细的检查日志与报告。确认 RStudio 控制台及检查结果中无 <code>ERROR</code>、<code>WARNING</code> 和 <code>NOTE</code> 后，即基本满足发布条件。</p>
+<h3 id="安装"><a class="header-anchor" href="#安装">¶</a>安装</h3>
+<p>在本地执行安装命令，验证包能否正常安装并加载运行：</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r">system<span class="token punctuation">(</span><span class="token string">'R CMD INSTALL packagename'</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h3 id="提交"><a class="header-anchor" href="#提交">¶</a>提交</h3>
+<p>确认本地检查与安装均无问题后，打开 CRAN 官方提交通道 <a target="_blank" rel="noopener" href="https://cran.r-project.org/submit.html">https://cran.r-project.org/submit.html</a>，按页面指引填写维护者信息并上传 <code>.tar.gz</code> 文件，提交后通过邮箱确认并等待 CRAN 审核邮件通知即可。</p>
 
     </div>
 
@@ -306,14 +323,14 @@ roxygenize('packagename')<span aria-hidden="true" class="line-numbers-rows"><spa
       
       <a class="hig-nav-card" href="/article/926c2b5a/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">Python英文文献爬虫</span>
+        <span class="hig-nav-card-title">Python 百度学术英文文献元数据爬虫</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/651c50ad/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">iTOL修饰进化树</span>
+        <span class="hig-nav-card-title">使用 iTOL 修饰系统发育树</span>
       </a>
       
     </nav>
@@ -323,7 +340,7 @@ roxygenize('packagename')<span aria-hidden="true" class="line-numbers-rows"><spa
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E6%B5%81%E7%A8%8B"><span class="toc-text">主要流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#MikTex"><span class="toc-text">MikTex</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#roxygen2"><span class="toc-text">roxygen2</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#devtools"><span class="toc-text">devtools</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%9E%84%E6%80%9DR%E5%8C%85"><span class="toc-text">构思R包</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE"><span class="toc-text">准备数据</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BC%96%E5%86%99R%E5%8C%85"><span class="toc-text">编写R包</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE"><span class="toc-text">创建项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E5%86%99DESCRIPTION"><span class="toc-text">编写DESCRIPTION</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E5%87%BD%E6%95%B0"><span class="toc-text">编写函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E8%AF%95%E4%BB%A3%E7%A0%81"><span class="toc-text">调试代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E6%95%B0%E6%8D%AE"><span class="toc-text">添加数据</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#R%E5%8C%85%E6%8F%90%E4%BA%A4"><span class="toc-text">R包提交</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#build"><span class="toc-text">build</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#check"><span class="toc-text">check</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#font-color-red-%E6%8F%90%E4%BA%A4-font"><span class="toc-text">提交</span></a></li></ol></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E8%A6%81%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B"><span class="toc-text">主要开发流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%AE%89%E8%A3%85"><span class="toc-text">软件安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MiKTeX"><span class="toc-text">MiKTeX</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#roxygen2"><span class="toc-text">roxygen2</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#devtools"><span class="toc-text">devtools</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E6%80%9D%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%87%86%E5%A4%87"><span class="toc-text">构思与数据准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E6%80%9D-R-%E5%8C%85"><span class="toc-text">构思 R 包</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%86%E5%A4%87%E6%95%B0%E6%8D%AE"><span class="toc-text">准备数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E5%86%99-R-%E5%8C%85"><span class="toc-text">编写 R 包</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E9%A1%B9%E7%9B%AE"><span class="toc-text">创建项目</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99-DESCRIPTION"><span class="toc-text">编写 DESCRIPTION</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99%E5%87%BD%E6%95%B0"><span class="toc-text">编写函数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B0%83%E8%AF%95%E4%BB%A3%E7%A0%81"><span class="toc-text">调试代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%BB%E5%8A%A0%E6%95%B0%E6%8D%AE"><span class="toc-text">添加数据</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#R-%E5%8C%85%E6%8F%90%E4%BA%A4"><span class="toc-text">R 包提交</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E6%88%90%E5%B8%AE%E5%8A%A9%E6%96%87%E6%A1%A3"><span class="toc-text">生成帮助文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#build"><span class="toc-text">build</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#check"><span class="toc-text">check</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85"><span class="toc-text">安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8F%90%E4%BA%A4"><span class="toc-text">提交</span></a></li></ol></li></ol></nav>
   </aside>
   
 </div>
@@ -381,7 +398,7 @@ roxygenize('packagename')<span aria-hidden="true" class="line-numbers-rows"><spa
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

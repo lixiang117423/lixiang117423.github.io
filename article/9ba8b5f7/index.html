@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>data.table学习笔记 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="后面要处理大量数据，明显感觉到 data.frame 这种格式满足不了大数据要求了，索性把 data.table 学一下。">
+  <title>data.table 学习笔记 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="针对大规模表格数据下 data.frame 性能不足的问题，梳理 R 语言 data.table 包常用语法，涵盖高速读取、行列筛选、重命名、原地排序、按引用赋值及链式汇总等核心操作。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">data.table学习笔记</h1>
+    <h1 class="hig-article-title">data.table 学习笔记</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        49 字
+        615 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,102 +200,120 @@
       
       <a class="hig-tag-mini" href="/tags/R%E8%AF%AD%E8%A8%80/">#R语言</a>
       
+      <a class="hig-tag-mini" href="/tags/data-table/">#data.table</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86/">#数据处理</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%8A%A0%E8%BD%BD%E4%B8%8E%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%8F%96"><span class="toc-text">安装加载与数据读取</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%97%E9%80%89%E6%8B%A9%E4%B8%8E%E9%87%8D%E5%91%BD%E5%90%8D"><span class="toc-text">列选择与重命名</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%89%E5%88%97%E5%90%8D%E3%80%81%E4%BD%8D%E7%BD%AE%E4%B8%8E%E6%A8%A1%E5%BC%8F%E7%AD%9B%E9%80%89%E5%88%97"><span class="toc-text">按列名、位置与模式筛选列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%9F%E5%9C%B0%E4%BF%AE%E6%94%B9%E5%88%97%E5%90%8D"><span class="toc-text">原地修改列名</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%8C%E8%BF%87%E6%BB%A4%E4%B8%8E%E6%8E%92%E5%BA%8F"><span class="toc-text">行过滤与排序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E8%BF%87%E6%BB%A4"><span class="toc-text">条件过滤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%89%E5%88%97%E6%8E%92%E5%BA%8F"><span class="toc-text">按列排序</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E5%9C%B0%E8%B5%8B%E5%80%BC%E4%B8%8E%E9%93%BE%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">原地赋值与链式操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-%E6%96%B0%E5%A2%9E%E6%88%96%E6%9B%B4%E6%96%B0%E5%88%97"><span class="toc-text">使用 :&#x3D; 新增或更新列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%93%BE%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">链式操作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%81%9A%E5%90%88%E6%B1%87%E6%80%BB"><span class="toc-text">聚合汇总</span></a></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>后面要处理大量数据，明显感觉到<code>data.frame</code>这种格式满足不了大数据要求了，索性把<code>data.table</code>学一下。</p>
-<span id="more"></span>
-<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-R" data-language="R"><code class="language-R">#install.packages('data.table')
+      <p>在处理大规模表格数据时，R 基础包自带的 <code>data.frame</code> 在文件读取速度和内存拷贝开销上往往难以满足性能需求。<code>data.table</code> 扩展了 <code>data.frame</code> 的语法，通过 <code>DT[i, j, by]</code> 的统一接口与按引用修改（modify-in-place）机制，能够显著提升大数据集的读写与操作效率。下面以航班示例数据集 <code>flights_2014.csv</code> 为例，梳理 <code>data.table</code> 的安装加载、数据读写、行列筛选、排序、原地赋值及汇总统计等基础操作。</p>
+<h2 id="安装加载与数据读取"><a class="header-anchor" href="#安装加载与数据读取">¶</a>安装加载与数据读取</h2>
+<p><code>data.table</code> 提供 <code>fread()</code> 函数用于高速读取文本表格数据，支持本地文件路径与远程 URL。读取后可通过 <code>nrow()</code>、<code>ncol()</code>、<code>names()</code> 和 <code>head()</code> 快速检查数据维度、列名与前几行内容。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment">#install.packages('data.table')</span>
 
+<span class="token comment"># load package</span>
+library<span class="token punctuation">(</span>data.table<span class="token punctuation">)</span>
 
-# load package
-library(data.table)
+<span class="token comment"># read data</span>
+dt <span class="token operator">=</span> fread<span class="token punctuation">(</span><span class="token string">'flights_2014.csv'</span><span class="token punctuation">)</span>
+<span class="token comment"># fread("https://github.com/arunsrinivasan/satrdays-workshop/raw/master/flights_2014.csv")</span>
 
-# read data
-dt = fread('flights_2014.csv')
-# fread("https://github.com/arunsrinivasan/satrdays-workshop/raw/master/flights_2014.csv")
+<span class="token comment"># check numbers of row and column</span>
+nrow<span class="token punctuation">(</span>dt<span class="token punctuation">)</span>
+ncol<span class="token punctuation">(</span>dt<span class="token punctuation">)</span>
 
-# check numbers of row and column
-nrow(dt)
-ncol(dt)
+<span class="token comment"># view names of headers</span>
+names<span class="token punctuation">(</span>dt<span class="token punctuation">)</span>
 
-# view names of headers
-names(dt)
+<span class="token comment"># head data</span>
+head<span class="token punctuation">(</span>dt<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="列选择与重命名"><a class="header-anchor" href="#列选择与重命名">¶</a>列选择与重命名</h2>
+<h3 id="按列名、位置与模式筛选列"><a class="header-anchor" href="#按列名、位置与模式筛选列">¶</a>按列名、位置与模式筛选列</h3>
+<p>在 <code>DT[i, j]</code> 语法中，第二个参数 <code>j</code> 用于控制列的选择与计算：直接传入列名返回向量，用 <code>.()</code>（即 <code>list()</code> 的简写）包裹则返回 <code>data.table</code> 对象。若需以字符串向量、列序号、排除列（<code>!</code>）或模式匹配（<code>%like%</code>）等方式选取列，需配合 <code>with = FALSE</code> 关闭非标准求值。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># selecting columns</span>
+dt1 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span>origin<span class="token punctuation">]</span> <span class="token comment"># return a vector</span>
+dt1 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span>.<span class="token punctuation">(</span>origin<span class="token punctuation">)</span><span class="token punctuation">]</span> <span class="token comment"># return a data.table</span>
+dt1 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token string">'origin'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>with <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">]</span>
 
-# head data
-head(dt)
+<span class="token comment"># keeping a column based on column position</span>
+dt2 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span>with <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">]</span>
 
-# selecting clunms
-dt1 = dt[,origin] # return a vector
-dt1 = dt[,.(origin)] # retuen a datat.table
-dt1 = dt[,c('origin'),with = FALSE]
+<span class="token comment"># selecting multiple columns</span>
+dt3 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span>.<span class="token punctuation">(</span>origin<span class="token punctuation">,</span>year<span class="token punctuation">,</span>month<span class="token punctuation">,</span>hour<span class="token punctuation">)</span><span class="token punctuation">]</span>
+dt4 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token number">2</span><span class="token operator">:</span><span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">,</span>with <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">]</span>
 
-# keeping a column based on column position
-dt2 = dt[,2,with = FALSE]
+<span class="token comment"># dropping a column</span>
+dt5 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">!</span>c<span class="token punctuation">(</span><span class="token string">'origin'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>with <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">]</span>
 
-#selecting multiple columns
-dt3 = dt[,.(origin,year,month,hour)]
-dt4 = dt[,c(2:4),with = FALSE]
+<span class="token comment"># dropping multiple columns</span>
+dt6 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span><span class="token operator">!</span>c<span class="token punctuation">(</span><span class="token string">'origin'</span><span class="token punctuation">,</span><span class="token string">'year'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>with <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">]</span>
 
-# dropping a columns
-dt5 = dt[,!c('origin'),with = FALSE]
+<span class="token comment"># keeping columns that contain 'dep'</span>
+dt7 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token punctuation">,</span>names<span class="token punctuation">(</span>dt<span class="token punctuation">)</span> <span class="token percent-operator operator">%like%</span> <span class="token string">'dep'</span><span class="token punctuation">,</span>with <span class="token operator">=</span> <span class="token boolean">FALSE</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="原地修改列名"><a class="header-anchor" href="#原地修改列名">¶</a>原地修改列名</h3>
+<p>使用 <code>setnames()</code> 可以直接按引用修改单个或多个列名，无需对整个数据表进行内存拷贝。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># rename</span>
+setnames<span class="token punctuation">(</span>dt<span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token string">'dest'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token string">'Destination'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 
-# dropping multiple columns
-dt6 = dt[,!c('origin','year'),with = FALSE]
+<span class="token comment"># rename multiple variables</span>
+setnames<span class="token punctuation">(</span>dt<span class="token punctuation">,</span> c<span class="token punctuation">(</span><span class="token string">'Destination'</span><span class="token punctuation">,</span><span class="token string">'origin'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token string">'dest'</span><span class="token punctuation">,</span><span class="token string">'origin.of.flighr'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="行过滤与排序"><a class="header-anchor" href="#行过滤与排序">¶</a>行过滤与排序</h2>
+<h3 id="条件过滤"><a class="header-anchor" href="#条件过滤">¶</a>条件过滤</h3>
+<p>第一个参数 <code>i</code> 用于按条件筛选行，支持 <code>==</code>、<code>%in%</code>、<code>!</code> 取反以及 <code>&amp;</code> 多条件逻辑组合，且列名可直接引用，无需重复书写 <code>dt$</code> 前缀。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># subsetting rows</span>
+dt8 <span class="token operator">=</span> dt<span class="token punctuation">[</span>origin.of.flighr <span class="token operator">==</span> <span class="token string">'JFK'</span><span class="token punctuation">]</span>
+dt9 <span class="token operator">=</span> dt<span class="token punctuation">[</span>origin.of.flighr <span class="token percent-operator operator">%in%</span> c<span class="token punctuation">(</span><span class="token string">'JFK'</span><span class="token punctuation">,</span><span class="token string">'LGA'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
 
-# keeping a column that contain 'dep'
-dt7 = dt[,names(dt) %like% 'dep',with = FALSE]
+<span class="token comment"># not subsetting rows</span>
+dt10 <span class="token operator">=</span> dt<span class="token punctuation">[</span><span class="token operator">!</span>origin.of.flighr <span class="token percent-operator operator">%in%</span> c<span class="token punctuation">(</span><span class="token string">'JFK'</span><span class="token punctuation">,</span><span class="token string">'LGA'</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
 
-# rename
-setnames(dt,c('dest'),c('Destination'))
+<span class="token comment"># filter based on multiple variables</span>
+dt11 <span class="token operator">=</span> dt<span class="token punctuation">[</span>origin.of.flighr <span class="token operator">==</span> <span class="token string">'JFK'</span> <span class="token operator">&amp;</span> carrier <span class="token operator">==</span> <span class="token string">'AA'</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="按列排序"><a class="header-anchor" href="#按列排序">¶</a>按列排序</h3>
+<p><code>setorder()</code> 用于按指定列对数据表进行原地排序，默认升序，在列名前添加 <code>-</code> 号可指定降序，并支持多列混合排序。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># sorting data</span>
+dt12 <span class="token operator">=</span> setorder<span class="token punctuation">(</span>dt<span class="token punctuation">,</span>origin.of.flighr<span class="token punctuation">)</span>
+dt13 <span class="token operator">=</span> setorder<span class="token punctuation">(</span>dt<span class="token punctuation">,</span><span class="token operator">-</span>origin.of.flighr<span class="token punctuation">)</span>
+dt14 <span class="token operator">=</span> setorder<span class="token punctuation">(</span>dt<span class="token punctuation">,</span>origin.of.flighr<span class="token punctuation">,</span><span class="token operator">-</span>carrier<span class="token punctuation">)</span> <span class="token comment"># ascending then descending</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h2 id="原地赋值与链式操作"><a class="header-anchor" href="#原地赋值与链式操作">¶</a>原地赋值与链式操作</h2>
+<h3 id="使用-新增或更新列"><a class="header-anchor" href="#使用-新增或更新列">¶</a>使用 <code>:=</code> 新增或更新列</h3>
+<p><code>:=</code> 运算符用于在原表上直接新增或更新单列与多列，避免生成副本；结合 <code>ifelse()</code> 可快速生成条件标记列。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># adding a column</span>
+dt<span class="token punctuation">[</span><span class="token punctuation">,</span>dep_sch<span class="token operator">:</span><span class="token operator">=</span>dep_time<span class="token operator">-</span>dep_delay<span class="token punctuation">]</span>
 
-# rename multiple variables
-setnames(dt, c('Destination','origin'),c('dest','origin.of.flighr'))
+<span class="token comment"># adding multiple columns</span>
+dt<span class="token punctuation">[</span><span class="token punctuation">,</span>c<span class="token punctuation">(</span><span class="token string">'dep_sch'</span><span class="token punctuation">,</span><span class="token string">'arr_sch'</span><span class="token punctuation">)</span><span class="token operator">:</span><span class="token operator">=</span>list<span class="token punctuation">(</span>dep_time<span class="token operator">-</span>dep_delay<span class="token punctuation">,</span>arr_time <span class="token operator">-</span> arr_delay<span class="token punctuation">)</span><span class="token punctuation">]</span>
 
-# subsetting rows
-dt8 = dt[origin.of.flighr == 'JFK']
-dt9 = dt[origin.of.flighr %in% c('JFK','LGA')]
+<span class="token comment"># if else</span>
+dt<span class="token punctuation">[</span><span class="token punctuation">,</span>flag<span class="token operator">:</span><span class="token operator">=</span>ifelse<span class="token punctuation">(</span>min<span class="token operator">&lt;</span><span class="token number">50</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="链式操作"><a class="header-anchor" href="#链式操作">¶</a>链式操作</h3>
+<p>多个 <code>[]</code> 可以连续拼接构成链式表达式，在不生成中间变量的情况下依次完成列计算与子集提取。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># subset then subset again</span>
+dt<span class="token punctuation">[</span><span class="token punctuation">,</span>dep_sch<span class="token operator">:</span><span class="token operator">=</span>dep_time<span class="token operator">-</span>dep_delay<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token punctuation">,</span>.<span class="token punctuation">(</span>dep_time<span class="token punctuation">,</span>dep_delay<span class="token punctuation">,</span>dep_sch<span class="token punctuation">)</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<h2 id="聚合汇总"><a class="header-anchor" href="#聚合汇总">¶</a>聚合汇总</h2>
+<p>在 <code>j</code> 位置使用 <code>.()</code> 可以同时对一个或多个变量执行均值、中位数、最值等聚合统计；传入命名参数时，输出结果的列名将与自定义名称保持一致。</p>
+<div class="hig-codeblock" data-lang="R"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">R</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-r" data-language="r"><code class="language-r"><span class="token comment"># summarize</span>
+dt<span class="token punctuation">[</span><span class="token punctuation">,</span>.<span class="token punctuation">(</span>mean <span class="token operator">=</span> mean<span class="token punctuation">(</span>dep_delay<span class="token punctuation">,</span>na.rm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      median <span class="token operator">=</span> median<span class="token punctuation">(</span>arr_delay<span class="token punctuation">,</span> na.rm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      min <span class="token operator">=</span> min<span class="token punctuation">(</span>arr_delay<span class="token punctuation">,</span> na.rm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+      max <span class="token operator">=</span> max<span class="token punctuation">(</span>arr_delay<span class="token punctuation">,</span> na.rm <span class="token operator">=</span> <span class="token boolean">TRUE</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
 
-# not subsetting rows
-dt10 = dt[!origin.of.flighr %in% c('JFK','LGA')]
-
-# filter based on multiple variables
-dt11 = dt[origin.of.flighr == 'JFK' &amp; carrier == 'AA']
-
-# sorting data
-dt12 = setorder(dt,origin.of.flighr)
-dt13 = setorder(dt,-origin.of.flighr)
-dt14 = setorder(dt,origin.of.flighr,-carrier) # ascending then descending
-
-# adding a colume
-dt[,dep_sch:=dep_time-dep_delay]
-
-# adding multiple columns
-dt[,c('dep_sch','arr_sch'):=list(dep_time-dep_delay,arr_time - arr_delay)]
-
-# if else
-dt[,flag:=ifelse(min&lt;50,1,0)]
-
-# subset then subset again
-dt[,dep_sch:=dep_time-dep_delay][,.(dep_time,dep_delay,dep_sch)]
-
-# summarize
-dt[,.(mean = mean(dep_delay,na.rm = TRUE),
-      median = median(arr_delay, na.rm = TRUE),
-      min = min(arr_delay, na.rm = TRUE),
-      max = max(arr_delay, na.rm = TRUE))]
-
-# summarize multiple columns
-dt[,.(mean(arr_delay), mean(dep_delay))]<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<blockquote>
-<p>交流请联系：</p>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+<span class="token comment"># summarize multiple columns</span>
+dt<span class="token punctuation">[</span><span class="token punctuation">,</span>.<span class="token punctuation">(</span>mean<span class="token punctuation">(</span>arr_delay<span class="token punctuation">)</span><span class="token punctuation">,</span> mean<span class="token punctuation">(</span>dep_delay<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -319,22 +337,27 @@ dt[,.(mean(arr_delay), mean(dep_delay))]<span aria-hidden="true" class="line-num
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/b4fcbbe6/">
+      <a class="hig-nav-card" href="/article/39370b8f/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">清理WinSXS文件夹</span>
+        <span class="hig-nav-card-title">植物PTI免疫中的信号网络</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/dca5ae94/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">分类-回归树(CART)在R语言中的实现</span>
+        <span class="hig-nav-card-title">分类与回归树（CART）在 R 语言中的实现</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%8A%A0%E8%BD%BD%E4%B8%8E%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%8F%96"><span class="toc-text">安装加载与数据读取</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%97%E9%80%89%E6%8B%A9%E4%B8%8E%E9%87%8D%E5%91%BD%E5%90%8D"><span class="toc-text">列选择与重命名</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%89%E5%88%97%E5%90%8D%E3%80%81%E4%BD%8D%E7%BD%AE%E4%B8%8E%E6%A8%A1%E5%BC%8F%E7%AD%9B%E9%80%89%E5%88%97"><span class="toc-text">按列名、位置与模式筛选列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8E%9F%E5%9C%B0%E4%BF%AE%E6%94%B9%E5%88%97%E5%90%8D"><span class="toc-text">原地修改列名</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%8C%E8%BF%87%E6%BB%A4%E4%B8%8E%E6%8E%92%E5%BA%8F"><span class="toc-text">行过滤与排序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E8%BF%87%E6%BB%A4"><span class="toc-text">条件过滤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%89%E5%88%97%E6%8E%92%E5%BA%8F"><span class="toc-text">按列排序</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E5%9C%B0%E8%B5%8B%E5%80%BC%E4%B8%8E%E9%93%BE%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">原地赋值与链式操作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-%E6%96%B0%E5%A2%9E%E6%88%96%E6%9B%B4%E6%96%B0%E5%88%97"><span class="toc-text">使用 :&#x3D; 新增或更新列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%93%BE%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">链式操作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%81%9A%E5%90%88%E6%B1%87%E6%80%BB"><span class="toc-text">聚合汇总</span></a></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -391,7 +414,7 @@ dt[,.(mean(arr_delay), mean(dep_delay))]<span aria-hidden="true" class="line-num
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

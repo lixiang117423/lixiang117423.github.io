@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>frp内网穿透 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="项目地址： https://github.com/fatedier/frp/ 服务端配置 启动服务 客户端配置 客户端运行 服务器远程连接 💌lixiang117423@foxmail.com 💌lixiang117423@gmail.com">
+  <title>frp 内网穿透配置与 systemd 开机自启实战指南 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="介绍基于 frp 的内网穿透部署方法，包括服务端 frps 与客户端 frpc 的 INI 配置、SSH 端口转发与远程连接命令，以及在 Ubuntu 中通过 systemd 配置开机自启和路径排查要点。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,17 +163,17 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
       <a href="/">首页</a>
       <span aria-hidden="true">›</span>
-      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      <a href="/categories/Linux%E4%B8%8E%E8%BF%90%E7%BB%B4/">Linux与运维</a>
       
     </nav>
 
-    <h1 class="hig-article-title">frp内网穿透</h1>
+    <h1 class="hig-article-title">frp 内网穿透配置与 systemd 开机自启实战指南</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,87 +183,150 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        41 字
+        945 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 3 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/Ubuntu/">#Ubuntu</a>
       
-      <a class="hig-tag-mini" href="/tags/%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8/">#软件使用</a>
+      <a class="hig-tag-mini" href="/tags/systemd/">#systemd</a>
+      
+      <a class="hig-tag-mini" href="/tags/frp/">#frp</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/">#内网穿透</a>
+      
+      <a class="hig-tag-mini" href="/tags/SSH/">#SSH</a>
       
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AC%E7%BD%91%E6%9C%8D%E5%8A%A1%E7%AB%AF%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%90%AF%E5%8A%A8%EF%BC%88frps%EF%BC%89"><span class="toc-text">公网服务端配置与启动（frps）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99-frps-ini-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">编写 frps.ini 配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%B9%B6%E8%AE%BE%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="toc-text">部署服务端并设置开机自启</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E7%BD%91%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5%EF%BC%88frpc%EF%BC%89"><span class="toc-text">内网客户端配置与远程连接（frpc）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99-frpc-ini-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">编写 frpc.ini 配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%89%8D%E5%8F%B0%E6%B5%8B%E8%AF%95%E4%B8%8E-SSH-%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5"><span class="toc-text">前台测试与 SSH 远程连接</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE-systemd-%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="toc-text">Ubuntu 客户端配置 systemd 开机自启</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-frpc-%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">安装 frpc 二进制文件与配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E5%B9%B6%E7%BC%96%E8%BE%91-frpc-service"><span class="toc-text">创建并编辑 frpc.service</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E7%94%A8%E5%B9%B6%E5%90%AF%E5%8A%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%9C%8D%E5%8A%A1"><span class="toc-text">启用并启动客户端服务</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <ul>
-<li>项目地址：<a target="_blank" rel="noopener" href="https://github.com/fatedier/frp/">https://github.com/fatedier/frp/</a></li>
-<li>服务端配置</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token punctuation">[</span>common<span class="token punctuation">]</span>
-<span class="token comment"># frp监听的端口，默认是7000，可以改成其他的</span>
-bind_addr <span class="token operator">=</span> <span class="token number">0.0</span>.0.0
-bind_port <span class="token operator">=</span> <span class="token number">70000</span>
-<span class="token comment"># 授权码，请改成更复杂的</span>
-token <span class="token operator">=</span> pl00000000000
-
-<span class="token comment"># frp管理后台端口，请按自己需求更改</span>
-dashboard_port <span class="token operator">=</span> <span class="token number">700000</span>
-<span class="token comment"># frp管理后台用户名和密码，请改成自己的</span>
-dashboard_user <span class="token operator">=</span> pl0000000000000000000000
-dashboard_pwd <span class="token operator">=</span> p000000000000000000000000000
-enable_prometheus <span class="token operator">=</span> <span class="token boolean">true</span>
-
-<span class="token comment"># frp日志配置</span>
-log_file <span class="token operator">=</span> /var/log/frps.log
-log_level <span class="token operator">=</span> info
-log_max_days <span class="token operator">=</span> <span class="token number">30</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+      <p><code>frp</code>（Fast Reverse Proxy）是一款高性能反向代理工具，可将处于内网环境中的 SSH 等本地服务通过具备公网 IP 的服务器暴露到外网访问。本文整理自实际部署记录，涵盖公网服务端 <code>frps</code> 配置、内网客户端 <code>frpc</code> 端口映射、远程连接方式，以及 Ubuntu 系统下配置 <code>systemd</code> 开机自启与常见排查要点。</p>
 <ul>
-<li>启动服务</li>
+<li>项目地址：<a target="_blank" rel="noopener" href="https://github.com/fatedier/frp/">https://github.com/fatedier/frp/</a></li>
 </ul>
+<h2 id="公网服务端配置与启动（frps）"><a class="header-anchor" href="#公网服务端配置与启动（frps）">¶</a>公网服务端配置与启动（frps）</h2>
+<p>在具备公网 IP 的服务器上解压 <code>frp</code> 发行包后，首先编辑服务端配置文件 <code>frps.ini</code>，定义监听端口、身份认证 <code>token</code>、管理后台及日志保留策略。</p>
+<h3 id="编写-frps-ini-配置文件"><a class="header-anchor" href="#编写-frps-ini-配置文件">¶</a>编写 <code>frps.ini</code> 配置文件</h3>
+<p>以下为原始部署记录中的 <code>frps.ini</code> 示例配置：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">[common]
+# frp监听的端口，默认是7000，可以改成其他的
+bind_addr = 0.0.0.0
+bind_port = 70000
+# 授权码，请改成更复杂的
+token = pl00000000000
+
+# frp管理后台端口，请按自己需求更改
+dashboard_port = 700000
+# frp管理后台用户名和密码，请改成自己的
+dashboard_user = pl0000000000000000000000
+dashboard_pwd = p000000000000000000000000000
+enable_prometheus = true
+
+# frp日志配置
+log_file = /var/log/frps.log
+log_level = info
+log_max_days = 30<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p>[!WARNING]<br>
+上述示例中的 <code>bind_port = 70000</code> 与 <code>dashboard_port = 700000</code> 为脱敏占位值。实际部署时，TCP 端口号必须位于 <code>1</code>–<code>65535</code> 范围内（例如默认的 <code>7000</code> 与 <code>7500</code>），且需同步在云厂商安全组与系统防火墙中放行对应端口，并将 <code>token</code>、<code>dashboard_user</code> 和 <code>dashboard_pwd</code> 替换为高强度凭证。</p>
+</blockquote>
+<h3 id="部署服务端并设置开机自启"><a class="header-anchor" href="#部署服务端并设置开机自启">¶</a>部署服务端并设置开机自启</h3>
+<p>将配置文件、二进制可执行文件以及发行包自带的 <code>frps.service</code> 复制到系统标准路径，并通过 <code>systemctl</code> 启用开机自启与启动服务：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> <span class="token parameter variable">-p</span> /etc/frp
 <span class="token function">cp</span> frps.ini /etc/frp
 <span class="token function">cp</span> frps /usr/bin
 <span class="token function">cp</span> systemd/frps.service /usr/lib/systemd/system/
 systemctl <span class="token builtin class-name">enable</span> frps
 systemctl start frps<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>客户端配置</li>
-</ul>
-<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 服务端配置</span>
-<span class="token punctuation">[</span>common<span class="token punctuation">]</span>
-server_addr <span class="token operator">=</span> <span class="token number">106</span>.xx.xx.x
-server_port <span class="token operator">=</span> 70xx
-token <span class="token operator">=</span> plxxxxxxxxxxxxxxxxx
+<h2 id="内网客户端配置与远程连接（frpc）"><a class="header-anchor" href="#内网客户端配置与远程连接（frpc）">¶</a>内网客户端配置与远程连接（frpc）</h2>
+<p>客户端部署在需要被远程访问的内网机器上，通过 <code>frpc.ini</code> 向公网服务端发起长连接，并将内网端口（如 SSH 的 <code>22</code> 端口）映射到公网服务端的指定端口。</p>
+<h3 id="编写-frpc-ini-配置文件"><a class="header-anchor" href="#编写-frpc-ini-配置文件">¶</a>编写 <code>frpc.ini</code> 配置文件</h3>
+<p>配置 <code>[common]</code> 段落中的服务端地址、端口和鉴权 <code>token</code>（须与服务端 <code>frps.ini</code> 保持一致），并定义 <code>[ssh]</code> 转发规则：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># 服务端配置
+[common]
+server_addr = 106.xx.xx.x
+server_port = 70xx
+token = plxxxxxxxxxxxxxxxxx
 
-<span class="token punctuation">[</span>ssh<span class="token punctuation">]</span>
-<span class="token builtin class-name">type</span> <span class="token operator">=</span> tcp
-local_ip <span class="token operator">=</span> <span class="token number">127.0</span>.0.1
-local_port <span class="token operator">=</span> <span class="token number">22</span>
-remote_port <span class="token operator">=</span> <span class="token number">6000</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<ul>
-<li>客户端运行</li>
-</ul>
+[ssh]
+type = tcp
+local_ip = 127.0.0.1
+local_port = 22
+remote_port = 6000<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="前台测试与-SSH-远程连接"><a class="header-anchor" href="#前台测试与-SSH-远程连接">¶</a>前台测试与 SSH 远程连接</h3>
+<p>在配置 <code>systemd</code> 托管前，可以先在前台直接指定配置文件运行 <code>frpc</code>，观察连接日志是否正常：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">./frpc <span class="token parameter variable">-c</span> frpc.ini<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<ul>
-<li>服务器远程连接</li>
-</ul>
+<p>当客户端成功注册到公网服务端后，即可从外部机器通过 SSH 进行远程连接。原始记录中的连接命令形式如下：</p>
 <div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">ssh</span> <span class="token parameter variable">-oPort</span><span class="token operator">=</span><span class="token number">22</span> test@x.x.x.x<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
-<hr>
-<p>💌lixiang117423@foxmail.com<br>
-💌lixiang117423@gmail.com</p>
+<blockquote>
+<p>[!NOTE]<br>
+使用上述 <code>[ssh]</code> 穿透规则时，<code>x.x.x.x</code> 对应公网服务端的 <code>server_addr</code>，<code>-oPort</code>（或 <code>-p</code>）通常应填写 <code>frpc.ini</code> 中映射出的 <code>remote_port</code>（如示例中的 <code>6000</code>）；仅当公网映射端口本身设置为 <code>22</code> 或直接连接目标主机的 <code>22</code> 端口时，端口才为 <code>22</code>。</p>
+</blockquote>
+<h2 id="Ubuntu-客户端配置-systemd-开机自启"><a class="header-anchor" href="#Ubuntu-客户端配置-systemd-开机自启">¶</a>Ubuntu 客户端配置 systemd 开机自启</h2>
+<p>为了保证内网主机重启后 <code>frpc</code> 能够自动恢复连接，在 Ubuntu 上可将其注册为 <code>systemd</code> 系统服务。</p>
+<h3 id="安装-frpc-二进制文件与配置文件"><a class="header-anchor" href="#安装-frpc-二进制文件与配置文件">¶</a>安装 <code>frpc</code> 二进制文件与配置文件</h3>
+<p>进入解压后的 <code>frp</code> 目录，将 <code>frpc</code> 可执行文件及 <code>frpc.ini</code> 复制到系统目录：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 这里需要cd到加压缩frp压缩包的文件位置，解压后会看到文件里有frpc的启动程序</span>
+<span class="token function">sudo</span> <span class="token function">cp</span> frpc /usr/local/bin/frpc
+<span class="token function">sudo</span> <span class="token function">mkdir</span> /etc/frpc
+<span class="token function">sudo</span> <span class="token function">cp</span> frpc.ini /etc/frpc/frpc.ini
+
+<span class="token comment"># 按照上面这个配置我一直无法启动，下面的两行代码让我成功运行</span>
+<span class="token function">sudo</span> <span class="token function">mkdir</span> /etc/frps
+<span class="token function">sudo</span> <span class="token function">cp</span> frpc.ini /etc/frps/frpc.ini<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p>[!TIP]<br>
+实际排错时，如果仅配置 <code>/etc/frpc/frpc.ini</code> 后服务无法启动，补充创建 <code>/etc/frps</code> 并同步放置一份 <code>frpc.ini</code> 曾帮助上述环境成功拉起服务。正式维护时，建议核对 <code>ExecStart</code> 中 <code>-c</code> 参数指向的路径与实际存放路径完全一致，避免两份配置产生不一致。</p>
+</blockquote>
+<h3 id="创建并编辑-frpc-service"><a class="header-anchor" href="#创建并编辑-frpc-service">¶</a>创建并编辑 <code>frpc.service</code></h3>
+<p>新建并编辑 <code>systemd</code> 服务单元文件：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 为 frpc 创建 systemd 的 service 文件</span>
+<span class="token function">sudo</span> <span class="token function">vim</span> /usr/lib/systemd/system/frpc.service<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>原始部署记录中写入的配置内容如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text"># 输入内容
+[unit]
+Description=frpc
+After=multi-user.targe
+
+[Service]
+TimeoutStartSec=30
+ExecStart=/usr/local/bin/frpc -c /etc/frpc/frpc.ini
+ExecStop=/bin/kill $MAINPID
+
+[Install]
+WantedBy=multi-user.target<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p>[!IMPORTANT]<br>
+标准 <code>systemd</code> 单元文件对节名称大小写与目标名拼写敏感：实际使用中建议将 <code>[unit]</code> 修正为 <code>[Unit]</code>，并将 <code>After=multi-user.targe</code> 补全为 <code>After=multi-user.target</code>（网络依赖场景通常也会配合 <code>network.target</code>），以确保依赖顺序被 <code>systemd</code> 正确解析。</p>
+</blockquote>
+<h3 id="启用并启动客户端服务"><a class="header-anchor" href="#启用并启动客户端服务">¶</a>启用并启动客户端服务</h3>
+<p>保存 <code>frpc.service</code> 后，启用开机自启并立即启动服务：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">sudo</span> systemctl <span class="token builtin class-name">enable</span> frpc
+<span class="token function">sudo</span> systemctl start frpc<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
 
     </div>
 
@@ -287,22 +350,27 @@ remote_port <span class="token operator">=</span> <span class="token number">600
     
     <nav class="hig-prev-next" aria-label="上下篇导航">
       
-      <a class="hig-nav-card" href="/article/shellmeihua/">
+      <a class="hig-nav-card" href="/article/qiimenote/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">shell终端美化配置</span>
+        <span class="hig-nav-card-title">QIIME2 学习笔记</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/featurecounts/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">featurecounts使用</span>
+        <span class="hig-nav-card-title">featureCounts 使用指南</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AC%E7%BD%91%E6%9C%8D%E5%8A%A1%E7%AB%AF%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%90%AF%E5%8A%A8%EF%BC%88frps%EF%BC%89"><span class="toc-text">公网服务端配置与启动（frps）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99-frps-ini-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">编写 frps.ini 配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%B9%B6%E8%AE%BE%E7%BD%AE%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="toc-text">部署服务端并设置开机自启</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E7%BD%91%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5%EF%BC%88frpc%EF%BC%89"><span class="toc-text">内网客户端配置与远程连接（frpc）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%96%E5%86%99-frpc-ini-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">编写 frpc.ini 配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%89%8D%E5%8F%B0%E6%B5%8B%E8%AF%95%E4%B8%8E-SSH-%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5"><span class="toc-text">前台测试与 SSH 远程连接</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Ubuntu-%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE-systemd-%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF"><span class="toc-text">Ubuntu 客户端配置 systemd 开机自启</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-frpc-%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6%E4%B8%8E%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">安装 frpc 二进制文件与配置文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E5%B9%B6%E7%BC%96%E8%BE%91-frpc-service"><span class="toc-text">创建并编辑 frpc.service</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%AF%E7%94%A8%E5%B9%B6%E5%90%AF%E5%8A%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%9C%8D%E5%8A%A1"><span class="toc-text">启用并启动客户端服务</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -359,7 +427,7 @@ remote_port <span class="token operator">=</span> <span class="token number">600
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

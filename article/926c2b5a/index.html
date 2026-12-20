@@ -5,8 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Python英文文献爬虫 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="之前写过用Python爬取中文文献，但是更多时候需要的是英文文献，就写了个英文的爬虫代码。">
+  <title>Python 百度学术英文文献元数据爬虫 · 小蓝哥的知识荒原</title>
+  <meta name="description" content="使用 Python 的 requests 与 BeautifulSoup 从百度学术按关键词批量抓取英文文献标题、作者、摘要、DOI、引用量及期刊等元数据，并通过 openpyxl 分页导出为 Excel 表格。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -163,7 +163,7 @@
 
   <main id="hig-main-content" class="hig-main is-reader">
     
-<div class="hig-reader-layout no-toc">
+<div class="hig-reader-layout">
   <article class="hig-article-card">
     <nav class="hig-breadcrumb" aria-label="面包屑导航">
       
@@ -173,7 +173,7 @@
       
     </nav>
 
-    <h1 class="hig-article-title">Python英文文献爬虫</h1>
+    <h1 class="hig-article-title">Python 百度学术英文文献元数据爬虫</h1>
 
     <div class="hig-article-meta tabular-nums">
       
@@ -183,15 +183,15 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        43 字
+        624 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 1 分钟
+        约 2 分钟
       </span>
     </div>
 
@@ -200,14 +200,37 @@
       
       <a class="hig-tag-mini" href="/tags/Python/">#Python</a>
       
+      <a class="hig-tag-mini" href="/tags/%E7%BD%91%E7%BB%9C%E7%88%AC%E8%99%AB/">#网络爬虫</a>
+      
+      <a class="hig-tag-mini" href="/tags/BeautifulSoup/">#BeautifulSoup</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%96%87%E7%8C%AE%E6%A3%80%E7%B4%A2/">#文献检索</a>
+      
     </div>
     
 
     
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E4%BE%9D%E8%B5%96%E4%B8%8E%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA"><span class="toc-text">环境依赖与输入输出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E7%88%AC%E5%8F%96%E8%84%9A%E6%9C%AC"><span class="toc-text">完整爬取脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E9%80%BB%E8%BE%91%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">代码逻辑与使用说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%93%E5%8F%96%E6%B5%81%E7%A8%8B"><span class="toc-text">抓取流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">运行注意事项</span></a></li></ol></li></ol></nav>
+      </div>
+    </details>
+    
 
     <div class="hig-prose">
-      <p>之前写过用Python爬取中文文献，但是更多时候需要的是英文文献，就写了个英文的爬虫代码。</p>
-<span id="more"></span>
+      <p>在日常科研检索中，除了中文文献外，往往还需要批量收集英文文献的题录与摘要信息。本文提供一套基于 Python 的百度学术（<code>xueshu.baidu.com</code>）爬虫脚本，可根据输入的检索词自动翻页解析文献详情页，并将每页抓取到的元数据导出为独立的 Excel 文件。</p>
+<h2 id="环境依赖与输入输出"><a class="header-anchor" href="#环境依赖与输入输出">¶</a>环境依赖与输入输出</h2>
+<p>运行脚本前需安装以下第三方库（<code>os</code>、<code>random</code>、<code>time</code>、<code>re</code> 为 Python 标准库）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">pip <span class="token function">install</span> requests beautifulsoup4 openpyxl<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<ul>
+<li><strong>输入</strong>：程序启动后通过标准输入接收以空格分隔的检索关键词（内部自动将空格替换为 <code>%20</code> 拼接到检索 URL 中）。</li>
+<li><strong>输出</strong>：按检索结果每页 10 条记录的粒度生成 <code>.xlsx</code> 文件（工作表名称为 <code>百度学术文献爬取</code>），包含 <code>title</code>、<code>key_words</code>、<code>year</code>、<code>ref_wr</code>、<code>author</code>、<code>abstract</code>、<code>doi</code>、<code>doi_url</code> 与 <code>journal</code> 共 9 列字段。</li>
+</ul>
+<h2 id="完整爬取脚本"><a class="header-anchor" href="#完整爬取脚本">¶</a>完整爬取脚本</h2>
 <div class="hig-codeblock" data-lang="Python"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Python</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-python" data-language="python"><code class="language-python"><span class="token keyword">import</span> os
 <span class="token keyword">import</span> random
 <span class="token keyword">import</span> openpyxl
@@ -308,11 +331,19 @@ num <span class="token operator">=</span> re<span class="token punctuation">.</s
     
     <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">'已经完成第'</span><span class="token operator">+</span><span class="token builtin">str</span><span class="token punctuation">(</span><span class="token punctuation">(</span>i<span class="token operator">+</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token operator">/</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">.</span>replace<span class="token punctuation">(</span><span class="token string">'.0'</span><span class="token punctuation">,</span><span class="token string">''</span><span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'页爬取，耗时：%s'</span><span class="token operator">%</span><span class="token punctuation">(</span>time_end<span class="token operator">-</span>time_start<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">'，休息10s继续爬取！'</span><span class="token punctuation">)</span>
     time<span class="token punctuation">.</span>sleep<span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
-<hr>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+<h2 id="代码逻辑与使用说明"><a class="header-anchor" href="#代码逻辑与使用说明">¶</a>代码逻辑与使用说明</h2>
+<h3 id="抓取流程"><a class="header-anchor" href="#抓取流程">¶</a>抓取流程</h3>
+<ol>
+<li><strong>获取检索总量</strong>：先请求偏移量 <code>pn=0</code> 的首页结果，从 <code>span.nums</code> 节点中提取总记录数 <code>num</code>，再以步长 <code>10</code> 遍历每一页。</li>
+<li><strong>解析文献详情页</strong>：在每页结果中遍历 <code>div.sc_content</code>，提取 <code>h3 &gt; a</code> 指向的详情页链接并再次发起请求，从 <code>div.main-info</code> 与 <code>div.dtl_r_item</code> 中提取各元数据字段，缺失字段时回退为字符串 <code>'None'</code>。</li>
+<li><strong>频率控制与分页落盘</strong>：每抓取完一页即保存为一个 Excel 文件，并在两次翻页请求间通过 <code>time.sleep(10)</code> 休眠 10 秒以降低触发反爬机制的风险。</li>
+</ol>
+<h3 id="运行注意事项"><a class="header-anchor" href="#运行注意事项">¶</a>运行注意事项</h3>
+<ul>
+<li><strong>修改导出路径</strong>：脚本中 <code>file_name</code> 默认写入固定目录（<code>D:\!01\git\Python\Python爬取英文文献\results\...</code>）。实际运行前需确认目标目录已预先创建，或将其修改为当前系统可用的相对/绝对路径。</li>
+<li><strong>异常分支变量拼写</strong>：在 <code>year</code> 字段的 <code>except AttributeError:</code> 分支中，原代码误写为 <code>yeay = 'None'</code>；若前一条记录或首条记录缺失年份节点，可能导致 <code>NameError</code> 或沿用上一条记录的 <code>year</code> 值，复用脚本时建议先修正为 <code>year = 'None'</code>。</li>
+<li><strong>页面结构与协议变更</strong>：该脚本强依赖百度学术当时的 HTML 类名（如 <code>nums</code>、<code>sc_content</code>、<code>main-info</code>、<code>journal_title</code>）及请求头配置。若目标站点升级前端结构、跳转至 HTTPS 或增加人机校验，需同步更新请求地址、请求头及 CSS 选择器。</li>
+</ul>
 
     </div>
 
@@ -338,20 +369,25 @@ num <span class="token operator">=</span> re<span class="token punctuation">.</s
       
       <a class="hig-nav-card" href="/article/3f4f7ea1/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">OPLS-DA在R语言中的实现</span>
+        <span class="hig-nav-card-title">R 语言 OPLS-DA 多元统计分析与批量建模函数实战</span>
       </a>
       
 
       
       <a class="hig-nav-card is-next" href="/article/6f22d8f6/">
         <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">开发一个R包</span>
+        <span class="hig-nav-card-title">开发并提交 R 包至 CRAN 的完整实践指南</span>
       </a>
       
     </nav>
     
   </article>
 
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E4%BE%9D%E8%B5%96%E4%B8%8E%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA"><span class="toc-text">环境依赖与输入输出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E7%88%AC%E5%8F%96%E8%84%9A%E6%9C%AC"><span class="toc-text">完整爬取脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E9%80%BB%E8%BE%91%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E"><span class="toc-text">代码逻辑与使用说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%93%E5%8F%96%E6%B5%81%E7%A8%8B"><span class="toc-text">抓取流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">运行注意事项</span></a></li></ol></li></ol></nav>
+  </aside>
   
 </div>
 
@@ -408,7 +444,7 @@ num <span class="token operator">=</span> re<span class="token punctuation">.</s
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>

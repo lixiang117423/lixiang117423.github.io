@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>群体遗传学与重测序分析 · 小蓝哥的知识荒原</title>
-  <meta name="description" content="分子层面对生物的研究，在个体水平上主要是看单个基因的变化以及全转录本的变化（RNA-seq）；在对个体的研究的基础上，开始了群体水平的研究。如果说常规的遗传学主要的研究对象是个体或者个体家系的话，那么群体遗传学则是主要研究由不同个体组成的群体的遗传规律。 在测序技术大力发展之前，…">
+  <meta name="description" content="系统梳理群体遗传学基础理论、全基因组重测序分析流程，以及选择信号检验、群体结构、连锁不平衡衰减、GWAS 与群体历史推断的核心统计指标和常用工具。">
   
   <link rel="icon" href="/img/favicon.png">
   
@@ -183,22 +183,28 @@
       </span>
       
       
-      <span class="hig-meta-item">更新于 2025-11-14</span>
+      <span class="hig-meta-item">更新于 2026-12-20</span>
       
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        5.2k 字
+        5.7k 字
       </span>
       <span class="hig-meta-item">
         <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
-        约 16 分钟
+        约 18 分钟
       </span>
     </div>
 
     
     <div class="hig-article-tags" aria-label="文章标签">
       
-      <a class="hig-tag-mini" href="/tags/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">#生物信息学</a>
+      <a class="hig-tag-mini" href="/tags/%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6/">#群体遗传学</a>
+      
+      <a class="hig-tag-mini" href="/tags/GWAS/">#GWAS</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E9%87%8D%E6%B5%8B%E5%BA%8F/">#全基因组重测序</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E9%80%89%E6%8B%A9%E4%BF%A1%E5%8F%B7/">#选择信号</a>
       
     </div>
     
@@ -210,232 +216,200 @@
         <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
       </summary>
       <div class="hig-toc-mobile-body">
-        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%A0%E7%A7%8D%E5%8F%98%E5%BC%82%E7%B1%BB%E5%9E%8B"><span class="toc-text">几种变异类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E5%92%8C%E4%BB%8E%E5%A4%B4%E7%BB%84%E8%A3%85"><span class="toc-text">重测序和从头组装</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">重测序分析流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E8%BF%9B%E5%8C%96%E9%80%89%E6%8B%A9"><span class="toc-text">群体进化选择</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E9%80%89%E6%8B%A9"><span class="toc-text">正选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B4%9F%E9%80%89%E6%8B%A9"><span class="toc-text">负选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%B3%E8%A1%A1%E9%80%89%E6%8B%A9"><span class="toc-text">平衡选择</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E4%B8%AD%E7%9A%84%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87"><span class="toc-text">群体遗传学中的统计指标</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%A4%9A%E6%80%81%E6%80%A7%E5%8F%82%E6%95%B0"><span class="toc-text">群体多态性参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E7%A6%BB%E4%BD%8D%E7%82%B9%E6%95%B0%E7%9B%AE"><span class="toc-text">分离位点数目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E8%8B%B7%E9%85%B8%E5%A4%9A%E6%A0%B7%E6%80%A7-pi"><span class="toc-text">核苷酸多样性$\pi$</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%86%85%E9%80%89%E6%8B%A9%E6%A3%80%E9%AA%8C%EF%BC%9ATajima%E2%80%99s-D"><span class="toc-text">群体内选择检验：Tajima’s D</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%97%B4%E5%88%86%E6%AD%A7%E5%BA%A6%E6%A3%80%E9%AA%8C%EF%BC%9A-F-st"><span class="toc-text">群体间分歧度检验：$F_{st}$</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%88%86%E6%AD%A7%E5%BA%A6%E6%A3%80%E9%AA%8C%EF%BC%9AROD"><span class="toc-text">群体分歧度检验：ROD</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-text">群体结构分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91"><span class="toc-text">进化树</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E7%AE%97%E6%B3%95"><span class="toc-text">进化树算法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E8%B7%9D%E7%A6%BB"><span class="toc-text">基于距离</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E7%89%B9%E5%BE%81"><span class="toc-text">基于特征</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E7%B1%BB%E5%9E%8B"><span class="toc-text">进化树类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E8%BD%AF%E4%BB%B6"><span class="toc-text">进化树软件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PCA%E5%9B%BE"><span class="toc-text">PCA图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%88%86%E5%B1%82%E5%9B%BE"><span class="toc-text">群体分层图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96"><span class="toc-text">其他</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%9E%E9%94%81%E4%B8%8D%E5%B9%B3%E8%A1%A1%E5%88%86%E6%9E%90"><span class="toc-text">连锁不平衡分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#LD%E8%A1%B0%E5%87%8F%E5%88%86%E6%9E%90"><span class="toc-text">LD衰减分析</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#GWAS"><span class="toc-text">GWAS</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS%E6%B5%81%E7%A8%8B"><span class="toc-text">GWAS流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS%E6%95%B0%E5%AD%A6%E6%A8%A1%E5%9E%8B"><span class="toc-text">GWAS数学模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS%E7%BB%93%E6%9E%9C"><span class="toc-text">GWAS结果</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87%E5%92%8C%E7%AE%97%E6%B3%95"><span class="toc-text">其他统计指标和算法</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#MSMC"><span class="toc-text">MSMC</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#LAMP"><span class="toc-text">LAMP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Treemix"><span class="toc-text">Treemix</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%87%8D%E6%B5%8B%E5%BA%8F%E6%96%B9%E6%A1%88%E6%8E%A8%E8%8D%90"><span class="toc-text">群体重测序方案推荐</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E7%9A%84%E7%A0%94%E7%A9%B6%E8%A7%86%E8%A7%92"><span class="toc-text">群体遗传学的研究视角</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%81%97%E4%BC%A0%E5%8F%98%E5%BC%82%E7%B1%BB%E5%9E%8B"><span class="toc-text">常见遗传变异类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E4%B8%8E%E4%BB%8E%E5%A4%B4%E7%BB%84%E8%A3%85"><span class="toc-text">重测序与从头组装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">重测序分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E8%BF%9B%E5%8C%96%E9%80%89%E6%8B%A9"><span class="toc-text">群体进化选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A3%E9%80%89%E6%8B%A9"><span class="toc-text">正选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%9F%E9%80%89%E6%8B%A9"><span class="toc-text">负选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B9%B3%E8%A1%A1%E9%80%89%E6%8B%A9"><span class="toc-text">平衡选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E6%A0%B8%E5%BF%83%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87"><span class="toc-text">群体遗传学核心统计指标</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%A4%9A%E6%80%81%E6%80%A7%E5%8F%82%E6%95%B0-theta"><span class="toc-text">群体多态性参数 $\theta$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%A6%BB%E4%BD%8D%E7%82%B9%E6%95%B0%E7%9B%AE-theta-w"><span class="toc-text">分离位点数目 $\theta_w$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E8%8B%B7%E9%85%B8%E5%A4%9A%E6%A0%B7%E6%80%A7-pi"><span class="toc-text">核苷酸多样性 $\pi$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%86%85%E9%80%89%E6%8B%A9%E6%A3%80%E9%AA%8C%EF%BC%9ATajima%E2%80%99s-D"><span class="toc-text">群体内选择检验：Tajima’s D</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%97%B4%E5%88%86%E5%8C%96%E6%8C%87%E6%95%B0%EF%BC%9A-F-st"><span class="toc-text">群体间分化指数：$F_{st}$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E6%80%81%E6%80%A7%E4%B8%8B%E9%99%8D%E6%AF%94%E7%8E%87%EF%BC%9AROD"><span class="toc-text">多态性下降比率：ROD</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-text">群体结构分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91"><span class="toc-text">进化树</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BB%BA%E6%A0%91%E7%AE%97%E6%B3%95"><span class="toc-text">建树算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E7%B1%BB%E5%9E%8B"><span class="toc-text">进化树类型</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%BB%BA%E6%A0%91%E4%B8%8E%E7%BE%8E%E5%8C%96%E5%B7%A5%E5%85%B7"><span class="toc-text">常用建树与美化工具</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E6%88%90%E5%88%86%E5%88%86%E6%9E%90%EF%BC%88PCA%EF%BC%89"><span class="toc-text">主成分分析（PCA）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E7%BB%93%E6%9E%84%E5%9B%BE"><span class="toc-text">群体遗传结构图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E4%B8%8E%E7%BE%A4%E4%BD%93%E7%BB%93%E6%9E%84%E8%81%94%E5%90%88%E5%B1%95%E7%A4%BA"><span class="toc-text">进化树与群体结构联合展示</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9E%E9%94%81%E4%B8%8D%E5%B9%B3%E8%A1%A1%E4%B8%8E-LD-%E8%A1%B0%E5%87%8F%E5%88%86%E6%9E%90"><span class="toc-text">连锁不平衡与 LD 衰减分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9E%E9%94%81%E4%B8%8D%E5%B9%B3%E8%A1%A1%EF%BC%88LD%EF%BC%89%E5%8E%9F%E7%90%86"><span class="toc-text">连锁不平衡（LD）原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LD-%E8%A1%B0%E5%87%8F%E5%88%86%E6%9E%90"><span class="toc-text">LD 衰减分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B3%E8%81%94%E5%88%86%E6%9E%90%EF%BC%88GWAS%EF%BC%89"><span class="toc-text">全基因组关联分析（GWAS）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">分析流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%B7%E5%90%88%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">混合线性模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB%EF%BC%9AQ-Q-%E5%9B%BE%E4%B8%8E%E6%9B%BC%E5%93%88%E9%A1%BF%E5%9B%BE"><span class="toc-text">结果解读：Q-Q 图与曼哈顿图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%8E%86%E5%8F%B2%E4%B8%8E%E6%B7%B7%E6%9D%82%E6%8E%A8%E6%96%AD%E7%AE%97%E6%B3%95"><span class="toc-text">群体历史与混杂推断算法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MSMC"><span class="toc-text">MSMC</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LAMP"><span class="toc-text">LAMP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TreeMix"><span class="toc-text">TreeMix</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%87%8D%E6%B5%8B%E5%BA%8F%E6%96%B9%E6%A1%88%E9%80%89%E6%8B%A9"><span class="toc-text">群体重测序方案选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
       </div>
     </details>
     
 
     <div class="hig-prose">
-      <p>分子层面对生物的研究，在个体水平上主要是看单个基因的变化以及全转录本的变化（RNA-seq）；在对个体的研究的基础上，开始了群体水平的研究。如果说常规的遗传学主要的研究对象是个体或者个体家系的话，那么群体遗传学则是主要研究由不同个体组成的群体的遗传规律。<br>
-在测序技术大力发展之前，对群体主要是依靠表型进行研究，如加拉巴哥群岛的13中鸟雀有着不同的喙，达尔文认为这是自然选择造成的后果1。达尔文的进化论对应的观点可以简单概括为“物竞天择，适者生存”，这也是最为大众所接受的一种进化学说。直到1968年，日本遗传学家提出了中性进化理论[2]，也叫中性演化理论。中性理论的提出很大程度上是基于分子生物化学的发展。可以这样理解中性理论：一群人抽奖，在没有内幕的情况下，每个人抽到一等奖的概率是相等的，这个可能性和参与抽奖的人的身高、年龄、爱好等因素都没有关系。中性理论常作为群体遗传研究中的假设理论（CK）来计算其他各种统计指标。<br>
-群体遗传学，研究的单位是群体，比如粳稻、籼稻、野生稻，就能够构成不同的群体；我们国内的各省份的水稻也可以作为一个个群体。 群体遗传学大概可以分为群体内的研究和群体间的研究。比如研究云南元阳的水稻的遗传多样性；如果研究是的云南元阳的水稻和东北的水稻，那就可以算成是群体间的研究。群体间和群体内的研究是相互的。<br>
-测序价格的急剧下降[3]使得大规模的群体测序得以实现。</p>
-
-<hr>
-<h1 id="几种变异类型">几种变异类型</h1>
-<p>常见的变异类型有SNP、IdDel、SV、CNV等。重测序中最关注的是SNP，其次是InDel。其他的几种结构变异的研究不是太多。</p>
-
-<h1 id="重测序和从头组装">重测序和从头组装</h1>
-<p>有参考基因组的物种的全基因组测序叫做重测序，没有参考基因组的物种的全基因组测序则需要从头组装。随着测序价格的降低，越来越多物种的参考基因组都已经测序组装完成。<em>plant genomes</em>$^{[4]}$网站实时显示全基因组测序已经完成的植物，其中2012年以后爆发式增长。在群体遗传学研究中更多的是有参考基因组的物种，尤其是模式物种，植物中常见的是拟南芥、水稻和玉米。</p>
-
-<h1 id="重测序分析流程">重测序分析流程</h1>
-<p>主要的分析流程见下图。现在的测序公司基本上都会帮客户完成整个的分析流程，因为主要耗费的资源是计算资源。我认为在整个分析的流程中最重要的是Linux目录的构建，混乱的目录会导致后续的分析频频出问题，重测序分析会生成很多的中间文件，良好的目录管理会使得项目分析流程井然有序。<br>
-该部分涉及到的软件的安装和基础的Linux基础知识就不详细说明了。</p>
-
-
-<h1 id="群体进化选择">群体进化选择</h1>
-<h2 id="正选择"><a class="header-anchor" href="#正选择">¶</a>正选择</h2>
-<p>正选择似乎可以更好地用自然选择来解释。就是一个基因or位点能够使个体有着更强的生存力或者是育性，这样就会使得这个个体的后代更多，如此一来，这个基因or位点在群体中就越来越多。</p>
-
-<p>正选择能够使有利的突变基因or位点在群体中得到传播，但是与此同时却降低了群体的多态性水平。也就是说原先该位点周围的核苷酸组成是多样性的，在经过正选择之后，这个位点周围核苷酸的多样性就渐渐的趋于同质化了。这就好比一块田，里面本来有水稻和稗草及其他杂草，由于稗草的适应性增强，稗草在逐渐增多，水稻慢慢变少，最后甚至是只剩下了稗草。<br>
-我们将这种选择之后多态性降低的情况叫做选择扫荡（Selective Sweep)。检测选择扫荡的软件有SweeD$^{[7]}$。选择扫荡有可能是人工选择的结果，如2014年 Nature Genetics关于非洲栽培稻的文章就使用了SweeD来检测非洲栽培稻基因组上受人工选择的区域$^{[8]}$。</p>
-
-<h2 id="负选择"><a class="header-anchor" href="#负选择">¶</a>负选择</h2>
-<p>负选择和正选择刚好是相反的。简单理解成群体中的某个个体出现了一个致命的突变，从而自己或者是后代从群体中被淘汰。这也导致群体中该位点的多态性的降低。就好比我有10株水稻，其中一株在成长过程中突然不见了，那么对我的这个小的水稻群体来说，这个消失的水稻的独有的位点在群体中就不见了，整体的多态性就降低了。</p>
-
-<h2 id="平衡选择"><a class="header-anchor" href="#平衡选择">¶</a>平衡选择</h2>
-<p>平衡选择指多个等位基因在一个群体的基因库中以高于遗传漂变预期的频率被保留，如杂合子优势。</p>
-
-<p>平衡选择检测的算法有BetaScan2$^{[10]}$，这是个Python脚本，输入文件只需要过滤好的SNP数据即可。</p>
-<hr>
-<h1 id="群体遗传学中的统计指标">群体遗传学中的统计指标</h1>
-<h2 id="群体多态性参数"><a class="header-anchor" href="#群体多态性参数">¶</a>群体多态性参数</h2>
-<p>计算公式为：<br>
-$$\theta = 4N_e\mu$$<br>
-其中$N_e$是有效群体大小，$\mu$是每个位点的突变速率。<em>但是群体大小往往是无法精确知道的，需要对其进行估计。</em></p>
-<h2 id="分离位点数目"><a class="header-anchor" href="#分离位点数目">¶</a>分离位点数目</h2>
-<p>分离位点数$\theta_w$是$\theta$的估计值，表示相关基因在多序列比对中表现出多态性的位置。计算公式为：<br>
-$$\theta_w = \frac{K}{a_n}$$<br>
-其中$K$为分离位点数量，比如SNP数量。<br>
-$a_n$为个体数量的倒数和：<br>
-$$a_n = \sum^{n-1}_{i = 1}\frac{1}{i}$$</p>
-<h2 id="核苷酸多样性-pi"><a class="header-anchor" href="#核苷酸多样性-pi">¶</a>核苷酸多样性$\pi$</h2>
-<p>$\pi$指的是核苷酸多样性，值越大说明核苷酸多样性越高。通常用于衡量群体内的核苷酸多样性，也可以用来推演进化关系$^{[11]}$。计算公式为：<br>
-$$\pi = \sum_{ij}x_ix_j\pi_{ij}=2*\sum_{i = 2}<sup>{n}\sum_{j=1}</sup>{i-1}x_ix_j\pi{ij}$$<br>
-可以理解成现在群体内两两求$\pi$，再计算群体的均值。计算的软件最常见的是<em>vcftools</em>，也有对应的R包<em>PopGenome</em>。通常是选定有一定的基因组区域，设定好窗口大小，然后滑动窗口进行计算。<br>
-3KRGP文章就计算了水稻不同亚群间4号染色体部分区域上的$\pi$值$<sup>{[12]}$，能够看出控制水稻籽粒落粒性的基因*Sh4*$</sup>{[13]}$位置多态性在所有的亚群中都降低了。说明这个基因在所有的亚群中都是受到选择的，这可能是人工选择的结果。</p>
-
-<h2 id="群体内选择检验：Tajima’s-D"><a class="header-anchor" href="#群体内选择检验：Tajima’s-D">¶</a>群体内选择检验：Tajima’s D</h2>
-<p>Tajima’s D是日本学者Tajima Fumio 1989年提出的一种统计检验方法，用于检验DNA序列在演化过程中是否遵循中性演化模型$^{[14]}$。计算公式为：<br>
-$$D=\frac{\pi-\theta_w}{\sqrt{V(\pi-\theta_w)}}$$<br>
-D值大小有如下三种生物学意义：</p>
-
-<h2 id="群体间分歧度检验：-F-st"><a class="header-anchor" href="#群体间分歧度检验：-F-st">¶</a>群体间分歧度检验：<em>$F_{st}$</em></h2>
-<p>$F_{st}$叫固定分化指数，用于估计亚群间平均多态性大小与整个种群平均多态性大小的差异，反映的是群体结构的变化。其简单估计的计算公式为：<br>
-$$F_{st}=\frac{\pi_{Between}-\pi_{Within}}{\pi_{Between}}$$<br>
-$F_{st}$的取值范围是[0,1]。当$F_{st}=1$时，表明亚群间有着明显的种群分化。<br>
-在中性进化条件下，$F_{st}$的大小主要取决于遗传漂变和迁移等因素的影响。假设种群中的某个等位基因因为对特定的生境的适应度较高而经历适应性选择，那该基因的频率在种群中会升高，种群的分化水平增大，使得种群有着较高的$F_{st}$值。<br>
-$F_{st}$值可以和GWAS的结果一起进行分析，$F_{st}$超过一定阈值的区域往往和GWAS筛选到的位点是一致的，如2018年棉花重测序的文章$^{[15]}$：</p>
-
-<h2 id="群体分歧度检验：ROD"><a class="header-anchor" href="#群体分歧度检验：ROD">¶</a>群体分歧度检验：ROD</h2>
-<p>ROD可以基于野生群体和驯化群体间核苷酸多态性参数$\pi$的差异识别选择型号，也可以测量驯化群体和野生型群体相比损失的多态性。计算公式为：<br>
-$$ROD=1-\frac{\pi_{驯化群体}}{\pi_{野生群体}}$$<br>
-和$F_{st}$一样，ROD也可以和GWAS结合起来：</p>
-
-<h1 id="群体结构分析">群体结构分析</h1>
-<p>群体结构分析可以简单理解成采样测序的这些个体可以分成几个小组，以及给每个个体之间的远近关系是怎么样的。群体结构分析三剑客， 分别是<em>进化树</em>、<em>PCA</em>和<em>群体结构图</em>。</p>
-<h2 id="进化树"><a class="header-anchor" href="#进化树">¶</a>进化树</h2>
-<p>进化树就是将个体按照远近关系分别连接起来的图。</p>
-<h3 id="进化树算法"><a class="header-anchor" href="#进化树算法">¶</a>进化树算法</h3>
-<h4 id="基于距离"><a class="header-anchor" href="#基于距离">¶</a>基于距离</h4>
+      <p>随着高通量测序成本大幅下降，分子生物学研究正从个体或家系水平迈向大规模群体水平。本文梳理了群体遗传学的基本理论、全基因组重测序分析流程，以及选择信号检测、群体结构划分、连锁不平衡（LD）衰减、全基因组关联分析（GWAS）和群体演化历史推断等核心环节的原理、指标与常用工具。</p>
+<h2 id="群体遗传学的研究视角"><a class="header-anchor" href="#群体遗传学的研究视角">¶</a>群体遗传学的研究视角</h2>
+<p>在分子层面，针对个体水平的研究主要聚焦于单基因变异与全转录组表达变化（RNA-seq）；在此基础上，群体遗传学将研究对象扩展到由众多不同个体组成的自然或人工群体，重点揭示群体的遗传结构、演化规律及分化机制。</p>
+<p>在测序技术普及之前，群体研究主要依赖表型观测。例如加拉帕戈斯群岛的 13 种地雀演化出不同形态的喙，达尔文将其归因于自然选择（“物竞天择，适者生存”）[1]。1968 年，日本遗传学家木村资生（Motoo Kimura）基于分子生化证据提出了中性进化理论（Neutral Theory of Molecular Evolution）[2]。中性理论认为，分子水平上的大多数突变对个体适应度没有显著影响，其固定与否主要受随机遗传漂变支配——好比公平抽奖，每人中奖概率均等，与身高、年龄等自身特征无关。在群体遗传分析中，中性理论常作为零假设（CK），用于检验真实群体是否受到自然或人工选择。</p>
+<p>群体遗传学以“群体”为基本研究单位。以水稻为例，粳稻、籼稻和野生稻可分别视作不同群体，国内不同生态区的农家种也可各自构成研究群体。研究维度通常分为群体内分析（如评估云南元阳地方稻种的遗传多样性）与群体间分析（如比较云南元阳稻种与东北稻种的遗传分化），二者互为补充。测序成本的急剧下降 [3] 使得百千份乃至上万份规模的群体测序成为常规手段。</p>
+<p><img src="/img/posts/4b137aba/1.jpg" alt="1" loading="lazy" decoding="async"></p>
+<h2 id="常见遗传变异类型"><a class="header-anchor" href="#常见遗传变异类型">¶</a>常见遗传变异类型</h2>
+<p>全基因组重测序中常见的遗传变异包括单核苷酸多态性（SNP）、小片段插入缺失（InDel）、结构变异（SV）以及拷贝数变异（CNV）等。在常规群体遗传分析中，SNP 是最核心的分析标记，其次为 InDel；受限于短读长测序的检测灵敏度，SV 与 CNV 的群体级应用相对较少，通常需要长读长测序或专门算法支持。</p>
+<p><img src="/img/posts/4b137aba/2.png" alt="2" loading="lazy" decoding="async"></p>
+<h2 id="重测序与从头组装"><a class="header-anchor" href="#重测序与从头组装">¶</a>重测序与从头组装</h2>
+<p>对于已有高质量参考基因组的物种，对群体样本进行全基因组测序并比对回参考序列的策略称为全基因组重测序（Whole-Genome Resequencing，WGS）；对于尚无参考基因组的物种，则需先进行从头组装（<em>de novo</em> assembly）。随着测序成本降低，已完成参考基因组组装的植物物种自 2012 年后呈爆发式增长（可在 <em>Plant Genomes</em> 网站 [4] 实时查看）。因此，当前群体遗传学研究多集中于已有参考基因组的物种，尤其是拟南芥、水稻、玉米等模式植物及重要作物。</p>
+<p><img src="/img/posts/4b137aba/3.png" alt="3" loading="lazy" decoding="async"></p>
+<h2 id="重测序分析流程"><a class="header-anchor" href="#重测序分析流程">¶</a>重测序分析流程</h2>
+<p>典型的全基因组重测序上游流程涵盖原始数据质控、参考序列比对、排序去重与变异检出等步骤，常规商业测序平台通常会交付初步的变异检测结果。然而，生信分析过程会产生体量庞大的中间文件，在实际操作中，建立清晰、规范的 Linux 项目目录结构至关重要——将原始数据、参考索引、脚本、比对结果与变异矩阵分目录隔离管理，是避免流程混乱与结果覆盖的关键。</p>
+<p><img src="/img/posts/4b137aba/4.png" alt="4" loading="lazy" decoding="async"></p>
+<p><img src="/img/posts/4b137aba/5.png" alt="5" loading="lazy" decoding="async"></p>
+<h2 id="群体进化选择"><a class="header-anchor" href="#群体进化选择">¶</a>群体进化选择</h2>
+<h3 id="正选择"><a class="header-anchor" href="#正选择">¶</a>正选择</h3>
+<p>正选择（Positive Selection）指某一突变或基因座能够显著提高个体的生存力或育性，使其产生更多后代，从而让该有利等位基因在群体中的频率迅速上升。</p>
+<p><img src="/img/posts/4b137aba/6.png" alt="6" loading="lazy" decoding="async"></p>
+<p>虽然正选择使有利变异在群体中扩散，但同时会显著降低该位点及周边连锁区域的多态性水平——原本丰富的核苷酸序列组成逐渐趋于同质化。这一过程好比农田中原本共存水稻与多种杂草，当稗草获得更强适应性而大量繁殖时，其他物种逐步被排挤，最终农田几乎只剩稗草。</p>
+<p>这种因强烈正选择导致周边多态性骤降的现象称为选择扫荡（Selective Sweep）[6]。常用检测软件为 SweeD [7]。选择扫荡既可源于自然选择，也可由人工驯化驱动；例如 2014 年发表于 <em>Nature Genetics</em> 的非洲栽培稻（<em>Oryza glaberrima</em>）研究即利用 SweeD 成功鉴定出基因组上受人工选择的驯化区域 [8]。</p>
+<p><img src="/img/posts/4b137aba/7.png" alt="7" loading="lazy" decoding="async"></p>
+<h3 id="负选择"><a class="header-anchor" href="#负选择">¶</a>负选择</h3>
+<p>负选择（Negative Selection / Purifying Selection）与正选择相反，指群体中出现的有害或致死突变降低了携带者的适应度，导致该个体或其后代被淘汰，进而降低了该位点的群体多态性。就像 10 株水稻中若有一株因致命缺陷在生长过程中死亡，其特有的遗传变异也随之从群体基因库中消失，整体多态性随之下降。</p>
+<p><img src="/img/posts/4b137aba/8.png" alt="8" loading="lazy" decoding="async"></p>
+<h3 id="平衡选择"><a class="header-anchor" href="#平衡选择">¶</a>平衡选择</h3>
+<p>平衡选择（Balancing Selection）指多个等位基因以高于纯随机遗传漂变预期的频率被长期共同保留在群体基因库中，典型机制包括杂合子优势或负频率依赖选择 [9]。</p>
+<p><img src="/img/posts/4b137aba/9.png" alt="9" loading="lazy" decoding="async"></p>
+<p>平衡选择常通过 BetaScan2 [10] 进行检测。该工具基于 Python 实现，直接以过滤后的 SNP 基因型数据作为输入即可完成全基因组扫描。</p>
+<h2 id="群体遗传学核心统计指标"><a class="header-anchor" href="#群体遗传学核心统计指标">¶</a>群体遗传学核心统计指标</h2>
+<h3 id="群体多态性参数-theta"><a class="header-anchor" href="#群体多态性参数-theta">¶</a>群体多态性参数 $\theta$</h3>
+<p>群体突变参数 $\theta$ 用于衡量群体在中性条件下维持遗传变异的理论能力，计算公式为：</p>
+<p>$$\theta = 4N_e\mu$$</p>
+<p>其中 $N_e$ 为有效群体大小，$\mu$ 为每个位点每代的突变速率。由于真实自然群体的有效大小 $N_e$ 通常难以直接测得，实际研究中常通过样本多态性数据对其进行估算。</p>
+<h3 id="分离位点数目-theta-w"><a class="header-anchor" href="#分离位点数目-theta-w">¶</a>分离位点数目 $\theta_w$</h3>
+<p>Watterson 估计量 $\theta_w$ 基于多序列比对中出现多态性的分离位点（Segregating Sites）数量来估算 $\theta$，计算公式为：</p>
+<p>$$\theta_w = \frac{K}{a_n}$$</p>
+<p>其中 $K$ 为分离位点总数（如检出的 SNP 数量），$a_n$ 为样本量修正系数，即前 $n-1$ 个正整数的调和级数：</p>
+<p>$$a_n = \sum^{n-1}_{i = 1}\frac{1}{i}$$</p>
+<h3 id="核苷酸多样性-pi"><a class="header-anchor" href="#核苷酸多样性-pi">¶</a>核苷酸多样性 $\pi$</h3>
+<p>核苷酸多样性 $\pi$（Nucleotide Diversity）反映群体内任意两条随机抽取序列在单个核苷酸位点上的平均差异比例，$\pi$ 值越大说明群体遗传多样性越高，常用于评估群体内多态性及推断演化关系 [11]。其计算公式为：</p>
+<p>$$\pi = \sum_{ij} x_i x_j \pi_{ij} = 2 \sum_{i = 2}^{n} \sum_{j=1}^{i-1} x_i x_j \pi_{ij}$$</p>
+<p>实际分析中常以 VCFtools 或 R 包 PopGenome 按预设窗口大小（Window size）和步长进行滑动窗口计算。例如 3,000 份水稻基因组计划（3KRGP）计算了不同水稻亚群在第 4 染色体特定区域的 $\pi$ 值 [12]，发现控制籽粒落粒性的关键驯化基因 <em>Sh4</em> [13] 所在区域的 $\pi$ 值在各亚群中均显著降低，表明该基因在驯化过程中经历了广泛的选择。</p>
+<p><img src="/img/posts/4b137aba/11.png" alt="11" loading="lazy" decoding="async"></p>
+<h3 id="群体内选择检验：Tajima’s-D"><a class="header-anchor" href="#群体内选择检验：Tajima’s-D">¶</a>群体内选择检验：Tajima’s <em>D</em></h3>
+<p>Tajima’s <em>D</em> 由日本学者 Tajima Fumio 于 1989 年提出，用于检验特定基因组区域是否偏离中性演化模型 [14]。该统计量通过比较核苷酸多样性 $\pi$ 与分离位点估计量 $\theta_w$ 的标准化差值获得：</p>
+<p>$$D = \frac{\pi - \theta_w}{\sqrt{V(\pi - \theta_w)}}$$</p>
+<p>依据 $D$ 值的正负与显著性，可判断群体经历的演化事件（如群体扩张、瓶颈效应、正选择或平衡选择）：</p>
+<p><img src="/img/posts/4b137aba/12.png" alt="12" loading="lazy" decoding="async"></p>
+<h3 id="群体间分化指数：-F-st"><a class="header-anchor" href="#群体间分化指数：-F-st">¶</a>群体间分化指数：$F_{st}$</h3>
+<p>固定分化指数 $F_{st}$（Fixation Index）用于量化亚群间与整个总群体之间的遗传分化程度，反映群体结构的差异水平，其简化估计公式为：</p>
+<p>$$F_{st} = \frac{\pi_{\text{Between}} - \pi_{\text{Within}}}{\pi_{\text{Between}}}$$</p>
+<p>$F_{st}$ 取值范围为 $[0, 1]$，数值越接近 1 表示亚群间遗传分化越显著。在中性演化下，$F_{st}$ 主要受遗传漂变与基因流影响；当某一等位基因因适应特定生境而受到局部正选择时，其在对应亚群中的频率升高，导致亚群间分化加剧，从而呈现较高的 $F_{st}$ 峰值。</p>
+<p>$F_{st}$ 选择信号扫描常与 GWAS 定位结果联合印证——突破分化阈值的基因组区域往往与农艺性状关联位点重合，例如 2018 年发表的 243 份二倍体棉花重测序研究 [15]：</p>
+<p><img src="/img/posts/4b137aba/13.png" alt="13" loading="lazy" decoding="async"></p>
+<h3 id="多态性下降比率：ROD"><a class="header-anchor" href="#多态性下降比率：ROD">¶</a>多态性下降比率：ROD</h3>
+<p>ROD（Reduction of Diversity）通过比较驯化群体与野生祖先群体间 $\pi$ 值的相对降幅来识别驯化选择信号，衡量驯化过程造成的多态性损失：</p>
+<p>$$ROD = 1 - \frac{\pi_{\text{驯化群体}}}{\pi_{\text{野生群体}}}$$</p>
+<p>与 $F_{st}$ 类似，ROD 也常与 GWAS 结果联合展示，用于交叉验证受人工驯化选择的候选基因区域：</p>
+<p><img src="/img/posts/4b137aba/14.png" alt="14" loading="lazy" decoding="async"></p>
+<h2 id="群体结构分析"><a class="header-anchor" href="#群体结构分析">¶</a>群体结构分析</h2>
+<p>群体结构分析旨在回答“采样个体可以划分为多少个遗传亚群”以及“个体间的亲缘远近关系如何”。标准分析通常围绕三类可视化展开：系统发育树、主成分分析（PCA）与群体遗传结构图（Admixture/Structure）。</p>
+<h3 id="进化树"><a class="header-anchor" href="#进化树">¶</a>进化树</h3>
+<p>系统发育树（Phylogenetic Tree）依据遗传距离或序列特征将群体中的所有个体串联起来，直观展示个体间的亲缘关系与演化分支。</p>
+<h4 id="建树算法"><a class="header-anchor" href="#建树算法">¶</a>建树算法</h4>
 <ul>
-<li>非加权算术平均对群法UPGMA</li>
-<li>邻接法Neighbor-joining</li>
+<li><strong>基于距离矩阵的方法</strong>：包括非加权算术平均对群法（UPGMA）与邻接法（Neighbor-Joining，NJ）。</li>
+<li><strong>基于序列特征的方法</strong>：包括最大简约法（最小化祖先状态变化数）、最大似然法（联合优化树拓扑、枝长与替代模型参数）以及贝叶斯推断（基于后验概率估计系统发育关系）。</li>
 </ul>
-<h4 id="基于特征"><a class="header-anchor" href="#基于特征">¶</a>基于特征</h4>
+<h4 id="进化树类型"><a class="header-anchor" href="#进化树类型">¶</a>进化树类型</h4>
 <ul>
-<li>最大简约法—最小变化数（祖先状态最小化）</li>
-<li>最大似然法—所有枝长和模型参数最优化</li>
-<li>贝叶斯推断—基于后验概率</li>
+<li><strong>有根树（Rooted tree）</strong>：明确所有研究个体源自同一共同祖先节点。<br>
+<img src="/img/posts/4b137aba/15.png" alt="15" loading="lazy" decoding="async"></li>
+<li><strong>无根树（Unrooted tree）</strong>：仅反映各分支间的遗传距离与拓扑关系，不设定共同祖先方向。<br>
+<img src="/img/posts/4b137aba/16.png" alt="16" loading="lazy" decoding="async"></li>
 </ul>
-<h3 id="进化树类型"><a class="header-anchor" href="#进化树类型">¶</a>进化树类型</h3>
+<h4 id="常用建树与美化工具"><a class="header-anchor" href="#常用建树与美化工具">¶</a>常用建树与美化工具</h4>
+<p>群体 SNP 建树常用 PHYLIP、SNPhylo 等工具；图形美化与注释可使用 MEGA、R 包 <code>ggtree</code>，或直接采用交互式网页工具 <a target="_blank" rel="noopener" href="https://itol.embl.de/">iTOL</a>。当群体内个体遗传差异较小时，常引入亲缘关系较远的物种作为外群（Outgroup）以确定树根方向，例如在分析三叶草群体时可引入水稻序列作为外群定根。</p>
+<h3 id="主成分分析（PCA）"><a class="header-anchor" href="#主成分分析（PCA）">¶</a>主成分分析（PCA）</h3>
+<p>主成分分析（PCA）是经典的线性降维方法，在群体遗传学中可直接利用 PLINK 基于过滤后的 VCF 文件计算，也可在 R 中完成。</p>
+<p><img src="/img/posts/4b137aba/17.png" alt="17" loading="lazy" decoding="async"></p>
+<p>PCA 在重测序分析中主要有三方面作用：</p>
 <ul>
-<li>有根树<br>
-有根树就是所有的个体都有一个共同的祖先。就像这样的：
-</li>
-<li>无根树<br>
-无根树只展示个体间的距离，无共同祖先，就像这样的：
-</li>
+<li><strong>识别群体分层</strong>：评估测序材料大致聚为几个遗传类群，例如 2015 年 302 份野生与栽培大豆重测序研究中的主成分分群结果 [17]：<br>
+<img src="/img/posts/4b137aba/18.png" alt="18" loading="lazy" decoding="async"></li>
+<li><strong>排查离群样本</strong>：离群点可能是遗传背景本就独特的种质，也可能源于采样标记错误（例如将野生型样本误标为栽培种）。若确认属于错误标记或严重混杂样本，在后续 GWAS 等关联分析前需予以剔除。</li>
+<li><strong>推断亚群演化与地理关联</strong>：主成分轴的分布轨迹往往映射出群体的地理扩散或驯化路径。<br>
+<img src="/img/posts/4b137aba/19.png" alt="19" loading="lazy" decoding="async"></li>
 </ul>
-<h3 id="进化树软件"><a class="header-anchor" href="#进化树软件">¶</a>进化树软件</h3>
-<p>常用的绘图软件是<em>Phylip</em>和<em>Snpphylo</em>。进化树修饰的软件有<em>MEGA</em>，<em>ggtree</em>等，推荐网页版工具<a target="_blank" rel="noopener" href="https://itol.embl.de/">iTOL</a>，无比强大。<br>
-外群定根法：当群体的个体的差异很小时，可以引入其他物种作为根。如在对三叶草建树时可以引入水稻的序列作为根进行建树。</p>
-<h2 id="PCA图"><a class="header-anchor" href="#PCA图">¶</a>PCA图</h2>
-<p>PCA是很常见的降维方法，如微生物研究中常用来检验样品分群情况。PCA计算的软件很多，plink可以直接用vcf文件计算PCA，R语言也可以进行PCA计算。</p>
-
-<p>PCA图在群体重测序中有如下几种作用：</p>
+<h3 id="群体遗传结构图"><a class="header-anchor" href="#群体遗传结构图">¶</a>群体遗传结构图</h3>
+<p>进化树与 PCA 虽能揭示分群趋势，但无法精确给出最佳分群数 $K$、群体间基因交流程度及单个样本的混血比例，这些信息需要借助群体分层图（Structure plot）呈现。</p>
+<p><img src="/img/posts/4b137aba/20.png" alt="20" loading="lazy" decoding="async"></p>
+<p>群体结构图本质上是按样本排列的堆叠柱状图：每根柱子代表一个个体，不同颜色代表不同的祖先成分。单一色块占比接近 100% 表明该个体遗传背景纯合，多色混合则提示存在历史杂交或基因渐渗。</p>
+<p>常用计算软件为 STRUCTURE 与 ADMIXTURE [19]。二者均通过测试不同祖先数 $K$ 进行拟合，通常依据交叉验证误差（CV error）最低点确定最优 $K$ 值。</p>
+<p><img src="/img/posts/4b137aba/21.png" alt="21" loading="lazy" decoding="async"></p>
+<p>多 $K$ 值结果的批量排版与美化可使用 R 包 <code>pophelper</code> [20]（参考文档见 <a target="_blank" rel="noopener" href="http://www.royfrancis.com/pophelper/articles/index.html">pophelper articles</a> [21]）：</p>
+<p><img src="/img/posts/4b137aba/22.png" alt="22" loading="lazy" decoding="async"></p>
+<h3 id="进化树与群体结构联合展示"><a class="header-anchor" href="#进化树与群体结构联合展示">¶</a>进化树与群体结构联合展示</h3>
+<p>实际论文作图中，常将系统发育树与最优 $K$ 值的群体结构柱状图按样本顺序对齐拼接，兼顾拓扑关系与祖先成分比例：</p>
+<p><img src="/img/posts/4b137aba/23.png" alt="23" loading="lazy" decoding="async"></p>
+<h2 id="连锁不平衡与-LD-衰减分析"><a class="header-anchor" href="#连锁不平衡与-LD-衰减分析">¶</a>连锁不平衡与 LD 衰减分析</h2>
+<h3 id="连锁不平衡（LD）原理"><a class="header-anchor" href="#连锁不平衡（LD）原理">¶</a>连锁不平衡（LD）原理</h3>
+<p>以下原理说明参考自基迪奥生物技术分享 [22]。连锁不平衡（Linkage Disequilibrium，LD）拆解为“连锁”与“不平衡”，其直观逻辑可类比基因共表达：当转录因子正调控靶基因时，二者表达变化步调一致，相关系数 $r^2$ 反映同步程度。</p>
+<p>类似地，LD 用于度量群体中两个分子标记（如相邻 SNP 位点）的等位基因是否呈现非随机共遗传相关性。假设两个基因座分别存在 $A/a$ 和 $B/b$ 等位基因，若某些单倍型组合在群体中出现的实际频率显著高于独立随机组合的期望频率，则说明二者处于连锁不平衡状态。具体 LD 统计量（如 $r^2$ 与 $D’$）计算可参照王荣焕等（2007）的方法 [23]：</p>
+<p><img src="/img/posts/4b137aba/24.png" alt="24" loading="lazy" decoding="async"></p>
+<h3 id="LD-衰减分析"><a class="header-anchor" href="#LD-衰减分析">¶</a>LD 衰减分析</h3>
+<p>随着两个标记在染色体上物理距离的增加，重组概率上升，平均 LD 强度逐渐下降，这一过程称为 LD 衰减（LD decay）。LD 衰减曲线具有两项重要用途：</p>
 <ul>
-<li>查看分群信息，就是测序的样品大概分成几个群。如2015年大豆重测序文章的图[17]:
-</li>
-<li>检测离群样本<br>
-离群样本就是在PCA图看起来和其他样本差异很大的样本，有可能是这个样本的遗传背景和其他样本本来就很大，也有可能是样本混淆了，比如了将野生型的样本标记成了驯化种进行测序。如果有离群样本，那在后续的类似于GWAS的分析中就需要将离群样本进行剔除。当然如果样本本来就是个很特别的，那就另当别论。</li>
-<li>推断亚群进化关系<br>
-可以从PCA图可以看出群体的进化关系，尤其是地理位置的进化关系。
-</li>
+<li><strong>比较群体多样性与驯化强度</strong>：通常野生群体的有效重组历史更长、遗传多样性更高，其 LD 衰减速度明显快于经历遗传瓶颈的驯化群体。<br>
+<img src="/img/posts/4b137aba/25.png" alt="25" loading="lazy" decoding="async"></li>
+<li><strong>评估 GWAS 标记密度</strong>：通常取 $r^2$ 衰减至 0.1（或最大值一半）时对应的物理距离作为 LD 衰减距离；若全基因组 SNP 的平均间距小于 LD 衰减距离，说明标记覆盖度足以捕获绝大多数因果变异位点。</li>
 </ul>
-<h2 id="群体分层图"><a class="header-anchor" href="#群体分层图">¶</a>群体分层图</h2>
-<p>进化树和PCA能够看出来群体是不是分层的，但是无法知道群体分成几个群合适，也无法看出群体间的基因交流，更无法看出个体的混血程度。这时候就需要群体分层图了。</p>
-
-<p>群体分层图的本质是堆叠的柱状图，和微生物研究中的物种组成柱状图类似。每个柱子是一个样本，可以看出一个样本的血缘组成，有几种颜色就说明该样本由几个祖先而来，如果只有一个色，那就说明这个个体很纯。<br>
-常用的软件有<em>structure</em>和<em>ADMIXTURE</em>$^{[19]}$。两款软件给出的结果都是$K$值。一般选择最低的点为最终的$K$值。</p>
-
-<p>群体分层图的可视化有个极强大的R包：Pophelper$^{[20]}$。</p>
-
-<h2 id="其他"><a class="header-anchor" href="#其他">¶</a>其他</h2>
-<p>可以将进化树和群体分层图结合进行展示，如下图：</p>
-
-<h1 id="连锁不平衡分析">连锁不平衡分析</h1>
-<p>先了解下概念，此处借鉴基迪奥生物网站的解释[22]。<br>
-要理解 LD 衰减图，我们就必须先理解连锁不平衡（Linkage disequilibrium，LD）的概念。连锁不平衡是由两个名词构成，连锁 + 不平衡。前者，很容易让我们产生概念混淆；后者，让这个概念变得愈加晦涩。因此从一个类似的概念入手，大家可能更容易理解 LD 的概念，那就是基因的共表达。<br>
-基因的共表达，通常指的是两个基因的表达量呈现相关性。比较常见的例子就是：转录组因子和靶基因间的关系。因为转录因子对它的靶基因有正调控作用，所以转录因子的表达量提高会导致靶基因的表达量也上调，两者往往存在正相关关系。这个正相关关系，可以使用相关系数 $r^2$ 来度量，这个数值在 - 1~1 之间。总而言之，相关性可以理解为两个元素共同变化，步调一致。<br>
-类似的，连锁不平衡（LD）就是度量两个分子标记的基因型变化是否步调一致，存在相关性的指标。如果两个 SNP 标记位置相邻，那么在群体中也会呈现基因型步调一致的情况。比如有两个基因座，分别对应 A/a 和 B/b 两种等位基因。如果两个基因座是相关的，我们将会看到某些基因型往往共同遗传，即某些单倍型的频率会高于期望值。<br>
-参照王荣焕等$^{[23]}$的方法进行LD参数计算：</p>
-
-<h2 id="LD衰减分析"><a class="header-anchor" href="#LD衰减分析">¶</a>LD衰减分析</h2>
-<p>随着标记间的距离增加，平均的LD程度将降低，呈现出衰减状态，这种情况叫LD衰减。LD衰减分析的作用：</p>
+<h2 id="全基因组关联分析（GWAS）"><a class="header-anchor" href="#全基因组关联分析（GWAS）">¶</a>全基因组关联分析（GWAS）</h2>
+<p>全基因组关联分析（Genome-Wide Association Study，GWAS）广泛应用于医学与农学研究，通过统计学检验将全基因组 SNP 等遗传标记与表型性状关联，从而定位调控疾病易感性或农艺性状（如水稻株高、产量、穗粒数）的候选基因。GWAS 的研究思想最早提出于心肌梗塞易感基因定位 [24]，首个成功的全基因组关联应用发表于 2005 年的老年性黄斑变性研究 [25]。</p>
+<p><img src="/img/posts/4b137aba/26.png" alt="26" loading="lazy" decoding="async"></p>
+<h3 id="分析流程"><a class="header-anchor" href="#分析流程">¶</a>分析流程</h3>
+<p><img src="/img/posts/4b137aba/27.png" alt="27" loading="lazy" decoding="async"></p>
 <ul>
-<li>判断群体的多样性差异，一般野生型群体的LD衰减快于驯化群体；
-</li>
-<li>估计GWAS中标记的覆盖度，通过比较LD衰减距离(0.1)和标记间的平均距离来判断标记是否足够。</li>
+<li><strong>材料收集与表型测定</strong>：构建包含足够遗传多样性的自然群体（例如 3KRGP 覆盖 3,000 余份水稻种质 [12]），同步完成全基因组重测序与目标性状的精确表型调查。</li>
+<li><strong>基因型检测与质控过滤</strong>：基于重测序变异检测获取高置信度 SNP 集合，并按最小等位基因频率（MAF）、缺失率与哈迪-温伯格平衡（HWE）等条件过滤。</li>
+<li><strong>关联模型检验</strong>：将过滤后的基因型矩阵与表型数据导入 GWAS 软件（如 EMMAX、GEMMA、TASSEL 等）计算位点显著性。</li>
 </ul>
-<hr>
-<h1 id="GWAS">GWAS</h1>
-<p>GWAS(genome-wide association study)，全基因组关联分析，常用在医学和农学领域。简单理解成将SNP等遗传标记和表型数据进行关联分析，检测和表型相关的位点，然后再倒回去找到对应的基因，研究其对表型的影响。这些被研究的表型在医学上常常是疾病的表型；在农学上常常是受关注的农艺性状，比如水稻的株高、产量、穗粒数等。GWAS思想首次提出是在心肌梗塞的治疗上[24]，首次应用是在2005年的文章上$^{[25]}$。</p>
-
-<h2 id="GWAS流程"><a class="header-anchor" href="#GWAS流程">¶</a>GWAS流程</h2>
-
+<h3 id="混合线性模型"><a class="header-anchor" href="#混合线性模型">¶</a>混合线性模型</h3>
+<p>为有效控制群体分层（Population Structure，Q 矩阵）和个体间隐性亲缘关系（Kinship，K 矩阵）引起的假阳性，当前最主流的 GWAS 算法采用混合线性模型（Mixed Linear Model，MLM）[26]：</p>
+<p><img src="/img/posts/4b137aba/28.png" alt="28" loading="lazy" decoding="async"></p>
+<p>模型中的固定效应与随机效应参数通常由软件（如 EMMAX）自动估计完成。</p>
+<h3 id="结果解读：Q-Q-图与曼哈顿图"><a class="header-anchor" href="#结果解读：Q-Q-图与曼哈顿图">¶</a>结果解读：Q-Q 图与曼哈顿图</h3>
+<p>GWAS 输出的核心可视化通常包括 Q-Q 图与曼哈顿图。实际解读应先检查 Q-Q 图以确认模型拟合是否合理，再依据曼哈顿图筛选显著位点。</p>
 <ul>
-<li>样品准备就是要收集不同的个体，比如3KRGP就3000多个水稻材料[12]，然后对这些材料进行全基因组测序，还需要表型数据，比如水稻的株高、产量等。</li>
-<li>基因型的检测就是前面的变异检测，只是变异检测完的SNP数据还需要过滤才能进行后续的关联分析。</li>
-<li>关联分析这一步只需要将基因型数据和表型数据丢给软件就行了。</li>
+<li><strong>Q-Q 图（Quantile-Quantile Plot）</strong>：用于评估统计模型对群体结构和亲缘关系的控制效果。若散点在低期望值区紧密贴合对角线且仅在尾部显著上翘，说明假阳性控制良好且存在真实关联信号；若整体显著偏离对角线，则提示存在系统性膨胀（假阳性过多）或过度校正（假阴性过多），需调整协变量或更换模型。<br>
+<img src="/img/posts/4b137aba/29.png" alt="29" loading="lazy" decoding="async"><br>
+<img src="/img/posts/4b137aba/30.png" alt="30" loading="lazy" decoding="async"></li>
+<li><strong>曼哈顿图（Manhattan Plot）</strong>：横轴按染色体物理位置排列各 SNP，纵轴为关联显著性 $-\log_{10}(P)$，因峰值簇形似曼哈顿天际线而得名。<br>
+<img src="/img/posts/4b137aba/31.png" alt="31" loading="lazy" decoding="async"><br>
+<img src="/img/posts/4b137aba/32.png" alt="32" loading="lazy" decoding="async"><br>
+图中水平虚线为显著性阈值线，最严格的多重检验校正阈值通常采用 Bonferroni 校正（$0.05 / \text{total SNPs}$）。位于阈值线以上的显著峰值区间即为后续候选基因挖掘与单倍型功能验证的目标区域。</li>
 </ul>
-<h2 id="GWAS数学模型"><a class="header-anchor" href="#GWAS数学模型">¶</a>GWAS数学模型</h2>
-<p>目前使用最广泛的模型是混合线性模型$^{[26]}$：</p>
-
-<p>所有的参数软件（如Emmax）会自动完成计算。</p>
-<h2 id="GWAS结果"><a class="header-anchor" href="#GWAS结果">¶</a>GWAS结果</h2>
-<p>GWAS结果文件通常只有两个图，一个是曼哈顿图，另外一个是Q-Q图。一般是先看Q-Q图，如果Q-Q正常，曼哈顿图的结果才有意义。</p>
-<ul>
-<li>Q-Q图<br>
-用于推断关联分析使用的模型是否正确，如下图：
-
-</li>
-<li>如果模型不正确，那就只能换算法或者软件。</li>
-<li>曼哈顿图<br>
-之所以叫曼哈顿图，是由于这种图长得像曼哈顿：
-
-图中横着的虚线通常是研究者设定的，最严格的的阈值线是Bonfferonin($\frac{0.05}{total{SNPs}}$)。阈值线以上的点就是很值得关注的位点。<br>
-后续就是验证实验了，比如验证不同的单倍型的生物学功能。</li>
-</ul>
-<hr>
-<h1 id="其他统计指标和算法">其他统计指标和算法</h1>
-<h2 id="MSMC"><a class="header-anchor" href="#MSMC">¶</a>MSMC</h2>
-<p>MSMC（multiple sequentially Markovian coalescent）$^{[27]}$，底层算法很复杂，类似于PSMC。MSMC的主要功能是推断有效群体大小和群体分离历史。</p>
-这样看起来更直观：
-
-
-<h2 id="LAMP"><a class="header-anchor" href="#LAMP">¶</a>LAMP</h2>
-<p>LAMP(Local Ancestry in Admixed Populations，混杂群体的局部族源推断)，用于推断采用聚类的方法假设同时检测的位点间不存在重组情况，对每组相邻的 SNP 进行检测分析$^{[28]}$，在运算速度和推断准确度上都有了质的飞跃。</p>
-<h2 id="Treemix"><a class="header-anchor" href="#Treemix">¶</a>Treemix</h2>
-<p>用于推断群体分离和混合[29]。图是这样的：</p>
-
-<p>这种图和进化树长得特别相似，可以将得到的结果和进化树进行比较。如2019年NC上关于<em>Cushion willow</em>的文章中就用到了这种算法根据。图是这样的：</p>
-
-
-<p>前文提到的很多软件和算法都是用来推断群体进化的，也就是找到群体的祖先。都可以看成族源推断。具体的差异可以参考综述<em>法医族源推断的分子生物学进展</em>$^{[31]}$。</p>
-<hr>
-<h1 id="群体重测序方案推荐">群体重测序方案推荐</h1>
-<p>测序方案关系到后续的分析，不同的样本量对应不同的测序方法和分析方法。</p>
-
-<hr>
-<h1 id="参考文献">参考文献</h1>
-<p>[1]. <a href="%5Bhttps://zh.wikipedia.org/wiki/%E8%87%AA%E7%84%B6%E9%80%89%E6%8B%25A">自然选择(维基百科)</a><br>
-[2]. Kimura, Motoo. "Evolutionary rate at the molecular level." <em><strong>Nature</strong></em>. 217.5129 (1968): 624-626 .<br>
-[3]. <a target="_blank" rel="noopener" href="https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data">测序价格变化趋势</a><br>
-[4]. <a target="_blank" rel="noopener" href="https://www.plabipd.de/timeline_view.ep">plant genomes</a><br>
-[5]. DePristo, Mark A., et al. "A framework for variation discovery and genotyping using next-generation DNA sequencing data." <em><strong>Nature Genetics</strong></em>. 43.5 (2011): 491.<br>
-[6]. Biswas, Shameek, and Joshua M. Akey. "Genomic insights into positive selection." <em><strong>TRENDS in Genetics</strong></em> . 22.8 (2006): 437-446.<br>
-[7]. Pavlidis, Pavlos, et al. "Sweed: likelihood-based detection of selective sweeps in thousands of genomes." <em><strong>Molecular biology and evolution</strong></em> 30.9 (2013): 2224-2234.<br>
-[8]. Wang, Muhua, et al. "The genome sequence of African rice (<em>Oryza glaberrima</em>) and evidence for independent domestication." <em><strong>Nature Genetics</strong></em> 46.9 (2014): 982.<br>
-[9]. Bamshad, Michael, and Stephen P. Wooding. "Signatures of natural selection in the human genome." <em><strong>Nature Reviews Genetics</strong></em> 4.2 (2003): 99.<br>
-[10]. Siewert, Katherine M., and Benjamin F. Voight. "BetaScan2: Standardized statistics to detect balancing selection utilizing substitution data." <em><strong>BioRxiv</strong></em> (2018): 497255.<br>
-[11]. Yu, N.; Jensen-Seaman MI; Chemnick L; Ryder O; Li WH (March 2004).  <em><strong>Genetics</strong></em>. 166 (3): 1375–83.<br>
-[12]. Wang, Wensheng, et al. "Genomic variation in 3,010 diverse accessions of Asian cultivated rice." <em><strong>Nature</strong></em> 557.7703 (2018): 43.<br>
-[13]. Li, C., Zhou, A. &amp; Sang, T. Rice domestication by reducing shattering. <em><strong>Science</strong></em> 311, 1936–1939 (2006).<br>
-[14]. Tajima, Fumio. "Statistical method for testing the neutral mutation hypothesis by DNA polymorphism." <em><strong>Genetics</strong></em> 123.3 (1989): 585-595.<br>
-[15]. Du, Xiongming, et al. "Resequencing of 243 diploid cotton accessions based on an updated A genome identifies the genetic basis of key agronomic traits." <em><strong>Nature Genetics</strong></em> 50.6 (2018): 796.<br>
-[16]. Lu, Kun, et al. "Whole-genome resequencing reveals Brassica napus origin and genetic loci involved in its improvement." <em><strong>Nature communications</strong></em>. 10.1 (2019): 1154.<br>
-[17]. Zhou, Z., Jiang, Y., Wang, Z. et al. Resequencing 302 wild and cultivated accessions identifies genes related to domestication and improvement in soybean. <em><strong>Nat Biotechnol</strong></em> 33, 408–414 (2015).<br>
-[18]. Liang, Z., Duan, S., Sheng, J. et al. Whole-genome resequencing of 472 Vitis accessions for grapevine diversity and demographic history analyses. <em><strong>Nat Commun</strong></em> 10, 1190 (2019).<br>
-[19]. Alexander, D.H., Lange, K. Enhancements to the ADMIXTURE algorithm for individual ancestry estimation. <em><strong>BMC Bioinformatics</strong></em> 12, 246 (2011).<br>
-[20]. Francis, Roy M. "pophelper: an R package and web app to analyse and visualize population structure." <em><strong>Molecular ecology resources</strong></em> 17.1 (2017): 27-32.<br>
-[21]. <a target="_blank" rel="noopener" href="http://www.royfrancis.com/pophelper/articles/index.html">http://www.royfrancis.com/pophelper/articles/index.html</a>.<br>
-[22]. <a target="_blank" rel="noopener" href="https://www.omicshare.com/forum/thread-878-1-1.html">https://www.omicshare.com/forum/thread-878-1-1.html</a>.<br>
-[23]. WANG Rong-Huan, WANG Tian-Yu, LI Yu. Linkage disequilibrium in plant genomes[J]. <em><strong>HEREDITAS</strong></em>, 2007, 29(11): 1317-1323.<br>
-[24]. Ozaki, K., Ohnishi, Y., Iida, A. et al. Functional SNPs in the lymphotoxin-α gene that are associated with susceptibility to myocardial infarction. <em><strong>Nat Genet</strong></em> 32, 650–654 (2002).<br>
-[25]. Klein, Robert J., et al. "Complement factor H polymorphism in age-related macular degeneration." <em><strong>Science</strong></em> 308.5720 (2005): 385-389.<br>
-[26]. Yu, Jianming, et al. "A unified mixed-model method for association mapping that accounts for multiple levels of relatedness." <em><strong>Nature genetics</strong></em> 38.2 (2006): 203.<br>
-[27]. Schiffels, Stephan, and Richard Durbin. "Inferring human population size and separation history from multiple genome sequences." <em><strong>Nature genetics</strong></em> 46.8 (2014): 919.<br>
-[28]. Sankararaman, Sriram, et al. "Estimating local ancestry in admixed populations." <em><strong>The American Journal of Human Genetics</strong></em> 82.2 (2008): 290-303.<br>
-[29]. Pickrell, Joseph K., and Jonathan K. Pritchard. "Inference of population splits and mixtures from genome-wide allele frequency data." <em><strong>PLoS genetics</strong></em> 8.11 (2012): e1002967.<br>
-[30]. Chen, Jia-hui, et al. "Genome-wide analysis of Cushion willow provides insights into alpine plant divergence in a biodiversity hotspot." <em><strong>Nature communications</strong></em> 10.1 (2019): 1-12.<br>
-[31]. 孙宽，侯一平。法医族源推断的分子生物学进展 [J]. <em><strong>法医学杂志</strong></em>，2018,34 (03):286-293.<br>
-[32]. <a target="_blank" rel="noopener" href="http://www.genek.tv/">genek.tv</a></p>
-<hr>
-<blockquote>
-<p>💌lixiang117423@gmail.com</p>
-<p>💌lixiang117423@foxmail.com</p>
-</blockquote>
+<h2 id="群体历史与混杂推断算法"><a class="header-anchor" href="#群体历史与混杂推断算法">¶</a>群体历史与混杂推断算法</h2>
+<h3 id="MSMC"><a class="header-anchor" href="#MSMC">¶</a>MSMC</h3>
+<p>MSMC（Multiple Sequentially Markovian Coalescent）[27] 是基于多基因组序列的溯祖模型算法（可视为 PSMC 的多单倍型扩展版），主要用于重建历史有效群体大小（$N_e$）动态变化曲线并推断亚群间的分化时间。</p>
+<p><img src="/img/posts/4b137aba/33.png" alt="33" loading="lazy" decoding="async"></p>
+<p>将分化曲线与地质气候事件对应后，可以更直观地解读群体扩张或瓶颈时期的历史成因：</p>
+<p><img src="/img/posts/4b137aba/34.png" alt="34" loading="lazy" decoding="async"></p>
+<p><img src="/img/posts/4b137aba/35.png" alt="35" loading="lazy" decoding="async"></p>
+<h3 id="LAMP"><a class="header-anchor" href="#LAMP">¶</a>LAMP</h3>
+<p>LAMP（Local Ancestry in Admixed Populations）[28] 用于混杂群体的局部祖先片段推断。该方法基于窗口内无重组的假设与聚类策略，对相邻 SNP 窗口逐段判断其最可能的祖先来源，在计算效率与局部族源推断精度上表现突出。</p>
+<h3 id="TreeMix"><a class="header-anchor" href="#TreeMix">¶</a>TreeMix</h3>
+<p>TreeMix [29] 基于全基因组等位基因频率数据联合推断群体分化拓扑结构与历史基因流（迁移事件）。输出树形图在结构上与系统发育树高度相似，但额外以带权重的有向箭头标注群体间的基因交流强度，常与常规进化树结果互相印证。例如 2019 年发表于 <em>Nature Communications</em> 的高山垫状柳（<em>Cushion willow</em>）基因组研究即采用了 TreeMix 分析亚群分化与基因流 [30]：</p>
+<p><img src="/img/posts/4b137aba/01.png" alt="01" loading="lazy" decoding="async"></p>
+<p><img src="/img/posts/4b137aba/37.png" alt="37" loading="lazy" decoding="async"></p>
+<p>上述进化树、ADMIXTURE、MSMC、LAMP 与 TreeMix 等方法本质上均服务于群体起源与族源成分解析，不同算法在时间尺度、重组敏感度与适用数据类型上的差异可进一步参考综述《法医族源推断的分子生物学进展》[31]。</p>
+<h2 id="群体重测序方案选择"><a class="header-anchor" href="#群体重测序方案选择">¶</a>群体重测序方案选择</h2>
+<p>群体重测序的实验设计需权衡样本规模、参考基因组质量与经费预算。不同的群体样本量与研究目标（如高深度重测序、低深度群体测序或简化基因组测序）对应差异化的测序深度与下游分析策略：</p>
+<p><img src="/img/posts/4b137aba/38.png" alt="38" loading="lazy" decoding="async"></p>
+<h2 id="参考文献"><a class="header-anchor" href="#参考文献">¶</a>参考文献</h2>
+<p>[1]. <a target="_blank" rel="noopener" href="https://zh.wikipedia.org/wiki/%E8%87%AA%E7%84%B6%E9%80%89%E6%8B%25A">自然选择（维基百科）</a><br>
+[2]. Kimura, Motoo. "Evolutionary rate at the molecular level." <em>Nature</em>. 217.5129 (1968): 624-626.<br>
+[3]. <a target="_blank" rel="noopener" href="https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data">测序价格变化趋势（NHGRI DNA Sequencing Costs Data）</a><br>
+[4]. <a target="_blank" rel="noopener" href="https://www.plabipd.de/timeline_view.ep">Plant Genomes</a><br>
+[5]. DePristo, Mark A., et al. "A framework for variation discovery and genotyping using next-generation DNA sequencing data." <em>Nature Genetics</em>. 43.5 (2011): 491.<br>
+[6]. Biswas, Shameek, and Joshua M. Akey. "Genomic insights into positive selection." <em>TRENDS in Genetics</em>. 22.8 (2006): 437-446.<br>
+[7]. Pavlidis, Pavlos, et al. "Sweed: likelihood-based detection of selective sweeps in thousands of genomes." <em>Molecular Biology and Evolution</em> 30.9 (2013): 2224-2234.<br>
+[8]. Wang, Muhua, et al. "The genome sequence of African rice (<em>Oryza glaberrima</em>) and evidence for independent domestication." <em>Nature Genetics</em> 46.9 (2014): 982.<br>
+[9]. Bamshad, Michael, and Stephen P. Wooding. "Signatures of natural selection in the human genome." <em>Nature Reviews Genetics</em> 4.2 (2003): 99.<br>
+[10]. Siewert, Katherine M., and Benjamin F. Voight. "BetaScan2: Standardized statistics to detect balancing selection utilizing substitution data." <em>BioRxiv</em> (2018): 497255.<br>
+[11]. Yu, N.; Jensen-Seaman MI; Chemnick L; Ryder O; Li WH (March 2004). <em>Genetics</em>. 166 (3): 1375–83.<br>
+[12]. Wang, Wensheng, et al. "Genomic variation in 3,010 diverse accessions of Asian cultivated rice." <em>Nature</em> 557.7703 (2018): 43.<br>
+[13]. Li, C., Zhou, A. &amp; Sang, T. Rice domestication by reducing shattering. <em>Science</em> 311, 1936–1939 (2006).<br>
+[14]. Tajima, Fumio. "Statistical method for testing the neutral mutation hypothesis by DNA polymorphism." <em>Genetics</em> 123.3 (1989): 585-595.<br>
+[15]. Du, Xiongming, et al. "Resequencing of 243 diploid cotton accessions based on an updated A genome identifies the genetic basis of key agronomic traits." <em>Nature Genetics</em> 50.6 (2018): 796.<br>
+[16]. Lu, Kun, et al. "Whole-genome resequencing reveals Brassica napus origin and genetic loci involved in its improvement." <em>Nature Communications</em>. 10.1 (2019): 1154.<br>
+[17]. Zhou, Z., Jiang, Y., Wang, Z. et al. Resequencing 302 wild and cultivated accessions identifies genes related to domestication and improvement in soybean. <em>Nat Biotechnol</em> 33, 408–414 (2015).<br>
+[18]. Liang, Z., Duan, S., Sheng, J. et al. Whole-genome resequencing of 472 Vitis accessions for grapevine diversity and demographic history analyses. <em>Nat Commun</em> 10, 1190 (2019).<br>
+[19]. Alexander, D.H., Lange, K. Enhancements to the ADMIXTURE algorithm for individual ancestry estimation. <em>BMC Bioinformatics</em> 12, 246 (2011).<br>
+[20]. Francis, Roy M. "pophelper: an R package and web app to analyse and visualize population structure." <em>Molecular Ecology Resources</em> 17.1 (2017): 27-32.<br>
+[21]. <a target="_blank" rel="noopener" href="http://www.royfrancis.com/pophelper/articles/index.html">pophelper Documentation</a><br>
+[22]. <a target="_blank" rel="noopener" href="https://www.omicshare.com/forum/thread-878-1-1.html">连锁不平衡与 LD 衰减原理解析（OmicShare 论坛）</a><br>
+[23]. WANG Rong-Huan, WANG Tian-Yu, LI Yu. Linkage disequilibrium in plant genomes[J]. <em>HEREDITAS</em>, 2007, 29(11): 1317-1323.<br>
+[24]. Ozaki, K., Ohnishi, Y., Iida, A. et al. Functional SNPs in the lymphotoxin-α gene that are associated with susceptibility to myocardial infarction. <em>Nat Genet</em> 32, 650–654 (2002).<br>
+[25]. Klein, Robert J., et al. "Complement factor H polymorphism in age-related macular degeneration." <em>Science</em> 308.5720 (2005): 385-389.<br>
+[26]. Yu, Jianming, et al. "A unified mixed-model method for association mapping that accounts for multiple levels of relatedness." <em>Nature Genetics</em> 38.2 (2006): 203.<br>
+[27]. Schiffels, Stephan, and Richard Durbin. "Inferring human population size and separation history from multiple genome sequences." <em>Nature Genetics</em> 46.8 (2014): 919.<br>
+[28]. Sankararaman, Sriram, et al. "Estimating local ancestry in admixed populations." <em>The American Journal of Human Genetics</em> 82.2 (2008): 290-303.<br>
+[29]. Pickrell, Joseph K., and Jonathan K. Pritchard. "Inference of population splits and mixtures from genome-wide allele frequency data." <em>PLoS Genetics</em> 8.11 (2012): e1002967.<br>
+[30]. Chen, Jia-hui, et al. "Genome-wide analysis of Cushion willow provides insights into alpine plant divergence in a biodiversity hotspot." <em>Nature Communications</em> 10.1 (2019): 1-12.<br>
+[31]. 孙宽，侯一平。法医族源推断的分子生物学进展 [J]。<em>法医学杂志</em>，2018, 34(03): 286-293.<br>
+[32]. <a target="_blank" rel="noopener" href="http://www.genek.tv/">基因课（genek.tv）</a></p>
 
     </div>
 
@@ -461,15 +435,10 @@ $$ROD=1-\frac{\pi_{驯化群体}}{\pi_{野生群体}}$$<br>
       
       <a class="hig-nav-card" href="/article/c719a57/">
         <span class="hig-nav-card-dir"><svg class="hig-icon hig-icon-chevron-left" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg> 上一篇</span>
-        <span class="hig-nav-card-title">PCA在R语言中的实现</span>
+        <span class="hig-nav-card-title">R 语言主成分分析（PCA）实战：计算、贡献度提取与 PERMANOVA 检验</span>
       </a>
       
 
-      
-      <a class="hig-nav-card is-next" href="/article/76358c9/">
-        <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
-        <span class="hig-nav-card-title">PCA和PERMANOVA分析</span>
-      </a>
       
     </nav>
     
@@ -478,7 +447,7 @@ $$ROD=1-\frac{\pi_{驯化群体}}{\pi_{野生群体}}$$<br>
   
   <aside class="hig-toc-aside" aria-label="文章目录">
     <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
-    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%87%A0%E7%A7%8D%E5%8F%98%E5%BC%82%E7%B1%BB%E5%9E%8B"><span class="toc-text">几种变异类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E5%92%8C%E4%BB%8E%E5%A4%B4%E7%BB%84%E8%A3%85"><span class="toc-text">重测序和从头组装</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">重测序分析流程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E8%BF%9B%E5%8C%96%E9%80%89%E6%8B%A9"><span class="toc-text">群体进化选择</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E9%80%89%E6%8B%A9"><span class="toc-text">正选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B4%9F%E9%80%89%E6%8B%A9"><span class="toc-text">负选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%B3%E8%A1%A1%E9%80%89%E6%8B%A9"><span class="toc-text">平衡选择</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E4%B8%AD%E7%9A%84%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87"><span class="toc-text">群体遗传学中的统计指标</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%A4%9A%E6%80%81%E6%80%A7%E5%8F%82%E6%95%B0"><span class="toc-text">群体多态性参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E7%A6%BB%E4%BD%8D%E7%82%B9%E6%95%B0%E7%9B%AE"><span class="toc-text">分离位点数目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E8%8B%B7%E9%85%B8%E5%A4%9A%E6%A0%B7%E6%80%A7-pi"><span class="toc-text">核苷酸多样性$\pi$</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%86%85%E9%80%89%E6%8B%A9%E6%A3%80%E9%AA%8C%EF%BC%9ATajima%E2%80%99s-D"><span class="toc-text">群体内选择检验：Tajima’s D</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%97%B4%E5%88%86%E6%AD%A7%E5%BA%A6%E6%A3%80%E9%AA%8C%EF%BC%9A-F-st"><span class="toc-text">群体间分歧度检验：$F_{st}$</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%88%86%E6%AD%A7%E5%BA%A6%E6%A3%80%E9%AA%8C%EF%BC%9AROD"><span class="toc-text">群体分歧度检验：ROD</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-text">群体结构分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91"><span class="toc-text">进化树</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E7%AE%97%E6%B3%95"><span class="toc-text">进化树算法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E8%B7%9D%E7%A6%BB"><span class="toc-text">基于距离</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E7%89%B9%E5%BE%81"><span class="toc-text">基于特征</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E7%B1%BB%E5%9E%8B"><span class="toc-text">进化树类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E8%BD%AF%E4%BB%B6"><span class="toc-text">进化树软件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PCA%E5%9B%BE"><span class="toc-text">PCA图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%88%86%E5%B1%82%E5%9B%BE"><span class="toc-text">群体分层图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96"><span class="toc-text">其他</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%9E%E9%94%81%E4%B8%8D%E5%B9%B3%E8%A1%A1%E5%88%86%E6%9E%90"><span class="toc-text">连锁不平衡分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#LD%E8%A1%B0%E5%87%8F%E5%88%86%E6%9E%90"><span class="toc-text">LD衰减分析</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#GWAS"><span class="toc-text">GWAS</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS%E6%B5%81%E7%A8%8B"><span class="toc-text">GWAS流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS%E6%95%B0%E5%AD%A6%E6%A8%A1%E5%9E%8B"><span class="toc-text">GWAS数学模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GWAS%E7%BB%93%E6%9E%9C"><span class="toc-text">GWAS结果</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87%E5%92%8C%E7%AE%97%E6%B3%95"><span class="toc-text">其他统计指标和算法</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#MSMC"><span class="toc-text">MSMC</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#LAMP"><span class="toc-text">LAMP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Treemix"><span class="toc-text">Treemix</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%87%8D%E6%B5%8B%E5%BA%8F%E6%96%B9%E6%A1%88%E6%8E%A8%E8%8D%90"><span class="toc-text">群体重测序方案推荐</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E7%9A%84%E7%A0%94%E7%A9%B6%E8%A7%86%E8%A7%92"><span class="toc-text">群体遗传学的研究视角</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%81%97%E4%BC%A0%E5%8F%98%E5%BC%82%E7%B1%BB%E5%9E%8B"><span class="toc-text">常见遗传变异类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E4%B8%8E%E4%BB%8E%E5%A4%B4%E7%BB%84%E8%A3%85"><span class="toc-text">重测序与从头组装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%B5%8B%E5%BA%8F%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">重测序分析流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E8%BF%9B%E5%8C%96%E9%80%89%E6%8B%A9"><span class="toc-text">群体进化选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A3%E9%80%89%E6%8B%A9"><span class="toc-text">正选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%9F%E9%80%89%E6%8B%A9"><span class="toc-text">负选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B9%B3%E8%A1%A1%E9%80%89%E6%8B%A9"><span class="toc-text">平衡选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6%E6%A0%B8%E5%BF%83%E7%BB%9F%E8%AE%A1%E6%8C%87%E6%A0%87"><span class="toc-text">群体遗传学核心统计指标</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%A4%9A%E6%80%81%E6%80%A7%E5%8F%82%E6%95%B0-theta"><span class="toc-text">群体多态性参数 $\theta$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%A6%BB%E4%BD%8D%E7%82%B9%E6%95%B0%E7%9B%AE-theta-w"><span class="toc-text">分离位点数目 $\theta_w$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E8%8B%B7%E9%85%B8%E5%A4%9A%E6%A0%B7%E6%80%A7-pi"><span class="toc-text">核苷酸多样性 $\pi$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%86%85%E9%80%89%E6%8B%A9%E6%A3%80%E9%AA%8C%EF%BC%9ATajima%E2%80%99s-D"><span class="toc-text">群体内选择检验：Tajima’s D</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%97%B4%E5%88%86%E5%8C%96%E6%8C%87%E6%95%B0%EF%BC%9A-F-st"><span class="toc-text">群体间分化指数：$F_{st}$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E6%80%81%E6%80%A7%E4%B8%8B%E9%99%8D%E6%AF%94%E7%8E%87%EF%BC%9AROD"><span class="toc-text">多态性下降比率：ROD</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E7%BB%93%E6%9E%84%E5%88%86%E6%9E%90"><span class="toc-text">群体结构分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91"><span class="toc-text">进化树</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BB%BA%E6%A0%91%E7%AE%97%E6%B3%95"><span class="toc-text">建树算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E7%B1%BB%E5%9E%8B"><span class="toc-text">进化树类型</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%BB%BA%E6%A0%91%E4%B8%8E%E7%BE%8E%E5%8C%96%E5%B7%A5%E5%85%B7"><span class="toc-text">常用建树与美化工具</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E6%88%90%E5%88%86%E5%88%86%E6%9E%90%EF%BC%88PCA%EF%BC%89"><span class="toc-text">主成分分析（PCA）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E7%BB%93%E6%9E%84%E5%9B%BE"><span class="toc-text">群体遗传结构图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9B%E5%8C%96%E6%A0%91%E4%B8%8E%E7%BE%A4%E4%BD%93%E7%BB%93%E6%9E%84%E8%81%94%E5%90%88%E5%B1%95%E7%A4%BA"><span class="toc-text">进化树与群体结构联合展示</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9E%E9%94%81%E4%B8%8D%E5%B9%B3%E8%A1%A1%E4%B8%8E-LD-%E8%A1%B0%E5%87%8F%E5%88%86%E6%9E%90"><span class="toc-text">连锁不平衡与 LD 衰减分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9E%E9%94%81%E4%B8%8D%E5%B9%B3%E8%A1%A1%EF%BC%88LD%EF%BC%89%E5%8E%9F%E7%90%86"><span class="toc-text">连锁不平衡（LD）原理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LD-%E8%A1%B0%E5%87%8F%E5%88%86%E6%9E%90"><span class="toc-text">LD 衰减分析</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A8%E5%9F%BA%E5%9B%A0%E7%BB%84%E5%85%B3%E8%81%94%E5%88%86%E6%9E%90%EF%BC%88GWAS%EF%BC%89"><span class="toc-text">全基因组关联分析（GWAS）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-text">分析流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%B7%E5%90%88%E7%BA%BF%E6%80%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">混合线性模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%9C%E8%A7%A3%E8%AF%BB%EF%BC%9AQ-Q-%E5%9B%BE%E4%B8%8E%E6%9B%BC%E5%93%88%E9%A1%BF%E5%9B%BE"><span class="toc-text">结果解读：Q-Q 图与曼哈顿图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E5%8E%86%E5%8F%B2%E4%B8%8E%E6%B7%B7%E6%9D%82%E6%8E%A8%E6%96%AD%E7%AE%97%E6%B3%95"><span class="toc-text">群体历史与混杂推断算法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MSMC"><span class="toc-text">MSMC</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LAMP"><span class="toc-text">LAMP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TreeMix"><span class="toc-text">TreeMix</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BE%A4%E4%BD%93%E9%87%8D%E6%B5%8B%E5%BA%8F%E6%96%B9%E6%A1%88%E9%80%89%E6%8B%A9"><span class="toc-text">群体重测序方案选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE"><span class="toc-text">参考文献</span></a></li></ol></nav>
   </aside>
   
 </div>
@@ -536,7 +505,7 @@ $$ROD=1-\frac{\pi_{驯化群体}}{\pi_{野生群体}}$$<br>
     </div>
 
     <div class="hig-spotlight-footer">
-      <span id="hig-spotlight-count" class="tabular-nums">共 322 篇文章</span>
+      <span id="hig-spotlight-count" class="tabular-nums">共 213 篇文章</span>
       <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
     </div>
   </div>
