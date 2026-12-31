@@ -1,0 +1,691 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-root="/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>千份级重测序群体 k-mer 索引构建与基因 PAV 快速检索全流程（基于 kmindex） · 小蓝哥的知识荒原</title>
+  <meta name="description" content="面向千份级大规模全基因组重测序队列，系统梳理基于 kmindex（kmtricks 引擎）的分批 51-mer 存在/缺失索引构建、ulimit 文件句柄与 zvalue=0 精确检索避坑、百 GB 级索引流式打包分发校验，以及兼顾外显子剪接边界屏蔽与内置正负对照的基因级 PAV 自动化查询与聚类热图流程。">
+  
+  <link rel="icon" href="/img/favicon.png">
+  
+  
+  <link rel="apple-touch-icon" href="/img/favicon.png">
+  
+  
+  <link rel="alternate" type="application/atom+xml" title="小蓝哥的知识荒原" href="/atom.xml">
+  
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('hig-theme-preference');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/apple-hig.css">
+  <link rel="stylesheet" href="/css/code-xcode.css">
+<meta name="generator" content="Hexo 6.3.0">
+<style>.github-emoji { position: relative; display: inline-block; width: 1.2em; min-height: 1.2em; overflow: hidden; vertical-align: top; color: transparent; }  .github-emoji > span { position: relative; z-index: 10; }  .github-emoji img, .github-emoji .fancybox { margin: 0 !important; padding: 0 !important; border: none !important; outline: none !important; text-decoration: none !important; user-select: none !important; cursor: auto !important; }  .github-emoji img { height: 1.2em !important; width: 1.2em !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; user-select: none !important; cursor: auto !important; } .github-emoji-fallback { color: inherit; } .github-emoji-fallback img { opacity: 0 !important; }</style>
+</head>
+<body>
+  <a class="hig-skip-link" href="#hig-main-content">跳至正文内容</a>
+
+  
+  <div class="hig-read-progress" aria-hidden="true">
+    <div id="hig-read-progress-bar" class="hig-read-progress-bar"></div>
+  </div>
+  
+
+  
+<div class="hig-navbar-wrap">
+  <header class="hig-navbar" role="banner">
+    <a class="hig-brand" href="/">
+      
+      <img class="hig-brand-avatar" src="/img/head.png" alt="" width="24" height="24">
+      
+      <span>小蓝哥的知识荒原</span>
+    </a>
+
+    <nav aria-label="主导航">
+      <ul class="hig-nav-links">
+        
+        <li>
+          <a class="hig-nav-link" href="/">
+            首页
+          </a>
+        </li>
+        
+        <li>
+          <a class="hig-nav-link" href="/archives/">
+            归档
+          </a>
+        </li>
+        
+        <li>
+          <a class="hig-nav-link" href="/categories/">
+            分类
+          </a>
+        </li>
+        
+        <li>
+          <a class="hig-nav-link" href="/tags/">
+            标签
+          </a>
+        </li>
+        
+        <li>
+          <a class="hig-nav-link" href="/about/">
+            关于
+          </a>
+        </li>
+        
+        <li>
+          <a class="hig-nav-link" href="/links/">
+            友链
+          </a>
+        </li>
+        
+      </ul>
+    </nav>
+
+    <div class="hig-nav-actions">
+      <button type="button" class="hig-search-trigger" data-open-spotlight aria-label="打开站内搜索">
+        <svg class="hig-icon hig-icon-search" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+        <span class="hig-search-label">搜索</span>
+        <kbd class="hig-kbd">⌘K</kbd>
+      </button>
+
+      <button id="hig-nav-theme-btn" type="button" class="hig-icon-btn" aria-label="切换外观模式" title="切换外观模式">
+        <svg class="hig-icon hig-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path></svg>
+      </button>
+
+      <button id="hig-mobile-menu-btn" type="button" class="hig-icon-btn hig-mobile-menu-btn" aria-label="打开导航菜单" aria-expanded="false" aria-controls="hig-mobile-sheet">
+        <span class="hig-menu-icon-open"><svg class="hig-icon hig-icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span>
+        <span class="hig-menu-icon-close"><svg class="hig-icon hig-icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+      </button>
+    </div>
+  </header>
+</div>
+
+<div id="hig-mobile-sheet-backdrop" class="hig-mobile-sheet-backdrop" aria-hidden="true"></div>
+<nav id="hig-mobile-sheet" class="hig-mobile-sheet" aria-label="移动端导航" aria-hidden="true">
+  <ul class="hig-mobile-nav-list">
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/">
+        <span>首页</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/archives/">
+        <span>归档</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/categories/">
+        <span>分类</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/tags/">
+        <span>标签</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/about/">
+        <span>关于</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+    <li>
+      <a class="hig-mobile-nav-link" href="/links/">
+        <span>友链</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </a>
+    </li>
+    
+  </ul>
+</nav>
+
+
+  <main id="hig-main-content" class="hig-main is-reader">
+    
+<div class="hig-reader-layout">
+  <article class="hig-article-card">
+    <nav class="hig-breadcrumb" aria-label="面包屑导航">
+      
+      <a href="/">首页</a>
+      <span aria-hidden="true">›</span>
+      <a href="/categories/%E7%94%9F%E7%89%A9%E4%BF%A1%E6%81%AF%E5%AD%A6/">生物信息学</a>
+      
+    </nav>
+
+    <h1 class="hig-article-title">千份级重测序群体 k-mer 索引构建与基因 PAV 快速检索全流程（基于 kmindex）</h1>
+
+    <div class="hig-article-meta tabular-nums">
+      
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-calendar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <time datetime="2026-12-31T01:40:51.000Z">发布于 2026-12-31</time>
+      </span>
+      
+      
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-book" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        4.5k 字
+      </span>
+      <span class="hig-meta-item">
+        <svg class="hig-icon hig-icon-clock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+        约 14 分钟
+      </span>
+    </div>
+
+    
+    <div class="hig-article-tags" aria-label="文章标签">
+      
+      <a class="hig-tag-mini" href="/tags/%E7%BE%A4%E4%BD%93%E9%81%97%E4%BC%A0%E5%AD%A6/">#群体遗传学</a>
+      
+      <a class="hig-tag-mini" href="/tags/%E6%B3%9B%E5%9F%BA%E5%9B%A0%E7%BB%84/">#泛基因组</a>
+      
+      <a class="hig-tag-mini" href="/tags/k-mer/">#k-mer</a>
+      
+      <a class="hig-tag-mini" href="/tags/kmindex/">#kmindex</a>
+      
+      <a class="hig-tag-mini" href="/tags/PAV/">#PAV</a>
+      
+    </div>
+    
+
+    
+    <details class="hig-toc-mobile">
+      <summary>
+        <span><svg class="hig-icon hig-icon-list" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 文章目录</span>
+        <svg class="hig-icon hig-icon-chevron-right" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+      </summary>
+      <div class="hig-toc-mobile-body">
+        <nav class="hig-toc-nav" aria-label="移动端文章目录"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E4%BD%93%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%95%B0%E6%8D%AE%E6%B5%81"><span class="toc-text">总体架构与端到端数据流</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%8D%83%E4%BB%BD%E7%BA%A7%E9%98%9F%E5%88%97%E7%9A%84%E5%88%86%E6%89%B9%E5%BB%BA%E5%BA%93%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83"><span class="toc-text">一、千份级队列的分批建库工程规范</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%87%87%E7%94%A8%E2%80%9C%E5%88%86%E6%89%B9%E5%AD%90%E5%BA%93%EF%BC%88Multi-batch-Sharding%EF%BC%89%E2%80%9D%E8%80%8C%E9%9D%9E%E5%8D%95%E5%BA%93%E7%A1%AC%E5%A1%9E"><span class="toc-text">1.1 为什么采用“分批子库（Multi-batch Sharding）”而非单库硬塞</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E7%B3%BB%E7%BB%9F%E7%BA%A7%E9%AB%98%E9%A2%91%E5%9D%91%E7%82%B9%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%E4%B8%8A%E9%99%90%EF%BC%88ulimit-n-1000000%EF%BC%89"><span class="toc-text">1.2 系统级高频坑点：文件描述符上限（ulimit -n 1000000）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E5%8F%AA%E8%AF%BB%E8%BD%AF%E9%93%BE%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%B8%A5%E6%A0%BC-input-fof-%E6%A0%A1%E9%AA%8C"><span class="toc-text">1.3 只读软链隔离与严格 input.fof 校验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-kmindex-build-%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0%E4%B8%8E-zvalue-0-%E7%B2%BE%E7%A1%AE%E6%A3%80%E7%B4%A2%E9%81%BF%E5%9D%91"><span class="toc-text">1.4 kmindex build 核心参数与 --zvalue 0 精确检索避坑</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E9%81%BF%E5%9D%91%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E7%B2%BE%E7%A1%AE%E5%8D%95-k-mer-%E6%9F%A5%E8%AF%A2%E5%BF%85%E9%A1%BB%E6%98%BE%E5%BC%8F%E8%AE%BE-zvalue-0"><span class="toc-text">核心避坑：为什么精确单 k-mer 查询必须显式设 --zvalue 0</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BB%BA%E5%BA%93%E5%AE%8C%E6%88%90%E5%89%8D%E7%9A%84%E5%8D%B3%E6%97%B6%E5%86%92%E7%83%9F%E6%B5%8B%E8%AF%95%EF%BC%88Smoke-Test%EF%BC%89"><span class="toc-text">建库完成前的即时冒烟测试（Smoke Test）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%99%BE-GB-%E7%BA%A7%E7%B4%A2%E5%BC%95%E5%BA%93%E7%9A%84%E6%B5%81%E5%BC%8F%E6%89%93%E5%8C%85%E3%80%81%E5%85%B1%E4%BA%AB%E6%A0%A1%E9%AA%8C%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%8C%82%E8%BD%BD"><span class="toc-text">二、百 GB 级索引库的流式打包、共享校验与目录挂载</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%8F%91%E5%B8%83%E7%AB%AF%EF%BC%9A%E5%8D%95%E9%81%8D%E6%B5%81%E5%BC%8F%E6%89%93%E5%8C%85%E5%B9%B6%E5%90%8C%E6%AD%A5%E7%94%9F%E6%88%90-sha256"><span class="toc-text">2.1 发布端：单遍流式打包并同步生成 .sha256</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E6%8E%A5%E6%94%B6%E7%AB%AF%EF%BC%9A%E6%A0%A1%E9%AA%8C%E3%80%81%E8%A7%A3%E5%8E%8B%E4%B8%8E%E7%A8%B3%E5%AE%9A%E8%BD%AF%E9%93%BE%E6%8E%A5%E6%8C%82%E8%BD%BD"><span class="toc-text">2.2 接收端：校验、解压与稳定软链接挂载</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E4%B8%8B%E8%BD%BD%E5%90%8E%E5%BC%BA%E5%88%B6%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C"><span class="toc-text">第一步：下载后强制完整性校验</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E5%8F%AF%E9%80%89%E6%97%A0%E8%90%BD%E7%9B%98%E6%B5%81%E5%BC%8F%E9%A2%84%E6%A3%80%EF%BC%88%E6%A0%B8%E9%AA%8C%E5%8E%8B%E7%BC%A9%E6%B5%81-CRC-%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84%EF%BC%89"><span class="toc-text">第二步：可选无落盘流式预检（核验压缩流 CRC 与目录结构）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E8%A7%A3%E5%8E%8B%E8%BF%98%E5%8E%9F%E7%B4%A2%E5%BC%95%E7%9B%AE%E5%BD%95"><span class="toc-text">第三步：解压还原索引目录</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E5%BB%BA%E7%AB%8B%E7%A8%B3%E5%AE%9A%E8%BD%AF%E9%93%BE%E6%8E%A5%E5%85%A5%E5%8F%A3"><span class="toc-text">第四步：建立稳定软链接入口</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%9F%BA%E5%9B%A0%E7%BA%A7-51-mer-PAV-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8E%E8%B4%A8%E6%8E%A7%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="toc-text">三、基因级 51-mer PAV 自动化查询与质控流水线</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%A0%87%E5%87%86%E8%B0%83%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">3.1 标准调用方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E9%A2%84%E5%A4%84%E7%90%86%E6%A0%B8%E5%BF%83%EF%BC%9Acanonical-51-mer-%E6%BB%91%E7%AA%97%E4%B8%8E%E2%80%9C%E5%A4%96%E6%98%BE%E5%AD%90%E5%89%AA%E6%8E%A5%E8%BE%B9%E7%95%8C%E9%99%B7%E9%98%B1%E2%80%9D"><span class="toc-text">3.2 预处理核心：canonical 51-mer 滑窗与“外显子剪接边界陷阱”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E8%B7%A8%E5%AD%90%E5%BA%93%E9%9A%8F%E8%B7%AF%E5%AF%B9%E7%85%A7%E6%9F%A5%E8%AF%A2%E4%B8%8E%E5%BA%95%E5%B1%82%E5%91%BD%E4%BB%A4"><span class="toc-text">3.3 跨子库随路对照查询与底层命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E5%A4%9A%E6%A2%AF%E5%BA%A6%E8%A6%86%E7%9B%96%E5%BA%A6%E5%88%A4%E5%AE%9A%E3%80%81%E5%8D%95-SNP-%E7%AD%89%E4%BD%8D%E5%9E%8B%E5%88%86%E8%BE%A8%E4%B8%8E%E8%A7%A3%E9%87%8A%E8%BE%B9%E7%95%8C"><span class="toc-text">3.4 多梯度覆盖度判定、单 SNP 等位型分辨与解释边界</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88-strict-100-%E8%83%BD%E7%B2%BE%E5%87%86%E5%8C%BA%E5%88%86%E4%BB%85%E5%B7%AE-1-%E4%B8%AA-SNP-%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%AD%89%E4%BD%8D%E5%9F%BA%E5%9B%A0%EF%BC%9F"><span class="toc-text">为什么 strict_100 能精准区分仅差 1 个 SNP 的两个等位基因？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BF%85%E9%A1%BB%E5%AE%88%E4%BD%8F%E7%9A%84%E4%B8%89%E6%9D%A1%E7%94%9F%E7%89%A9%E5%AD%A6%E8%A7%A3%E9%87%8A%E8%BE%B9%E7%95%8C"><span class="toc-text">必须守住的三条生物学解释边界</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E4%BA%8C%E5%85%83-Jaccard-%E8%81%9A%E7%B1%BB%E7%83%AD%E5%9B%BE%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E8%B4%A8%E6%8E%A7%E9%97%A8%E7%A6%81"><span class="toc-text">3.5 二元 Jaccard 聚类热图与自动化质控门禁</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></nav>
+      </div>
+    </details>
+    
+
+    <div class="hig-prose">
+      <p>在千份级植物或作物全基因组重测序（WGS）群体中，一个高频且核心的科研需求是：<strong>快速筛查任意一条新克隆基因、非参考新基因或特定等位基因序列在全部群体材料中的存在/缺失变异（PAV，Presence/Absence Variation）分布</strong>。</p>
+<p>如果沿用传统的“将短读段比对到单一参考基因组 → 统计 BAM 覆盖度”路线，在大规模泛群体场景下会遭遇三大瓶颈：</p>
+<ol>
+<li><strong>参考基因组偏倚</strong>：非参考新基因、大片段插入或高度分化的抗病基因等位型在单一参考基因组上本就不存在，无法通过已有 BAM 文件直接统计；</li>
+<li><strong>重复比对的算力与 I/O 灾难</strong>：每当湿实验克隆出一条新候选基因，若对上千份、总计数十 TB 的原始 PE150 FASTQ 重新做比对，耗时与存储开销极高；</li>
+<li><strong>多拷贝串联基因簇错配</strong>：对于 NLR（核苷酸结合位点-富含亮氨酸重复序列抗病蛋白）等高度相似的串联基因家族，短读段在单一参考上极易跨旁系错配，掩盖真实等位基因的精细差异。</li>
+</ol>
+<p>采用基于 <strong><code>kmindex</code></strong>（底层集成 <code>kmtricks</code> 分区布隆过滤器位矩阵引擎）的免比对（alignment-free）索引方案，只需<strong>一次性将数十 TB 原始测序读段构建为数百 GiB 级别的磁盘位矩阵（<code>.cmbf</code>）</strong>，此后对任意多条候选基因或单碱基差异等位型做全群体逐碱基 <code>51-mer</code> PAV 检索仅需数分钟。本文系统整理这套覆盖“分批建库 → 流式归档分发与下载校验 → 基因级滑窗 PAV 检索与质控闭环”的完整工程实践。</p>
+<h2 id="总体架构与端到端数据流"><a class="header-anchor" href="#总体架构与端到端数据流">¶</a>总体架构与端到端数据流</h2>
+<div class="hig-mermaid" data-mermaid-source="flowchart%20TD%0A%20%20%20%20A%5B%221.%20%E5%A4%9A%E6%89%B9%E6%AC%A1%E5%8E%9F%E5%A7%8B%20WGS%20FASTQ%EF%BC%88%E5%8F%AA%E8%AF%BB%E9%9A%94%E7%A6%BB%E5%B1%82%20input_links%2F%EF%BC%89%22%5D%20--%3E%20B%5B%22prepare_fof.py%20%E5%8F%8C%E7%AB%AF%E9%85%8D%E5%AF%B9%E6%A0%A1%E9%AA%8C%E4%B8%8E%E6%A0%87%E5%87%86%20input.fof%20%E7%94%9F%E6%88%90%22%5D%0A%20%20%20%20B%20--%3E%20C%5B%222.%20%E5%88%86%E6%89%B9%20kmindex%20build%EF%BC%88k%3D51%2C%20hard-min%3D2%2C%20bloom%3D1e11%2C%20ulimit%20-n%201000000%EF%BC%89%22%5D%0A%20%20%20%20C%20--%3E%20D%5B%22index-infos%20%E5%85%83%E6%95%B0%E6%8D%AE%E6%96%AD%E8%A8%80%20%2B%20%E6%AD%A3%E8%B4%9F%2051-mer%20%E5%AF%B9%E7%85%A7%E5%8D%B3%E6%97%B6%E5%86%92%E7%83%9F%E6%B5%8B%E8%AF%95%EF%BC%88zvalue%3D0%EF%BC%89%22%5D%0A%20%20%20%20D%20--%3E%20E%5B%223.%20%E5%8D%95%E9%81%8D%E6%B5%81%E5%BC%8F%E5%BD%92%E6%A1%A3%EF%BC%88tar%20%2B%20pigz%20%7C%20tee%20%7C%20sha256sum%EF%BC%89%E4%B8%8E%E5%85%B1%E4%BA%AB%E5%88%86%E5%8F%91%22%5D%0A%20%20%20%20E%20--%3E%20F%5B%22%E4%BD%BF%E7%94%A8%E7%AB%AF%20sha256sum%20-c%20%E5%BC%BA%E6%A0%A1%E9%AA%8C%20%E2%86%92%20%E8%A7%A3%E5%8E%8B%20%E2%86%92%20%E5%BB%BA%E7%AB%8B%E7%A8%B3%E5%AE%9A%E8%BD%AF%E9%93%BE%E6%8E%A5%E5%85%A5%E5%8F%A3%22%5D%0A%20%20%20%20F%20--%3E%20G%5B%224.%20%E5%9F%BA%E5%9B%A0%E7%BA%A7%20PAV%20%E6%9F%A5%E8%AF%A2%EF%BC%88canonical%2051-mer%20%E6%BB%91%E7%AA%97%20%2B%20%E5%89%AA%E6%8E%A5%E8%BE%B9%E7%95%8C%2F%E5%86%85%E5%90%AB%E5%AD%90%E5%B1%8F%E8%94%BD%EF%BC%89%22%5D%0A%20%20%20%20G%20--%3E%20H%5B%22%E8%B7%A8%E5%AD%90%E5%BA%93%20kmindex%20query%EF%BC%88--zvalue%200%EF%BC%89%2B%20%E9%9A%8F%E8%B7%AF%E6%AD%A3%E8%B4%9F%E5%AF%B9%E7%85%A7%20%2B%20%E6%A0%B7%E6%9C%AC%E7%BC%96%E5%8F%B7%E6%98%A0%E5%B0%84%22%5D%0A%20%20%20%20H%20--%3E%20I%5B%22%E5%A4%9A%E6%A2%AF%E5%BA%A6%E8%A6%86%E7%9B%96%E5%BA%A6%E6%B1%87%E6%80%BB%20%2B%20%E4%BA%8C%E5%85%83%20Jaccard%20UPGMA%20%E8%81%9A%E7%B1%BB%E7%83%AD%E5%9B%BE%20%2B%209%20%E9%A1%B9%E8%87%AA%E5%8A%A8%E5%8C%96%E8%B4%A8%E6%8E%A7%22%5D"><pre class="mermaid">flowchart TD
+    A["1. 多批次原始 WGS FASTQ（只读隔离层 input_links/）"] --&gt; B["prepare_fof.py 双端配对校验与标准 input.fof 生成"]
+    B --&gt; C["2. 分批 kmindex build（k=51, hard-min=2, bloom=1e11, ulimit -n 1000000）"]
+    C --&gt; D["index-infos 元数据断言 + 正负 51-mer 对照即时冒烟测试（zvalue=0）"]
+    D --&gt; E["3. 单遍流式归档（tar + pigz | tee | sha256sum）与共享分发"]
+    E --&gt; F["使用端 sha256sum -c 强校验 → 解压 → 建立稳定软链接入口"]
+    F --&gt; G["4. 基因级 PAV 查询（canonical 51-mer 滑窗 + 剪接边界/内含子屏蔽）"]
+    G --&gt; H["跨子库 kmindex query（--zvalue 0）+ 随路正负对照 + 样本编号映射"]
+    H --&gt; I["多梯度覆盖度汇总 + 二元 Jaccard UPGMA 聚类热图 + 9 项自动化质控"]</pre></div>
+<hr>
+<h2 id="一、千份级队列的分批建库工程规范"><a class="header-anchor" href="#一、千份级队列的分批建库工程规范">¶</a>一、千份级队列的分批建库工程规范</h2>
+<h3 id="1-1-为什么采用“分批子库（Multi-batch-Sharding）”而非单库硬塞"><a class="header-anchor" href="#1-1-为什么采用“分批子库（Multi-batch-Sharding）”而非单库硬塞">¶</a>1.1 为什么采用“分批子库（Multi-batch Sharding）”而非单库硬塞</h3>
+<p>当群体规模达到上千份重测序材料（例如示意规模 <code>1,200</code> 份 PE150 样本）时，<strong>强烈建议按每批 <code>300–400</code> 份样本拆分为多个独立子库（如 <code>batch1</code>–<code>batch4</code>）分别建库</strong>，查询阶段再由脚本横向合并样本列：</p>
+<ul>
+<li><strong>控制单节点资源峰值</strong>：将单次 <code>kmtricks</code> 并发归并的样本列数与临时分区句柄压低至单台高配计算节点（如 64–88 核）稳定承载的区间；</li>
+<li><strong>故障隔离与快速重跑</strong>：若某一批次因节点故障或 I/O 异常中断，只需重跑该子批次，绝不牵连其余已完成子库；</li>
+<li><strong>支持增量扩库</strong>：后续新增测序批次时直接独立构建新子库并在查询配置表中追加一行即可，无需重算任何历史样本。</li>
+</ul>
+<h3 id="1-2-系统级高频坑点：文件描述符上限（ulimit-n-1000000）"><a class="header-anchor" href="#1-2-系统级高频坑点：文件描述符上限（ulimit-n-1000000）">¶</a>1.2 系统级高频坑点：文件描述符上限（<code>ulimit -n 1000000</code>）</h3>
+<p><code>kmindex</code> 在调用 <code>kmtricks</code> 将数百个样本按数千个 minimizer 分区（实测常达 <code>8,000+</code> 分区）归并为压缩位矩阵 <code>.cmbf</code> 时，会同时打开海量临时文件句柄。Linux 默认的 <code>1024</code> 或 <code>65535</code> 软上限几乎必定在中途触发 <code>Too many open files</code> 报错。</p>
+<p>因此，建库脚本顶部必须强制校验系统硬上限并显式拉高软上限：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token assign-left variable">HARD_NOFILE</span><span class="token operator">=</span><span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">ulimit</span> <span class="token parameter variable">-Hn</span><span class="token variable">)</span></span>"</span>
+<span class="token keyword">if</span> <span class="token punctuation">[</span> <span class="token string">"<span class="token variable">${HARD_NOFILE}</span>"</span> <span class="token parameter variable">-lt</span> <span class="token number">1000000</span> <span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+    <span class="token builtin class-name">printf</span> <span class="token string">'ERROR: hard nofile=%s is below 1000000\n'</span> <span class="token string">"<span class="token variable">${HARD_NOFILE}</span>"</span> <span class="token operator">&gt;</span><span class="token file-descriptor important">&amp;2</span>
+    <span class="token builtin class-name">exit</span> <span class="token number">10</span>
+<span class="token keyword">fi</span>
+<span class="token builtin class-name">ulimit</span> <span class="token parameter variable">-n</span> <span class="token number">1000000</span>
+<span class="token builtin class-name">test</span> <span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token builtin class-name">ulimit</span> <span class="token parameter variable">-Sn</span><span class="token variable">)</span></span>"</span> <span class="token parameter variable">-eq</span> <span class="token number">1000000</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="1-3-只读软链隔离与严格-input-fof-校验"><a class="header-anchor" href="#1-3-只读软链隔离与严格-input-fof-校验">¶</a>1.3 只读软链隔离与严格 <code>input.fof</code> 校验</h3>
+<p>原始测序数据目录应始终保持只读。建库脚本先在批次工作目录下建立 <code>input_links/&lt;sample_id&gt;/</code> 软链层汇集各样本的全部多泳道双端 <code>.fq.gz</code>，再调用校验脚本生成 <code>kmindex</code> 要求的 <strong>FOF（File of Files）</strong> 输入清单。</p>
+<p><code>kmindex build</code> 接受的标准 FOF 每行对应 1 个样本，样本名与路径间以英文冒号分隔，同一份样本的多条泳道/双端 FASTQ 以 <code>;</code> 分隔：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">Sample_001: /data/cohort_kmindex/batch1/input_links/Sample_001/L01_1.fq.gz ; /data/cohort_kmindex/batch1/input_links/Sample_001/L01_2.fq.gz
+Sample_002: /data/cohort_kmindex/batch1/input_links/Sample_002/L01_1.fq.gz ; /data/cohort_kmindex/batch1/input_links/Sample_002/L01_2.fq.gz ; /data/cohort_kmindex/batch1/input_links/Sample_002/L02_1.fq.gz ; /data/cohort_kmindex/batch1/input_links/Sample_002/L02_2.fq.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>在生成 <code>input.fof</code> 与 <code>metadata/sample_manifest.tsv</code> 前，建议执行五项硬校验（任一项不符立即中止建库）：</p>
+<ol>
+<li>样本目录数严格等于预期批次样本数，总 <code>.fq.gz</code> 数严格等于预期文件数；</li>
+<li>样本 ID 禁止包含冒号 <code>:</code>、分号 <code>;</code> 或空白字符（防止破坏 FOF 分隔解析）；</li>
+<li>样本子目录下无意外嵌套子目录或残留隐藏临时文件；</li>
+<li>所有 FASTQ 路径不含空格、冒号或换行符；</li>
+<li>每个样本内 <code>_1.fq.gz</code> 与 <code>_2.fq.gz</code> 的泳道前缀集合完全一致（零孤端缺失）。</li>
+</ol>
+<h3 id="1-4-kmindex-build-核心参数与-zvalue-0-精确检索避坑"><a class="header-anchor" href="#1-4-kmindex-build-核心参数与-zvalue-0-精确检索避坑">¶</a>1.4 <code>kmindex build</code> 核心参数与 <code>--zvalue 0</code> 精确检索避坑</h3>
+<p>单批次标准建库与即时冒烟校验脚本骨架如下（基于 <code>kmindex v0.6.1</code> / <code>kmtricks v1.6.0</code>）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/usr/bin/env bash</span>
+<span class="token builtin class-name">set</span> <span class="token parameter variable">-euo</span> pipefail
+
+<span class="token assign-left variable">KMINDEX</span><span class="token operator">=</span><span class="token string">"/opt/conda/envs/pan/bin/kmindex"</span>
+<span class="token assign-left variable">BATCH_DIR</span><span class="token operator">=</span><span class="token string">"/data/cohort_kmindex/batch1"</span>
+<span class="token assign-left variable">FOF</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BATCH_DIR}</span>/input.fof"</span>
+<span class="token assign-left variable">RUN_DIR</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BATCH_DIR}</span>/run"</span>
+<span class="token assign-left variable">INDEX_DIR</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BATCH_DIR}</span>/index"</span>
+<span class="token assign-left variable">META_DIR</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BATCH_DIR}</span>/metadata"</span>
+<span class="token assign-left variable">SMOKE_DIR</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${BATCH_DIR}</span>/smoke"</span>
+<span class="token assign-left variable">INDEX_NAME</span><span class="token operator">=</span><span class="token string">"cohort_batch1"</span>
+<span class="token assign-left variable">KMER_SIZE</span><span class="token operator">=</span><span class="token number">51</span>
+
+<span class="token builtin class-name">ulimit</span> <span class="token parameter variable">-n</span> <span class="token number">1000000</span>
+<span class="token function">mkdir</span> <span class="token parameter variable">-p</span> <span class="token string">"<span class="token variable">${META_DIR}</span>"</span> <span class="token string">"<span class="token variable">${SMOKE_DIR}</span>"</span>
+
+<span class="token comment"># 1) 构建 51-mer 分区布隆过滤器矩阵索引</span>
+<span class="token string">"<span class="token variable">${KMINDEX}</span>"</span> build <span class="token punctuation">\</span>
+    <span class="token parameter variable">--index</span> <span class="token string">"<span class="token variable">${INDEX_DIR}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--fof</span> <span class="token string">"<span class="token variable">${FOF}</span>"</span> <span class="token punctuation">\</span>
+    --run-dir <span class="token string">"<span class="token variable">${RUN_DIR}</span>"</span> <span class="token punctuation">\</span>
+    --register-as <span class="token string">"<span class="token variable">${INDEX_NAME}</span>"</span> <span class="token punctuation">\</span>
+    --kmer-size <span class="token string">"<span class="token variable">${KMER_SIZE}</span>"</span> <span class="token punctuation">\</span>
+    --minim-size <span class="token number">10</span> <span class="token punctuation">\</span>
+    --hard-min <span class="token number">2</span> <span class="token punctuation">\</span>
+    --bloom-size <span class="token number">100000000000</span> <span class="token punctuation">\</span>
+    --nb-partitions <span class="token number">0</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threads</span> <span class="token number">64</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--verbose</span> info
+
+<span class="token comment"># 2) 导出并核验索引元数据</span>
+<span class="token string">"<span class="token variable">${KMINDEX}</span>"</span> index-infos <span class="token parameter variable">--index</span> <span class="token string">"<span class="token variable">${INDEX_DIR}</span>"</span> <span class="token operator">&gt;</span> <span class="token string">"<span class="token variable">${META_DIR}</span>/index_infos.json"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>关键参数选型说明如下表所示：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">参数</th>
+<th style="text-align:center">推荐取值</th>
+<th style="text-align:left">工程与统计学依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>--kmer-size</code></td>
+<td style="text-align:center"><code>51</code></td>
+<td style="text-align:left">适配主流 PE150 二代重测序：既能跨越多数短简单重复区实现单倍型/旁系区分，又足够短以在常规深度下保持高覆盖与单 SNP 敏感度。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--minim-size</code></td>
+<td style="text-align:center"><code>10</code></td>
+<td style="text-align:left"><code>kmtricks</code> 分区 minimizer 长度，平衡分区均衡度与内存开销。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--hard-min</code></td>
+<td style="text-align:center"><code>2</code></td>
+<td style="text-align:left"><strong>核心降噪参数</strong>：剔除仅在单条读段出现 1 次的测序随机错误（singleton k-mer），显著压缩 <code>.cmbf</code> 矩阵体积并降低布隆过滤器假阳性率。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--bloom-size</code></td>
+<td style="text-align:center"><code>100000000000</code></td>
+<td style="text-align:left">单样本布隆过滤器总位数设为 $1 \times 10^{11}$ bits，确保百兆至吉碱基级植物重测序样本拥有极低哈希碰撞率。</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>--nb-partitions</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">由引擎按线程与内存模型自动确定分区数（千份级分批通常自适应切分为数千个 <code>.cmbf</code> 矩阵文件）。</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="核心避坑：为什么精确单-k-mer-查询必须显式设-zvalue-0"><a class="header-anchor" href="#核心避坑：为什么精确单-k-mer-查询必须显式设-zvalue-0">¶</a>核心避坑：为什么精确单 k-mer 查询必须显式设 <code>--zvalue 0</code></h4>
+<p><code>kmindex</code> 查询引擎默认集成了 <strong>Findere</strong> 降假阳性算法：当设定参数 $z &gt; 0$（例如 <code>--zvalue 3</code>）时，引擎要求每条输入查询序列长度至少为 $k + z$（即 $51 + 3 = 54\text{ bp}$），通过检查连续 $z + 1$ 个相邻 $k$-mer 是否同时命中来进一步过滤哈希碰撞。</p>
+<p>然而，在基因级 PAV 精细扫描中，我们的查询单元往往是<strong>预先切分好的单条 <code>51 bp</code> canonical 51-mer</strong>（步长 <code>1 bp</code>，用于实现单碱基分辨率热图与单 SNP 等位基因鉴别）。若此时沿用默认或非零的 <code>--zvalue</code>，<code>51 bp</code> 的查询序列因短于 $k + z$ 将无法得到预期命中结果。因此：<strong>无论是建库后的 51-mer 冒烟测试，还是正式基因 PAV 滑窗查询，均必须显式声明 <code>--zvalue 0</code></strong>。</p>
+<h4 id="建库完成前的即时冒烟测试（Smoke-Test）"><a class="header-anchor" href="#建库完成前的即时冒烟测试（Smoke-Test）">¶</a>建库完成前的即时冒烟测试（Smoke Test）</h4>
+<p>建库结束后切忌仅凭退出码 <code>0</code> 判定成功，应在同脚本内自动执行两项强断言：</p>
+<ol>
+<li>解析 <code>index_infos.json</code>，断言 <code>smer_size == 51</code>、<code>minim_size == 10</code>、<code>nb_samples == EXPECTED_SAMPLES</code> 且 <code>bloom_size &gt;= 100000000000</code>；</li>
+<li>自动读取该批次 <code>input.fof</code> 第 1 份样本 R1 FASTQ 中首条无 <code>N</code> 清洁 read 的前 <code>51 bp</code> 作为 <code>positive_51mer</code>，配对人工合成低复杂度序列 <code>"ACGT" * 12 + "ACG"</code>（<code>51 bp</code>）作为 <code>negative_51mer</code>，执行一次轻量冒烟查询并断言阳性样本命中率 <code>&gt;= 0.999999</code>、阴性对照严格为 <code>0</code>：</li>
+</ol>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token string">"<span class="token variable">${KMINDEX}</span>"</span> query <span class="token punctuation">\</span>
+    <span class="token parameter variable">--index</span> <span class="token string">"<span class="token variable">${INDEX_DIR}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--fastx</span> <span class="token string">"<span class="token variable">${SMOKE_DIR}</span>/smoke_51mers.fasta"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--names</span> <span class="token string">"<span class="token variable">${INDEX_NAME}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--zvalue</span> <span class="token number">0</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threshold</span> <span class="token number">0</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--format</span> matrix <span class="token punctuation">\</span>
+    <span class="token parameter variable">--output</span> <span class="token string">"<span class="token variable">${SMOKE_DIR}</span>/query_output"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threads</span> <span class="token number">8</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--aggregate</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--verbose</span> info<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<hr>
+<h2 id="二、百-GB-级索引库的流式打包、共享校验与目录挂载"><a class="header-anchor" href="#二、百-GB-级索引库的流式打包、共享校验与目录挂载">¶</a>二、百 GB 级索引库的流式打包、共享校验与目录挂载</h2>
+<p>建好的多批次 <code>kmindex</code> 全群体索引库通常在数百 GiB 量级，适合在团队或合作者间作为公共底座长期复用，避免重复建库。</p>
+<h3 id="2-1-发布端：单遍流式打包并同步生成-sha256"><a class="header-anchor" href="#2-1-发布端：单遍流式打包并同步生成-sha256">¶</a>2.1 发布端：单遍流式打包并同步生成 <code>.sha256</code></h3>
+<p>如果先 <code>tar</code> 打包完数百 GiB 文件、再单独跑一遍 <code>sha256sum</code>，等于把几百 GiB 数据在并行文件系统上多顺序读一遍，白白多耗几十分钟。使用 <strong><code>tar + pigz | tee | sha256sum</code></strong> 管道可在单次写盘流中同步落盘压缩包与校验和，同时显式白名单打包有效子库、样本映射表与锁定版查询脚本（自动排除历史试跑失败目录）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token shebang important">#!/usr/bin/env bash</span>
+<span class="token builtin class-name">set</span> <span class="token parameter variable">-euo</span> pipefail
+
+<span class="token assign-left variable">DB_ROOT</span><span class="token operator">=</span><span class="token string">"/data/cohort_kmindex"</span>
+<span class="token assign-left variable">ARCHIVE</span><span class="token operator">=</span><span class="token string">"/data/shared/kmindex/cohort_kmindex_4batches_k51.tar.gz"</span>
+<span class="token assign-left variable">CHECKSUM</span><span class="token operator">=</span><span class="token string">"<span class="token variable">${ARCHIVE}</span>.sha256"</span>
+<span class="token assign-left variable">THREADS</span><span class="token operator">=</span><span class="token number">64</span>
+
+<span class="token assign-left variable">ENTRIES</span><span class="token operator">=</span><span class="token punctuation">(</span>
+    <span class="token string">"batch1"</span>
+    <span class="token string">"batch2"</span>
+    <span class="token string">"batch3"</span>
+    <span class="token string">"batch4"</span>
+    <span class="token string">"inputs"</span>
+    <span class="token string">"scripts"</span>
+    <span class="token string">"gene_pav_queries/query_gene_pav.sh"</span>
+<span class="token punctuation">)</span>
+
+<span class="token builtin class-name">test</span> <span class="token parameter variable">-d</span> <span class="token string">"<span class="token variable">${DB_ROOT}</span>"</span>
+<span class="token builtin class-name">test</span> <span class="token operator">!</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${ARCHIVE}</span>"</span>
+<span class="token builtin class-name">test</span> <span class="token operator">!</span> <span class="token parameter variable">-e</span> <span class="token string">"<span class="token variable">${CHECKSUM}</span>"</span>
+
+<span class="token function">tar</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--warning</span><span class="token operator">=</span>no-file-changed <span class="token punctuation">\</span>
+    <span class="token parameter variable">--transform</span><span class="token operator">=</span><span class="token string">'s,^,cohort_kmindex_db/,'</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">-I</span> <span class="token string">"pigz -p <span class="token variable">${THREADS}</span> -1"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">-cf</span> - <span class="token punctuation">\</span>
+    <span class="token parameter variable">-C</span> <span class="token string">"<span class="token variable">${DB_ROOT}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token string">"<span class="token variable">${ENTRIES<span class="token punctuation">[</span>@<span class="token punctuation">]</span>}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token operator">|</span> <span class="token function">tee</span> <span class="token string">"<span class="token variable">${ARCHIVE}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token operator">|</span> sha256sum <span class="token punctuation">\</span>
+    <span class="token operator">|</span> <span class="token function">awk</span> <span class="token parameter variable">-v</span> <span class="token assign-left variable">name</span><span class="token operator">=</span><span class="token string">"<span class="token variable"><span class="token variable">$(</span><span class="token function">basename</span> <span class="token string">"<span class="token variable">${ARCHIVE}</span>"</span><span class="token variable">)</span></span>"</span> <span class="token string">'{print $1 "  " name}'</span> <span class="token punctuation">\</span>
+    <span class="token operator">&gt;</span> <span class="token string">"<span class="token variable">${CHECKSUM}</span>"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<blockquote>
+<p><strong>细节提示</strong>：写入 <code>.sha256</code> 文件时建议记录相对文件名（<code>basename "${ARCHIVE}"</code>）而非发布端私有绝对路径，这样接收端把 <code>.tar.gz</code> 与 <code>.tar.gz.sha256</code> 下载到任意目录后均可直接执行 <code>sha256sum -c</code>。</p>
+</blockquote>
+<h3 id="2-2-接收端：校验、解压与稳定软链接挂载"><a class="header-anchor" href="#2-2-接收端：校验、解压与稳定软链接挂载">¶</a>2.2 接收端：校验、解压与稳定软链接挂载</h3>
+<p>拿到共享的百 GB 级压缩包与 <code>.sha256</code> 校验文件后，按以下四步落地部署：</p>
+<h4 id="第一步：下载后强制完整性校验"><a class="header-anchor" href="#第一步：下载后强制完整性校验">¶</a>第一步：下载后强制完整性校验</h4>
+<p>在解压前务必校验 SHA-256，避免因网络中断或拷贝截断导致底层 <code>.cmbf</code> 矩阵静默损坏：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token builtin class-name">cd</span> /data/shared/kmindex/
+sha256sum <span class="token parameter variable">-c</span> cohort_kmindex_4batches_k51.tar.gz.sha256
+<span class="token comment"># 预期输出：cohort_kmindex_4batches_k51.tar.gz: OK</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="第二步：可选无落盘流式预检（核验压缩流-CRC-与目录结构）"><a class="header-anchor" href="#第二步：可选无落盘流式预检（核验压缩流-CRC-与目录结构）">¶</a>第二步：可选无落盘流式预检（核验压缩流 CRC 与目录结构）</h4>
+<p>若在解压前想确认包内顶层目录名、无异常路径穿越（<code>..</code>）且全部子库 <code>index.json</code> / <code>sample_manifest.tsv</code> / <code>input.fof</code> 齐全，可用多线程 <code>pigz</code> 流式列目录校验：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">pigz <span class="token parameter variable">-dc</span> <span class="token parameter variable">-p</span> <span class="token number">8</span> cohort_kmindex_4batches_k51.tar.gz <span class="token operator">|</span> <span class="token function">tar</span> <span class="token parameter variable">-tf</span> - <span class="token operator">|</span> <span class="token function">head</span> <span class="token parameter variable">-n</span> <span class="token number">30</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre></div>
+<h4 id="第三步：解压还原索引目录"><a class="header-anchor" href="#第三步：解压还原索引目录">¶</a>第三步：解压还原索引目录</h4>
+<p>常规单线程解压（兼容性最好）或使用 <code>pigz</code> 多线程加速解压：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token comment"># 标准通用方式</span>
+<span class="token function">tar</span> <span class="token parameter variable">-xzf</span> cohort_kmindex_4batches_k51.tar.gz
+
+<span class="token comment"># 计算节点多线程加速解压（推荐数百 GiB 大包）</span>
+<span class="token function">tar</span> <span class="token parameter variable">-I</span> <span class="token string">"pigz -p 16"</span> <span class="token parameter variable">-xf</span> cohort_kmindex_4batches_k51.tar.gz<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h4 id="第四步：建立稳定软链接入口"><a class="header-anchor" href="#第四步：建立稳定软链接入口">¶</a>第四步：建立稳定软链接入口</h4>
+<p>将解压后的未压缩 k-mer 库根目录映射为一个语义简洁的稳定软链接路径，供所有下游查询脚本引用（日后存储迁移时只需改软链接指向）：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">ln</span> <span class="token parameter variable">-s</span> /data/projects/cohort_wgs/cohort_kmindex_db <span class="token punctuation">\</span>
+      /data/projects/cohort_kmindex_current<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre></div>
+<p>解压后的推荐目录结构如下：</p>
+<div class="hig-codeblock" data-lang="Text"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Text</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-text" data-language="text"><code class="language-text">cohort_kmindex_db/
+├── batch1/                      # 子库 1（含 index/、run/matrices/*.cmbf、input.fof、metadata/、smoke/）
+├── batch2/                      # 子库 2
+├── batch3/                      # 子库 3
+├── batch4/                      # 子库 4
+├── inputs/                      # 统一测序 ID -&gt; 材料标准名映射表（sample_id_map.tsv）与对照配置
+├── scripts/                     # 建库与打包脚本存档
+└── gene_pav_queries/
+    └── query_gene_pav.sh        # 锁定版全群体基因 PAV 一键查询与绘图脚本<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<hr>
+<h2 id="三、基因级-51-mer-PAV-自动化查询与质控流水线"><a class="header-anchor" href="#三、基因级-51-mer-PAV-自动化查询与质控流水线">¶</a>三、基因级 51-mer PAV 自动化查询与质控流水线</h2>
+<p>拥有多批次全群体索引后，下游最常用的入口是统一封装好的 <code>query_gene_pav.sh</code>。与直接把整条 FASTA 丢给 <code>kmindex query</code> 拿一个粗略比例不同，严谨的基因级 PAV 查询必须在<strong>窗口切分、剪接位点屏蔽、随路对照、聚类热图与自动回算校验</strong>五个环节做到闭环。</p>
+<h3 id="3-1-标准调用方式"><a class="header-anchor" href="#3-1-标准调用方式">¶</a>3.1 标准调用方式</h3>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">bash</span> /data/projects/cohort_kmindex_current/gene_pav_queries/query_gene_pav.sh <span class="token punctuation">\</span>
+    <span class="token parameter variable">--input</span> candidate_genes.fasta <span class="token punctuation">\</span>
+    --output-dir gene_pav_results <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threads</span> <span class="token number">16</span> <span class="token punctuation">\</span>
+    --batch-size <span class="token number">1000</span> <span class="token punctuation">\</span>
+    --junction-bed exon_junctions.bed <span class="token punctuation">\</span>
+    --junction-flank <span class="token number">50</span> <span class="token punctuation">\</span>
+    --intron-bed introns_annotation.bed <span class="token punctuation">\</span>
+    --sample-map /data/projects/cohort_kmindex_current/inputs/sample_id_map.tsv<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<p>常用参数含义：</p>
+<ul>
+<li><code>--input</code>：待查询的基因序列文件（支持多条 FASTA 或单条纯序列），建议额外附带 1 条约 <code>2 kb</code> 的物种核心保守单拷贝序列作为全群体测序深度阳性对照；</li>
+<li><code>--output-dir</code>：输出目录（脚本强制要求目录尚不存在，防止静默覆盖历史结果）；</li>
+<li><code>--junction-bed</code> &amp; <code>--junction-flank</code>（默认 <code>50</code>）：当输入序列为拼接后的纯 <strong>CDS（cDNA）</strong> 时，声明外显子-外显子拼接坐标，屏蔽所有跨越剪接点的 <code>51-mer</code> 窗口；</li>
+<li><code>--intron-bed</code>：当输入序列为含内含子的基因组 DNA 序列时，标注内含子区间（格式 <code>gene_id,start0,end1[,label]</code>），在热图上高亮位置并将跨内含子或重叠区置灰；</li>
+<li><code>--sample-map</code>：将建库时使用的原始测序文库编号统一映射为项目最新材料展示 ID（并在结果表中保留原索引 ID 溯源）。</li>
+</ul>
+<h3 id="3-2-预处理核心：canonical-51-mer-滑窗与“外显子剪接边界陷阱”"><a class="header-anchor" href="#3-2-预处理核心：canonical-51-mer-滑窗与“外显子剪接边界陷阱”">¶</a>3.2 预处理核心：canonical 51-mer 滑窗与“外显子剪接边界陷阱”</h3>
+<p>脚本在正式调用 <code>kmindex query</code> 之前，先对全部输入序列执行确定性预处理：</p>
+<ol>
+<li><strong>步长 <code>1 bp</code> 滑窗与规范化去重</strong>：对长度为 $L$ 的序列提取全部 $L - 50$ 个连续 <code>51-mer</code> 窗口；自动剔除包含 <code>N</code> 或非 <code>ACGT</code> 字符的窗口；将每个合格 <code>51-mer</code> 与其反向互补序列比较，取字典序较小者作为 <strong>canonical 51-mer</strong>，并跨基因去重分配紧凑的 <code>query_id</code>，避免多个相似旁系共享序列被重复查询。</li>
+<li><strong>外显子剪接边界陷阱（Exon-Junction Trap）</strong>：
+<ul>
+<li>底层 <code>kmindex</code> 索引建自全基因组 DNA（WGS）读段，天然包含内含子；</li>
+<li>而许多湿实验克隆或数据库下载的候选抗病基因序列是去掉内含子的纯 <strong>CDS</strong>；</li>
+<li>一旦某个 <code>51-mer</code> 窗口横跨两个相邻外显子的拼接点，它在真实基因组 DNA 中并不连续存在，导致<strong>全群体在该位点出现长达 <code>50 bp</code> 的条带状假阴性断裂</strong>，把原本 <code>100%</code> 完整存在的基因错误拉低至 <code>95%</code> 以下！</li>
+<li>正确做法：通过 <code>--junction-bed</code> 结合 <code>--junction-flank 50</code>（或事先通过 <code>minimap2 -ax splice</code> 比对参考基因组核查输入 CDS 是否含内含子），将所有跨越剪接边界的窗口标记为 <code>ineligible</code>（不计入分母，在热图中诚实渲染为浅灰 <code>NA</code> 缺口），只对纯外显子内部的合格窗口计算基因覆盖度。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-3-跨子库随路对照查询与底层命令"><a class="header-anchor" href="#3-3-跨子库随路对照查询与底层命令">¶</a>3.3 跨子库随路对照查询与底层命令</h3>
+<p>预处理脚本会为每个子库独立生成 <code>prepare/&lt;batch&gt;/query.fasta</code>，除了全部去重后的候选基因 51-mer，还自动附加 2 条随路质控探针：</p>
+<ul>
+<li><code>ctrl_positive_51mer</code>：取自该子库已知样本的真实清洁 <code>51-mer</code>（断言该样本命中必须为 <code>1</code>）；</li>
+<li><code>ctrl_negative_51mer</code>：人工合成低复杂度序列 <code>"ACGT" * 12 + "ACG"</code>（断言该子库全部样本命中之和必须为 <code>0</code>）。</li>
+</ul>
+<p>随后按子库清单顺序执行精确矩阵检索：</p>
+<div class="hig-codeblock" data-lang="Bash"><div class="hig-codeblock-bar"><span class="hig-codeblock-lang">Bash</span><button type="button" class="hig-codeblock-copy" aria-label="复制代码"><svg class="hig-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>复制</span></button></div><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token string">"<span class="token variable">${KMINDEX}</span>"</span> query <span class="token punctuation">\</span>
+    <span class="token parameter variable">--index</span> <span class="token string">"<span class="token variable">${index_dir}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--fastx</span> <span class="token string">"<span class="token variable">${OUTPUT_DIR}</span>/prepare/<span class="token variable">${label}</span>/query.fasta"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--names</span> <span class="token string">"<span class="token variable">${index_name}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--zvalue</span> <span class="token number">0</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threshold</span> <span class="token number">0</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--format</span> matrix <span class="token punctuation">\</span>
+    <span class="token parameter variable">--output</span> <span class="token string">"<span class="token variable">${OUTPUT_DIR}</span>/raw/<span class="token variable">${label}</span>/query_output"</span> <span class="token punctuation">\</span>
+    --batch-size <span class="token string">"<span class="token variable">${BATCH_SIZE}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--threads</span> <span class="token string">"<span class="token variable">${THREADS}</span>"</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--aggregate</span> <span class="token punctuation">\</span>
+    <span class="token parameter variable">--verbose</span> info<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></div>
+<h3 id="3-4-多梯度覆盖度判定、单-SNP-等位型分辨与解释边界"><a class="header-anchor" href="#3-4-多梯度覆盖度判定、单-SNP-等位型分辨与解释边界">¶</a>3.4 多梯度覆盖度判定、单 SNP 等位型分辨与解释边界</h3>
+<p>合并全部子库的原始矩阵后，对每个样本 × 每个基因按合格窗口统计精确检出比例：</p>
+<p>$$\text{Coverage (%)} = \frac{N_{\text{present}}}{N_{\text{eligible}}} \times 100%$$</p>
+<p>输出汇总表（<code>summary/gene_summary.tsv</code> 与 <code>summary/sample_gene_presence.tsv</code>）同步给出多档阈值计数，便于兼顾严格等位型筛选与容错筛选：</p>
+<ul>
+<li><strong><code>strict_100</code>（<code>PRESENT_100</code>）</strong>：<code>100%</code> 合格 51-mer 窗口全部检出；</li>
+<li><strong>宽松高完整度梯度</strong>：<code>&gt;= 99.5%</code>、<code>&gt;= 99%</code>、<code>&gt;= 98%</code>（容忍极少数个体特有单碱基变异或局部低测序深度）；</li>
+<li><strong>部分检出与完全缺失</strong>：<code>partial (&gt; 0%)</code> 与 <code>absent (== 0%)</code>，以及全群体覆盖度的最小值、中位数与最大值。</li>
+</ul>
+<h4 id="为什么-strict-100-能精准区分仅差-1-个-SNP-的两个等位基因？"><a class="header-anchor" href="#为什么-strict-100-能精准区分仅差-1-个-SNP-的两个等位基因？">¶</a>为什么 <code>strict_100</code> 能精准区分仅差 1 个 SNP 的两个等位基因？</h4>
+<p>假设同一基因座存在“参考等位型”与“抗病克隆等位型”两条全长 CDS，两者仅在内部某一位点相差 1 个错义 SNP。在 <code>1 bp</code> 步长 <code>51-mer</code> 滑窗下，该单碱基差异会恰好影响覆盖此位点的<strong>连续 <code>51</code> 个窗口</strong>：</p>
+<ul>
+<li>仅携带参考型的材料在参考型上为 <code>100%</code>，而在克隆型上该 51 个窗口全失配（覆盖度跌落至约 <code>98%–99%</code>）；</li>
+<li>仅携带克隆型的材料表现完全相反；</li>
+<li>杂合或同时含两套等位型的材料则在两条序列上同时达到 <code>100%</code>。</li>
+</ul>
+<p>通过将两个等位型并列输入同一轮 <code>query_gene_pav.sh</code>，无需重跑任何比对或变异检测即可在全群体中精确分离三种等位组合。</p>
+<h4 id="必须守住的三条生物学解释边界"><a class="header-anchor" href="#必须守住的三条生物学解释边界">¶</a>必须守住的三条生物学解释边界</h4>
+<ol>
+<li><strong><code>100%</code> 51-mer 覆盖 ≠ 单拷贝整基因组装一致</strong>：在 <code>--hard-min 2</code> 布隆过滤器下，<code>PRESENT_100</code> 证明该基因全部合格 <code>51-mer</code> 在测序读段中均至少出现 2 次，但无法单独区分“单个完整拷贝”与“多个互补嵌合旁系拼凑出全部 k-mer”，也<strong>不能用于估算基因拷贝数（CNV）倍数</strong>；关键阳性材料仍建议辅以三代 HiFi 读段或局部 PCR 克隆复核。</li>
+<li><strong>中等覆盖度（如 <code>40%–70%</code>）不可草率解读为“部分存在”</strong>：在 NLR 等多拷贝家族中，即便目标基因本身缺失，其保守结构域（如 NB-ARC）仍可能被其他旁系基因的 k-mer 命中；必须结合下方逐位点 PAV 热图查看命中是否连续分布在全长还是仅聚集于保守域。</li>
+<li><strong>始终配对全群体测序深度阳性对照</strong>：每次查询顺带放入 1 条约 <code>2 kb</code> 的物种保守单拷贝序列，若某样品连保守单拷贝对照都低于 <code>90%</code>，则说明该样品测序深度不足，目标基因的低覆盖不可直接判为生物学缺失。</li>
+</ol>
+<h3 id="3-5-二元-Jaccard-聚类热图与自动化质控门禁"><a class="header-anchor" href="#3-5-二元-Jaccard-聚类热图与自动化质控门禁">¶</a>3.5 二元 Jaccard 聚类热图与自动化质控门禁</h3>
+<p>在输出定量汇总表的同时，流水线自动绘制单基因碱基分辨率 PAV 热图（<code>300 dpi</code> PNG + 矢量 PDF）并导出对应二进制矩阵（<code>.pav_matrix.tsv.gz</code> 与含屏蔽位点 <code>NA</code> 的 <code>.pav_matrix_with_missing.tsv.gz</code>）：</p>
+<ul>
+<li><strong>横轴（X 轴）</strong>：按基因内 <code>51-mer</code> 窗口中心位置（<code>start + 25.5 bp</code>）严格升序排布，缺失为蓝（<code>0</code>）、存在为红（<code>1</code>），屏蔽的剪接边界或内含子重叠区明确标为浅灰 <code>NA</code> 竖带；</li>
+<li><strong>纵轴（Y 轴）</strong>：对全群体材料基于跨位点 <code>0/1</code> 向量计算 <strong>binary Jaccard 距离</strong>，采用 <strong>UPGMA（平均连接法）</strong> 层次聚类排序，让完整存在型、截短型、外显子缺失型和重组嵌合型在视觉上自动成簇呈现。</li>
+</ul>
+<p>最后，流水线内置独立校验模块，自动生成 <code>validation/VALIDATION.tsv</code> 逐项把关（任一项不通过即标记失败）：</p>
+<div class="hig-table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:left">质控校验维度</th>
+<th style="text-align:left">核验内容与通过标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>随路正负对照校验</strong></td>
+<td style="text-align:left">全部子库的 <code>ctrl_positive_51mer</code> 在指定样本必须为 <code>1</code>，<code>ctrl_negative_51mer</code> 全样本命中之和严格为 <code>0</code>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>样本完整性与唯一性</strong></td>
+<td style="text-align:left">各子库矩阵返回列数与预期一致，跨批次合并并经 <code>--sample-map</code> 映射后总样本数准确、零重复样本。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>独立重算零差异复核</strong></td>
+<td style="text-align:left">直接重新读取各子库原始 <code>raw/&lt;batch&gt;/query_output/*.tsv</code>，独立累加每个「样本 × 基因」的命中窗口数与覆盖率，与 <code>summary/sample_gene_presence.tsv</code> 逐行比对，要求 <strong><code>mismatches == 0</code></strong>。</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>屏蔽区与热图文件校验</strong></td>
+<td style="text-align:left">核查所有跨内含子/剪接屏蔽列在热图矩阵中全为 <code>NA</code> 无有效数值泄漏，且输出 PNG 可正常解码、矢量 PDF 非空达标。</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="小结"><a class="header-anchor" href="#小结">¶</a>小结</h2>
+<p>千份级泛群体 <code>kmindex</code> 工作流的可靠性并不取决于单条命令，而取决于一整套工程护栏：<strong>分批建库 + <code>ulimit -n 1000000</code> 防句柄溢出</strong>保证了建库稳定；<strong><code>--zvalue 0</code> + 逐位点 canonical 51-mer + 外显子剪接位点屏蔽</strong>保证了基因与单 SNP 等位型分辨率；<strong><code>tar + pigz | tee | sha256sum</code> 流式归档与接收端 <code>sha256sum -c</code><strong>保证了百 GB 级数据跨团队流转零损坏；而</strong>随路正负对照 + 底层矩阵独立重算校验</strong>则让每一次查询结果都具备可追溯、可复核的硬证据。</p>
+
+    </div>
+
+    
+    <section class="hig-copyright-card" aria-label="版权声明">
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">本文作者：</span>
+        <span>小蓝哥</span>
+      </div>
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">原文链接：</span>
+        <a href="https://lixiang117423.github.io/article/kmindex-cohort-gene-pav/">https://lixiang117423.github.io/article/kmindex-cohort-gene-pav/</a>
+      </div>
+      <div class="hig-copyright-row">
+        <span class="hig-copyright-key">版权声明：</span>
+        <span>本博客文章默认采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可协议，转载请注明出处。</span>
+      </div>
+    </section>
+    
+
+    
+    <nav class="hig-prev-next" aria-label="上下篇导航">
+      
+      <div></div>
+      
+
+      
+      <a class="hig-nav-card is-next" href="/article/polyploid-kmer-cim-finemap/">
+        <span class="hig-nav-card-dir">下一篇 <svg class="hig-icon hig-icon-chevron-right" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg></span>
+        <span class="hig-nav-card-title">同源四倍体抗病位点定位与精细绘图指南：唯一 k-mer 区间作图、重组界定与跨单倍型基因结构解析</span>
+      </a>
+      
+    </nav>
+    
+  </article>
+
+  
+  <aside class="hig-toc-aside" aria-label="文章目录">
+    <h2 class="hig-toc-heading"><svg class="hig-icon hig-icon-list" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg> 目录</h2>
+    <nav class="hig-toc-nav"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E4%BD%93%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%95%B0%E6%8D%AE%E6%B5%81"><span class="toc-text">总体架构与端到端数据流</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%8D%83%E4%BB%BD%E7%BA%A7%E9%98%9F%E5%88%97%E7%9A%84%E5%88%86%E6%89%B9%E5%BB%BA%E5%BA%93%E5%B7%A5%E7%A8%8B%E8%A7%84%E8%8C%83"><span class="toc-text">一、千份级队列的分批建库工程规范</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%87%87%E7%94%A8%E2%80%9C%E5%88%86%E6%89%B9%E5%AD%90%E5%BA%93%EF%BC%88Multi-batch-Sharding%EF%BC%89%E2%80%9D%E8%80%8C%E9%9D%9E%E5%8D%95%E5%BA%93%E7%A1%AC%E5%A1%9E"><span class="toc-text">1.1 为什么采用“分批子库（Multi-batch Sharding）”而非单库硬塞</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E7%B3%BB%E7%BB%9F%E7%BA%A7%E9%AB%98%E9%A2%91%E5%9D%91%E7%82%B9%EF%BC%9A%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%E4%B8%8A%E9%99%90%EF%BC%88ulimit-n-1000000%EF%BC%89"><span class="toc-text">1.2 系统级高频坑点：文件描述符上限（ulimit -n 1000000）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E5%8F%AA%E8%AF%BB%E8%BD%AF%E9%93%BE%E9%9A%94%E7%A6%BB%E4%B8%8E%E4%B8%A5%E6%A0%BC-input-fof-%E6%A0%A1%E9%AA%8C"><span class="toc-text">1.3 只读软链隔离与严格 input.fof 校验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-kmindex-build-%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0%E4%B8%8E-zvalue-0-%E7%B2%BE%E7%A1%AE%E6%A3%80%E7%B4%A2%E9%81%BF%E5%9D%91"><span class="toc-text">1.4 kmindex build 核心参数与 --zvalue 0 精确检索避坑</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E9%81%BF%E5%9D%91%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E7%B2%BE%E7%A1%AE%E5%8D%95-k-mer-%E6%9F%A5%E8%AF%A2%E5%BF%85%E9%A1%BB%E6%98%BE%E5%BC%8F%E8%AE%BE-zvalue-0"><span class="toc-text">核心避坑：为什么精确单 k-mer 查询必须显式设 --zvalue 0</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BB%BA%E5%BA%93%E5%AE%8C%E6%88%90%E5%89%8D%E7%9A%84%E5%8D%B3%E6%97%B6%E5%86%92%E7%83%9F%E6%B5%8B%E8%AF%95%EF%BC%88Smoke-Test%EF%BC%89"><span class="toc-text">建库完成前的即时冒烟测试（Smoke Test）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%99%BE-GB-%E7%BA%A7%E7%B4%A2%E5%BC%95%E5%BA%93%E7%9A%84%E6%B5%81%E5%BC%8F%E6%89%93%E5%8C%85%E3%80%81%E5%85%B1%E4%BA%AB%E6%A0%A1%E9%AA%8C%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%8C%82%E8%BD%BD"><span class="toc-text">二、百 GB 级索引库的流式打包、共享校验与目录挂载</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%8F%91%E5%B8%83%E7%AB%AF%EF%BC%9A%E5%8D%95%E9%81%8D%E6%B5%81%E5%BC%8F%E6%89%93%E5%8C%85%E5%B9%B6%E5%90%8C%E6%AD%A5%E7%94%9F%E6%88%90-sha256"><span class="toc-text">2.1 发布端：单遍流式打包并同步生成 .sha256</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E6%8E%A5%E6%94%B6%E7%AB%AF%EF%BC%9A%E6%A0%A1%E9%AA%8C%E3%80%81%E8%A7%A3%E5%8E%8B%E4%B8%8E%E7%A8%B3%E5%AE%9A%E8%BD%AF%E9%93%BE%E6%8E%A5%E6%8C%82%E8%BD%BD"><span class="toc-text">2.2 接收端：校验、解压与稳定软链接挂载</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E4%B8%8B%E8%BD%BD%E5%90%8E%E5%BC%BA%E5%88%B6%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C"><span class="toc-text">第一步：下载后强制完整性校验</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E5%8F%AF%E9%80%89%E6%97%A0%E8%90%BD%E7%9B%98%E6%B5%81%E5%BC%8F%E9%A2%84%E6%A3%80%EF%BC%88%E6%A0%B8%E9%AA%8C%E5%8E%8B%E7%BC%A9%E6%B5%81-CRC-%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84%EF%BC%89"><span class="toc-text">第二步：可选无落盘流式预检（核验压缩流 CRC 与目录结构）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E8%A7%A3%E5%8E%8B%E8%BF%98%E5%8E%9F%E7%B4%A2%E5%BC%95%E7%9B%AE%E5%BD%95"><span class="toc-text">第三步：解压还原索引目录</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E5%BB%BA%E7%AB%8B%E7%A8%B3%E5%AE%9A%E8%BD%AF%E9%93%BE%E6%8E%A5%E5%85%A5%E5%8F%A3"><span class="toc-text">第四步：建立稳定软链接入口</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%9F%BA%E5%9B%A0%E7%BA%A7-51-mer-PAV-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%9F%A5%E8%AF%A2%E4%B8%8E%E8%B4%A8%E6%8E%A7%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="toc-text">三、基因级 51-mer PAV 自动化查询与质控流水线</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%A0%87%E5%87%86%E8%B0%83%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">3.1 标准调用方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E9%A2%84%E5%A4%84%E7%90%86%E6%A0%B8%E5%BF%83%EF%BC%9Acanonical-51-mer-%E6%BB%91%E7%AA%97%E4%B8%8E%E2%80%9C%E5%A4%96%E6%98%BE%E5%AD%90%E5%89%AA%E6%8E%A5%E8%BE%B9%E7%95%8C%E9%99%B7%E9%98%B1%E2%80%9D"><span class="toc-text">3.2 预处理核心：canonical 51-mer 滑窗与“外显子剪接边界陷阱”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E8%B7%A8%E5%AD%90%E5%BA%93%E9%9A%8F%E8%B7%AF%E5%AF%B9%E7%85%A7%E6%9F%A5%E8%AF%A2%E4%B8%8E%E5%BA%95%E5%B1%82%E5%91%BD%E4%BB%A4"><span class="toc-text">3.3 跨子库随路对照查询与底层命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E5%A4%9A%E6%A2%AF%E5%BA%A6%E8%A6%86%E7%9B%96%E5%BA%A6%E5%88%A4%E5%AE%9A%E3%80%81%E5%8D%95-SNP-%E7%AD%89%E4%BD%8D%E5%9E%8B%E5%88%86%E8%BE%A8%E4%B8%8E%E8%A7%A3%E9%87%8A%E8%BE%B9%E7%95%8C"><span class="toc-text">3.4 多梯度覆盖度判定、单 SNP 等位型分辨与解释边界</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88-strict-100-%E8%83%BD%E7%B2%BE%E5%87%86%E5%8C%BA%E5%88%86%E4%BB%85%E5%B7%AE-1-%E4%B8%AA-SNP-%E7%9A%84%E4%B8%A4%E4%B8%AA%E7%AD%89%E4%BD%8D%E5%9F%BA%E5%9B%A0%EF%BC%9F"><span class="toc-text">为什么 strict_100 能精准区分仅差 1 个 SNP 的两个等位基因？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BF%85%E9%A1%BB%E5%AE%88%E4%BD%8F%E7%9A%84%E4%B8%89%E6%9D%A1%E7%94%9F%E7%89%A9%E5%AD%A6%E8%A7%A3%E9%87%8A%E8%BE%B9%E7%95%8C"><span class="toc-text">必须守住的三条生物学解释边界</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E4%BA%8C%E5%85%83-Jaccard-%E8%81%9A%E7%B1%BB%E7%83%AD%E5%9B%BE%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E8%B4%A8%E6%8E%A7%E9%97%A8%E7%A6%81"><span class="toc-text">3.5 二元 Jaccard 聚类热图与自动化质控门禁</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li></ol></nav>
+  </aside>
+  
+</div>
+
+  </main>
+
+  
+<footer class="hig-footer" role="contentinfo">
+  <div class="hig-footer-inner">
+    <div class="hig-footer-copy tabular-nums">
+      © 2020–2026 小蓝哥 · 小蓝哥的知识荒原
+    </div>
+
+    <div class="hig-footer-links">
+      
+      <a href="/atom.xml">RSS</a>
+      
+      
+      <a href="/sitemap.xml">Sitemap</a>
+      
+      <a href="/archives/">归档</a>
+      <a href="/about/">关于</a>
+    </div>
+
+    
+    <div class="hig-segmented" role="group" aria-label="外观模式选择">
+      <button type="button" class="hig-seg-btn" data-theme-set="auto" aria-pressed="true">自动</button>
+      <button type="button" class="hig-seg-btn" data-theme-set="light" aria-pressed="false">浅色</button>
+      <button type="button" class="hig-seg-btn" data-theme-set="dark" aria-pressed="false">深色</button>
+    </div>
+    
+  </div>
+</footer>
+
+  <div id="hig-spotlight" class="hig-spotlight" role="dialog" aria-modal="true" aria-label="Spotlight 站内搜索" aria-hidden="true">
+  <div class="hig-spotlight-panel">
+    <div class="hig-spotlight-input-row">
+      <svg class="hig-icon hig-icon-search" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.65" y1="16.65" x2="21" y2="21"></line></svg>
+      <input
+        id="hig-spotlight-input"
+        class="hig-spotlight-input"
+        type="search"
+        placeholder="搜索文章标题、分类、标签或正文…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索站内文章"
+      >
+      <button id="hig-spotlight-close" type="button" class="hig-icon-btn" aria-label="关闭搜索">
+        <svg class="hig-icon hig-icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div id="hig-spotlight-results" class="hig-spotlight-results" role="listbox" aria-label="搜索结果">
+      <div class="hig-spotlight-hint">输入关键词即时检索全部文章</div>
+    </div>
+
+    <div class="hig-spotlight-footer">
+      <span id="hig-spotlight-count" class="tabular-nums">共 215 篇文章</span>
+      <span>↑↓ 切换 · Enter 打开 · Esc 关闭</span>
+    </div>
+  </div>
+</div>
+
+
+  <div id="hig-lightbox" class="hig-lightbox" role="dialog" aria-modal="true" aria-label="图片预览" aria-hidden="true">
+    <button id="hig-lightbox-close" type="button" class="hig-lightbox-close" aria-label="关闭图片预览">
+      <svg class="hig-icon hig-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+    </button>
+    <img id="hig-lightbox-img" class="hig-lightbox-img" src="" alt="">
+    <div id="hig-lightbox-caption" class="hig-lightbox-caption"></div>
+  </div>
+
+  <button id="hig-back-top" type="button" class="hig-back-top" aria-label="返回顶部" title="返回顶部">
+    <svg class="hig-icon hig-icon-arrow-up" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
+  </button>
+
+  <div id="hig-toast" class="hig-toast" role="status" aria-live="polite"></div>
+
+  <script defer src="/js/apple-hig.js"></script>
+
+  
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  
+
+  
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js" onload="window.__higRenderMermaid && window.__higRenderMermaid()"></script>
+  
+</body>
+</html>
